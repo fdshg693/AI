@@ -293,7 +293,9 @@ def new(root: Path, name: str, only: list[str] | None = None, base: str | None =
             raise BranchError(f"base '{base}' not found in: {', '.join(missing)}")
 
     def act(repo: Repo) -> str:
-        args = ["switch", "-c", name] + ([base] if base else [])
+        # --no-track: a base like origin/main must not become the upstream, or push would
+        # compare against origin/main and never create origin/<name>.
+        args = ["switch", "--no-track", "-c", name] + ([base] if base else [])
         git(repo.path, *args)
         return f"created and switched to {name}" + (f" from {base}" if base else "")
 
@@ -311,6 +313,11 @@ def switch(
 
     A repository with neither a local nor a remote ``name`` is an error unless
     ``create``, which branches it from its current HEAD.
+
+    A local ``name`` that is strictly behind ``origin/<name>`` (no commits of
+    its own) is fast-forwarded after the switch. Otherwise switching to a stale
+    local ``main`` would run the next command against old code and an old
+    ``.gitmodules``.
     """
     targets = select(repos(root), only)
     if fetch:
@@ -330,7 +337,7 @@ def switch(
             return f"already on {name}"
         if has_local(repo.path, name):
             git(repo.path, "switch", name)
-            return f"switched to {name}"
+            return f"switched to {name}" + _fast_forward_to_remote(repo.path, name)
         if has_remote(repo.path, name):
             git(repo.path, "switch", "--track", f"{REMOTE}/{name}")
             return f"switched to {name} (tracking {REMOTE}/{name})"
@@ -338,6 +345,23 @@ def switch(
         return f"created and switched to {name}"
 
     return _run_all(targets, act, "switch")
+
+
+def _fast_forward_to_remote(repo: Path, name: str) -> str:
+    """Fast-forward the current ``name`` to origin/<name> when it has no commits of its own."""
+    if not has_remote(repo, name):
+        return ""
+    remote = f"{REMOTE}/{name}"
+    counts = git(repo, "rev-list", "--left-right", "--count", f"{remote}...HEAD", check=False)
+    if counts.returncode != 0:
+        return ""
+    behind, ahead = (int(x) for x in counts.stdout.split())
+    if not behind:
+        return ""
+    if ahead:
+        return f" ({remote}: ahead {ahead}, behind {behind}; not fast-forwarded)"
+    git(repo, "merge", "--ff-only", "--quiet", remote)
+    return f", fast-forwarded {behind} commit(s) from {remote}"
 
 
 def delete(
@@ -406,7 +430,9 @@ def push(root: Path, only: list[str] | None = None) -> int:
         if branch is None:
             return "detached HEAD, pointer unchanged and on origin: skipped"
         up = upstream_counts(repo.path)
-        if up is not None and up[2] == 0:
+        # Only trust the upstream when it is origin/<branch>; a branch cut from origin/main
+        # that tracks origin/main is "in sync" yet still missing on origin.
+        if up is not None and up[0] == f"{REMOTE}/{branch}" and up[2] == 0:
             return f"{branch}: nothing to push"
         git(repo.path, "push", "--quiet", "--set-upstream", REMOTE, f"HEAD:refs/heads/{branch}")
         return f"pushed {branch}"
