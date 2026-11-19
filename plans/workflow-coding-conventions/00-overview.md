@@ -6,7 +6,7 @@ status: implementing-in-progress
 ## 実装ステータス
 
 - [x] [01-research-sdk-limits.md](01-research-sdk-limits.md) — 各 SDK の上限・予算・解決後モデル ID・使用量の取り方を調査
-- [ ] [02-claude-wrapper.md](02-claude-wrapper.md) — `util/models.json` を `config.toml` へ移し、Python 版ローダーの基準実装にする
+- [x] [02-claude-wrapper.md](02-claude-wrapper.md) — `util/models.json` を `config.toml` へ移し、Python 版ローダーの基準実装にする
 - [ ] [03-issue-agent.md](03-issue-agent.md) — `dispatch.py` の直書きエイリアス・上限を `config.toml` へ
 - [ ] [04-sandbox.md](04-sandbox.md) — `poller.py` / `run_agent.py` の既定モデル・上限を `config.toml` へ
 - [ ] [05-cursor-wrapper.md](05-cursor-wrapper.md) — `REQUESTED_MODEL` / `MODEL_ALIASES` をカタログへ、プロンプト分離

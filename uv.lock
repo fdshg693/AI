@@ -484,11 +484,15 @@ name = "claude-wrapper"
 version = "0.1.0"
 source = { editable = "workflow/claude-wrapper" }
 dependencies = [
+    { name = "anyio" },
     { name = "claude-agent-sdk" },
 ]
 
 [package.metadata]
-requires-dist = [{ name = "claude-agent-sdk" }]
+requires-dist = [
+    { name = "anyio" },
+    { name = "claude-agent-sdk" },
+]
 
 [[package]]
 name = "click"

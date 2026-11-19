@@ -1,6 +1,6 @@
 ---
 type: Plan Step
-status: ready
+status: implementing-done
 ---
 
 # Step 2: claude-wrapper — カタログを `config.toml` へ（Python 版の基準実装）
@@ -66,6 +66,8 @@ gitignore されていて見本の無い `util/models.json` をやめ、`claude-
 ## 実行中に判明した変更
 
 - 2026-11-14（Step 1 完了時）: SDK の上限・使用量の調査結果を「決定事項・注意点」に反映（上限の付け方・タイムアウトの包み方・ログ項目）。根拠は [progress/01-research-results.md](progress/01-research-results.md)。
+
+- 2026-11-20: 旧ローカル `models.json` が存在しないため、既存文書のエイリアスを見本に採用した。`anyio` は直接依存として追加し、実装と検証の詳細を [progress/02-implementation-notes.md](progress/02-implementation-notes.md) に記録した。
 
 ## ルール更新ポイント
 

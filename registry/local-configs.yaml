@@ -17,6 +17,9 @@
 version: 1
 
 local_configs:
+  - path: workflow/claude-wrapper/config.toml
+    example: workflow/claude-wrapper/config.example.toml
+    reason: Local Claude wrapper model catalog and execution limits.
   - path: .codex/config.toml
     example: .codex/config.example.toml
     reason: Codex project config (MCP servers); may get machine-specific edits.
