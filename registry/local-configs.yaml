@@ -7,7 +7,8 @@
 # See maintenance/docs/repo-layout.md ("ローカル設定ファイル").
 #
 # - local_configs: the real file must be untracked and gitignored; the example
-#   must be tracked. Only list files whose real copy lives inside the repository
+#   must be tracked; an empty example explicitly means no example is provided.
+#   Only list files whose real copy lives inside the repository
 #   (templates for ~/.config/... such as tools/gdevdocs/config.example.toml are
 #   not listed).
 # - deny_patterns: a tracked file matching one of these fails unless it is listed
@@ -42,8 +43,8 @@ local_configs:
     example: workflow/claude-wrapper/config.example.toml
     reason: Local Claude wrapper model catalog and execution limits.
   - path: .codex/config.toml
-    example: .codex/config.example.toml
-    reason: Codex project config (MCP servers); may get machine-specific edits.
+    example: ""
+    reason: Optional machine-specific Codex config; no shared example is provided.
   - path: .mcp.json
     example: .mcp.json.example
     reason: Claude Code project MCP servers; may get machine-specific edits.

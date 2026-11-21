@@ -53,6 +53,20 @@ def test_declared_example_missing() -> None:
     ]
 
 
+def test_config_without_example_still_requires_untracked_ignored_file(tmp_path: Path) -> None:
+    path = tmp_path / "local-configs.yaml"
+    path.write_text(
+        'local_configs:\n  - path: .codex/config.toml\n    example: ""\n    reason: optional\n',
+        encoding="utf-8",
+    )
+    config = clc.load_config(path)
+    assert clc.find_violations(config, [], ignore_all) == []
+    violations = clc.find_violations(config, [".codex/config.toml"], ignore_none)
+    assert len(violations) == 2
+    assert any("local config is tracked" in v for v in violations)
+    assert any("local config is not gitignored" in v for v in violations)
+
+
 @pytest.mark.parametrize(
     ("example", "real"),
     [

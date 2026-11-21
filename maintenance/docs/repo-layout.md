@@ -132,7 +132,7 @@ just sub-agent-hooks-install  # 各サブモジュールの .claude/skill-tools.
 検査するのは、アンブレラと全サブモジュールの index（`git ls-files`）。
 
 1. `local_configs` に宣言した実体が追跡されておらず、gitignore されている（持ち主のリポジトリの `git check-ignore --no-index` で判定）
-2. `local_configs` に宣言した example が追跡されている
+2. `local_configs` に宣言した example が追跡されている（`example: ""` は見本なしの明示的な例外）
 3. 名前の規約: 追跡中の example の名前から `example` を除いた実体（`config.example.toml` → `config.toml`）が追跡されていない。gitignore までは求めない（`src.example.md` のような、ローカル設定ではないサンプルもあるため）
 4. 名前のパターン: 追跡中のファイルが `deny_patterns` に一致したら、`allow_tracked` に無い限りエラー。example の名前は対象外
 
