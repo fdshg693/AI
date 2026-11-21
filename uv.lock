@@ -1142,6 +1142,7 @@ name = "issue-agent"
 version = "0.1.0"
 source = { editable = "workflow/schedule/issue-agent" }
 dependencies = [
+    { name = "anyio" },
     { name = "claude-agent-sdk" },
     { name = "pydantic" },
     { name = "python-dotenv" },
@@ -1149,6 +1150,7 @@ dependencies = [
 
 [package.metadata]
 requires-dist = [
+    { name = "anyio", specifier = ">=4" },
     { name = "claude-agent-sdk" },
     { name = "pydantic", specifier = ">=2" },
     { name = "python-dotenv" },
@@ -2773,8 +2775,16 @@ dependencies = [
     { name = "pyjwt", extra = ["crypto"] },
 ]
 
+[package.dev-dependencies]
+dev = [
+    { name = "pytest" },
+]
+
 [package.metadata]
 requires-dist = [{ name = "pyjwt", extras = ["crypto"] }]
+
+[package.metadata.requires-dev]
+dev = [{ name = "pytest" }]
 
 [[package]]
 name = "secretstorage"
