@@ -18,6 +18,9 @@
 version: 1
 
 local_configs:
+  - path: experiments/.claude/skill-tools.hooks.yaml
+    example: experiments/.claude/skill-tools.hooks.example.yaml
+    reason: Local selection of umbrella agent hooks for the experiments checkout.
   - path: workflow/copilot-wrapper/config.toml
     example: workflow/copilot-wrapper/config.example.toml
     reason: Local Copilot wrapper model catalog and execution limits.

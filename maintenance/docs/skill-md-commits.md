@@ -13,6 +13,8 @@ status: stable
 
 ## pre-commitフックが自動でやること
 
+`experiments/` 内の作業用コピーは、スキルの検索・メタデータ補完・バンプ検査と Markdown 自動整形の対象外。原本の更新には、原本を所有するリポジトリで以下の手順を使う。
+
 `SKILL.md`をステージした状態で`git commit`すると、次が順に走る（`lefthook.yml`参照）。
 
 1. **生成物の再生成**（`stage_fixed: true`、成功すれば自動でステージに追加される）

@@ -22,3 +22,6 @@
 [submodule "mcps"]
 	path = mcps
 	url = https://github.com/fdshg693/AI-mcps.git
+[submodule "experiments"]
+	path = experiments
+	url = https://github.com/fdshg693/AI-experiments.git

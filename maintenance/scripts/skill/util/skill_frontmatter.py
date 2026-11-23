@@ -16,6 +16,9 @@ import yaml
 
 from links.fs import walk_no_links
 
+# Experiments hold working copies that can diverge from the maintained skills.
+EXPERIMENTS_DIRECTORY = "experiments"
+
 EXCLUDED_DIRECTORY_NAMES = {
     ".git",
     "__pycache__",
@@ -57,6 +60,8 @@ def find_skill_md_files(root: Path) -> list[Path]:
     # a junction is never counted or rewritten twice.
     found = []
     for dir_path, dir_names, file_names in walk_no_links(root, EXCLUDED_DIRECTORY_NAMES):
+        if Path(dir_path) == root and EXPERIMENTS_DIRECTORY in dir_names:
+            dir_names.remove(EXPERIMENTS_DIRECTORY)
         if NOT_SKILL_MARKERS.intersection(file_names):
             dir_names[:] = []
             continue

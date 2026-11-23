@@ -1,14 +1,14 @@
 ---
 type: Repo Convention
 title: リポジトリ構成とJunctionの規約
-description: "Explains which submodules this umbrella has (skills / tools / agent-compat / site / workflow / infra / templates / mcps), which repository owns which generated file, how to clone, open a submodule alone in Claude Code (skill junctions, `_umbrella/` folders, per-submodule hooks), commit in a submodule and then update the pointer, how a package in one submodule depends on another submodule's package via the umbrella workspace (openrouter-site → tools/openrouter), and how this repository declares directory junctions in a committed `.links.yaml` instead of committing them, how `just links-sync` / `links-check` / `links-clean` create, verify and remove them (registering each in the owning repo's info/exclude first), which junctions are forbidden (pointing at an ancestor, into another junction, overlapping, outside the umbrella), why scanners must not walk into junctions, and the checkout hazard when a commit tracks files at a junction path. Use when cloning, opening a submodule folder alone, committing inside a submodule, updating a submodule pointer, adding a junction, when `links-check` or the post-checkout warning fires, before checking out an old commit, or when writing code that walks the repository tree."
+description: "Explains which submodules this umbrella has (skills / tools / agent-compat / site / workflow / infra / templates / mcps / experiments), which repository owns which generated file, how to clone, open a submodule alone in Claude Code (skill junctions, `_umbrella/` folders, per-submodule hooks), commit in a submodule and then update the pointer, how a package in one submodule depends on another submodule's package via the umbrella workspace (openrouter-site → tools/openrouter), and how this repository declares directory junctions in a committed `.links.yaml` instead of committing them, how `just links-sync` / `links-check` / `links-clean` create, verify and remove them (registering each in the owning repo's info/exclude first), which junctions are forbidden (pointing at an ancestor, into another junction, overlapping, outside the umbrella), why scanners must not walk into junctions, and the checkout hazard when a commit tracks files at a junction path. Use when cloning, opening a submodule folder alone, committing inside a submodule, updating a submodule pointer, adding a junction, when `links-check` or the post-checkout warning fires, before checking out an old commit, or when writing code that walks the repository tree."
 tags: [repo-wide]
 status: draft
 ---
 
 # リポジトリ構成とJunctionの規約
 
-このリポジトリは、アンブレラ（ルート、`fdshg693/AI`）と 8 つのサブモジュールから成る（再編の経緯は完了後に削除したプラン `plans/repo-restructure/` に残る。git 履歴で参照する）。サブモジュール単体のフォルダを Claude Code で開けるように、上位や兄弟のフォルダを **Windows の Junction** で参照する。本ドキュメントは置き場所の判定基準、サブモジュールの運用、Junction の宣言・作成・禁止事項を定める。
+このリポジトリは、アンブレラ（ルート、`fdshg693/AI`）と 9 つのサブモジュールから成る（再編の経緯は完了後に削除したプラン `plans/repo-restructure/` に残る。git 履歴で参照する）。サブモジュール単体のフォルダを Claude Code で開けるように、上位や兄弟のフォルダを **Windows の Junction** で参照する。本ドキュメントは置き場所の判定基準、サブモジュールの運用、Junction の宣言・作成・禁止事項を定める。
 
 ## 置き場所の判定基準
 
@@ -29,6 +29,7 @@ status: draft
 | インフラ定義            | IaC・Docker 構成・運用スクリプトなど、ツールではないインフラの定義。ただし公開サイト自身のインフラ（Bicep）は `site/skills-site/infra/`                                                  | `infra/<name>/`                                                 |
 | 運用テンプレート        | AI エージェントと使うリポジトリ運用のテンプレート（他のリポジトリへコピーして使う雛形と lint）。スキルでもツールでもなく、マーケットプレイス・`ai-tools.yaml` に載せない                 | `templates/core/<name>/`                                        |
 | MCP サーバー            | FastMCP 等で作り、AI ツールから接続して使うサーバー。サーバー固有の IaC（Docker・Terraform 等）もサーバーと一緒に置く。マーケットプレイス・`ai-tools.yaml`・`repo-tools.yaml` に載せない | `mcps/<name>/`                                                  |
+| 長期の実利用            | テンプレート・スキル・ツールを実際の用途で使い続けるケース、導入したコピー、観察、成果物。原本への改善はその所有リポジトリで扱う。                                                       | `experiments/cases/<目的>/`                                     |
 
 他ツールへの届け方（マーケットプレイスの `sources`、gitignore 済みの `workspace_copies`）は [ai-tools-config](./ai-tools-config.md)。生成コピー（`.cline/skills/` 等）は Junction ではなく実ディレクトリで、目印 `.agent-compat-copy` によって走査から外す。
 
@@ -46,6 +47,7 @@ status: draft
 | `infra/`        | [fdshg693/AI-infra](https://github.com/fdshg693/AI-infra)               | `ai-logs/`（インフラ定義と運用スクリプト）                                                                |
 | `templates/`    | [fdshg693/AI-templates](https://github.com/fdshg693/AI-templates)       | `core/<name>/`（テンプレート本体）・`starter/`（適用例）                                                  |
 | `mcps/`         | [fdshg693/AI-mcps](https://github.com/fdshg693/AI-mcps)                 | `<name>/`（MCP サーバー。各々が uv workspace のメンバー）                                                 |
+| `experiments/`  | [fdshg693/AI-experiments](https://github.com/fdshg693/AI-experiments)   | 長期の実利用ケースと成果物（運用手順は [experiments/README.md](../../experiments/README.md)）             |
 
 `workflow/` の「ワークフロー」は、`registry/repo-workflows.yaml`（skill-tools の目的別スキル手順カタログ）・`.github/workflows/`（GitHub Actions）・Claude Code の Workflow ツールとは別物。
 
@@ -53,6 +55,7 @@ status: draft
 
 ### 生成物の所有権
 
+- **実験のケースと成果物**は `experiments/` が持つ。作業用コピーは配布カタログの登録対象から外し、アンブレラの gitlink は共有する節目に更新する。
 - **アンブレラが持つ**: 複数のリポジトリから集める生成物。`.claude-plugin/marketplace.json`・`skill-catalog.json`、`.agents/plugins/marketplace.json`、`.github/plugin/marketplace.json`、README のツール節、`registry/` の互換コピー、`uv.lock`・`pnpm-lock.yaml`（ワークスペースのメンバーはサブモジュールにあるが、ルート定義はアンブレラだけに置く。サブモジュール直下に `pyproject.toml`・`pnpm-workspace.yaml`・lockfile を置かない）。
 - **サブモジュールが持つ**: その中で完結する生成物。各プラグインの `skills/CATALOG.md`、`SKILL.md` の `meta` 既定値、ツールの版数、agent-tooling の `hooks/generated/`。
 - サブモジュール内のプラグインを指す marketplace のエントリは、相対パスではなくそのリポジトリを指す（Claude Code・Codex は `git-subdir`、Copilot は `github`+`path`。`ref` は付けず既定ブランチを追う）。生成器が `.gitmodules` から決める（[`plugin_source.py`](../scripts/plugin_meta/util/plugin_source.py)）。サイトの GitHub リンクも同じ規則でサブモジュールのリポジトリを指す。
@@ -68,6 +71,7 @@ just agent-compat-sync                       # Cline・Kilo・Antigravity 向け
 just hooks-install && just sub-agent-hooks-install  # エージェントフック（下の「サブモジュールを単体で開く」）
 ```
 
+- 実験リポジトリは公開済みで、利用者と CI は標準の再帰取得で読み取れる。実験だけを使う場合は `git clone https://github.com/fdshg693/AI-experiments.git` で取得する。共有 plans とコミット手順へのリンクはアンブレラの checkout から作る。
 - `git pull` のあとは `just sub-init`（`git submodule update --init --recursive`）。未初期化のサブモジュールがあると uv はそのメンバーを黙って無視し、`uv lock` から落ちる。`uv lock` の前に必ず初期化する。
 - サブモジュールは記録された commit で detached HEAD になる。作業する前に `just sub-sync`（全サブモジュールで `main` を checkout して fast-forward）か、そのサブモジュールで `git switch main`。状態は `just sub-status`。
 
