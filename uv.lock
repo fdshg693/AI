@@ -1118,17 +1118,19 @@ wheels = [
 
 [[package]]
 name = "imagegen"
-version = "0.1.0"
+version = "0.2.0"
 source = { editable = "tools/llm/imagegen" }
 dependencies = [
     { name = "httpx" },
     { name = "pillow" },
+    { name = "pyyaml" },
 ]
 
 [package.metadata]
 requires-dist = [
     { name = "httpx", specifier = ">=0.27" },
     { name = "pillow", specifier = ">=10.0" },
+    { name = "pyyaml", specifier = ">=6.0" },
 ]
 
 [[package]]

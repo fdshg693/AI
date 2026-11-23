@@ -1,6 +1,6 @@
 ---
 type: Plan Step
-status: planning-research
+status: done
 ---
 
 # Step4: スタイルを揃えた複数枚の生成（`batch`）と、参照画像による編集
@@ -64,3 +64,10 @@ status: planning-research
 ## 実行中に判明した変更
 
 - 2026-11-24（Step1 完了時）: 編集を削らず作ることに確定（両プロバイダが参照画像に対応）。`edit` サブコマンドではなく `generate --ref`／`--mask` にし、マスクは OpenAI のみ、参照画像の上限・入力費用・`style_ref` を決定事項に追加。Gemini の Batch API（半額）は対象外。
+- 2026-11-24（実装完了）: 次のとおり実装した。
+  - 書き出し（画像・縮小版・サイドカー・JSON 行）を `imagegen_core/runner.py` に切り出し、`generate` と `batch` で共有した。参照画像の読み込み・検査・縮小は `imagegen_core/refs.py`。
+  - `refs` は上書き（`defaults.refs` と画像の `refs` は合成しない）、`params` はキーごとに合成。`defaults` の値は `null` で打ち消せる。画像ごとに `style_ref: false` で参照を外せる。`batch` に `-n` は無い（1 項目 1 枚）。
+  - 再生成の判定はサイドカーの `batch.fingerprint`（送るプロンプト・プロバイダ・モデル・オプション・参照画像とマスクの SHA-256。`style_ref` の画像はその指紋）で行う。`batch` のサイドカーが無い既存ファイルは `--force` 無しでは上書きしない。
+  - 参照画像の入力費用は概算（OpenAI は GPT-4o のタイル計算と gpt-image-1 の高忠実度の加算、Gemini は 1 枚 1,120 トークン × 入力単価。2.1・3.1 Flash は $0.5/1M、Pro は $2/1M と仮置き）。上限を超える参照画像は長辺 2048 px から半分ずつ縮小して送る。
+  - `PyYAML` を依存に追加し、版を 0.2.0 にした。テストは 95 件（HTTP はモック）。実機確認はユーザーの確認後に 1 回だけ流した（下）。
+  - 2026-11-24 実機確認: 見本の仕様を quality low に変えて OpenAI（gpt-image-2.5-flare）で 5 枚を生成し、すべて成功（実費 $0.046）。再実行で 5 枚ともスキップされた。1360x768 の参照画像の入力は 1,032 トークンで、gpt-image-1 の高忠実度の加算（+6,240）は付かなかった。そのため見込みからこの加算を外した（見込みは $0.206 から $0.056 になった）。OpenAI の `style_ref` は edits で送るので、構図までほぼ引き継ぐことが分かり、README に注意を書いた。Gemini の参照画像とマスクの実機確認はしていない。
