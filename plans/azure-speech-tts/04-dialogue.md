@@ -1,6 +1,6 @@
 ---
 type: Plan Step
-status: planning-breakdown
+status: implementing-done
 ---
 
 # Step4: 対話台本から音声を作る `dialogue` サブコマンド
@@ -10,6 +10,14 @@ status: planning-breakdown
 ## 実行中に判明した変更
 
 - Step1 の結果で、分割の上限値、HD 音声の検証、連結方式の決め方、multi-talker を使わない判断を決定事項に書き足した。
+- 実装（2026-11-23）: TODO(1)(2) を完了（テスト 84 件・ruff 通過、版数 0.2.0）。プランからの差分は次のとおり。
+  - 連結は mp3 のフレーム連結に決めた（Step3 の実機で ID3・Xing ヘッダー無しを確認済み。念のため ID3v2/v1 と先頭の Xing/Info フレームは取り除く）。wav は `wave` で連結。連結は `azspeech_core/concat.py` に分けた
+  - 台本の形: `cast` は声の文字列か `voice`・`style`・`style_degree`・`rate`・`pitch` のマッピング。`defaults` は `pause`（2 行目以降の前の間合い）だけ。`lines` は「話者名: セリフ」の短縮形と `speaker`/`text` の両方を受け、行ごとに `style`・`style_degree`・`rate`・`pitch`・`pause` で上書き（null で cast の値を外す）
+  - 間合いは「その行の前」に、その行の `<voice>` の中で入れる。DragonHDOmni の話者は、行の `pause` をエラーにし、`defaults.pause` は付けない（既定値で台本全体がエラーにならないように）
+  - `--dry-run` は設定が無くても動く（声の照合を省き、長さは言語ごとの既定の速さで概算）。台本の誤りは終了コード 2
+  - 分割が要る台本で mp3・wav 以外の `--format` を指定したら合成前にエラー
+  - `say` の速さの倍率計算を `ssml.rate_factor` に移し、`check_options` にメッセージ用の名前（台本のキー名）を渡せるようにした
+- 実機（2026-11-23）: 見本の台本（3 人・7 行、課金文字数の概算 513）を 1 リクエストで合成し約 34 秒の mp3 を確認。上限を 3 個に下げて 3 リクエストに分けた mp3・wav もほぼ同じ長さ（34.1〜34.3 秒）で、連結した mp3 は `afconvert` で最後までデコードできた。長さの概算（0.5 分）は実際よりやや短い
 
 ## やること
 
