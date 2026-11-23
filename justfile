@@ -32,6 +32,22 @@ skills-site-validate:
 skills-site-test:
     pnpm --filter ai-skill-catalog-site run test
 
+# openrouter-site（site/openrouter-site）。先に `just openrouter-site-snapshot` でローカル用データを作る
+openrouter-site-snapshot:
+    pnpm --filter openrouter-site run snapshot
+
+openrouter-site-dev:
+    pnpm --filter openrouter-site run dev
+
+openrouter-site-build:
+    pnpm --filter openrouter-site run build
+
+openrouter-site-check:
+    pnpm --filter openrouter-models run typecheck
+    pnpm --filter openrouter-site run typecheck
+    pnpm --filter openrouter-site run test
+    pnpm --filter openrouter-site run build
+
 # tools/browser/test-sites のテストサイトを http://localhost:8080 で配信する（Ctrl+C で停止）
 test-sites *args:
     uv run --no-project tools/browser/test-sites/serve.py {{args}}

@@ -1,6 +1,6 @@
 ---
 type: Plan Step
-status: planning-breakdown
+status: done
 ---
 
 # Step4: site/openrouter-site の静的サイト
@@ -61,3 +61,13 @@ status: planning-breakdown
 
 - Step1 の結果を反映した: 指標の切り替えをやめ、intelligence の構成要素の表示と AA の帰属表示を足した。
 - Step2 の結果を反映した（2026-11-23）: AA API による分解をやめ、OpenRouter の領域別指数（`domainIndexes`）を表示する。スナップショット生成に API キーは要らない。詳細 → [progress/02-core-results.md](progress/02-core-results.md)
+- Step4 の実装で決めた細部（2026-11-23）:
+  - ローカルのスナップショットは `public/data/` ではなく `.local-data/models.json`（gitignore）に置き、Vite の dev / preview サーバーのミドルウェアだけが `/data/models.json` として配る。`public/` に置くと `dist/` に `data/` が入ってしまうため。
+  - 画面はタブ 4 つ（ランク表・散布図・一覧・並べ比較）。並べ比較は当初パネルにしたが、領域別指数で縦に長くなり他の表を押し下げたのでタブにした。選択数はタブ名に出す。
+  - 散布図の色はプロバイダ別にしない（9 系統は散布図での色の判別限界を超える）。Pareto フロンティア＝青、選択中＝橙の輪、その他＝灰。プロバイダはツールチップと一覧で見せる。ラベルはフロンティアと選択中だけに付け、重なる・はみ出すものは省く。
+  - Pareto はランク表では bucket 内（旧レポートと同じ）、散布図と一覧では絞り込み後の全体で判定する。
+  - URL クエリのキー: `v`・`p`（`*` は全部、空は無し、既定の 9 系統なら省略）・`min`・`step`・`mode`・`axis`・`q`・`ctx`・`var`・`sel`・`sort`・`desc`。既定値は書かない。クエリなしで開いたら `localStorage` の前回のクエリを使う。
+  - 提供元の選択肢は、intelligence を持つモデルがある作成組織だけ（2026-11-23 時点で 22）。既定の 9 系統を先頭に太字で出す。
+  - core に足した: `domains.ts`（`domainLabel`・`availableDomains`・`ATTRIBUTION`・`ATTRIBUTION_URL`。CLI の compare から移した）と `filterByText`（ID か名前の部分一致）。
+  - ビルド成果物は `dist/index.html` と `dist/assets/*`（JS 23 KB・CSS 7 KB、gzip 前）。相対パス（`base: './'`）なので、Step5 で CloudFront のどのパスに置いても動く。
+  - 確認: Playwright で、ライト・ダーク・幅 390px、データ取得失敗（404）の表示を目視した。コンソールエラーなし、狭い幅でも横スクロールなし。
