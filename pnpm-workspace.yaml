@@ -3,6 +3,7 @@ packages:
   - "site/skills-site/api"
   - "site/tools-site"
   - "site/openrouter-site"
+  - "site/openrouter-site/refresher"
   - "workflow/cline-wrapper"
   - "workflow/copilot-wrapper"
   - "workflow/playwright-app"

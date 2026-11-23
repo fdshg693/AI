@@ -1,6 +1,6 @@
 ---
 type: Plan Step
-status: planning-research
+status: done
 ---
 
 # Step5: AWS の Terraform とデプロイ workflow
@@ -77,3 +77,13 @@ status: planning-research
 
 - Step1 の結果を反映した: ランタイム、Scheduler、キャッシュの TTL、state の作り方（bootstrap・`use_lockfile`）、OIDC、Budgets を確定した。AA キーを SSM に置く手順を足した。
 - Step2 の結果を反映した（2026-11-23）: AA API を使わなくなったので、SSM の AA キー・`ssm:GetParameter`・その準備手順を外した。詳細 → [progress/02-core-results.md](progress/02-core-results.md)
+- Step5 の実装で決めた細部（2026-11-23）:
+  - 配信: 1 つのバケットを CloudFront の 2 オリジンで参照する。既定のビヘイビアは origin_path `/site`、`/data/*` は prefix なしのオリジン。CloudFront Functions でのパス書き換えは使わない。
+  - キャッシュ: 静的ファイルは Managed-CachingOptimized でオリジンの Cache-Control に従う。`index.html` は `no-cache`、`assets/` は `max-age=31536000, immutable`。`data/` は独自ポリシー（min 0・default 300・max 3600）。レスポンスヘッダは Managed-SecurityHeadersPolicy。
+  - デプロイ処理は `site/openrouter-site/scripts/deploy.sh` にまとめ、workflow と `just openrouter-site-deploy` が共有する。ほかに `just openrouter-site-plan` / `-refresh`（Lambda を 1 回実行）/ `-set-github-vars` / `-url` を足した（bash を使うものは `[unix]`）。
+  - workflow が読む GitHub Variables は `OPENROUTER_SITE_AWS_ROLE_ARN`・`_AWS_REGION`・`_BUCKET`・`_DISTRIBUTION_ID`・`_FUNCTION_NAME`。揃っていなければデプロイだけ飛ばす。PR ではビルドとテストだけを行う。
+  - backend の bucket 名にアカウント ID が入るので、`backend "s3" {}` の部分設定にして `infra/backend.hcl`（gitignore、`backend.hcl.example` をコミット）で渡す。`registry/local-configs.yaml` に `terraform.tfvars` と `backend.hcl` を宣言した。
+  - refresher は取得と書き込み判定（`src/refresh.ts`、テストあり）と S3 への書き込み（`src/handler.ts`）に分けた。`@aws-sdk/client-s3` はランタイム同梱のものを使い、バンドルから外す（7.5 KB）。非同期呼び出しの再試行は Lambda 側 1 回、Scheduler 側 2 回。
+  - GitHub の OIDC プロバイダはアカウントに既にあったので `create_github_oidc_provider = false`（data source で参照）。
+  - aws provider は 6.73.0、archive は 2.8.1。`.terraform.lock.hcl` は darwin_arm64・linux_amd64・windows_amd64 の 3 つで作った。
+  - 確認: bootstrap（6 リソース）→ 本体 apply（19 リソース）→ deploy → refresh（477 件）。CloudFront 越しに `/`・`/data/models.json`・`assets/` のヘッダと、存在しないパスが 403 になることを curl で、描画とコンソールエラーなしを Playwright で確かめた。GitHub Variables も設定済み。workflow 自体は main への push 後に初めて動く。

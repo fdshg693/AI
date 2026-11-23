@@ -1,0 +1,143 @@
+name: OpenRouter site
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      # submodule pointer updates (gitlinks); patterns inside a submodule never match in the umbrella.
+      # The job below narrows down to site/openrouter-site・tools/openrouter by diffing inside the submodules.
+      - 'site'
+      - 'tools'
+      - '.github/workflows/openrouter-site.yml'
+      - 'pnpm-workspace.yaml'
+      - 'package.json'
+      - 'pnpm-lock.yaml'
+  pull_request:
+    branches:
+      - main
+    paths:
+      - 'site'
+      - 'tools'
+      - '.github/workflows/openrouter-site.yml'
+      - 'pnpm-workspace.yaml'
+      - 'package.json'
+      - 'pnpm-lock.yaml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: openrouter-site-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  NODE_VERSION: '22'
+
+jobs:
+  build:
+    name: Check, build, and deploy
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v6
+        with:
+          submodules: recursive
+          # 前後のサブモジュールのポインタ間で差分を見るので履歴が要る
+          fetch-depth: 0
+
+      - name: Detect relevant changes
+        id: changes
+        env:
+          EVENT: ${{ github.event_name }}
+          BEFORE: ${{ github.event_name == 'pull_request' && github.event.pull_request.base.sha || github.event.before }}
+          AFTER: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.sha || github.sha }}
+        run: |
+          set -euo pipefail
+          relevant=false
+          if [ "$EVENT" = "workflow_dispatch" ] || [ -z "$BEFORE" ] || [ "$BEFORE" = "0000000000000000000000000000000000000000" ]; then
+            relevant=true
+          elif ! git diff --quiet "$BEFORE" "$AFTER" -- .github/workflows/openrouter-site.yml pnpm-workspace.yaml package.json pnpm-lock.yaml; then
+            relevant=true
+          else
+            # submodule: pointer before/after → diff inside the submodule, limited to the paths this site depends on
+            for spec in "site:openrouter-site" "tools:openrouter"; do
+              sub="${spec%%:*}"; path="${spec#*:}"
+              old="$(git rev-parse "$BEFORE:$sub" 2>/dev/null || true)"
+              new="$(git rev-parse "$AFTER:$sub")"
+              if [ -z "$old" ]; then relevant=true; break; fi
+              [ "$old" = "$new" ] && continue
+              if ! git -C "$sub" diff --quiet "$old" "$new" -- "$path" 2>/dev/null; then relevant=true; break; fi
+            done
+          fi
+          echo "relevant=$relevant" >> "$GITHUB_OUTPUT"
+          if [ "$relevant" = "false" ]; then
+            echo "### OpenRouter site: skipped" >> "$GITHUB_STEP_SUMMARY"
+            echo "site/openrouter-site・tools/openrouter・pnpm-lock.yaml に変更が無いため、ビルドとデプロイを飛ばしました。" >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+      - name: Set up pnpm
+        if: steps.changes.outputs.relevant == 'true'
+        uses: pnpm/action-setup@v4
+      - name: Set up Node.js
+        if: steps.changes.outputs.relevant == 'true'
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: pnpm
+          cache-dependency-path: pnpm-lock.yaml
+      - name: Install workspace dependencies
+        if: steps.changes.outputs.relevant == 'true'
+        run: pnpm install --frozen-lockfile
+
+      - name: Typecheck and test
+        if: steps.changes.outputs.relevant == 'true'
+        run: |
+          pnpm --filter openrouter-models run typecheck
+          pnpm --filter openrouter-models run test
+          pnpm --filter openrouter-site run typecheck
+          pnpm --filter openrouter-site run test
+          pnpm --filter openrouter-site-refresher run typecheck
+          pnpm --filter openrouter-site-refresher run test
+      - name: Build site and refresher
+        if: steps.changes.outputs.relevant == 'true'
+        run: |
+          pnpm --filter openrouter-site run build
+          pnpm --filter openrouter-site-refresher run build
+
+      - name: Check deployment variables
+        id: deployable
+        if: steps.changes.outputs.relevant == 'true' && github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        env:
+          ROLE: ${{ vars.OPENROUTER_SITE_AWS_ROLE_ARN }}
+          BUCKET: ${{ vars.OPENROUTER_SITE_BUCKET }}
+          DIST: ${{ vars.OPENROUTER_SITE_DISTRIBUTION_ID }}
+          FN: ${{ vars.OPENROUTER_SITE_FUNCTION_NAME }}
+        run: |
+          if [ -z "$ROLE" ] || [ -z "$BUCKET" ] || [ -z "$DIST" ] || [ -z "$FN" ]; then
+            msg="OPENROUTER_SITE_* の Variables が揃っていないため、デプロイをスキップしました。site/openrouter-site/infra/README.md の手順で設定してください。"
+            echo "::warning::$msg"
+            echo "### OpenRouter site: deploy skipped" >> "$GITHUB_STEP_SUMMARY"
+            echo "$msg" >> "$GITHUB_STEP_SUMMARY"
+            echo "available=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "available=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Configure AWS credentials
+        if: steps.deployable.outputs.available == 'true'
+        uses: aws-actions/configure-aws-credentials@v6
+        with:
+          role-to-assume: ${{ vars.OPENROUTER_SITE_AWS_ROLE_ARN }}
+          aws-region: ${{ vars.OPENROUTER_SITE_AWS_REGION || 'ap-northeast-1' }}
+      - name: Deploy
+        if: steps.deployable.outputs.available == 'true'
+        env:
+          OPENROUTER_SITE_BUCKET: ${{ vars.OPENROUTER_SITE_BUCKET }}
+          OPENROUTER_SITE_DISTRIBUTION_ID: ${{ vars.OPENROUTER_SITE_DISTRIBUTION_ID }}
+          OPENROUTER_SITE_FUNCTION_NAME: ${{ vars.OPENROUTER_SITE_FUNCTION_NAME }}
+        run: site/openrouter-site/scripts/deploy.sh

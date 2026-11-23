@@ -84,6 +84,12 @@ local_configs:
   - path: infra/ai-logs/terraform/archive/terraform.tfvars
     example: infra/ai-logs/terraform/archive/terraform.tfvars.example
     reason: Azure subscription ID and storage account name for the ai-logs Blob archive.
+  - path: site/openrouter-site/infra/terraform.tfvars
+    example: site/openrouter-site/infra/terraform.tfvars.example
+    reason: Budget notification email and optional overrides for the openrouter-site AWS stack.
+  - path: site/openrouter-site/infra/backend.hcl
+    example: site/openrouter-site/infra/backend.hcl.example
+    reason: S3 backend bucket name (contains the AWS account ID) for the openrouter-site Terraform state.
 
 deny_patterns:
   - "**/.env"
