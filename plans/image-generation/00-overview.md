@@ -7,7 +7,7 @@ status: implementing-in-progress
 
 - [x] [01-research.md](01-research.md) — 画像生成 API（プロバイダ・パラメーター・料金）と、Claude が画像を読むときのトークン計算・Claude Code の Read の挙動の事前調査
 - [x] [02-cli-core.md](02-cli-core.md) — `imagegen` CLI の土台（設定・プロバイダ層・`generate`・出力とメタデータ）
-- [ ] [03-preview-and-token-estimate.md](03-preview-and-token-estimate.md) — 目視用の縮小版、トークン量の推定、スライド向けの後処理（`inspect` サブコマンドを含む）
+- [x] [03-preview-and-token-estimate.md](03-preview-and-token-estimate.md) — 目視用の縮小版、トークン量の推定、スライド向けの後処理（`inspect` サブコマンドを含む）
 - [ ] [04-batch-and-edit.md](04-batch-and-edit.md) — 1 デッキ分をスタイルを揃えて作る `batch` と、参照画像を使う編集・再生成
 - [ ] [05-skill-and-registration.md](05-skill-and-registration.md) — 画像の作り方と「読み方」を教えるスキルと、`repo-tools.yaml`・索引・ドキュメントへの登録
 

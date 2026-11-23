@@ -1,6 +1,6 @@
 ---
 type: Plan Step
-status: planning-research
+status: implementing-done
 ---
 
 # Step3: 縮小版・トークン推定・スライド向けの後処理
@@ -63,3 +63,10 @@ status: planning-research
 ## 実行中に判明した変更
 
 - 2026-11-24（Step1 完了時）: トークンの式を 28px パッチと 2 段階の上限に確定、縮小版の既定を長辺 768 px に決定、`read_warning` を Claude Code の実際の挙動（拒否ではなく縮小）に合わせて `read_warnings` に変更、テストの期待値を公式の表に決定。`--token-model` を `--token-tier` に改名。
+- 2026-11-24（Step3 完了）:
+  - 設定に `preview_size`（`IMAGEGEN_PREVIEW_SIZE`）と `token_tier`（`IMAGEGEN_TOKEN_TIER`）を足した。`inspect` は設定を読まず、既定値（768・`high`）を使う。
+  - 縮小版も上書き検査の対象にした（`--force` が無ければ止める）。`--force` のときは、もう一方の種類の古い縮小版（`.jpg`／`.webp`）を消す。既定の出力先の名前の衝突回避も縮小版を見る。
+  - `--dry-run` の行にも、仕上がりの寸法（`--fit` 後）での `tokens_estimate`・`read_size`・`read_warnings`・`preview_tokens_estimate` を足した（Step4 の `batch --dry-run` で使える）。
+  - `read_warnings` に 8,000 px 超・10MB 超・128MB 超も足した。SVG は `inspect` で寸法なしの行と警告を出す。読めないファイルは `error` の行を出して続け、終了コード 1。
+  - `--pad-color` は `--fit pad` のときだけ、`--fit crop|pad` は `--size` が必須（どちらも呼ぶ前に終了コード 2）。Gemini で寸法が違うときは `--fit` の付け方を標準エラーで案内する。
+  - Token counting API での推定値の確認は行っていない（任意）。期待値は公式の表の値で、すべて一致した。Claude Code の Read の縮小の閾値は未確認のまま（API と同じとみなす）。
