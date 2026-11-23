@@ -17,6 +17,7 @@ members = [
     "ai-usage-cli",
     "aim-cli",
     "awsdocs-cli",
+    "azspeech",
     "claude-wrapper",
     "ctx7-cli",
     "cursor-wrapper",
@@ -215,6 +216,17 @@ dependencies = [
 
 [package.metadata]
 requires-dist = [{ name = "fastmcp" }]
+
+[[package]]
+name = "azspeech"
+version = "0.1.0"
+source = { editable = "tools/azspeech" }
+dependencies = [
+    { name = "httpx" },
+]
+
+[package.metadata]
+requires-dist = [{ name = "httpx", specifier = ">=0.27" }]
 
 [[package]]
 name = "backports-tarfile"

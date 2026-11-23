@@ -1,6 +1,6 @@
 ---
 type: Plan Step
-status: planning-breakdown
+status: implementing-done
 ---
 
 # Step3: `azspeech` CLI の土台（設定・REST クライアント・`voices`・`say`）
@@ -10,6 +10,14 @@ status: planning-breakdown
 ## 実行中に判明した変更
 
 - Step1 の結果で、エンドポイント・ヘッダー・出力形式名・リトライ方針・HD 音声の制約・声の一覧をキャッシュしない判断を決定事項に書き足した。
+- 実装（2026-11-23）: TODO(1)〜(3) を完了（テスト 43 件・ruff 通過）。プランからの差分は次のとおり。
+  - 声の一覧の絞り込みと表示を `azspeech_core/voices.py` に分けた（Step4 で声の存在確認・`WordsPerMinute` の取得に使う）
+  - `azspeech config`（読み込んだ設定ファイルと各値の出どころ。キーは有無だけ）を足した（`tool-conventions.md` の「検証と可視化」）。設定値の環境変数は `AZURE_SPEECH_KEY`・`AZURE_SPEECH_REGION`・`AZURE_SPEECH_ENDPOINT`・`AZSPEECH_OUTPUT_DIR`、グローバル設定の差し替えは `AZSPEECH_CONFIG_HOME`
+  - `say --print-ssml`（API を呼ばずに SSML と課金文字数の概算を出す。設定も不要）を足した
+  - `say` の既定の声は `ja-JP-NanamiNeural`。10 分超えの警告は、まず言語ごとの既定の速さ（ja 300 字/分）で概算し、7 分を超えたときだけ声の一覧を 1 回取って `WordsPerMinute` で計算し直す（短い文で毎回一覧を呼ばないため）。`--rate` の倍率も反映する。HD 音声は一覧に `WordsPerMinute` が無い
+  - `--rate`・`--pitch`・`--style` の形式と `--style-degree`（0.01〜2、`--style` 必須）も合成前に検査する（Azure が黙って無視するため）
+  - 終了コードは 0 成功・1 設定/API/ファイルのエラー・2 引数の誤り
+- 実機（2026-11-23）: `voices --locale ja-JP`（10 声）、`say` の mp3・wav・`--style cheerful`・HD 音声の合成を確認した。Azure の mp3 は `MPEG ADTS, layer III, 96 kbps, 24 kHz, mono` で、ID3・Xing ヘッダーが無く先頭から MPEG フレーム（Step4 の mp3 連結に有利）。存在しない声は HTTP 400 で応答本文が空だったので、400 のヒントに `azspeech voices` での確認を書いた
 
 ## やること
 
