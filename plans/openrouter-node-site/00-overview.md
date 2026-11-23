@@ -1,6 +1,6 @@
 ---
 type: Plan
-status: implementing-in-progress
+status: implementing-done
 ---
 
 ## 実装ステータス
@@ -10,7 +10,7 @@ status: implementing-in-progress
 - [x] [03-cli.md](03-cli.md) — 1 本に統合した CLI（毎回ライブ取得＋簡単な比較）と Python 版の撤去
 - [x] [04-site-app.md](04-site-app.md) — `site/openrouter-site/` の静的サイト（スナップショット JSON を読んで複雑な比較）
 - [x] [05-aws-infra-deploy.md](05-aws-infra-deploy.md) — AWS（S3＋CloudFront＋定期更新 Lambda）の Terraform とデプロイ workflow
-- [ ] [06-docs-and-cleanup.md](06-docs-and-cleanup.md) — 参照箇所・SSOT・ドキュメントの更新
+- [x] [06-docs-and-cleanup.md](06-docs-and-cleanup.md) — 参照箇所・SSOT・ドキュメントの更新
 
 # tools/openrouter の Node 化とサイト化 実装プラン - 概要
 
@@ -110,3 +110,4 @@ Step2 は Step1 の API 調査結果、Step5 は Step1 の AWS 調査結果を�
 - Step3（2026-11-23）: `compare --domains` は値を省けば全領域、カンマ区切りで領域を選ぶ形にした。AA 由来の表示は `compare` の表で常に出す。詳細 → [03-cli.md](03-cli.md) の「実行中に判明した変更」
 - Step4（2026-11-23）: ローカルのスナップショットは `.local-data/` に置き、Vite のサーバーだけが配る（`dist/` に `data/` を入れないため）。並べ比較はタブにした。core に `domains.ts`・`filterByText` を足した。Step5 が前提にする成果物は `site/openrouter-site/dist/`（`index.html`＋`assets/`、相対パス）。詳細 → [04-site-app.md](04-site-app.md) の「実行中に判明した変更」
 - Step5（2026-11-23）: 1 バケットを CloudFront の 2 オリジン（`site/` を origin_path に持つものと prefix なし）で出す形にした。デプロイ処理は `site/openrouter-site/scripts/deploy.sh` にまとめ、workflow と `just openrouter-site-deploy` が共有する。backend の bucket はアカウント ID を含むので `infra/backend.hcl`（gitignore）で渡す。AWS に適用済みで、公開 URL は https://d36nsp4c98enq3.cloudfront.net/ 。Step6 では `site/AGENTS.md` などにこの URL と refresher を載せる。詳細 → [05-aws-infra-deploy.md](05-aws-infra-deploy.md) の「実行中に判明した変更」
+- Step6（2026-11-23）: AI-tools の `tool-release.yml` が uv 専用だったので Node 分岐（`pnpm pack` の tarball を添付）を足してから、`openrouter-models` を `release: true` で登録した。詳細 → [06-docs-and-cleanup.md](06-docs-and-cleanup.md) の「実行中に判明した変更」

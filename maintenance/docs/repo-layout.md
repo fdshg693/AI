@@ -1,7 +1,7 @@
 ---
 type: Repo Convention
 title: リポジトリ構成とJunctionの規約
-description: "Explains which submodules this umbrella has (skills / tools / agent-compat / site / workflow / infra / templates / mcps), which repository owns which generated file, how to clone, open a submodule alone in Claude Code (skill junctions, `_umbrella/` folders, per-submodule hooks), commit in a submodule and then update the pointer, and how this repository declares directory junctions in a committed `.links.yaml` instead of committing them, how `just links-sync` / `links-check` / `links-clean` create, verify and remove them (registering each in the owning repo's info/exclude first), which junctions are forbidden (pointing at an ancestor, into another junction, overlapping, outside the umbrella), why scanners must not walk into junctions, and the checkout hazard when a commit tracks files at a junction path. Use when cloning, opening a submodule folder alone, committing inside a submodule, updating a submodule pointer, adding a junction, when `links-check` or the post-checkout warning fires, before checking out an old commit, or when writing code that walks the repository tree."
+description: "Explains which submodules this umbrella has (skills / tools / agent-compat / site / workflow / infra / templates / mcps), which repository owns which generated file, how to clone, open a submodule alone in Claude Code (skill junctions, `_umbrella/` folders, per-submodule hooks), commit in a submodule and then update the pointer, how a package in one submodule depends on another submodule's package via the umbrella workspace (openrouter-site → tools/openrouter), and how this repository declares directory junctions in a committed `.links.yaml` instead of committing them, how `just links-sync` / `links-check` / `links-clean` create, verify and remove them (registering each in the owning repo's info/exclude first), which junctions are forbidden (pointing at an ancestor, into another junction, overlapping, outside the umbrella), why scanners must not walk into junctions, and the checkout hazard when a commit tracks files at a junction path. Use when cloning, opening a submodule folder alone, committing inside a submodule, updating a submodule pointer, adding a junction, when `links-check` or the post-checkout warning fires, before checking out an old commit, or when writing code that walks the repository tree."
 tags: [repo-wide]
 status: draft
 ---
@@ -100,6 +100,14 @@ just hooks-install && just sub-agent-hooks-install  # エージェントフッ�
 
 1 つの変更がサブモジュールとアンブレラの両方にまたがっても、アトミックにはコミットできない。サブモジュール → アンブレラの順に分けてコミットする。CI の [`umbrella-check.yml`](../../.github/workflows/umbrella-check.yml) が、生成物の再生成漏れと `uv lock --check` を検査する。
 
+### サブモジュールをまたぐパッケージ依存
+
+pnpm・uv の workspace はアンブレラにあるので、あるサブモジュールのパッケージが別のサブモジュールのパッケージに `workspace:*`（uv なら `[tool.uv.sources]` の workspace）で依存できる。最初の例は `site/openrouter-site`（と `site/openrouter-site/refresher`）が `tools/openrouter`（パッケージ `openrouter-models`）の `core` を使う形。
+
+- 依存する側のサブモジュール単体の clone では解決できない。ビルド・テスト・デプロイはアンブレラから行う。
+- 両方を変えたら、依存される側（例: `tools/`）→ 依存する側（`site/`）の順にそれぞれのサブモジュールでコミットし、アンブレラで両方のポインタ（と `pnpm-lock.yaml`）を 1 コミットでそろえる。片方のポインタだけを進めると、アンブレラの CI が噛み合わない組み合わせでビルドする。
+- 依存される側を `release: true`（AI-tools の単体ビルド）にするなら、そのパッケージ自身は workspace の兄弟に依存しないこと。
+
 ### サブモジュールを単体で開く
 
 サブモジュールのフォルダだけを Claude Code で開いて作業できる（アンブレラ配下に clone されている前提）。開く前に、アンブレラのルートで次を 1 回ずつ実行する。
@@ -123,7 +131,7 @@ just sub-agent-hooks-install  # 各サブモジュールの .claude/skill-tools.
 
 - アンブレラのワークフローは `actions/checkout` に `submodules: recursive` を付ける。`paths:` はサブモジュールの中のパターンでは発火しない（アンブレラから見えるのは gitlink だけ）ので、`skills`・`tools`・`site` のようにサブモジュールのパスそのものを書く。
 - サイトの公開（Azure Static Web Apps・GitHub Pages）はアンブレラで動く。サブモジュールへの push だけではサイトは更新されず、アンブレラのポインタ更新で動く。
-- CLI のタグと GitHub Release は AI-tools の `tool-release.yml` が作る（対象はアンブレラの `registry/repo-tools.yaml` を読んで決める）。`git+https://github.com/fdshg693/AI-tools.git#subdirectory=<name>` でインストールする。
+- CLI のタグと GitHub Release は AI-tools の `tool-release.yml` が作る（対象はアンブレラの `registry/repo-tools.yaml` を読んで決める）。Python は `git+https://github.com/fdshg693/AI-tools.git#subdirectory=<name>` で、Node（`openrouter-models`）は Release に添付した `pnpm pack` の tarball でインストールする。
 
 ## ローカル設定ファイル
 

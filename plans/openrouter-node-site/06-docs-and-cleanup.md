@@ -1,6 +1,6 @@
 ---
 type: Plan Step
-status: planning-breakdown
+status: done
 ---
 
 # Step6: 参照箇所・SSOT・ドキュメントの更新
@@ -60,3 +60,9 @@ status: planning-breakdown
 ## 実行中に判明した変更
 
 - Step1 の結果を反映した: openrouter-docs の references の更新を、任意ではなく必須の作業として足した。
+- 実装で決めた細部（2026-11-23）:
+  - `tools/.github/workflows/tool-release.yml` は uv 専用だったので、`release: true` にする前に Node 分岐を足した。`package.json` を持つディレクトリは `pnpm install --no-frozen-lockfile`→`pnpm build`→`pnpm pack` の tarball を Release に添付する。lockfile と `allowBuilds` はアンブレラにしか無いので、CI では一時的な `pnpm-workspace.yaml`（`allowBuilds: {esbuild: true}`）を書いて単体ビルドする。手元で `git ls-files` のコピーに同じ手順を当て、tarball の `dist/cli.js` が動くことを確かめた。
+  - `openrouter-models` の `package.json` に `files: ["dist"]` を足した（`dist/` は gitignore なので、無いと tarball に入らない）。clone なしのピン留めは `pnpm add -g <Release の tgz URL>`（README と `docs/integrations/cli-tools.md`）。
+  - `registry/repo-tools.yaml` のキーは `openrouter-models`、`install` は `cd tools/openrouter && pnpm install && pnpm build && pnpm add -g .`。tools-site の生成スクリプトで `openrouter-models.md` が出ることを確かめた。
+  - `maintenance/docs/repo-layout.md` に「サブモジュールをまたぐパッケージ依存」節を足した。`site/AGENTS.md` からそこへリンクする。
+  - `tools/llm/aim/README.md` には model-select への参照がもう無かったので触っていない。`openrouter-docs/SKILL.md` は本文を変えず（references の更新に伴う `meta.version` のバンプのみ）。
