@@ -1,6 +1,6 @@
 ---
 type: Plan Step
-status: planning-breakdown
+status: done
 ---
 
 # Step3: 1 本に統合した CLI と Python 版の撤去
@@ -65,3 +65,12 @@ status: planning-breakdown
 
 - Step1 の結果を反映した: `--metric` をやめて intelligence だけにし、`compare` の既定の下限を 20 にした。AA キーがあるときだけ動く `--breakdown` を足した。
 - Step2 の結果を反映した（2026-11-23）: AA API による `--breakdown` をやめ、OpenRouter の領域別指数を出す `--domains` にした。`ARTIFICIAL_ANALYSIS_API_KEY` は使わない。下限の既定は `core` の `DEFAULT_MIN_INTELLIGENCE`（20）。詳細 → [progress/02-core-results.md](progress/02-core-results.md)
+- Step3 の実装で決めた細部（2026-11-23）:
+  - `--domains` は値を省けば全領域、カンマ区切りで領域を選べる（`engineering`・`engineering_index`・見出し名 `finance` のどれでも可）。領域は 11 本あり全部を出すと表が広いため。JSON では `domains` に API のキー名のまま入れる。
+  - Artificial Analysis 由来の 1 行は `--domains` の有無にかかわらず `compare` の表の最後に出す（`intelligence_index` も AA 由来のため）。JSON には出さない。
+  - `--min-index` の下限は 0（旧 model-list の 20 はキャッシュの都合だったので引き継がない）。
+  - `compare` は API 側でも `model_authors`・`min_intelligence_index` で絞り（転送量削減）、手元のスコープ判定を安全網にする。`list`（`--id` なし）は `maxPages: 1` で先頭 `--limit` 件だけを取る。
+  - 終了コードは 0（成功）・1（取得失敗）・2（引数の誤り）。
+  - 旧 `model-list` と `list`・`providers` の JSON 出力が一致することを実データで確認した（表は行末の空白を落とした差だけ）。
+  - `tools/README.md` と `tools/llm/aim/README.md` の旧ツールへのリンクは、切れるのでこのステップで直した。`maintenance/docs/tools-directory-layout.md` の記述は Step6 のまま。
+  - uv.lock からは 2 パッケージに加えて、model-select だけが使っていた `jinja2`・`markupsafe` も消えた。

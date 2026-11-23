@@ -27,9 +27,6 @@ local_configs:
   - path: workflow/codex-wrapper/config.toml
     example: workflow/codex-wrapper/config.example.toml
     reason: Local Codex wrapper model catalog and execution limits.
-  - path: tools/openrouter/model-select/config.toml
-    example: tools/openrouter/model-select/config.example.toml
-    reason: Local Intelligence Index threshold for model-select.
   - path: workflow/sandbox/orchestrator/config.toml
     example: workflow/sandbox/orchestrator/config.example.toml
     reason: Local sandbox model catalog and execution settings.

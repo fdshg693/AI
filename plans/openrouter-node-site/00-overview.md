@@ -7,7 +7,7 @@ status: implementing-in-progress
 
 - [x] [01-research-aws-and-api.md](01-research-aws-and-api.md) — AWS 最安構成と OpenRouter Models API の事前調査
 - [x] [02-core-package.md](02-core-package.md) — Node（TypeScript）のロジックパッケージ（取得・価格・スコープ・Pareto・bucket）
-- [ ] [03-cli.md](03-cli.md) — 1 本に統合した CLI（毎回ライブ取得＋簡単な比較）と Python 版の撤去
+- [x] [03-cli.md](03-cli.md) — 1 本に統合した CLI（毎回ライブ取得＋簡単な比較）と Python 版の撤去
 - [ ] [04-site-app.md](04-site-app.md) — `site/openrouter-site/` の静的サイト（スナップショット JSON を読んで複雑な比較）
 - [ ] [05-aws-infra-deploy.md](05-aws-infra-deploy.md) — AWS（S3＋CloudFront＋定期更新 Lambda）の Terraform とデプロイ workflow
 - [ ] [06-docs-and-cleanup.md](06-docs-and-cleanup.md) — 参照箇所・SSOT・ドキュメントの更新
@@ -107,3 +107,4 @@ Step2 は Step1 の API 調査結果、Step5 は Step1 の AWS 調査結果を�
 
 - Step1（2026-11-23）: 比較の指標を `intelligence_index` の 1 本にし、AA API による分解を任意機能として足した。CloudFront は定額プランではなく常時無料枠を使う。反映先は「主要な決定事項」と Step2〜6。詳細 → [progress/01-research-results.md](progress/01-research-results.md)
 - Step2（2026-11-23）: AA API による分解をやめ、OpenRouter の領域別指数（`domainIndexes`）に置き換えた（AA の無料枠では評価ごとのスコアが取れないため）。`aa.ts`・`aa-match.ts`・`ARTIFICIAL_ANALYSIS_API_KEY`・SSM のキーは不要になった。反映先は「主要な決定事項」と Step3〜5。詳細 → [progress/02-core-results.md](progress/02-core-results.md)
+- Step3（2026-11-23）: `compare --domains` は値を省けば全領域、カンマ区切りで領域を選ぶ形にした。AA 由来の表示は `compare` の表で常に出す。詳細 → [03-cli.md](03-cli.md) の「実行中に判明した変更」
