@@ -1,6 +1,6 @@
 ---
 type: Plan Step
-status: implementing-in-progress
+status: implemented
 ---
 
 # Step2: Speech リソースの IaC と作成手順
@@ -16,6 +16,7 @@ status: implementing-in-progress
   - `infra/azure-speech/.gitignore` で tfvars・state・`.terraform/` を除外。`.terraform.lock.hcl` は `infra/ai-logs` の前例に合わせてコミットし、`windows_amd64`・`darwin_arm64`・`linux_amd64` のハッシュを入れた
   - provider は `resource_provider_registrations = "none"`（ai-logs と同じ）。`Microsoft.CognitiveServices` が未登録なら手で登録する手順を README に書いた
   - `infra/AGENTS.md` の「各基盤の運用詳細」にも azure-speech の README を足した
+- 実機（2026-11-23）: TODO(2) を完了。ユーザー確認のうえ、今の `az login` のサブスクリプションに `rg-azspeech`／`azspeech-seiwan`（`southeastasia`・`S0`）を作り、`just set-cli-key` で `~/.config/azspeech/config.toml`（権限 600）に書いた。`Microsoft.CognitiveServices` は登録済みだった。そのキーで `GET https://southeastasia.tts.speech.microsoft.com/cognitiveservices/voices/list` が HTTP 200 を返し（1,034 声）、ja-JP は Standard 7・`MasaruMultilingualNeural`・DragonHD 2（`Nanami`・`Masaru`）の 10 声。Step1 の一覧と一致する。DragonHDOmni・MAI-Voice-2-Flash の ja-JP は一覧に無い
 
 ## やること
 

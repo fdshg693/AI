@@ -6,7 +6,7 @@ status: implementing-in-progress
 ## 実装ステータス
 
 - [x] [01-research-azure-speech.md](01-research-azure-speech.md) — Azure AI Speech（TTS の REST API・上限・日本語の声と表現・料金・STT との共通性）の事前調査
-- [ ] [02-azure-resource.md](02-azure-resource.md) — Speech リソースの IaC（Terraform）と作成・キー設定・削除の手順
+- [x] [02-azure-resource.md](02-azure-resource.md) — Speech リソースの IaC（Terraform）と作成・キー設定・削除の手順
 - [ ] [03-cli-core.md](03-cli-core.md) — `azspeech` CLI の土台（設定・REST クライアント・`voices`・`say`）
 - [ ] [04-dialogue.md](04-dialogue.md) — 対話台本（話者ごとに声を割り当てる）から 1 本の音声ファイルを作る `dialogue` サブコマンド
 - [ ] [05-skill-and-registration.md](05-skill-and-registration.md) — AI 向けの使い方スキルと、`repo-tools.yaml`・索引・ドキュメントへの登録
@@ -77,7 +77,7 @@ Step2 と Step3 は Step1 完了後に並行できる。Step3 の実機確認と
 ## 実行中に判明した変更
 
 - Step1（2026-11-23）: リージョンを `southeastasia`、価格レベルを `S0` に決め、multi-talker を使わない判断を「主要な決定事項」に追加した。詳細は [01-research-azure-speech.md](01-research-azure-speech.md) の「調査結果」。
-- Step2（2026-11-23）: IaC・justfile・README を作成（TODO(1)）。キー設定は Python スクリプト（`infra/azure-speech/scripts/set_cli_key.py`）で行う形にした。apply（TODO(2)）はユーザー確認待ち。詳細は [02-azure-resource.md](02-azure-resource.md) の「実行中に判明した変更」。
+- Step2（2026-11-23）: IaC・justfile・README を作成（TODO(1)）。キー設定は Python スクリプト（`infra/azure-speech/scripts/set_cli_key.py`）で行う形にした。ユーザー確認のうえ `azspeech-seiwan`（`southeastasia`・`S0`）を作り、キーを CLI のグローバル設定に書いて声の一覧の取得まで確認した。詳細は [02-azure-resource.md](02-azure-resource.md) の「実行中に判明した変更」。
 
 ## 進め方
 
