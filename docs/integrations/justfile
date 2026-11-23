@@ -50,6 +50,14 @@ agents-rules-local:
 agents-rules-git:
     uv tool install "git+{{repo_url}}#subdirectory=coding-agent/agents-rules"
 
+# Install the azspeech CLI (tools/azspeech) as an editable global tool via uv, from a local clone. See tools/azspeech/README.md for key setup.
+azspeech-local:
+    uv tool install --editable ../../tools/azspeech
+
+# Install the azspeech CLI directly from GitHub, no local clone required. Not editable: re-run this to pick up updates.
+azspeech-git:
+    uv tool install "git+{{repo_url}}#subdirectory=azspeech"
+
 # Install the cline-personal-info plugin (workflow/cline-wrapper, agent-compat/formats/cline/personal-info) globally for Cline SDK/CLI.
 # Shells out to Git Bash to dodge a PowerShell/cmd "uv_spawn 'npm'" ENOENT bug — see docs/integrations/cline.md.
 cline-personal-info:

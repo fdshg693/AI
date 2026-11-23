@@ -1,11 +1,21 @@
 ---
 type: Plan Step
-status: planning-breakdown
+status: implementing-done
 ---
 
 # Step5: 使い方スキルと登録・ドキュメント
 
 > [04-dialogue.md](04-dialogue.md) の続き。
+
+## 実行中に判明した変更
+
+- 実装（2026-11-23）: TODO(1)〜(3) を完了。プランからの差分は次のとおり。
+  - `release: true` にした（ユーザー確認済み）。tools-site のページは `repo-tools.yaml` と `tools/azspeech/README.md` から自動生成されるので、手で足すものは無い。`docs/integrations/cli-tools.md` のタグ+Release の表にも足した。
+  - スキルは `SKILL.md`（`azspeech --ai-help` の埋め込み・`say`/`dialogue` の選び方・手順・課金）と `dialogue.md`（声の選び方・台本の書き方）の 2 本にした。声の手がかりには `voices --json` の `VoiceTag`（`VoicePersonalities`・`TailoredScenarios`）を使い、ja-JP の声の表をスナップショットで載せた。
+  - サブエージェントの試用（先生と生徒の対話を mp3 に）で、子どもの声が無いときの代わり方、落ち着いた人物の声の候補、声の割り当てを確認するタイミング（短い台本は確認せず進め、合成後に示す）、かな書きにする語の判断基準、「……」と `pause` の使い分け、`pause` が行の前に入ることが足りないと分かり、`dialogue.md` に書き足した。
+  - `skill-tools.example.yaml` の `install_skills` には足さない（このリポジトリの保守作業では使わない）。
+  - `azspeech` を `uv tool install --editable tools/azspeech` で PATH に入れた（スキルの `!` 埋め込みに必要）。
+  - 気づいた CLI 側の改善点（未対応）: `dialogue --dry-run` が声の一覧と照合したかどうかを表示しない。
 
 ## やること
 

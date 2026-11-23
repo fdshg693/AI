@@ -79,6 +79,11 @@ tools:
     install: "uv tool install --editable tools/web-research/mslearn"
     description: tools/web-research/mslearn/pyproject.toml#project.description
     release: true
+  azspeech:
+    path: tools/azspeech
+    install: "uv tool install --editable tools/azspeech"
+    description: tools/azspeech/pyproject.toml#project.description
+    release: true
   awsdocs:
     path: tools/web-research/awsdocs
     install: "uv tool install --editable tools/web-research/awsdocs"

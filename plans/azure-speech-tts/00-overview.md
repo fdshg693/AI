@@ -1,6 +1,6 @@
 ---
 type: Plan
-status: implementing-in-progress
+status: implementing-done
 ---
 
 ## 実装ステータス
@@ -9,7 +9,7 @@ status: implementing-in-progress
 - [x] [02-azure-resource.md](02-azure-resource.md) — Speech リソースの IaC（Terraform）と作成・キー設定・削除の手順
 - [x] [03-cli-core.md](03-cli-core.md) — `azspeech` CLI の土台（設定・REST クライアント・`voices`・`say`）
 - [x] [04-dialogue.md](04-dialogue.md) — 対話台本（話者ごとに声を割り当てる）から 1 本の音声ファイルを作る `dialogue` サブコマンド
-- [ ] [05-skill-and-registration.md](05-skill-and-registration.md) — AI 向けの使い方スキルと、`repo-tools.yaml`・索引・ドキュメントへの登録
+- [x] [05-skill-and-registration.md](05-skill-and-registration.md) — AI 向けの使い方スキルと、`repo-tools.yaml`・索引・ドキュメントへの登録
 
 # 音声合成ツール・スキル（Azure AI Speech） 実装プラン - 概要
 
@@ -80,6 +80,7 @@ Step2 と Step3 は Step1 完了後に並行できる。Step3 の実機確認と
 - Step2（2026-11-23）: IaC・justfile・README を作成（TODO(1)）。キー設定は Python スクリプト（`infra/azure-speech/scripts/set_cli_key.py`）で行う形にした。ユーザー確認のうえ `azspeech-seiwan`（`southeastasia`・`S0`）を作り、キーを CLI のグローバル設定に書いて声の一覧の取得まで確認した。詳細は [02-azure-resource.md](02-azure-resource.md) の「実行中に判明した変更」。
 - Step3（2026-11-23）: `tools/azspeech/`（`voices`・`say`・`config`）を作り、ルートの uv workspace に足した。実機で mp3・wav・スタイル・HD 音声の合成を確認。Azure の mp3 は ID3・Xing ヘッダー無しの CBR だった（Step4 の連結に関係）。詳細は [03-cli-core.md](03-cli-core.md) の「実行中に判明した変更」。
 - Step4（2026-11-23）: `dialogue`（台本の検証・`<voice>` のまとめ・行の境界での分割・mp3 のフレーム連結 / wav の連結・`--dry-run`）を作り、版数を 0.2.0 にした。実機で見本の台本の合成と、分割した場合の連結を確認。詳細は [04-dialogue.md](04-dialogue.md) の「実行中に判明した変更」。
+- Step5（2026-11-23）: スキル `azspeech-cli`（`SKILL.md`・`dialogue.md`・`README.md`）を作り、`repo-tools.yaml`（`release: true`）・`tools/README.md`・`docs/integrations/cli-tools.md`・`justfile` に登録した。サブエージェントの試用で見つかった不足（子どもの声の代わり方など）を書き足した。詳細は [05-skill-and-registration.md](05-skill-and-registration.md) の「実行中に判明した変更」。
 
 ## 進め方
 
