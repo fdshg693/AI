@@ -6,6 +6,7 @@ packages:
   - "workflow/copilot-wrapper"
   - "workflow/playwright-app"
   - "tools/linear-cli"
+  - "tools/openrouter"
   - "tools/llm/aim2"
   - "tools/browser/pwq"
   - "tools/browser/pwdo"
