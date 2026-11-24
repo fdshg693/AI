@@ -88,6 +88,11 @@ tools:
     install: "uv tool install --editable tools/azspeech"
     description: tools/azspeech/pyproject.toml#project.description
     release: true
+  imagegen:
+    path: tools/llm/imagegen
+    install: "uv tool install --editable tools/llm/imagegen"
+    description: tools/llm/imagegen/pyproject.toml#project.description
+    release: true
   awsdocs:
     path: tools/web-research/awsdocs
     install: "uv tool install --editable tools/web-research/awsdocs"

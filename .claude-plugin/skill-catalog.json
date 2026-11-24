@@ -593,6 +593,11 @@
       "description": "Search real-world code examples across 1M+ public GitHub repositories via a self-built fastmcp CLI wrapper around the grep.app MCP server (https://mcp.grep.app). Use when you need to see how other real projects actually use an API, pattern, or library — literal code search across public GitHub, not semantic/keyword search."
     },
     {
+      "path": "tools/_plugin/my-tools/skills/imagegen-cli",
+      "name": "imagegen-cli",
+      "description": "Generates illustrations, hero images and transparent icons for HTML slides and documents with this project's `imagegen` CLI (OpenAI Image API / Gemini), and covers how to look at generated or existing images without spending thousands of tokens per Read. Includes choosing size and provider, prompts that keep a deck in one style, multi-image decks with `imagegen batch`, cost limits, edits with reference images, and embedding in HTML. Use when asked to add images, illustrations or icons to slides, an HTML page or a document, to generate, regenerate or edit an image, or before reading a large image file or screenshot."
+    },
+    {
       "path": "tools/_plugin/my-tools/skills/inspecting-python-libraries",
       "name": "inspecting-python-libraries",
       "description": "Downloads a PyPI wheel and writes a local file-tree index so the agent can read a Python library's distribution as a primary source. Use when you need to inspect shipped files, public module surface, or implementation — not docs. Triggers: wheel をダウンロードする, 配布物の中身を読む, inspect a published package, read the actual source of a PyPI library. Prefer `use-context` for official docs, setup, and migration guides; `grep-app` for how other repos use the library."
