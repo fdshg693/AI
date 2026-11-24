@@ -1,6 +1,6 @@
 ---
 type: Plan Step
-status: planning-research
+status: implementing-done
 ---
 
 # Step5: 使い方スキル（作り方と読み方）と登録・ドキュメント
@@ -77,3 +77,8 @@ status: planning-research
 ## 実行中に判明した変更
 
 - 2026-11-24（Step1 完了時）: 読み方の規則に Claude Code の実際の挙動（Read は縮小して黙って消費する・fork は画像を引き継ぐ・20 枚超の 3,000 px 規則）を反映。`requires_env` とプロバイダの使い分けを確定。
+- 2026-11-24（実装完了）: 次のとおり実装した。
+  - `registry/repo-tools.yaml` に `imagegen` を `release: true`（ユーザー確認済み）で登録した。`tools/README.md`・`maintenance/docs/tools-directory-layout.md`・`docs/integrations/cli-tools.md`（節 7、リリース対象の表、件数）・`docs/integrations/justfile`（`imagegen-local`／`imagegen-git`。`subdirectory=llm/imagegen`）に載せた。
+  - スキル `imagegen-cli` は `SKILL.md`・`reading-images.md`・`prompting.md`・`README.md` の 4 ファイル。`prompting.md` の寸法の表と `batch` の見本は `generate --dry-run`・`batch --dry-run` で確かめた。
+  - 試用: 新規のサブエージェントにスキルだけを読ませ、Step4 の実機確認で作った画像（`temp/imagegen-skill-trial/` に複製）で 3 枚のスライドを作らせた（課金なし）。元画像は読まず、確認は新規のサブエージェントに任せた。指摘を受けて、自分で読む枚数（1〜2 枚）、既存の画像を縮小する基準（長辺 768 px 超。1,500 トークンの基準は規則 1 と食い違うので廃止）、`style_ref` を使う画像に構図を変える指示を必ず書くこと、`style` は画像ごとに外せないので透過のアイコンは仕様の外で作ること、正方形の縮小版のトークン、`inspect *.jpg` が縮小版を拾うことを足した。
+  - CLI 側の課題として残したもの（未対応）: (1) `batch` の `skipped` の行は `preview` をサイドカーから写すので、画像のフォルダを移すと古い場所の縮小版を指す。`path` から求め直すのがよい。(2) `style` を画像ごとに外す指定（`style: false` など）が無い。

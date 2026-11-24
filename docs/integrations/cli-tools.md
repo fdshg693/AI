@@ -1,7 +1,7 @@
 ---
 type: Setup Guide
 title: このリポジトリのCLIツールのインストール方法
-description: Explains how to install this repository's own CLI tools (aim, tav-cli, skill-tools, textgraph, agents-rules, azspeech) via docs/integrations/justfile's *-local (editable, for a cloned checkout) and *-git (uv tool install from a git URL, no clone needed) recipe pairs, plus how release:true packages are pinned with a git tag. Use when a skill or script fails because a prerequisite CLI isn't installed, or when deciding whether to install editable-local vs git-remote vs a pinned tag.
+description: Explains how to install this repository's own CLI tools (aim, tav-cli, skill-tools, textgraph, agents-rules, azspeech, imagegen) via docs/integrations/justfile's *-local (editable, for a cloned checkout) and *-git (uv tool install from a git URL, no clone needed) recipe pairs, plus how release:true packages are pinned with a git tag. Use when a skill or script fails because a prerequisite CLI isn't installed, or when deciding whether to install editable-local vs git-remote vs a pinned tag.
 tags: [tools]
 generated: { by: reference_agent/claude-sonnet-5, at: 2026-08-09T15:58:38Z }
 status: stable
@@ -72,7 +72,15 @@ Azure AI Speech でテキスト・SSML・対話台本を音声ファイル（mp3
 - インストール: リポジトリルートから `just -f docs/integrations/justfile azspeech-local`（clone済み）または `just -f docs/integrations/justfile azspeech-git`（clone不要）。
 - 実行前に Azure の Speech リソースのキーとリージョンを、環境変数 `AZURE_SPEECH_KEY`・`AZURE_SPEECH_REGION` かグローバル設定 `~/.config/azspeech/config.toml` に設定する。リソースの作り方とキーの書き込みは [infra/azure-speech/README.md](../../infra/azure-speech/README.md)。
 
-## 7. Cline プラグイン
+## 7. imagegen
+
+OpenAI（Image API）・Gemini で、HTML のスライドや資料の挿絵を指定のパスに書き出す CLI。画像ごとに縮小版・サイドカー JSON・Claude が読むときの推定トークンも出す。
+
+- 詳細は [tools/llm/imagegen/README.md](../../tools/llm/imagegen/README.md) を参照。
+- インストール: リポジトリルートから `just -f docs/integrations/justfile imagegen-local`（clone済み）または `just -f docs/integrations/justfile imagegen-git`（clone不要）。
+- 実行前に使うプロバイダのキー（`OPENAI_API_KEY` か `GEMINI_API_KEY`、片方だけでよい）を、環境変数かグローバル設定 `~/.config/imagegen/config.toml` に設定する。`imagegen inspect` はキー無しで動く。
+
+## 8. Cline プラグイン
 
 `cline-personal-info` は Cline 向けプラグインの導入で、CLI の `uv tool install` とは別手順。詳細と Windows での既知の不具合は [cline](cline.md) を参照。リポジトリルートから `just -f docs/integrations/justfile cline-personal-info`。
 
@@ -81,12 +89,13 @@ Azure AI Speech でテキスト・SSML・対話台本を音声ファイル（mp3
 対象パッケージについて、`tools/` サブモジュール（[fdshg693/AI-tools](https://github.com/fdshg693/AI-tools)）の `.github/workflows/tool-release.yml` が、AI-tools の main ブランチへの push をトリガーに、パッケージごとの git タグと GitHub Release を自動発行する。スケジュール実行ではなく「`pyproject.toml`（Node なら `package.json`）のバージョンが上がった」ときだけ発行される（対象タグが既に存在する場合はサイレントにスキップ）。
 
 - タグ命名規則: `<pyproject（Node なら package.json）のnameフィールド>-v<version>`（例: `aim-cli-v0.1.0`）
-- 対象パッケージの正本はアンブレラの `registry/repo-tools.yaml` の `release: true` なエントリ（`tool-release.yml` の `discover` ジョブがアンブレラの main から動的に読む。詳細は [repo-tools-config](../../maintenance/docs/repo-tools-config.md) 参照）。以下の表は現状把握用の参考情報（10。ワークスペース内の兄弟パッケージに依存しないもののみ）
+- 対象パッケージの正本はアンブレラの `registry/repo-tools.yaml` の `release: true` なエントリ（`tool-release.yml` の `discover` ジョブがアンブレラの main から動的に読む。詳細は [repo-tools-config](../../maintenance/docs/repo-tools-config.md) 参照）。以下の表は現状把握用の参考情報（11。ワークスペース内の兄弟パッケージに依存しないもののみ）
 
   | パッケージ名        | ディレクトリ                  |
   | ------------------- | ----------------------------- |
   | `aim-cli`           | `tools/llm/aim`               |
   | `azspeech`          | `tools/azspeech`              |
+  | `imagegen`          | `tools/llm/imagegen`          |
   | `grepapp-cli`       | `tools/web-research/grepapp`  |
   | `tav-cli`           | `tools/web-research/tav-cli`  |
   | `mslearn-cli`       | `tools/web-research/mslearn`  |
@@ -98,7 +107,7 @@ Azure AI Speech でテキスト・SSML・対話台本を音声ファイル（mp3
 
 - `my-agents` は対象外。`[tool.uv.sources]` で workspace 内の兄弟パッケージ（`mslearn-cli`・`tav-cli`）を参照しているが、この解決は `uv build` が生成する wheel には反映されず、workspace 外で単体インストールすると壊れるため（依存パッケージ名が PyPI 上に存在せずインストールエラーになる）。なお依存名が PyPI 上の無関係なパッケージと一致すると、エラーなくインストールされて実行時に `ModuleNotFoundError` で壊れる（dependency confusion。例: `aim-cli` は [Aim](https://aimstack.io/) という別パッケージに誤解決される）。このため `justfile` にも `my-agents` 向けの `-git` レシピは意図的に追加していない。
 
-- ピン留めインストール（Python の対象9パッケージ）:
+- ピン留めインストール（Python の対象10パッケージ）:
 
   ```bash
   uv tool install "git+https://github.com/fdshg693/AI-tools.git@<tag>#subdirectory=<dir>"

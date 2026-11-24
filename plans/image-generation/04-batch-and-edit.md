@@ -1,6 +1,6 @@
 ---
 type: Plan Step
-status: done
+status: implementing-done
 ---
 
 # Step4: スタイルを揃えた複数枚の生成（`batch`）と、参照画像による編集

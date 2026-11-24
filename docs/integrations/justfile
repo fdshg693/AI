@@ -58,6 +58,14 @@ azspeech-local:
 azspeech-git:
     uv tool install "git+{{repo_url}}#subdirectory=azspeech"
 
+# Install the imagegen CLI (tools/llm/imagegen) as an editable global tool via uv, from a local clone. See tools/llm/imagegen/README.md for key setup.
+imagegen-local:
+    uv tool install --editable ../../tools/llm/imagegen
+
+# Install the imagegen CLI directly from GitHub, no local clone required. Not editable: re-run this to pick up updates.
+imagegen-git:
+    uv tool install "git+{{repo_url}}#subdirectory=llm/imagegen"
+
 # Install the cline-personal-info plugin (workflow/cline-wrapper, agent-compat/formats/cline/personal-info) globally for Cline SDK/CLI.
 # Shells out to Git Bash to dodge a PowerShell/cmd "uv_spawn 'npm'" ENOENT bug — see docs/integrations/cline.md.
 cline-personal-info:

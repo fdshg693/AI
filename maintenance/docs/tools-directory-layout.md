@@ -15,7 +15,7 @@ status: stable
 
 - 1ツール1ディレクトリ。置き場所は`tools/<name>`か、1段のカテゴリフォルダの中の`tools/<category>/<name>`のどちらか。カテゴリは1段まで（`tools/<category>/<sub>/<name>`にはしない）
 - 現行のカテゴリと振り分け基準:
-  - `llm/` — AIモデル・エージェントを呼び出すツール（`aim`・`aim2`・`my-agents`）
+  - `llm/` — AIモデル・エージェントを呼び出すツール（`aim`・`aim2`・`my-agents`・`imagegen`）
   - `coding-agent/` — AIコーディングエージェントの運用に関わるツール（`agents-rules`・`ai-usage`）
   - `web-research/` — Web・公式ドキュメント・公開コードを調べるツール（`awsdocs`・`grepapp`・`gdevdocs`・`mslearn`・`tav-cli`・`ctx7`）
   - `openrouter/` — OpenRouterのモデル一覧・選定の補助（`openrouter`。Node の CLI `openrouter-models`）。モデルを呼び出すのではないので`llm/`とは分ける
