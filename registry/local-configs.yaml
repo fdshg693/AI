@@ -39,9 +39,12 @@ local_configs:
   - path: workflow/cursor-wrapper/config.toml
     example: workflow/cursor-wrapper/config.example.toml
     reason: Local Cursor wrapper model catalog and execution limits.
-  - path: workflow/claude-wrapper/config.toml
-    example: workflow/claude-wrapper/config.example.toml
-    reason: Local Claude wrapper model catalog and execution limits.
+  - path: workflow/wrapper/config.toml
+    example: workflow/wrapper/config.example.toml
+    reason: Local multi-agent workflow model catalog and execution limits.
+  - path: workflow/wrapper/.env
+    example: workflow/wrapper/.env.example
+    reason: Optional API credentials for the configured workflow cores.
   - path: .codex/config.toml
     example: ""
     reason: Optional machine-specific Codex config; no shared example is provided.

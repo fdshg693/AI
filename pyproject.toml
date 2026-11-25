@@ -9,7 +9,7 @@
 [tool.uv.workspace]
 members = [
     "tools/llm/aim",
-    "workflow/claude-wrapper",
+    "workflow/wrapper",
     "workflow/cursor-wrapper",
     "tools/interactive-cli-wrapper",
     "workflow/sandbox/orchestrator",
