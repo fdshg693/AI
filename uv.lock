@@ -19,7 +19,6 @@ members = [
     "awsdocs-cli",
     "azspeech",
     "ctx7-cli",
-    "cursor-wrapper",
     "dynamic-prompt",
     "gdevdocs-cli",
     "grepapp-cli",
@@ -601,17 +600,6 @@ wheels = [
     { url = "https://files.pythonhosted.org/packages/b9/5d/63f909f74acbb2c4becdf824d3bce393220b643a422c93307c217158ab8b/cursor_sdk-1.0.27-py3-none-manylinux2014_x86_64.manylinux_2_17_x86_64.whl", hash = "sha256:c9a960fceb006349ff40f2499c5be4c5603487cbacbb865d3025c02867524317", size = 57919251, upload-time = "2026-08-06T17:45:47.887Z" },
     { url = "https://files.pythonhosted.org/packages/c0/5e/d8ac84432f4a709b7d1d748b0615dd88f7b51253d73305ab764b584ff173/cursor_sdk-1.0.27-py3-none-win_amd64.whl", hash = "sha256:bdbf02d102966e23be10dfd491f0f07944331a17b76239ac23f702b515e7e319", size = 44234220, upload-time = "2026-08-06T17:45:50.761Z" },
 ]
-
-[[package]]
-name = "cursor-wrapper"
-version = "0.1.0"
-source = { editable = "workflow/cursor-wrapper" }
-dependencies = [
-    { name = "cursor-sdk" },
-]
-
-[package.metadata]
-requires-dist = [{ name = "cursor-sdk" }]
 
 [[package]]
 name = "cyclopts"

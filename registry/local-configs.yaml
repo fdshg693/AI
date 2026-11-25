@@ -21,24 +21,15 @@ local_configs:
   - path: experiments/.claude/skill-tools.hooks.yaml
     example: experiments/.claude/skill-tools.hooks.example.yaml
     reason: Local selection of umbrella agent hooks for the experiments checkout.
-  - path: workflow/copilot-wrapper/config.toml
-    example: workflow/copilot-wrapper/config.example.toml
-    reason: Local Copilot wrapper model catalog and execution limits.
   - path: workflow/cline-wrapper/config.toml
     example: workflow/cline-wrapper/config.example.toml
     reason: Local Cline wrapper model catalog and execution limits.
-  - path: workflow/codex-wrapper/config.toml
-    example: workflow/codex-wrapper/config.example.toml
-    reason: Local Codex wrapper model catalog and execution limits.
   - path: workflow/sandbox/orchestrator/config.toml
     example: workflow/sandbox/orchestrator/config.example.toml
     reason: Local sandbox model catalog and execution settings.
   - path: workflow/schedule/issue-agent/config.toml
     example: workflow/schedule/issue-agent/config.example.toml
     reason: Local issue-agent model catalog and execution settings.
-  - path: workflow/cursor-wrapper/config.toml
-    example: workflow/cursor-wrapper/config.example.toml
-    reason: Local Cursor wrapper model catalog and execution limits.
   - path: workflow/wrapper/config.toml
     example: workflow/wrapper/config.example.toml
     reason: Local multi-agent workflow model catalog and execution limits.

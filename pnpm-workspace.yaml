@@ -5,7 +5,6 @@ packages:
   - "site/openrouter-site"
   - "site/openrouter-site/refresher"
   - "workflow/cline-wrapper"
-  - "workflow/copilot-wrapper"
   - "workflow/playwright-app"
   - "tools/linear-cli"
   - "tools/openrouter"
@@ -14,5 +13,5 @@ packages:
   - "tools/browser/pwdo"
 allowBuilds:
   esbuild: true
-  koffi: true
+  koffi: set this to true or false
   protobufjs: true
