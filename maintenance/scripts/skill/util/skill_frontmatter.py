@@ -70,6 +70,22 @@ def find_skill_md_files(root: Path) -> list[Path]:
     return sorted(found)
 
 
+def target_skill_md_files(root: Path) -> list[Path]:
+    """SKILL.md files a fixer may rewrite.
+
+    Every SKILL.md (:func:`find_skill_md_files`) outside a hook; inside a
+    ``precommit`` hook only those staged in the origin repository, so a commit
+    never rewrites files of another repository or files it does not commit.
+    """
+    import repo_git  # maintenance/scripts top level; only needed for the hook scope
+
+    found = find_skill_md_files(root)
+    if repo_git.hook_origin() is None:
+        return found
+    staged = {path for path in repo_git.scoped_staged_files(root) if path.endswith("SKILL.md")}
+    return [path for path in found if path.relative_to(root).as_posix() in staged]
+
+
 def read_frontmatter(skill_md_path: Path) -> SkillFrontmatter | None:
     text = skill_md_path.read_text(encoding="utf-8")
     if not text.startswith("---"):

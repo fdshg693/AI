@@ -17,11 +17,13 @@ status: stable
 
 `SKILL.md`をステージした状態で`git commit`すると、次が順に走る（`lefthook.yml`参照）。
 
-1. **生成物の再生成**（`stage_fixed: true`、成功すれば自動でステージに追加される）
-   - `skill-catalog.json` / 各プラグインの `CATALOG.md`（詳細は[ai-tools-config](./ai-tools-config.md)）
+1. **生成物の再生成**（`stage_fixed: true`。ただし再ステージされるのは元からステージ済みだったファイルだけ）
+   - 各プラグインの `CATALOG.md` は、それを持つリポジトリのコミットで書き換わる。ステージはされないので、`skills` では skills plugin index の検査が止める。`CATALOG.md` をステージして再コミットする
+   - `skill-catalog.json` などの集約生成物はアンブレラのコミット（ポインタ更新）でだけ作る（詳細は[ai-tools-config](./ai-tools-config.md)、[lefthook-automation](./lefthook-automation.md#コミット元の境界)）
    - `skills/plugins/ai-tools-knowledge/**` が対象なら、gitignore 済みのワークスペースコピー（`.cline/skills/` 等）も作り直す（コミットには入らない）
 2. **meta.version / meta.description / meta.tag のデフォルト値バックフィル**（`stage_fixed: true`）
-   - `just skill-versions` / `just skill-descriptions` / `just skill-tags` が**リポジトリ全体**の`SKILL.md`を走査し、値が空のフィールドに`1.0.0`/`no description`/`[]`を補完する。ステージされていない他のスキルにも波及するため、コミット後の差分が「自分が触った分」より大きくなるのは想定内。
+   - コミット元のリポジトリでステージ済みの`SKILL.md`だけについて、値が空のフィールドに`1.0.0`/`no description`/`[]`を補完する。ステージしていないスキルや他のリポジトリのスキルは書き換えない。リポジトリ全体を補完したいときは`just skill-versions` / `just skill-descriptions` / `just skill-tags`を手で実行する（`--all`相当）。
+   - パス指定コミット（`git commit -- <path>`）で補完が要るときは、何も書かずに止まる。ステージしてパスを付けずにコミットする。
 3. **meta.versionバンプチェック（ブロッキング、自動修正なし）**
    - `skill/check/check_skill_version_bump.py`が、ステージ済みの各`SKILL.md`をHEADと比較し、「`meta.version`以外の内容が変わったのに`meta.version`が変わっていない」ファイルがあればコミットを拒否する。
 
@@ -54,9 +56,7 @@ git commit -m "..."
 ## 落とし穴
 
 - **`find_skill_md_files`（`maintenance/scripts/skill/util/skill_frontmatter.py`）はvendor/buildディレクトリを除外している**（`node_modules` / `.venv` / `venv` / `.git` / `__pycache__` / `dist` / `.astro` / `generated`）。新しいビルド出力ディレクトリ配下に`SKILL.md`のコピーが生成されるようになった場合（新しい静的サイトのビルド先など）、`skill-versions`/`skill-descriptions`実行時に`PermissionError`等でクラッシュすることがある。原因を都度追わず、まず`EXCLUDED_DIRECTORY_NAMES`に該当ディレクトリ名を追加する。
-- **バックフィルはリポジトリ全体を走査する**ため、無関係なスキルへの副作用込みで1コミットになる。意図しない変更が混ざっていないか、コミット前に`git status`/`git diff`で全体を確認する。
 - **失敗したコミットでもファイルへの書き込みは残る**ことがある（バックフィルまでは成功し、後段のバンプチェックだけ失敗する等）。再コミットする前に必ず`git status`を再確認し、`git add`をやり直す。
-- **git add -A を避けて自分の変更だけステージしたい場合でも**、バックフィルステップはステージ有無に関係なくリポジトリ全体を書き換えるため、その分の変更はどのみち作業ツリーに残る。完全に無視したい場合は該当ファイルだけ`git checkout --`で戻す。
 
 ## 関連
 

@@ -6,14 +6,23 @@ default:
 
 # --- precommit: single in-process entry used by lefthook ---
 
-# Run staged-relevant SKILL.md fixers, generators and tool version bumps in-process.
-# Pass --all to run every task regardless of staged files.
-precommit-fix *args:
-    uv run python -m precommit fix {{ args }}
+# The committing repository is the directory just was started from (lefthook runs
+# hooks at the repository root). The native form keeps Windows paths usable by Python.
 
-# Run staged-relevant read-only checks in-process. Pass --all to run every check.
+# Refuse unsafe fix writes (stale submodules, unstaged manifest changes, path-limited
+# commits) before any fix job writes. lefthook runs it as a piped job before the fix stage.
+precommit-preflight *args:
+    uv run python -m precommit preflight --origin "{{ invocation_directory_native() }}" {{ args }}
+
+# Run staged-relevant SKILL.md fixers, generators and tool version bumps in-process,
+# only for the committing repository. Pass --all to run every task over every repository.
+precommit-fix *args:
+    uv run python -m precommit fix --origin "{{ invocation_directory_native() }}" {{ args }}
+
+# Run staged-relevant read-only checks in-process for the committing repository.
+# Pass --all to run every check over every repository.
 precommit-check *args:
-    uv run python -m precommit check {{ args }}
+    uv run python -m precommit check --origin "{{ invocation_directory_native() }}" {{ args }}
 
 # --- plugin_meta/generate: plugin/marketplace/catalog meta-info generators ---
 
@@ -97,10 +106,10 @@ tool-env-loading-check:
 local-configs-check *args:
     uv run python -m check.check_local_configs {{ args }}
 
-# Scan currently staged files with secretlint. Batches argv so Windows
-# leftover pre-commit does not hit CreateProcess command-line limits.
+# Scan the staged files of the repository just was started from with secretlint.
+# Batches argv so Windows pre-commit does not hit CreateProcess command-line limits.
 scan-staged-secrets:
-    uv run python -m check.scan_staged_secrets
+    uv run python -m check.scan_staged_secrets --origin "{{ invocation_directory_native() }}"
 
 # Bump meta.version (last numeric segment, e.g. 1.2.3 -> 1.2.4) on SKILL.md
 # files flagged by skill-version-bump-check. Pass path args to bump specific

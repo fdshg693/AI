@@ -99,8 +99,8 @@ just hooks-install && just sub-agent-hooks-install  # エージェントフッ�
 
 ### コミットは 2 段階
 
-1. **サブモジュールの中でコミットする。** そのサブモジュールのフォルダで `committing` スキルのラッパーを使う。フックは `maintenance/lefthook/submodule.yml`（各サブモジュールの `lefthook.yml` が `extends` する）から来て、アンブレラと同じ再生成・整形・検査が走る。単体で clone したときは `extends` 先が無いので何も走らない。
-2. **アンブレラでポインタを更新する。** アンブレラで `git add <submodule>`（と、手順 1 で再生成されたアンブレラ側の生成物）をコミットする。gitlink の変更で marketplace・`skill-catalog.json` が再生成される。push はサブモジュールを先にする（アンブレラが未 push の commit を指さないように）。
+1. **サブモジュールの中でコミットする。** そのサブモジュールのフォルダで `committing` スキルのラッパーを使う。フックは `maintenance/lefthook/submodule.yml`（各サブモジュールの `lefthook.yml` が `extends` する）から来て、アンブレラと同じ再生成・整形・検査が走る。フックはそのサブモジュールだけを読み書きし、アンブレラと他のサブモジュールには書かない（[lefthook-automation の「コミット元の境界」](./lefthook-automation.md#コミット元の境界)）。単体で clone したときは `extends` 先が無いので何も走らない。
+2. **アンブレラでポインタを更新する。** アンブレラで `git add <submodule>` をコミットする。gitlink の変更で marketplace・`skill-catalog.json` が再生成される。再生成は、`skills`・`tools`・`agent-compat` が gitlink どおりの `HEAD` で未コミットの変更が無いときだけ走り、満たさなければ止まる。ツールの版上げをしたあとはアンブレラの `uv.lock` が変わっていることがあるので、一緒にステージする。push はサブモジュールを先にする（アンブレラが未 push の commit を指さないように）。
 
 1 つの変更がサブモジュールとアンブレラの両方にまたがっても、アトミックにはコミットできない。サブモジュール → アンブレラの順に分けてコミットする。CI の [`umbrella-check.yml`](../../.github/workflows/umbrella-check.yml) が、生成物の再生成漏れと `uv lock --check` を検査する。
 

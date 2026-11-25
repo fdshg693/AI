@@ -14,20 +14,41 @@ status: stable
 ## 現在の`pre-commit`が自動でやっていること
 
 - `main`への直接コミットのブロック（アンブレラと全サブモジュール。`only: ref: main`で`main`のときだけ走り、merge・rebase中は飛ばす）。作業は`just branch-new`／`branch-switch`で切ったブランチで行い、`main`へはマージで入れる（[repo-layout](./repo-layout.md#作業ブランチアンブレラとサブモジュールで揃える)）。lefthookはWindowsで`run:`をシェルに通さず`echo ... && exit 1`が失敗にならないため、失敗は`just guard-main-branch`経由で返す
-- `ai-tools.yaml`由来の各種生成ファイルの再生成（`marketplace.json`×2、`skill-catalog.json`、各`CATALOG.md`、Clineルール、Copilot instructions、READMEのAIツール節。詳細は[ai-tools-config](./ai-tools-config.md)）
-- `SKILL.md`の`meta.version`/`meta.description`デフォルト値のバックフィル
+- `ai-tools.yaml`由来の各種生成ファイルの再生成（`marketplace.json`×2、`skill-catalog.json`、各`CATALOG.md`、Clineルール、Copilot instructions、READMEのAIツール節。詳細は[ai-tools-config](./ai-tools-config.md)）。複数リポジトリから集める生成物（marketplace・`skill-catalog.json`・READMEのツール節・`registry/`の互換コピー）はアンブレラのコミットでだけ作る。`CATALOG.md`はそれを持つリポジトリのコミットで作る（下の「コミット元の境界」）
+- `SKILL.md`の`meta.version`/`meta.description`デフォルト値のバックフィル（コミット元でステージ済みの`SKILL.md`だけ）
 - `meta.version`が未バンプのままステージされた`SKILL.md`があればコミットをブロック（[skill-meta-fields](./skill-meta-fields.md) / [skill-md-commits](./skill-md-commits.md)参照）
 - `repo-tools.yaml`との整合チェック（スキルの`requires_repo_tools`/`requires_install`、およびツール同士の`requires_tools`。`library`辺はworkspace依存と一致）。`**/SKILL.md`・`repo-tools.yaml`・`tools/**/pyproject.toml`がトリガー。影響範囲の列挙（`skill-tool-impact`）はlefthookに繋がない。直すかどうかは判断が要るため、スキル/`tools/` を含むコミットでは[committing](../plugin/skills/committing/SKILL.md)がエージェントに叩かせる（[skill-tool-relations](./skill-tool-relations.md)）
-- `repo-tools.yaml`登録ツールの各フォルダに変更があれば、対応するマニフェスト（Pythonは`pyproject.toml`、Nodeは`package.json`）のpatchバージョンを自動で1つ上げて同じコミットに含める。すでにversionを手動変更しているコミットでは追加バンプしない（[repo-tools-config](./repo-tools-config.md)の消費側4参照）
+- `repo-tools.yaml`登録ツールの各フォルダに変更があれば、対応するマニフェスト（Pythonは`pyproject.toml`、Nodeは`package.json`）のpatchバージョンを自動で1つ上げて同じコミットに含める。対象はコミット元のリポジトリにあるツールだけ。index のversionが`HEAD`と違う（手動変更をステージ済み）なら追加バンプしない。マニフェストにステージしていない変更があるときと、パス指定コミット（`git commit -- <path>`）で版上げが要るときは、何も書かずに止まる（[repo-tools-config](./repo-tools-config.md)の消費側4参照）
 - ローカル設定ファイルの検査（`registry/local-configs.yaml`。実体が追跡されず gitignore されていること、example が追跡されていること、`deny_patterns` に一致する追跡ファイルが無いこと）。ステージ済みの差分ではなく全リポジトリの index を見るので、毎コミット走る（lefthook のジョブに `glob` を付けない）。CI（`umbrella-check.yml`）でも同じ検査を走らせる（[repo-layout](./repo-layout.md#ローカル設定ファイル)）
 - ステージ済みMarkdownのPrettier整形、ステージ済みPythonの`ruff format`整形、ステージ済みファイルのsecretlint
 - Windowsでは`{staged_files}`の展開がCreateProcessのコマンドライン長制限に当たることがある。マニフェスト自動バンプとsecretlintはgitのステージ済み一覧をスクリプト側で読む（secretlintは分割実行）
 
-`pre-commit`は`piped`で fix → format → check の3段に分け、各段の中は`parallel`で並列実行する（fixerの書き込みとPrettier/ruffが同じファイルを奪い合わないため）。`maintenance/scripts`のPythonタスク群は段ごとに1ジョブ（`maintenance/scripts/precommit`）へまとめ、プロセス内で依存順に実行する。ジョブごとの`powershell`+`uv run`起動コストを避けるためで、新しい決定論的Pythonタスクはlefthookジョブを増やすのではなく`maintenance/scripts/precommit/__main__.py`へ足す。
+`pre-commit`は`piped`で preflight → fix → format → check の4段に分け、各段の中は`parallel`で並列実行する（fixerの書き込みとPrettier/ruffが同じファイルを奪い合わないため）。`maintenance/scripts`のPythonタスク群は段ごとに1ジョブ（`maintenance/scripts/precommit`）へまとめ、プロセス内で依存順に実行する。ジョブごとの`powershell`+`uv run`起動コストを避けるためで、新しい決定論的Pythonタスクはlefthookジョブを増やすのではなく`maintenance/scripts/precommit/__main__.py`へ足す。preflight（`precommit preflight`）は fix 段が書く内容を計画して検査だけを行い、失敗すると並列の fix ジョブがどれも走らない（`precommit fix`も最初に同じ検査をする）。
 
 ## サブモジュールでのコミット
 
-アンブレラのフックは、サブモジュールの中のコミットでは発火しない。各サブモジュールの`lefthook.yml`は`extends: [../maintenance/lefthook/submodule.yml]`だけを持ち、同じ fix → format → check を走らせる（`just sub-hooks-install`で入れる。単体で clone したときは`extends`先が無いので黙って何も走らない）。`maintenance/scripts`のタスクはステージ済みファイルをアンブレラと全サブモジュールから集めてアンブレラ相対のパスで判定する（[`repo_git.py`](../scripts/repo_git.py)）。サブモジュールのコミットで再生成されたアンブレラ側の生成物（marketplace等）はアンブレラの作業ツリーに残り、ポインタ更新のコミットに入れる。アンブレラ側は、gitlink（`skills`・`tools`・`agent-compat`）がステージされると集約生成物を再生成する。手順は[repo-layout](./repo-layout.md#コミットは-2-段階)。
+アンブレラのフックは、サブモジュールの中のコミットでは発火しない。各サブモジュールの`lefthook.yml`は`extends: [../maintenance/lefthook/submodule.yml]`だけを持ち、同じ preflight → fix → format → check を走らせる（`just sub-hooks-install`で入れる。単体で clone したときは`extends`先が無いので黙って何も走らない）。手順は[repo-layout](./repo-layout.md#コミットは-2-段階)。
+
+### コミット元の境界
+
+`maintenance/scripts`のタスクは、justが`--origin`で渡すコミット元のリポジトリ（アンブレラか、チェックアウト済みのサブモジュール）だけを読み書きする（[`repo_git.py`](../scripts/repo_git.py)）。ほかのリポジトリにステージ済みの変更があっても、版上げ・`SKILL.md`の補完・secretlint・バンプチェックの対象にならない。例外は`local-configs-check`で、全リポジトリの index の不変条件を見る。`--all`（CI・手動の再生成）は従来どおり全体を対象にする。
+
+- **サブモジュールのコミット**: アンブレラに書かない。アンブレラの集約生成物は、ポインタ更新のコミットで作る。例外として、ツールの版上げのあとに後段のジョブの`uv run`がワークスペースを再ロックし、アンブレラの`uv.lock`が作業ツリーで変わることがある（未解決。ポインタ更新のコミットに入れる）。
+- **アンブレラのコミット**: 集約生成は、読むサブモジュール（`skills`・`tools`・`agent-compat`）が、アンブレラの index の gitlink と同じ`HEAD`にあり、未コミットの変更と未追跡ファイルが無いときだけ走る。満たさなければ preflight で止まる。
+- **`CATALOG.md`**: それを持つリポジトリのコミットで書き換わる。ステージはされないので、`skills`では skills plugin index の検査が止める。`CATALOG.md`をステージして再コミットする。
+
+### 止まったときの対処
+
+| メッセージ                                                  | 原因と対処                                                                                                                                       |
+| ----------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `has unstaged changes`                                      | 版上げが要るマニフェストに、ステージしていない変更がある。その変更をステージするか退避して再コミットする。フックは何も書いていない               |
+| `path-limited commit`                                       | `git commit -- <path>`で版上げか`SKILL.md`の補完が要る。対象をステージして、パスを付けずにコミットする                                           |
+| `<sub>: HEAD is not the gitlink staged`                     | アンブレラのコミットで、サブモジュールのコミットがまだ gitlink に入っていない。`git add <sub>`してから再コミットする                             |
+| `<sub>: has uncommitted or untracked changes`               | 集約生成が読むサブモジュールに未コミットの変更がある。サブモジュールでコミットするか退避する                                                     |
+| `Failed to save unstaged changes`（lefthook）               | ステージした gitlink のサブモジュールに未コミットの変更がある。lefthook がジョブの前に止める。上と同じく、サブモジュールでコミットするか退避する |
+| `unstaged or untracked index inputs`（skills plugin index） | `CATALOG.md`などの入力が未ステージ。`git status`を見てステージし、再コミットする                                                                 |
+
+fix 段まで成功して check 段で止まったときは、fix 段が書いてステージした内容（版上げなど）が index に残る。原因を直して再コミットすれば、版上げは二重にならない（index の版数が`HEAD`と違うため）。
 
 各ジョブは`glob`で対象を絞り、関係するファイルがステージされたときだけ走る。多くは`stage_fixed: true`のため、再生成・整形後の内容は通常同じコミットへ自動で再ステージされる。成功後に生成物または整形結果が残留した場合は、残留ファイルをステージしてフック付きの追加コミットに含める。追加コミットを省略して作業ツリーへ残さない。
 

@@ -22,7 +22,7 @@ _VERSION_LINE_RE = re.compile(r"^[ \t]*version:\s*.*$")
 
 def staged_skill_md_files() -> list[str]:
     try:
-        staged = repo_git.staged_files(REPO_ROOT)
+        staged = repo_git.scoped_staged_files(REPO_ROOT)
     except RuntimeError:
         return []
     return [line for line in staged if line.strip().endswith("SKILL.md")]

@@ -1,6 +1,7 @@
 """Ensure every SKILL.md in the repo declares a non-empty meta.version.
 
-Walks the whole repo (not just marketplace-listed plugins) for SKILL.md files.
+Walks the whole repo (not just marketplace-listed plugins) for SKILL.md files;
+inside a pre-commit hook only the origin repository's staged SKILL.md files.
 Any file whose frontmatter is missing meta.version, or has it set to an empty
 value, gets it patched in-place to "1.0.0". Files that already declare a
 non-empty version are left untouched.
@@ -11,7 +12,7 @@ from __future__ import annotations
 import sys
 from pathlib import Path
 
-from skill.util.skill_frontmatter import find_skill_md_files, read_frontmatter
+from skill.util.skill_frontmatter import read_frontmatter, target_skill_md_files
 from skill.util.skill_meta_version import DEFAULT_VERSION, ensure_meta_version, has_version
 
 REPO_ROOT = Path(__file__).resolve().parents[4]
@@ -21,7 +22,7 @@ def main() -> None:
     updated = 0
     checked = 0
 
-    for skill_md_path in find_skill_md_files(REPO_ROOT):
+    for skill_md_path in target_skill_md_files(REPO_ROOT):
         rel_path = skill_md_path.relative_to(REPO_ROOT)
         frontmatter = read_frontmatter(skill_md_path)
         if frontmatter is None:

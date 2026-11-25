@@ -42,9 +42,11 @@ status: stable
 
 ## 消費側4: lefthookによるバージョン自動アップ
 
-`lefthook.yml`のpre-commitジョブ「bump registered tool manifest version」（`maintenance/scripts/release/bump_tool_versions.py`）も同じ`repo-tools.yaml`を読み、**登録済みツール全体**の各`path`について、ステージ済みファイルがそのフォルダ配下に1つでもあれば版数付きマニフェストを調べる。Pythonなら`pyproject.toml`に対して`uv version --bump patch --frozen`、Nodeなら`package.json`に対して`pnpm version patch --no-git-tag-version --no-git-checks`を使い、patchバージョンを1つ上げる。判定はフォルダ単位（そのフォルダ配下の変更ファイル数やdiffの中身は見ない）で、ドキュメントのみの変更でもバージョンが上がる。
+`lefthook.yml`のpre-commitジョブ「bump registered tool manifest version」（`maintenance/scripts/release/bump_tool_versions.py`）も同じ`repo-tools.yaml`を読み、登録済みツールのうちコミット元のリポジトリにあるものの各`path`について、コミット元でステージ済みのファイルがそのフォルダ配下に1つでもあれば版数付きマニフェストを調べる。Pythonなら`pyproject.toml`に対して`uv version --bump patch --frozen`、Nodeなら`package.json`に対して`pnpm version patch --no-git-tag-version --no-git-checks`を使い、patchバージョンを1つ上げる。判定はフォルダ単位（そのフォルダ配下の変更ファイル数やdiffの中身は見ない）で、ドキュメントのみの変更でもバージョンが上がる。
 
-ただし、現在のマニフェストversionがすでに`HEAD`と異なる場合は、自動バンプしない。手動minor/majorや、同コミットで明示したversion変更を尊重するためである。新規マニフェストや、初めてversionを導入したマニフェストも同様に、初期versionだけで止まる。
+ただし、index のマニフェストversionがすでに`HEAD`と異なる場合は、自動バンプしない。手動minor/majorや、同コミットで明示したversion変更を尊重するためである。作業ツリーのversionは判定に使わない。新規マニフェストや、初めてversionを導入したマニフェストも同様に、初期versionだけで止まる。
+
+版上げが要るのにマニフェストにステージしていない変更がある場合（作業ツリーだけの手動version変更を含む）と、パス指定コミット（`git commit -- <path>`。フックの index が一時 index になる）の場合は、何も書かずにコミットを止める。未ステージの変更を丸ごと`git add`してコミットへ混ぜないためである。部分ステージ（`git add -p`）は、lefthookがフック中に未ステージ分を隠すので止まらない。`git add`が失敗したときは、書き換えたマニフェストを元のバイト列に戻す。
 
 再ステージは`lefthook.yml`の`stage_fixed`に任せず、スクリプト自身が更新したマニフェストを`git add`で明示的にステージする。`stage_fixed`はジョブ自身の`glob`にマッチし、かつ元々ステージ済みだったファイルしか再ステージしない（例: `tools/llm/aim/README.md`だけをステージしたコミットでは、`tools/llm/aim/pyproject.toml`はそのどちらにも該当せず、`stage_fixed`では拾われない——実機検証済み）。消費側3と同じくworkflow内蔵スニペット方式を踏襲し、`skill/util/repo_tools_registry.py`は使わない（`maintenance/scripts/skill/AGENTS.md`参照）。
 
