@@ -2846,7 +2846,7 @@ wheels = [
 
 [[package]]
 name = "tav-cli"
-version = "3.2.12"
+version = "3.2.13"
 source = { editable = "tools/web-research/tav-cli" }
 dependencies = [
     { name = "tavily-python" },
