@@ -22,7 +22,6 @@ members = [
     "tools/pyinspect",
     "tools/web-research/grepapp",
     "tools/coding-agent/ai-usage",
-    "workflow/schedule/ai-schedule",
     "workflow/playwright-app",
     "skills/plugins/cc-knowledge/skills/writing-skill-web",
     "tools/skill-tools",
@@ -36,6 +35,9 @@ members = [
     "mcps/dynamic_prompt",
     "mcps/memo",
 ]
+# issue-agent declares sibling path dependencies so it also resolves when
+# the workflow repository is cloned on its own.
+exclude = ["workflow/schedule/ai-schedule", "workflow/claude-docker"]
 
 [dependency-groups]
 dev = [

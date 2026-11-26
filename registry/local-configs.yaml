@@ -24,6 +24,12 @@ local_configs:
   - path: workflow/sandbox/orchestrator/config.toml
     example: workflow/sandbox/orchestrator/config.example.toml
     reason: Local sandbox model catalog and execution settings.
+  - path: workflow/claude-docker/config.toml
+    example: workflow/claude-docker/config.example.toml
+    reason: Local model catalog and execution limits for standalone Docker runs.
+  - path: workflow/claude-docker/.env
+    example: workflow/claude-docker/.env.example
+    reason: Anthropic API credential for the host relay.
   - path: workflow/schedule/issue-agent/config.toml
     example: workflow/schedule/issue-agent/config.example.toml
     reason: Local issue-agent model catalog and execution settings.
