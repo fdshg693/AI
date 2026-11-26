@@ -50,6 +50,9 @@ local_configs:
   - path: mcps/dynamic_prompt/.env
     example: mcps/dynamic_prompt/.env.example
     reason: dynamic_prompt runtime settings (DB backend, GCS/Firestore, OAuth) for local runs.
+  - path: mcps/dynamic_prompt/admin-web/.env
+    example: mcps/dynamic_prompt/admin-web/.env.example
+    reason: Admin web secrets (Google OAuth, MCP admin token, GCS bucket) for local runs.
   - path: mcps/memo/.env
     example: mcps/memo/.env.example
     reason: memo settings (OPENAI_API_KEY for embeddings, admin-tool toggle).

@@ -1,6 +1,6 @@
 ---
 type: Plan Step
-status: ready
+status: implementing-done
 ---
 
 # Step 6: Next.js 管理 Web（ローカル）
@@ -38,7 +38,7 @@ status: ready
 - 依存: `next-auth`（Auth.js v5）、`@monaco-editor/react`、`js-yaml`、`zod`、`firebase-admin`、`@google-cloud/storage`
 - `admin-web/.env.example` — `NEXTAUTH_URL`、`NEXTAUTH_SECRET`、Google クライアント、`ALLOWED_EMAILS`、`MCP_SERVICE_URL`、`MCP_ADMIN_TOKEN`、`GOOGLE_CLOUD_PROJECT`、プロンプトのバケットとプレフィックス、任意の `FIRESTORE_EMULATOR_HOST`
 - `admin-web/src/env.ts` — 起動時に zod で検証。`NEXTAUTH_SECRET` は 16 文字以上。許可リストは空なら全員拒否（MCP 本体の空リストとは意味が違う）
-- `admin-web/src/auth.ts` と `app/api/auth/[...nextauth]/route.ts`、`middleware.ts` — Google プロバイダ、JWT セッション。`signIn` で許可リストを見る。保護対象から `login` と `api/auth` を外す
+- `admin-web/src/auth.ts` と `app/api/auth/[...nextauth]/route.ts`、`src/proxy.ts` — Google プロバイダ、JWT セッション。`signIn` で許可リストを見る。保護対象から `login` と `api/auth` を外す。Next.js 16 では計画時の `middleware.ts` が `proxy.ts`（エクスポート名 `proxy`）
 - `admin-web/src/lib/firestore.ts` — Admin SDK。エミュレータは `FIRESTORE_EMULATOR_HOST` に従う
 - `admin-web/src/lib/gcs.ts`、`admin-web/src/lib/mcp-client.ts` — 保存後に reload を呼び、失敗しても保存結果は成功のままログへ残す（キャッシュは TTL で遅れて更新される）
 - 画面: `/login`、`/(app)/dashboard`、`/(app)/configs`、`/(app)/configs/[...path]`、`/(app)/vocabulary`
@@ -60,6 +60,8 @@ status: ready
 | 語彙ドキュメントの ID は `{lang}__{word}`。一覧と件数は取得してから絞る。`where` を重ねた複合クエリは投げない       | Step 2 が複合インデックスを作らない前提で動いている。管理画面が複合クエリを始めると 04 で不要にしたインデックスが必要になる |
 | 語彙の ID は Step 2 が決めた自然キー。PATCH で触ってよいのは `status` と `context`。`created_at` は書き直さない     | 単語そのものを画面から改名しない。Python 側は `created_at` を Timestamp で読み、表示時に `YYYY-MM-DD HH:MM:SS` へ戻す       |
 | ローカル確認は Firestore エミュレータ + `DATA_BACKEND=firestore` の MCP（`MCP_ADMIN_TOKEN` 付き、HTTP）+ `pnpm dev` | 本番 Firestore に開発中の編集を書かない                                                                                     |
+| 保護の入口は Next.js 16 の `src/proxy.ts`（計画時の `middleware.ts`）                                               | Next.js 16 で middleware は proxy に改名された。除外範囲は `login` と `api/auth` のまま                                     |
+| `next-auth` は `5.0.0-beta.32`                                                                                      | `latest` は v4。計画の Auth.js v5 は beta タグにある                                                                        |
 | `.env.local` は gitignore。見本だけ追跡する                                                                         | [repo-layout](../../maintenance/docs/repo-layout.md) のローカル設定ファイル                                                 |
 
 画面の骨格はサーバコンポーネントでセッションを見て、無ければ `/login` へ送る。エディタと語彙テーブルの操作部分だけクライアントコンポーネントにする。
@@ -67,6 +69,8 @@ status: ready
 ## 計画との差分
 
 Step 2 完了後の文書形に合わせ、語彙 ID を `{lang}__{word}` に固定し、一覧は複合クエリにしない、と決定事項へ追記した。Python の Protocol に語彙削除は無い。削除とフィールド更新は管理 Web の Admin SDK が Firestore を直接書く。
+
+Next.js 16 では `middleware.ts` が `src/proxy.ts` になっている。`next-auth` の latest は v4 のため、Auth.js v5 は `5.0.0-beta.32` を使う。YAML はパースできることに加え、マッピングでないもの（配列・スカラー・空）も 400 にして GCS に書かない。
 
 ## ルール更新ポイント
 
