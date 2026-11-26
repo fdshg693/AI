@@ -21,9 +21,6 @@ local_configs:
   - path: experiments/.claude/skill-tools.hooks.yaml
     example: experiments/.claude/skill-tools.hooks.example.yaml
     reason: Local selection of umbrella agent hooks for the experiments checkout.
-  - path: workflow/sandbox/orchestrator/config.toml
-    example: workflow/sandbox/orchestrator/config.example.toml
-    reason: Local sandbox model catalog and execution settings.
   - path: workflow/claude-docker/config.toml
     example: workflow/claude-docker/config.example.toml
     reason: Local model catalog and execution limits for standalone Docker runs.
@@ -110,5 +107,3 @@ allow_tracked:
     reason: Only the codegraph server via ${workspaceFolder}; no machine-specific values.
   - path: .github/copilot/settings.json
     reason: Shared Copilot settings that register this repository's marketplace.
-  - path: workflow/sandbox/docker/claude-settings/settings.json
-    reason: Baked into the sandbox Docker image; part of the image definition.

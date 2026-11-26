@@ -11,7 +11,6 @@ members = [
     "tools/llm/aim",
     "workflow/wrapper",
     "tools/interactive-cli-wrapper",
-    "workflow/sandbox/orchestrator",
     "workflow/schedule/issue-agent",
     "tools/llm/my-agents",
     "tools/web-research/tav-cli",
