@@ -1,6 +1,6 @@
 ---
 type: Plan Step
-status: ready
+status: implementing-done
 ---
 
 # Step 2: todo.json と NEXT.md の処理を common に移す
@@ -33,6 +33,7 @@ todo_runner と todo_detail_runner に同じ形で 2 つずつある「todo.json
 ### 変更
 
 - `workflow/wrapper/workflows/todo_runner/todo_runner.py` — 重複した関数を消して `common` から import する
+- `workflow/wrapper/workflows/todo_detail_runner/todo_detail_runner.py` — 移した関数を `common` から直接 import する
 - `workflow/wrapper/workflows/todo_detail_runner/todo_state.py` / `result.py` / `constants.py` — 同上。テストが import している名前は再公開して残す
 - `workflow/wrapper/common/AGENTS.md` / `workflow/wrapper/AGENTS.md`「構成と依存の向き」 — common のファイル一覧に 2 ファイルを追記
 - `workflow/wrapper/workflows/todo_runner/AGENTS.md` / `todo_detail_runner/AGENTS.md` — 「ファイル」の説明を移した後の中身に合わせる
@@ -56,3 +57,7 @@ todo_runner と todo_detail_runner に同じ形で 2 つずつある「todo.json
 
 - **実行主体**: メインのエージェントが進める（移すだけで、判断はほぼない）。
 - **TODO化**: ステップ全体で 1 項目・1 コミット。
+
+## 計画との差分
+
+- `todo_detail_runner.py` も変更対象に加え、共通関数の呼び出し元から直接 import した。`todo_state.load_todo_state` は既存テスト用に再公開した。
