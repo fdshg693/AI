@@ -55,13 +55,13 @@ status: implementing-done
 ## 実行中に判明した変更
 
 - 当初の auto-id と複合インデックスは採用しなかった。04 は `firestore_indexes.tf` を作らない。05 の移行は整数 ID を保持する、と各ステップへ書いた。
-- 契約テストは `tests/test_repo_contract.py`。エミュレータは `infra/firestore-emulator.compose.yml`（`just emulator-up` / `just test-firestore`）。
+- 契約テストは `tests/test_repo_contract.py`。エミュレータは `infra/firestore-emulator.compose.yml`（パッケージルートで `task local:firestore:up` / `task local:firestore:test`）。
 - 詳細 → [progress/02-firestore-impl.md](progress/02-firestore-impl.md)
 
 ## ルール更新ポイント
 
 - `mcps/dynamic_prompt/docs/SCHEMA.md`: Firestore のドキュメント形、ID の振り方、移行コマンドを書く。
-- `mcps/dynamic_prompt/docs/INFRA.md` と `infra/AGENTS.md`: エミュレータの起動（compose または `just emulator-up`）と契約テストのコマンドを書く。
+- `mcps/dynamic_prompt/docs/INFRA.md` と `infra/AGENTS.md`: エミュレータの起動（compose または `task local:firestore:up`）と契約テストのコマンドを書く。
 - `mcps/dynamic_prompt/src/dynamic_prompt/repo/AGENTS.md`: `firestore_repo.py` と `DATA_BACKEND` を地図に足す。
 
 ## 進め方

@@ -67,7 +67,7 @@ MCP サーバーに、Google 認証で保護した管理者用 Web（Next.js）�
 - `mcps/dynamic_prompt/src/dynamic_prompt/tools.py`、`quiz_server.py`、`main.py`、`database.py`、`config_source.py`
 - `mcps/dynamic_prompt/pyproject.toml`（`google-cloud-firestore`）
 - `mcps/dynamic_prompt/infra/terraform/variables.tf`、`cloud_run.tf`、`iam.tf`、`outputs.tf`、`terraform.tfvars.example`
-- `mcps/dynamic_prompt/infra/justfile`
+- `mcps/dynamic_prompt/Taskfile.yml` と `taskfiles/` — 手元とクラウド、MCP と管理 Web を分けたタスク。`infra/` には置かない
 - `mcps/dynamic_prompt/docs/SCHEMA.md`、`docs/INFRA.md`、各 `AGENTS.md`
 - アンブレラ `registry/local-configs.yaml`（管理 Web の `.env`）
 

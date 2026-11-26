@@ -58,7 +58,7 @@ local_configs:
     reason: memo settings (OPENAI_API_KEY for embeddings, admin-tool toggle).
   - path: mcps/dynamic_prompt/infra/terraform/terraform.tfvars
     example: mcps/dynamic_prompt/infra/terraform/terraform.tfvars.example
-    reason: GCP project ID and deploy variables; also read by the infra justfile.
+    reason: GCP project ID and deploy variables; also read by dynamic_prompt/Taskfile.yml.
   - path: infra/ai-logs/terraform/terraform.tfvars
     example: infra/ai-logs/terraform/terraform.tfvars.example
     reason: Sakura Cloud API key/secret and SSH public key for the ai-logs VM.

@@ -1,6 +1,6 @@
 ---
 type: Plan Step
-status: ready
+status: implementing-in-progress
 ---
 
 # Step 7: 管理 Web のデプロイ
@@ -16,7 +16,7 @@ status: ready
 **ビルドコンテキスト（優先度: 高）**
 
 - 読む: `mcps/dynamic_prompt/infra/Dockerfile` と `cloudbuild.yaml` — コンテキストは `mcps/` ルート。管理 Web の Dockerfile も同じコンテキストにし、`COPY` は `dynamic_prompt/admin-web/` から始める
-- 読む: `mcps/dynamic_prompt/infra/justfile` — レシピ名と `project_id` の渡し方。ハードコードしたプロジェクト名を足さない
+- 読む: `mcps/dynamic_prompt/Taskfile.yml` と `taskfiles/cloud/` — タスク名と `project_id` の渡し方。ハードコードしたプロジェクト名を足さない
 - 読む: `mcps/dynamic_prompt/infra/terraform/cloud_run.tf` — 既存サービスの URI を `MCP_SERVICE_URL` に使う
 
 **06 が決めた環境変数（優先度: 高）**
@@ -38,7 +38,7 @@ status: ready
 
 - `mcps/dynamic_prompt/infra/terraform/variables.tf` と `terraform.tfvars.example` — `admin_image`、`nextauth_secret`、管理用 Google クライアント ID / secret、`admin_service_url`。秘密にデフォルト値を置かない
 - `mcps/dynamic_prompt/infra/terraform/outputs.tf` — `admin_service_url`
-- `mcps/dynamic_prompt/infra/justfile` — `cloud-build-admin`、`deploy-admin`、URL と疎通のレシピ
+- `mcps/dynamic_prompt/taskfiles/cloud/admin.yml` — `cloud:admin:build`、`cloud:admin:deploy`、URL と疎通のタスク
 - `mcps/dynamic_prompt/docs/INFRA.md`、`infra/AGENTS.md`
 
 ## 決定事項・注意点／落とし穴
@@ -61,8 +61,14 @@ v2 に回すもの（このステップでは作らない）: YAML の世代に�
 - `mcps/dynamic_prompt/infra/AGENTS.md`: `cloudbuild-admin-web.yaml` と管理用 Terraform を地図に足す。
 - `mcps/dynamic_prompt/admin-web/README.md`: 本番 URL での確認項目をローカル手順の隣に短く足す。
 
+## 実行中に判明した変更
+
+2026-11-26: このプロジェクトには OAuth クライアントが既にある。新規クライアントは作らず、MCP と同じ ID とシークレットを管理 Web に入れる。既存クライアントへ本番の `/api/auth/callback/google` を追加する。
+
+2026-11-26: コマンドは `infra/justfile` をやめ、パッケージルートの Taskfile に分けた。管理 Web は `task cloud:admin:build`、`task cloud:admin:deploy`、`task cloud:admin:url`、`task cloud:admin:check`、`task cloud:admin:open`。Terraform は `task cloud:terraform:*`（apply は MCP と管理 Web の両方に効く）。
+
 ## 進め方
 
 - **実行主体**: メインのエージェント。イメージの push と apply は plan の差分が管理サービスに閉じていることを見てから行う。
-- **TODO化**: 「Dockerfile と Cloud Build」「Terraform と justfile」「INFRA.md と本番スモーク」の 3 単位。2 回目の apply は URL が分かってから。
+- **TODO化**: 「Dockerfile と Cloud Build」「Terraform と Taskfile」「INFRA.md と本番スモーク」の 3 単位。2 回目の apply は URL が分かってから。
 - **完了の確認**: 許可メールでダッシュボード、YAML 保存（MCP の設定が追従する）、語彙の 1 件編集が本番で通る。許可外は拒否。サインアウトでログインへ戻る。

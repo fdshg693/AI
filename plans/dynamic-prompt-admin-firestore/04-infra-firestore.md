@@ -65,6 +65,6 @@ apply は 5 追加・1 更新（Cloud Run は in-place）・0 削除。データ
 
 ## 進め方
 
-- **実行主体**: メインのエージェントが HCL を書き、`just tf-plan` の差分を見てから apply する。apply は本番プロジェクトを変えるので、plan の追加リソースが Firestore・IAM・env に限ることを確認してから実行する。
+- **実行主体**: メインのエージェントが HCL を書き、`task cloud:terraform:plan` の差分を見てから apply する。apply は本番プロジェクトを変えるので、plan の追加リソースが Firestore・IAM・env に限ることを確認してから実行する。
 - **TODO化**: 「firestore.tf と SA」「env と example」「INFRA.md」の 3 コミット。apply は最後のコミットの後、別作業として記録する。
-- **完了の確認**: `just tf-plan` がエラー無し。apply 後にデータベースが Native で存在する。Cloud Run にトークン env がある。`GET /health` は 200 のまま、MCP ツールは SQLite のデータを返す。トークン付き `GET /admin/api/health` は 200。
+- **完了の確認**: `task cloud:terraform:plan` がエラー無し。apply 後にデータベースが Native で存在する。Cloud Run にトークン env がある。`GET /health` は 200 のまま、MCP ツールは SQLite のデータを返す。トークン付き `GET /admin/api/health` は 200。
