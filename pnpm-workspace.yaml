@@ -4,7 +4,6 @@ packages:
   - "site/tools-site"
   - "site/openrouter-site"
   - "site/openrouter-site/refresher"
-  - "workflow/cline-wrapper"
   - "workflow/wrapper/cores/cline/bridge"
   - "workflow/playwright-app"
   - "tools/linear-cli"

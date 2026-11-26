@@ -108,7 +108,7 @@ The following eight are separate repositories; the umbrella only holds their com
 - `lefthook.yml` — Git hooks configuration that runs on commit, etc. (various regeneration/formatting/secretlint on `pre-commit`, commitlint on `commit-msg`). The submodule side is `maintenance/lefthook/submodule.yml`.
 - `mise.toml` — Tool version management via [mise](https://mise.jdx.dev/) (pins node / pnpm / terraform / uv for this repository).
 - `pyproject.toml` — Root definition of the uv workspace (manages Python packages such as `tools/llm/aim` together).
-- `pnpm-workspace.yaml` / `package.json` / `pnpm-lock.yaml` — Root definition of the pnpm workspace (`site/skills-site`, `workflow/cline-wrapper`) and its lockfile.
+- `pnpm-workspace.yaml` / `package.json` / `pnpm-lock.yaml` — Root definition of the pnpm workspace (`site/skills-site`, `workflow/wrapper/cores/cline/bridge`) and its lockfile.
 - `.prettierrc.json` / `.prettierignore` — Formatting settings.
 - `commitlint.config.js` — Lint settings for commit messages ([Conventional Commits](https://www.conventionalcommits.org/), `@commitlint/config-conventional`).
 - `.secretlintrc.json` — Secret detection settings for staged files ([secretlint](https://github.com/secretlint/secretlint) `@secretlint/secretlint-rule-preset-recommend`).
