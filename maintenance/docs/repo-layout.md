@@ -43,7 +43,7 @@ status: draft
 | `agent-compat/` | [fdshg693/AI-agent-compat](https://github.com/fdshg693/AI-agent-compat) | `hooks/agent-tooling/`・`logs/agent-logs/`・`_plugin/agent-compat-tools`・`formats/`・`docs/differences/` |
 | `site/`         | [fdshg693/AI-site](https://github.com/fdshg693/AI-site)                 | `skills-site/`・`tools-site/`                                                                             |
 | `workflow/`     | [fdshg693/AI-workflow](https://github.com/fdshg693/AI-workflow)         | `<tool>-wrapper/`・`sandbox/`・`schedule/`                                                                |
-| `infra/`        | [fdshg693/AI-infra](https://github.com/fdshg693/AI-infra)               | `ai-logs/`（インフラ定義と運用スクリプト）                                                                |
+| `infra/`        | [fdshg693/AI-infra](https://github.com/fdshg693/AI-infra)               | `ai-logs/`（インフラ定義と運用スクリプト）、`agent-log-archive/`（ローカルログの Blob アーカイブ）        |
 | `templates/`    | [fdshg693/AI-templates](https://github.com/fdshg693/AI-templates)       | `core/<name>/`（テンプレート本体）・`starter/`（適用例）                                                  |
 | `mcps/`         | [fdshg693/AI-mcps](https://github.com/fdshg693/AI-mcps)                 | `<name>/`（MCP サーバー。各々が uv workspace のメンバー）                                                 |
 
