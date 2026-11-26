@@ -7,7 +7,7 @@ status: implementing-in-progress
 
 - [x] [01 載せ替えの前に、今の振る舞いを固定するテストを足す](01-safety-net-tests.md)
 - [x] [02 todo.json と NEXT.md の処理を common に移す](02-common-todo-handoff.md)
-- [ ] [03 反復の骨組みを common に作る](03-common-loop.md)
+- [x] [03 反復の骨組みを common に作る](03-common-loop.md)
 - [ ] [04 todo_runner を骨組みの上に載せ替える](04-todo-runner.md)
 - [ ] [05 todo_detail_runner を骨組みの上に載せ替える](05-todo-detail-runner.md)
 - [ ] [06 機能の置き場所を規約に書く](06-docs.md)
