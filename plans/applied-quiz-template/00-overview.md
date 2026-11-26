@@ -1,13 +1,13 @@
 ---
 type: Plan
-status: implementing-in-progress
+status: implementing-done
 ---
 
 ## 実装ステータス
 
 - [x] [01-guides-and-lint.md](01-guides-and-lint.md) — 4活動のガイドと検査を置き直す
 - [x] [02-references.md](02-references.md) — ベーカリー店頭の記入例を書く
-- [ ] [03-entry-and-register.md](03-entry-and-register.md) — 入口・境界・検査を揃える
+- [x] [03-entry-and-register.md](03-entry-and-register.md) — 入口・境界・検査を揃える
 
 # applied-quiz を4活動のテンプレートとして置き直す
 

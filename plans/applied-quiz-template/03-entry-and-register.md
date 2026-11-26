@@ -1,6 +1,6 @@
 ---
 type: Plan Step
-status: ready
+status: implementing-done
 ---
 
 # Step 3: 入口・境界・検査を揃える
@@ -79,3 +79,7 @@ uv run starter/check_starters.py
 ```
 
 崩した一時ファイルで lint が失敗することは、Step1 で確認済みなら繰り返さない。Step1 の記録がプランに残っていないときは、同じ確認をこの項目で行う。
+
+## 計画との差分
+
+`CLAUDE.md` は既に `@./AGENTS.md` と役割分担コメントだけだったので、文言は変えなかった。検査はファイルを変えなかったので、3つ目のコミットは作らなかった。詳細は [progress/03-entry-notes.md](progress/03-entry-notes.md)。
