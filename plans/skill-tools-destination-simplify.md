@@ -1,6 +1,6 @@
 ---
 type: Plan
-status: planning-breakdown
+status: implementing-done
 order: 7/7
 depends_on:
   - ./skill-tools-docs-and-surface.md # 完了していること（設定の説明を docs/configuration.md へ書くため）
@@ -8,7 +8,7 @@ depends_on:
 
 ## 実装ステータス
 
-- [ ] 配置先の解決を説明できるようにし、設定の書き方の説明を整理する
+- [x] 配置先の解決を説明できるようにし、設定の書き方の説明を整理する
 
 # skill-tools: 配置先の解決の簡素化 実装プラン
 
