@@ -1,6 +1,6 @@
 ---
 type: Plan
-status: planning-breakdown
+status: implementing-done
 order: 5/7
 depends_on:
   - ../skill-tools-docs-and-surface.md # 完了していること（説明を docs/ の分割先へ書くため）
@@ -11,8 +11,8 @@ blocks:
 
 ## 実装ステータス
 
-- [ ] [01-scan-unmanaged.md](01-scan-unmanaged.md) — 配置先にある管理外のスキルを見つけ、カタログのどのスキルかを突き合わせる
-- [ ] [02-adopt.md](02-adopt.md) — `adopt`: カタログと同じ中身の管理外スキルを manifest の管理下に入れる
+- [x] [01-scan-unmanaged.md](01-scan-unmanaged.md) — 配置先にある管理外のスキルを見つけ、カタログのどのスキルかを突き合わせる
+- [x] [02-adopt.md](02-adopt.md) — `adopt`: カタログと同じ中身の管理外スキルを manifest の管理下に入れる
 
 # skill-tools: 管理外スキルの検出と取り込み 実装プラン - 概要
 

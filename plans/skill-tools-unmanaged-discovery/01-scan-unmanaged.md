@@ -1,6 +1,6 @@
 ---
 type: Plan Step
-status: planning-breakdown
+status: implementing-done
 ---
 
 # Step 1: 管理外スキルの検出と突き合わせ
@@ -49,6 +49,13 @@ status: planning-breakdown
 | SKILL.md の frontmatter が読めないディレクトリは `unknown (invalid SKILL.md)` として出し、全体を止めない                           | カタログの検証とは違い、利用者の手元のファイルの不備で一覧を止めない          |
 
 - 落とし穴: 同名のスキルがカタログに複数ある（プラグインをまたいで名前が重なる）と候補が複数になる。全候補と hash を比べ、一致したものを採用し、どれとも一致しなければ候補をすべて出す。
+
+## 実行中に判明した変更
+
+- `--all-projects` は既存の `_run_all_projects`（スコープごとに見出しを出す）を使わず、`status` と同じく 1 つの表・1 つの JSON（`{"scopes": [...]}`）にまとめた。単一スコープの `--json` も同じ形。manifest の無い台帳スコープも調べる（manifest が消えても配置先のスキルは残るため）。
+- ストアの外を指すリンクは「辿らない」だけでなく一覧にも出さない（アンブレラの `tools/.claude/skills/` のような Junction の構成を毎回 noise として出さないため）。`--offline` の状態名は `unchecked`。
+- `--unmanaged` 無しで `--offline` / `--all-projects` / `--config` などを付けたら終了コード `2`（黙って無視しない）。`--check-lock` とは併用不可。
+- Step2 向け: `skill_tools/install/unmanaged.py` の `find_unmanaged` → `classify` が返す `UnmanagedSkill.canonical_id`（`identical` のときだけ値がある）と `found.install_path` / `found.destination` を `adopt` がそのまま使える。記録する hash はカタログ側の `bundle_file_hashes`（`identical` なのでディスクと一致）。
 
 ## ルール更新ポイント
 

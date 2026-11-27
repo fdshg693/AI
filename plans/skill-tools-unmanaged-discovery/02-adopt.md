@@ -1,6 +1,6 @@
 ---
 type: Plan Step
-status: planning-breakdown
+status: implementing-done
 ---
 
 # Step 2: `adopt` で管理下に入れる
@@ -53,6 +53,14 @@ status: planning-breakdown
 - 落とし穴: ホームやその祖先をプロジェクトとして扱わない規約（`ensure_project_root_allowed`）は adopt にも適用する。ホームの `.claude/skills` の管理外スキルは `--global` で取り込む。
 - 落とし穴: global の配置先で見つけたものを project の manifest に記録しない（スコープを取り違えない）。
 - 落とし穴: target の逆引きが一意にならないことがある（既定の `.claude/skills` と同じ destination を持つ名前付き target がある、など）。候補が複数なら止まり、`--target` で指定させる（target 省略の entry として記録したいときは `--target default` のような明示が要る。指定方法は実装時に決め、docs に書く）。
+
+## 実行中に判明した変更
+
+- target の逆引きは、各 target（target 無しを含む）で `resolve_install_target` した配置先が見つかったディレクトリと一致するかで決めた。ディレクトリ名がスキル名と違うと一致せず終了コード `2`。複数一致は `--target <name>`、target 無しは `--target default`。
+- 選択子で選んだものに 1 つでも取り込めないもの（`modified`・`store-link` は `4`、`unknown`・target 不定は `2`）があれば何も記録しない。`--all` だけは `skip:` と出して飛ばし、終了コード `0`。
+- `store-link`（ストアを指すリンクの記録漏れ）は adopt せず、`install-skills --mode link --overwrite` を案内する。
+- manifest だけを 1 回の atomic な置換で書くので journal は使わない（`record_entry_versions` と同じ）。lock と `recover_transaction` は通す。`lockfile: true` の自動書き直しの対象に `adopt` を足した。
+- 詳細は [progress/99-completion.md](progress/99-completion.md)。
 
 ## ルール更新ポイント
 

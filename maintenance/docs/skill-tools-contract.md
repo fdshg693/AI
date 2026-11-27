@@ -13,15 +13,15 @@ status: stable
 
 `tools/skill-tools`（CLI名 `skill-tools`）は、このリポジトリ全体を1つのカタログとして扱い、**別のプロジェクトや別の環境から、ここにあるスキル・ツールを探して取り込む**ためのCLIである。
 
-| 目的             | コマンド                                                                                                                                               |
-| ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| スキルを一覧する | `skill-tools list-skills`                                                                                                                              |
-| スキルを検索する | `skill-tools build-index` → `skill-tools search --query`                                                                                               |
-| スキルを配置する | `skill-tools install-skills` / `installed-skills` / `update-skills` / `remove-skills`（`install-skills self` で skill-tools 自身のコンパニオンスキル） |
-| CLIツールを扱う  | `skill-tools list-tools` / `install-tools`                                                                                                             |
-| 目的別の組合せ   | `skill-tools workflow list` / `workflow show <id>`                                                                                                     |
-| フックを扱う     | `skill-tools hooks list` / `install` / `installed` / `update` / `remove`                                                                               |
-| 最新か確かめる   | `skill-tools status`（`--offline` で手元の drift だけ、`--all-projects` で台帳の全スコープ。何も変更しない）                                           |
+| 目的             | コマンド                                                                                                                                                                                                                      |
+| ---------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| スキルを一覧する | `skill-tools list-skills`                                                                                                                                                                                                     |
+| スキルを検索する | `skill-tools build-index` → `skill-tools search --query`                                                                                                                                                                      |
+| スキルを配置する | `skill-tools install-skills` / `installed-skills` / `update-skills` / `remove-skills`、手で置いたスキルの取り込みは `installed-skills --unmanaged` → `adopt`（`install-skills self` で skill-tools 自身のコンパニオンスキル） |
+| CLIツールを扱う  | `skill-tools list-tools` / `install-tools`                                                                                                                                                                                    |
+| 目的別の組合せ   | `skill-tools workflow list` / `workflow show <id>`                                                                                                                                                                            |
+| フックを扱う     | `skill-tools hooks list` / `install` / `installed` / `update` / `remove`                                                                                                                                                      |
+| 最新か確かめる   | `skill-tools status`（`--offline` で手元の drift だけ、`--all-projects` で台帳の全スコープ。何も変更しない）                                                                                                                  |
 
 取得元（source）はローカルclone（`source.type: local`）か GitHub（`source.type: github`、既定は `fdshg693/ai@main`）で、どちらでも同じ規約でリポジトリを読む。CLIの使い方・設定・終了コードの詳細は [tools/skill-tools/README.md](../../tools/skill-tools/README.md)（入口）と [tools/skill-tools/docs/](../../tools/skill-tools/docs/)（詳細。新しいコマンド・設定の説明もここに書く）と、コンパニオンスキル `tools/_plugin/my-tools/skills/skill-tools-cli` が正本である。このドキュメントは「**skill-tools が読めるように、リポジトリ側が何をどう置いているか**」だけを扱う。
 
