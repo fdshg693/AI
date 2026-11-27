@@ -1,6 +1,6 @@
 ---
 type: Plan
-status: ready
+status: implementing-in-progress
 order: 2/2
 depends_on:
   - ../dynamic-prompt-admin-firestore/00-overview.md # Step 02（Firestore）と Step 06（管理 Web のローカル）が完了していること。Step 07 は着手条件にしない
@@ -8,7 +8,7 @@ depends_on:
 
 ## 実装ステータス
 
-- [ ] [01-slug-urls.md](01-slug-urls.md) — スラッグ付き URL でクイズを個別に開く
+- [x] [01-slug-urls.md](01-slug-urls.md) — スラッグ付き URL でクイズを個別に開く
 - [ ] [02-quiz-gate.md](02-quiz-gate.md) — 一時キー、固定パスワード、回数制限、期限
 - [ ] [03-admin-password.md](03-admin-password.md) — 管理 Web でパスワードとリンクを操作する
 

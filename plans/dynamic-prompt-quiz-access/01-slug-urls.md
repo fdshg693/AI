@@ -1,6 +1,6 @@
 ---
 type: Plan Step
-status: ready
+status: implementing-done
 ---
 
 # Step 1: スラッグ付き URL
@@ -71,6 +71,10 @@ stdio の `quiz_server.py` と HTTP の `main.py` はルート表が別です。
 - `mcps/dynamic_prompt/docs/ARCHITECTURE.md`: `/q/{slug}` と、提出前ペイロードから正答を外すこと。キューはルート画面用のまま、と書く。
 - `mcps/dynamic_prompt/TOOLS.md` と `README.md`: 送信ツールがフル URL を返すこと。パス一覧に `/q/{slug}` を足す。
 - `mcps/dynamic_prompt/src/dynamic_prompt/static/AGENTS.md`: スラッグページでも同じ静的ファイルを使う、の 1 行。
+
+## 実行中に判明した変更
+
+クイズルートは `quiz_server.quiz_routes()` に集約し、stdio のアプリと HTTP の `main.py` が同じリストを展開する。`create_session` は省略可能な `slug` を受け、送信ツールはその値でフル URL を組む。詳細は [progress/01-slug-urls.md](progress/01-slug-urls.md)。
 
 ## 進め方
 

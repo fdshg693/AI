@@ -21,7 +21,7 @@ status: ready
 
 **ゲートを掛けるルートと、掛けない起動（優先度: 高）**
 
-- 読む: `mcps/dynamic_prompt/src/dynamic_prompt/quiz_server.py` のルート表と `main.py` の HTTP ルート表
+- 読む: `mcps/dynamic_prompt/src/dynamic_prompt/quiz_server.py` の `quiz_routes()`。stdio と HTTP は同じリストを展開する。ゲート用ハンドラもここへ足す
 - 読む: `mcps/dynamic_prompt/src/dynamic_prompt/tools.py` の両送信ツール — Step 1 の URL に一時キーを足す位置
 - Grep: `DATA_BACKEND` と `TRANSPORT` — `main.py` と `repo/__init__.py`。ゲートの条件はここにある値だけを見る
 
