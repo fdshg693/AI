@@ -58,6 +58,7 @@ SSOT yaml は `registry/` に置く。skill-tools は `registry/<name>` を先�
 - frontmatter が YAML mapping として存在すること
 - `name`・`description` が空でない文字列であること
 - `meta` があるなら mapping であること（`meta.status` は表示・検索結果の `status` に使う）
+- `meta.version` は無くてもよい。文字列のときだけスキルの版として読み、manifest・`skill-tools.lock` に記録して `install-skills` / `update-skills` の出力に出す（`1.2.0 -> 1.3.0`）。数値（引用符なしの `1.2`）や空は版なしとして扱い、エラーにはしない。更新の要否は版ではなくファイルの hash で決めるので、版の上げ忘れでも更新は漏れない（このリポジトリでは `check_skill_version_bump.py` が pre-commit で版の更新を強制している）
 
 検索用インデックスの埋め込み入力は `name` と `description` だけで、本文はローカルのlexical検索（BM25）にのみ使う。つまり **`description` の書き方がそのまま意味検索の当たりやすさになる**。書き方は `skills/plugins/cc-knowledge/skills/writing-skill/bestpractices.md`、`meta:` フィールドは [skill-meta-fields](./skill-meta-fields.md) に従う。
 

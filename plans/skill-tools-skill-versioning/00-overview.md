@@ -1,6 +1,6 @@
 ---
 type: Plan
-status: planning-breakdown
+status: done
 order: 3/7
 depends_on:
   - ../skill-tools-docs-and-surface.md # 完了していること（説明を docs/ の分割先へ書くため）
@@ -10,8 +10,8 @@ blocks:
 
 ## 実装ステータス
 
-- [ ] [01-version-in-manifest.md](01-version-in-manifest.md) — `meta.version` をカタログで読み、manifest に記録して update で表示する
-- [ ] [02-lockfile.md](02-lockfile.md) — コミットできる lockfile `skill-tools.lock` と `sync-skills --locked`
+- [x] [01-version-in-manifest.md](01-version-in-manifest.md) — `meta.version` をカタログで読み、manifest に記録して update で表示する
+- [x] [02-lockfile.md](02-lockfile.md) — コミットできる lockfile `skill-tools.lock` と `sync-skills --locked`
 
 # skill-tools: スキルの版と lockfile 実装プラン - 概要
 
