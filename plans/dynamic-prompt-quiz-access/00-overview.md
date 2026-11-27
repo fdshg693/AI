@@ -9,7 +9,7 @@ depends_on:
 ## 実装ステータス
 
 - [x] [01-slug-urls.md](01-slug-urls.md) — スラッグ付き URL でクイズを個別に開く
-- [ ] [02-quiz-gate.md](02-quiz-gate.md) — 一時キー、固定パスワード、回数制限、期限
+- [x] [02-quiz-gate.md](02-quiz-gate.md) — 一時キー、固定パスワード、回数制限、期限
 - [ ] [03-admin-password.md](03-admin-password.md) — 管理 Web でパスワードとリンクを操作する
 
 # dynamic_prompt の複数クイズと入口の認証 - 概要

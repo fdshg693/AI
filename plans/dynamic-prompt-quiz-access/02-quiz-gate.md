@@ -1,6 +1,6 @@
 ---
 type: Plan Step
-status: ready
+status: implementing-done
 ---
 
 # Step 2: 一時キーと固定パスワード
@@ -85,6 +85,10 @@ status: ready
 - `mcps/dynamic_prompt/TOOLS.md`: 送信ツールの URL に一時キーが付くこと、再発行ツール、パスワードは戻り値に無いこと。
 - `mcps/dynamic_prompt/src/dynamic_prompt/AGENTS.md`: `quiz_gate.py` と、管理 API にクイズ入口の操作が足さったこと。
 - `mcps/dynamic_prompt/src/dynamic_prompt/repo/AGENTS.md`: `RepoBundle` にゲート用の束が足さったこと。
+
+## 計画との差分
+
+期限とロックの段数はプランに数値が無かったので `quiz_gate.py` の定数にした。検証は 1 回の pytest で通したので、進め方の 3 コミットではなく実装一式を 1 コミットにした。詳細は [progress/02-quiz-gate.md](progress/02-quiz-gate.md)。
 
 ## 進め方
 
