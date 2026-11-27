@@ -1,6 +1,6 @@
 ---
 type: Plan
-status: planning-breakdown
+status: implementing-done
 order: 6/7
 depends_on:
   - ./skill-tools-project-registry/00-overview.md # 全ステップ完了していること（台帳とイベント記録を読む）
@@ -9,7 +9,7 @@ depends_on:
 
 ## 実装ステータス
 
-- [ ] `report` コマンド: スキルごとのインストール数を人気・有効性のラフな指標として集計する
+- [x] `report` コマンド: スキルごとのインストール数を人気・有効性のラフな指標として集計する
 
 # skill-tools: インストール数の集計 実装プラン
 
@@ -80,3 +80,15 @@ depends_on:
 
 - **実行主体**: メインのエージェント。
 - **TODO化**: 「集計（report.py）＋テスト」「`report` コマンド・`list-skills --with-counts`」「ドキュメント・SKILL.md・contract」の 3 項目。
+
+## 計画との差分
+
+- `events.py` に壊れた行を数えて飛ばす `read_events_lenient` を足した（既存の `read_events` は壊れた行で止まるため）。`report` の出力に `catalog` 列（カタログにある ID か）を足した。`list-skills` には JSON 出力が無いので `--with-counts` は TSV の列だけ。
+- フックの `current` は同じスコープの複数エージェントを 1 と数え、イベントはエージェントごとに 1 件。管理外の `modified` で同名候補が複数あるものは数えない。台帳から外す対象に `no-manifest` も含めた。manifest を持たないディレクトリは台帳に無いので、管理外のコピーだけのプロジェクトは数えない（`docs/projects.md` に記載）。
+
+## 完了記録
+
+- 完了範囲: `skill-tools report`（`--json` / `--kind` / `--since` / `--sort` / `--offline`）、`list-skills --with-counts`、`docs/commands.md`・`docs/projects.md`・README、skill-tools 0.13.0、`skill-tools-cli` SKILL.md 1.2.20、`maintenance/docs/skill-tools-contract.md` のコマンド表。
+- 検証: `uv run pytest tools/skill-tools/tests` 621 passed（新規 `test_report.py` 9 件を含む）、`ruff check` 通過。この PC の実データで `skill-tools report --offline` が台帳から集計できることを確認。
+- 差分: 上の「計画との差分」のとおり。
+- 削除の保留: `depends_on` の project-registry プランの文書が `planning-breakdown` のまま（コードは tools の f54e5fb で実装済み）なので、このファイルの削除はそちらの完了処理まで保留する。
