@@ -1,6 +1,9 @@
 ---
 type: Plan
 status: implementing-in-progress
+order: 1/2
+blocks:
+  - ../dynamic-prompt-quiz-access/00-overview.md # Step 02 と Step 06 の完了後に着手可。Step 07 は着手条件にしない
 ---
 
 ## 実装ステータス
@@ -85,6 +88,8 @@ MCP サーバーに、Google 認証で保護した管理者用 Web（Next.js）�
 SQLite 実装は単一ファイルではなく `repo/sqlite_repo/` パッケージになった。Firestore は複合インデックスを作らず、セッションと話題の ID は整数カウンタで、移行スクリプトは元の整数 ID をドキュメント ID として残す。04・05・06 の本文へ反映済み。根拠は progress。移設のときに pytest は再実行していない。
 
 Step 6 の管理 Web は Next.js 16。保護の入口は `src/proxy.ts` で、`next-auth` は `5.0.0-beta.32`。許可メールでの画面入場は、実在する Google クライアントが手元に無く未確認。
+
+後続の [dynamic-prompt-quiz-access](../dynamic-prompt-quiz-access/00-overview.md) は Step 02 と Step 06 の完了を着手条件にする。Step 07 が未完了でも実装は始められる。本番でそちらのゲートを使う前には、管理 Web が本番に出ていること。
 
 ## 進め方
 
