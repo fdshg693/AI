@@ -1,6 +1,6 @@
 ---
 type: Plan
-status: planning-breakdown
+status: implementing-done
 order: 4/7
 depends_on:
   - ../skill-tools-project-registry/00-overview.md # 全ステップ完了していること（対象プロジェクトを台帳から得る）
@@ -9,9 +9,9 @@ depends_on:
 
 ## 実装ステータス
 
-- [ ] [01-status-command.md](01-status-command.md) — `status`: 入っているスキル・フックが最新か・drift があるかを一覧する
-- [ ] [02-all-projects.md](02-all-projects.md) — `--all-projects`: update / sync を台帳の全スコープへまとめて実行する
-- [ ] [03-sync-update.md](03-sync-update.md) — `sync-skills --update`: 追加・削除・更新を 1 コマンドで揃える
+- [x] [01-status-command.md](01-status-command.md) — `status`: 入っているスキル・フックが最新か・drift があるかを一覧する
+- [x] [02-all-projects.md](02-all-projects.md) — `--all-projects`: update / sync を台帳の全スコープへまとめて実行する
+- [x] [03-sync-update.md](03-sync-update.md) — `sync-skills --update`: 追加・削除・更新を 1 コマンドで揃える
 
 # skill-tools: 全プロジェクト操作 実装プラン - 概要
 

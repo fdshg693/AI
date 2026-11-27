@@ -1,6 +1,6 @@
 ---
 type: Plan Step
-status: planning-breakdown
+status: implementing-done
 ---
 
 # Step 1: `status` コマンド
@@ -56,6 +56,15 @@ status: planning-breakdown
 
 - 落とし穴: `verify_entry` は drift を例外で返し、メッセージにファイル一覧を含める。status の JSON では例外文字列でなく、変更・欠落のファイル一覧を構造化して出す。
 - 落とし穴: リンク方式の entry はストアの entry の状態が判定の正本（ストアの drift はストアの manifest の hash で見る）。同じストアの entry を複数のプロジェクトが指すので、全スコープ表示ではストアの判定を 1 回にまとめる。
+
+## 計画との差分
+
+詳細は [progress/01-implementation-notes.md](progress/01-implementation-notes.md)。
+
+- 判定の切り出しは `cli/skills.py` / `cli/hooks.py` ではなく下の層に置いた: `install/manifest.py` の `copy_entry_drift`（`verify_entry` が使う）と `hooks/install.py` の `expected_hook_entry`（`_Planner.install` と登録の組み立てを共有）。スキルの「更新が要るか」は既存の `bundle_file_hashes` の比較をそのまま使う。
+- `--offline` で問題の無い entry は `intact`。スコープ単位の状態は `interrupted`（journal あり）・`missing`・`no-manifest`・`error`。ストアに journal があるリンクの entry も `interrupted`。
+- `--all-projects` は Step2 の決定に合わせ、global を最後にし、`--config` / `--source` / `--repo` / `--github-*` を終了コード `2` で拒否する。`--all-projects` で異常のあったスコープは `error` 行で出して続け、最後に異常の最大の終了コードで終わる。
+- `status` は台帳も更新しない（`installed-skills` は touch するが、`status` は全スコープを読むので書かない）。
 
 ## ルール更新ポイント
 

@@ -1,6 +1,6 @@
 ---
 type: Plan Step
-status: planning-breakdown
+status: implementing-done
 ---
 
 # Step 3: `sync-skills --update` / `hooks sync --update`
@@ -56,3 +56,8 @@ status: planning-breakdown
 
 - **実行主体**: メインのエージェント。
 - **TODO化**: 「skills の `--update`」「hooks の `--update`」「設定・ドキュメント・SKILL.md」の 3 項目。
+
+## 実行中に判明した変更
+
+- `hooks sync --update` は段ごとではなく、削除・更新・追加を 1 回の `apply_hook_changes`（1 トランザクション）で行った。既存の `hooks sync` / `hooks update` がもともと 1 トランザクションのため。skills は計画どおり段ごと。
+- `sync-skills --locked --update` は終了コード `2` で拒否し、設定の `sync.update` は `--locked` のときは効かない。lockfile の書き直しは既存の仕組みでコマンドの最後に 1 回だけ行われるので変更なし。詳細は [progress/03-implementation-notes.md](progress/03-implementation-notes.md)。

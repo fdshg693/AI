@@ -1,6 +1,6 @@
 ---
 type: Plan Step
-status: planning-breakdown
+status: implementing-done
 ---
 
 # Step 2: 変更系コマンドの `--all-projects`
@@ -9,7 +9,10 @@ status: planning-breakdown
 
 `update-skills` / `sync-skills` / `hooks update` / `hooks sync` に `--all-projects` を足し、台帳の全スコープ（`global` を含む）へ順に実行する。
 
-- 各スコープはそれぞれのルートの設定を読み、Step1 の `fleet.py` で source を識別子ごとに使い回す。
+- 各スコープはそれぞれのルートの設定を読み、Step1 の `fleet.py` で source を識別子ごとに使い回す。Step1 で次ができている:
+  - `projects/fleet.py` の `ledger_scopes()`（台帳 → `FleetScope(entry, scope, status)`。プロジェクトのパス順、global が最後。ディレクトリが無い `missing`・manifest が無い `no-manifest` は `scope=None` / そのまま返す）と `SourceCache`（`source(config)` / `catalog(config, kind, read)`。失敗した source も覚えて同じ例外を投げ直す）。
+  - `cli/arguments.py` の `_add_scope_arguments(..., all_projects=True)` が `--all-projects` を `--project-dir` / `--global` と排他に足す。`resolve_scope` は `all_projects` を受けると `ConfigError` にする（台帳から解決するため）。
+  - 全体への上書きの拒否 `_refuse_global_overrides` と、例外 → 終了コードの `_error_code` は `cli/status_cmd.py` にある。Step2 ではこれらを共通の場所（`fleet.py` か `cli/__init__.py` の `_exit_code`）へ移して status と共用する。
 - スコープごとに見出し（`== C:/src/foo ==`）を出してから、既存のコマンドと同じ出力を出す。最後に「成功 n・失敗 m・飛ばした k」の集計を出す。
 - 1 つのスコープが失敗（drift・source 不一致・ロック中など）しても残りを続け、1 つでも失敗があれば、失敗したスコープの終了コードのうち最大の値を返す（`4` > `3` > `2` > `1`。数値の大小で決め、重さの解釈を持ち込まない）。
 - 各コマンドが持っているオプション（`--dry-run`・`--force`、sync 系の `--overwrite`）は全スコープに同じ意味で効く（`update-skills` には `--overwrite` は無い）。`--force` と `--all-projects` の併用は、`--dry-run` で確認するよう stderr に注意を出す。
