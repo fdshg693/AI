@@ -1,6 +1,6 @@
 ---
 type: Plan Step
-status: planning-breakdown
+status: implementing-done
 ---
 
 # 03 ISSUE トリガーを automation へ移し、実行内容から切り離す
@@ -62,3 +62,9 @@ status: planning-breakdown
 ## 進め方
 
 メインのエージェントが進める。TODO は「config・github・authorize・attempts の移設」「poll と CLI」「設定例」「issue-agent からの削除とテスト」の 4 つ。
+
+## 実行中に判明した変更
+
+- テストファイル名は AGENTS.md の規則に合わせて `tests/github_issue/test_github_issue_*.py` にした。
+- `issue-agent/pyproject.toml` の `automation` 依存は、`uv.lock` を壊さないよう 04 で外す（03 時点で import はない）。
+- `timer.example.yaml` の監視ジョブは、アンブレラの `.venv` の Python で `-m automation.cli issue poll` を起動する形にした。
