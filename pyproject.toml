@@ -36,7 +36,7 @@ members = [
 ]
 # issue-agent declares sibling path dependencies so it also resolves when
 # the workflow repository is cloned on its own.
-exclude = ["workflow/schedule/ai-schedule", "workflow/claude-docker"]
+exclude = ["workflow/automation", "workflow/claude-docker"]
 
 [dependency-groups]
 dev = [

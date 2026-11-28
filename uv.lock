@@ -93,23 +93,6 @@ requires-dist = [{ name = "pyyaml" }]
 dev = [{ name = "pytest", specifier = ">=8" }]
 
 [[package]]
-name = "ai-schedule"
-version = "0.1.0"
-source = { editable = "workflow/schedule/ai-schedule" }
-dependencies = [
-    { name = "pydantic" },
-    { name = "pyyaml" },
-    { name = "typer" },
-]
-
-[package.metadata]
-requires-dist = [
-    { name = "pydantic", specifier = ">=2" },
-    { name = "pyyaml", specifier = ">=6.0" },
-    { name = "typer", specifier = ">=0.12" },
-]
-
-[[package]]
 name = "ai-usage-cli"
 version = "0.1.0"
 source = { editable = "tools/coding-agent/ai-usage" }
@@ -202,6 +185,23 @@ dependencies = [
 sdist = { url = "https://files.pythonhosted.org/packages/36/98/7d93f30d029643c0275dbc0bd6d5a6f670661ee6c9a94d93af7ab4887600/authlib-1.7.2.tar.gz", hash = "sha256:2cea25fefcd4e7173bdf1372c0afc265c8034b23a8cd5dcb6a9164b826c64231", size = 176511, upload-time = "2026-05-06T08:10:23.116Z" }
 wheels = [
     { url = "https://files.pythonhosted.org/packages/fb/95/adcb68e20c34162e9135f370d6e31737719c2b6f94bc953fe7ed1f10fe21/authlib-1.7.2-py2.py3-none-any.whl", hash = "sha256:3e1faedc9d87e7d56a164eca3ccb6ace0d61b94abe83e92242f8dc8bba9b4a9f", size = 259548, upload-time = "2026-05-06T08:10:21.436Z" },
+]
+
+[[package]]
+name = "automation"
+version = "0.1.0"
+source = { editable = "workflow/automation" }
+dependencies = [
+    { name = "pydantic" },
+    { name = "pyyaml" },
+    { name = "typer" },
+]
+
+[package.metadata]
+requires-dist = [
+    { name = "pydantic", specifier = ">=2" },
+    { name = "pyyaml", specifier = ">=6.0" },
+    { name = "typer", specifier = ">=0.12" },
 ]
 
 [[package]]
@@ -1173,7 +1173,7 @@ name = "issue-agent"
 version = "0.1.0"
 source = { editable = "workflow/schedule/issue-agent" }
 dependencies = [
-    { name = "ai-schedule" },
+    { name = "automation" },
     { name = "claude-docker" },
     { name = "pydantic" },
     { name = "python-dotenv" },
@@ -1181,7 +1181,7 @@ dependencies = [
 
 [package.metadata]
 requires-dist = [
-    { name = "ai-schedule", editable = "workflow/schedule/ai-schedule" },
+    { name = "automation", editable = "workflow/automation" },
     { name = "claude-docker", editable = "workflow/claude-docker" },
     { name = "pydantic", specifier = ">=2" },
     { name = "python-dotenv" },
