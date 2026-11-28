@@ -1,6 +1,6 @@
 ---
 type: Plan Step
-status: planning-breakdown
+status: implementing-done
 ---
 
 # 02 時刻トリガーをファイル単位で分割し、名前を汎用化する
@@ -58,3 +58,10 @@ status: planning-breakdown
 ## 進め方
 
 メインのエージェントが進める。TODO は「`git mv`（1 コミット）」「config・fire・cli の分割」「sync とバックエンドの分割」「識別子と設定例の変更、旧形式の削除」「import 境界のテスト」の 5 つ。
+
+## 実行中に判明した変更
+
+- `TimerJob` は `CommandSpec` を継承した（YAML の `command`・`cwd`・`timeout_seconds` を平たいまま保つため）。`Job.command_spec()` は廃止。
+- バックエンドの共通の型（`Change`・`Registered`・`Backend`）は `backends/__init__.py` に置いた（`sync.py` とバックエンドの循環 import を避けるため）。`Registered.definition` が `None`（schtasks）のときは毎回更新する。launchd の「plist のない同名サービス」の検査は `Backend.check_new` として、作成予定のジョブに dry-run でも行う。
+- 部分失敗の扱いはバックエンドの `continue_on_error` で分けた（schtasks は続行して最後にエラー表示し終了コード 0、launchd は最初の失敗で終了コード 1）。従来の挙動のまま。
+- `tests/runner/test_imports.py` は `tests/test_import_boundaries.py` に移して拡張した。`triggers/` 配下のパッケージを自動で列挙するため、03 の `github_issue` も追加の記述なしで検査対象になる。

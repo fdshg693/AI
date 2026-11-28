@@ -3,6 +3,7 @@
 ## Behaviour
 
 - `AGENTS.md`の内容に、 `@./...` のような記載があれば、そのパスが差し示すファイルも読みに行くこと。
+- 機能実装前のプランは `plans/` に書き、`plans/AGENTS.md` の運用に従う（各サブモジュールの `plans/` も同じ場所を指す）。チャットへの書き出しや `~/.claude/plans/` で済ませない。
 - `./.../SKILL.md`のような形式であっても、あなたがスキルとして呼び出せるとは限りません。その場合は、ファイルとして直接Readしてください。
 - Claude Rule の source は `.claude/rules/`、ネストした `AGENTS.md` の注入は `agent-compat/hooks/agent-tooling/agent_tooling/hooks/scenarios/nested_agents_md/` が担当する。両者は独立した入力契約として扱うこと。`.claude/rules/` は現在存在しないが、任意の入力として参照を残している（無ければ Claude Rule の注入が何もしないだけ）。
 - エージェントフックの正本は `agent-compat/hooks/agent-tooling/agent_tooling/hooks/`。`.claude/hooks/` はインストール先なので直接編集しない。フックの追加・変更は `maintenance/docs/hook-distribution.md` から辿る。

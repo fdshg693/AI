@@ -37,6 +37,7 @@ status: planning-breakdown
 
 - `workflow/automation/automation/triggers/github_issue/{__init__,config,cli,github,authorize,attempts,poll}.py`（新規）
 - `workflow/automation/automation/cli.py`（変更）— `issue` サブコマンドを登録
+- `workflow/automation/AGENTS.md`（変更）— 02 で作った「新しいトリガーを追加する」の手順に沿って `github_issue` の節とトリガー値を足す。import 境界のテスト（`tests/test_import_boundaries.py`）は `triggers/` 配下を自動で検査するので変更不要
 - `workflow/automation/config/github-issue.example.yaml`（新規）、`config/timer.example.yaml`（変更）
 - `workflow/automation/.gitignore`（変更）— `config/github-issue.yaml`、`data/`
 - `workflow/automation/tests/github_issue/`（新規、旧テストから移す）
