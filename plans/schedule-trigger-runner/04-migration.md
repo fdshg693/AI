@@ -41,3 +41,7 @@ macOS での切替・復旧の再現と Docker 結合テスト、設定例と運
 - Step 1 の macOS 検証を踏まえ、Windows 実機で確認する項目を具体化した。
 - Windows 実機と実 GitHub での確認はユーザーの指示で見送った。実施項目は [ai-schedule](../../workflow/schedule/ai-schedule/README.md#windows-実機で確認する項目) と [issue-agent](../../workflow/schedule/issue-agent/README.md#github-テスト用リポジトリで確認する) に記載した。
 - [macOS の検証記録](progress/04-migration.md)
+
+## 残作業の引継ぎ
+
+残りの確認項目（Windows 実機での登録・起動、テスト用リポジトリでの PR・返信の確認）は [automation-restructure の 05](../automation-restructure/05-docs-and-cutover.md) に引き継いだ。旧構成での確認は構成変更後に意味を失うため、ここでは追加の実施をしない。本文の `workflow/schedule/` のリンクは構成変更で移動した。

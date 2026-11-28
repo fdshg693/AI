@@ -21,6 +21,12 @@ local_configs:
   - path: experiments/.claude/skill-tools.hooks.yaml
     example: experiments/.claude/skill-tools.hooks.example.yaml
     reason: Local selection of umbrella agent hooks for the experiments checkout.
+  - path: workflow/automation/config/timer.yaml
+    example: workflow/automation/config/timer.example.yaml
+    reason: Local time triggers (jobs, commands, schedules) synced to Windows tasks and macOS LaunchAgents.
+  - path: workflow/automation/config/github-issue.yaml
+    example: workflow/automation/config/github-issue.example.yaml
+    reason: Local GitHub ISSUE trigger settings (repository, allowed logins, label routes, state DB and logs).
   - path: workflow/claude-docker/config.toml
     example: workflow/claude-docker/config.example.toml
     reason: Local model catalog and execution limits for standalone Docker runs.
@@ -30,6 +36,9 @@ local_configs:
   - path: workflow/issue-to-pr/config.toml
     example: workflow/issue-to-pr/config.example.toml
     reason: Local issue-to-pr model catalog and execution settings.
+  - path: workflow/issue-to-pr/.env
+    example: workflow/issue-to-pr/.env.example
+    reason: Anthropic API credential for issue-to-pr.
   - path: workflow/wrapper/config.toml
     example: workflow/wrapper/config.example.toml
     reason: Local multi-agent workflow model catalog and execution limits.
