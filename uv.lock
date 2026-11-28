@@ -15,6 +15,7 @@ members = [
     "agents-rules",
     "ai-usage-cli",
     "aim-cli",
+    "automation",
     "awsdocs-cli",
     "azspeech",
     "ctx7-cli",
@@ -23,7 +24,7 @@ members = [
     "grepapp-cli",
     "imagegen",
     "interactive-cli-wrapper",
-    "issue-agent",
+    "issue-to-pr",
     "memo",
     "mslearn-cli",
     "my-agents",
@@ -1169,11 +1170,10 @@ requires-dist = [
 ]
 
 [[package]]
-name = "issue-agent"
+name = "issue-to-pr"
 version = "0.1.0"
-source = { editable = "workflow/schedule/issue-agent" }
+source = { editable = "workflow/issue-to-pr" }
 dependencies = [
-    { name = "automation" },
     { name = "claude-docker" },
     { name = "pydantic" },
     { name = "python-dotenv" },
@@ -1181,7 +1181,6 @@ dependencies = [
 
 [package.metadata]
 requires-dist = [
-    { name = "automation", editable = "workflow/automation" },
     { name = "claude-docker", editable = "workflow/claude-docker" },
     { name = "pydantic", specifier = ">=2" },
     { name = "python-dotenv" },

@@ -10,8 +10,9 @@
 members = [
     "tools/llm/aim",
     "workflow/wrapper",
+    "workflow/automation",
     "tools/interactive-cli-wrapper",
-    "workflow/schedule/issue-agent",
+    "workflow/issue-to-pr",
     "tools/llm/my-agents",
     "tools/web-research/tav-cli",
     "tools/web-research/mslearn",
@@ -34,9 +35,9 @@ members = [
     "mcps/dynamic_prompt",
     "mcps/memo",
 ]
-# issue-agent declares sibling path dependencies so it also resolves when
-# the workflow repository is cloned on its own.
-exclude = ["workflow/automation", "workflow/claude-docker"]
+# claude-docker is not a member: issue-to-pr reaches it through a path dependency,
+# which also resolves when the workflow repository is cloned on its own.
+exclude = ["workflow/claude-docker"]
 
 [dependency-groups]
 dev = [

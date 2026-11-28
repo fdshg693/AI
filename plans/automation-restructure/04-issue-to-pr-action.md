@@ -1,6 +1,6 @@
 ---
 type: Plan Step
-status: planning-breakdown
+status: implementing-done
 ---
 
 # 04 ISSUE→PR の処理を独立したアクション issue-to-pr にする
@@ -63,3 +63,10 @@ status: planning-breakdown
 ## 進め方
 
 メインのエージェントが進める。TODO は「`git mv` と改名（1 コミット）」「入口と config の分離」「ファイル分割」「`REPO_ROOT`・`worktree_root` の修正とテスト」「claude-docker 側の参照更新」の 5 つ。
+
+## 実行中に判明した変更
+
+- `automation` はこれまで issue-agent のパス依存経由でだけアンブレラの venv に入っていたため、依存を外すのに合わせてアンブレラの workspace member に加えた（`exclude` は `workflow/claude-docker` だけ）。
+- `worktree_root` の既定値 `../../../ai-worktrees` は新しい深さで `C/ai-worktrees`（アンブレラの親）に直接解決するので、旧来の特例を削除した。対象が `workflow/` のときの置き場は旧 `AI/ai-worktrees` からアンブレラの外へ変わる。
+- 例外名を `GitError`・`GitHubError`・`agent.ModelLabelError`・`pipeline.PipelineError` に整理し、終了コードは 0（PR 確認）・1（失敗）・2（引数・設定の不正）にした。
+- `claude-docker` のコードに `issue-agent/.env` の参照はなく、README のリンクだけを直した。`automation/README.md` に残る旧 issue-agent README へのリンクは 05 で直す。

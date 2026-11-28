@@ -27,9 +27,9 @@ local_configs:
   - path: workflow/claude-docker/.env
     example: workflow/claude-docker/.env.example
     reason: Anthropic API credential for the host relay.
-  - path: workflow/schedule/issue-agent/config.toml
-    example: workflow/schedule/issue-agent/config.example.toml
-    reason: Local issue-agent model catalog and execution settings.
+  - path: workflow/issue-to-pr/config.toml
+    example: workflow/issue-to-pr/config.example.toml
+    reason: Local issue-to-pr model catalog and execution settings.
   - path: workflow/wrapper/config.toml
     example: workflow/wrapper/config.example.toml
     reason: Local multi-agent workflow model catalog and execution limits.
