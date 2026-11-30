@@ -1,5 +1,5 @@
 version = 1
-revision = 5
+revision = 3
 requires-python = ">=3.11"
 resolution-markers = [
     "python_full_version >= '3.14' and sys_platform == 'win32'",
@@ -1671,7 +1671,7 @@ requires-dist = [{ name = "fastmcp" }]
 
 [[package]]
 name = "my-agents"
-version = "0.1.4"
+version = "0.1.5"
 source = { editable = "tools/llm/my-agents" }
 dependencies = [
     { name = "langchain" },
@@ -2840,7 +2840,7 @@ wheels = [
 
 [[package]]
 name = "skill-tools"
-version = "0.8.3"
+version = "0.14.0"
 source = { editable = "tools/skill-tools" }
 dependencies = [
     { name = "pathspec" },
@@ -2890,7 +2890,7 @@ wheels = [
 
 [[package]]
 name = "tav-cli"
-version = "3.2.12"
+version = "3.2.13"
 source = { editable = "tools/web-research/tav-cli" }
 dependencies = [
     { name = "tavily-python" },

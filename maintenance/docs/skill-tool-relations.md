@@ -150,7 +150,6 @@ tools:
 | `aim`             | `aim-cli` スキル              | （ツール→スキル逆引き） | `requires_repo_tools: aim` / `tools/llm/aim`                                                                                     |
 | `aim-cli` スキル  | `tav-cli` / `ms-learn` スキル | （スキル→スキル）       | 各スキルの `requires_skills`（`digest.md` が `aim --parallel` を使う）                                                           |
 | `tav`             | `tav-cli` スキル              | （ツール→スキル逆引き） | `requires_repo_tools`                                                                                                            |
-| `tav-cli` スキル  | `tav-lit` スキル              | （スキル→スキル）       | `requires_skills`。`tav-lit` は実行時に `tav` へ依存しないので、ツール→ツールの辺は張らない                                      |
 
 `tav-cli` スキルの `digest.md` はツールではない。`tav` と `aim` のツール同士に辺は無い。`aim` の CLI 契約を変えたときに `digest.md` を持つスキルへ届ける経路は、`aim` →（逆引き）→ `tav-cli` スキル（`requires_repo_tools`）、および `aim` →（逆引き）→ `aim-cli` スキル →（逆引き）→ `tav-cli` スキル、という **ツール→スキル（→スキル）** である。ツール→ツールを足しても、この経路は残す。
 

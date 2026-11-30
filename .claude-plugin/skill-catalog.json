@@ -355,7 +355,7 @@
     {
       "path": "skills/plugins/cc-knowledge/skills/writing-skill-web",
       "name": "writing-skill-web",
-      "description": "Use when creating or editing a skill that needs web content — either a pre-downloaded/cached reference snapshot (XML sitemap or llms.txt URL index, or Markdown docs mirrored from a GitHub repository via gh api, refreshed on a freshness window) or dynamic on-the-spot web search/fetch of unknown URLs. Covers choosing between the static-snapshot pattern and the dynamic-query pattern, provides reusable sitemap/llms.txt normalization, compact-tree, selection, constrained-fetch, and GitHub docs-mirror templates, plus freshness checks and an AI-generated excerpt workflow for large indexes. For general skill-writing practice (naming, description, structure, checklist) see writing-skill first — this skill does not repeat it. For dynamic search/fetch, delegates to tav-cli/tav-lit rather than duplicating a client."
+      "description": "Use when creating or editing a skill that needs web content — either a pre-downloaded/cached reference snapshot (XML sitemap or llms.txt URL index, or Markdown docs mirrored from a GitHub repository via gh api, refreshed on a freshness window) or dynamic on-the-spot web search/fetch of unknown URLs. Covers choosing between the static-snapshot pattern and the dynamic-query pattern, provides reusable sitemap/llms.txt normalization, compact-tree, selection, constrained-fetch, and GitHub docs-mirror templates, plus freshness checks and an AI-generated excerpt workflow for large indexes. For general skill-writing practice (naming, description, structure, checklist) see writing-skill first — this skill does not repeat it. For dynamic search/fetch, delegates to tav-cli/web-lookup rather than duplicating a client."
     },
     {
       "path": "skills/plugins/cc-knowledge/skills/writing-subagents",
@@ -551,11 +551,6 @@
   ],
   "skills/plugins/web-lookup": [
     {
-      "path": "skills/plugins/web-lookup/skills/tav-lit",
-      "name": "tav-lit",
-      "description": "Fetch the raw text/markdown content of a single already-known URL via Tavily extract, or pull just the query-relevant chunks from that one page. Use when exactly one URL is already known and only its text (or a keyword-focused excerpt of it) is needed, via one minimal command. Results are always written to a Markdown file (never printed in full to the terminal) so large pages don't blow up context; only the file path is printed. Do not use for multiple/batch URLs, site maps or crawls, web-wide keyword search when the URL is unknown, or work whose results need to accumulate across many pages/tasks — that belongs to the `tav-cli` skill."
-    },
-    {
       "path": "skills/plugins/web-lookup/skills/web-lookup",
       "name": "web-lookup",
       "description": "Looks up current web information via a bundled CLI covering grep.app (real GitHub code), Microsoft Learn (official Microsoft/Azure docs), AWS Knowledge MCP (official AWS docs, Blog, re:Post), local page fetch with main-content extraction (known URLs), Tavily (general web search), and Context7 (library APIs). Use when you need Microsoft/Azure or AWS official docs, current library/framework API references, real-world public GitHub code examples, the full text of a known web page, or general web research, and the plugin must run without installing tools/ CLIs."
@@ -645,7 +640,7 @@
     {
       "path": "tools/_plugin/my-tools/skills/tav-cli",
       "name": "tav-cli",
-      "description": "Guides multi-step Tavily research with this project's `tav` command, including web-wide search, multiple URLs, site maps/crawls, topic-based result accumulation, and parallel AI extraction of many collected pages via `aim --parallel`. Use when a task needs more than one known URL or a reusable research workspace; use `tav-lit` to extract one already-known URL."
+      "description": "Guides multi-step Tavily research with this project's `tav` command, including web-wide search, multiple URLs, site maps/crawls, topic-based result accumulation, and parallel AI extraction of many collected pages via `aim --parallel`. Use when a task needs more than one known URL or a reusable research workspace; use `web-lookup` (`page`) to read one already-known URL."
     },
     {
       "path": "tools/_plugin/my-tools/skills/textgraph",
