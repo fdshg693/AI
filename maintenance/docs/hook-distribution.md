@@ -87,5 +87,5 @@ uv run --project tools/skill-tools skill-tools hooks installed --global
 
 - [skill-tools-contract](./skill-tools-contract.md) — `repo-hooks.yaml` / `catalog.json` を含む skill-tools の入力契約
 - [repo-ssot-pattern](./repo-ssot-pattern.md) — 直下 SSOT + 生成の方針
-- `tools/skill-tools/README.md` — `hooks` サブコマンドの挙動・配置先既定・トランザクション
+- `tools/skill-tools/docs/hooks.md` — `hooks` サブコマンドの挙動・配置先既定（トランザクションは同フォルダの `safety.md`）
 - `agent-compat/hooks/agent-tooling/agent_tooling/hooks/generated/README.md` — `catalog.json` の形式

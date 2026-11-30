@@ -50,18 +50,27 @@ local_configs:
   - path: mcps/dynamic_prompt/.env
     example: mcps/dynamic_prompt/.env.example
     reason: dynamic_prompt runtime settings (DB backend, GCS/Firestore, OAuth) for local runs.
+  - path: mcps/dynamic_prompt/admin-web/.env
+    example: mcps/dynamic_prompt/admin-web/.env.example
+    reason: Admin web secrets (Google OAuth, MCP admin token, GCS bucket) for local runs.
   - path: mcps/memo/.env
     example: mcps/memo/.env.example
     reason: memo settings (OPENAI_API_KEY for embeddings, admin-tool toggle).
   - path: mcps/dynamic_prompt/infra/terraform/terraform.tfvars
     example: mcps/dynamic_prompt/infra/terraform/terraform.tfvars.example
-    reason: GCP project ID and deploy variables; also read by the infra justfile.
+    reason: GCP project ID and deploy variables; also read by dynamic_prompt/Taskfile.yml.
   - path: infra/ai-logs/terraform/terraform.tfvars
     example: infra/ai-logs/terraform/terraform.tfvars.example
     reason: Sakura Cloud API key/secret and SSH public key for the ai-logs VM.
   - path: infra/ai-logs/terraform/archive/terraform.tfvars
     example: infra/ai-logs/terraform/archive/terraform.tfvars.example
     reason: Azure subscription ID and storage account name for the ai-logs Blob archive.
+  - path: infra/agent-log-archive/.env
+    example: infra/agent-log-archive/.env.example
+    reason: Azure Blob connection string for the private agent-log archive.
+  - path: infra/agent-log-archive/terraform/terraform.tfvars
+    example: infra/agent-log-archive/terraform/terraform.tfvars.example
+    reason: Azure subscription ID and storage account name for the agent-log archive.
 
 deny_patterns:
   - "**/.env"
