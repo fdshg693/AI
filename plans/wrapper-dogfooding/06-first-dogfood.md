@@ -1,6 +1,6 @@
 ---
 type: Plan Step
-status: ready
+status: implementing-done
 ---
 
 # Step 6: 1 回目のドッグフーディングと、findings によるプランの手直し
@@ -62,3 +62,8 @@ status: ready
 
 - **実行主体**: メインのエージェント（スキルを使う側として）。実行はバックグラウンドで起動し、終わってから記録を読む。
 - **TODO化**: 「1 回目の実行と findings」「2 回目の実行と findings」「backlog・スキル・プランの手直し」の 3 項目。
+
+## 実行中に判明した変更
+
+- 2 回目のネタは「run_id が 0 件・複数件のときの候補」から 0 件だけに絞った（複数件はすでに候補を出していた）。1 回目は README とコードが一致していて差分 0。詳細は [progress/99-completion.md](progress/99-completion.md)
+- Step4 の保留（検証の失敗で止めるか・前進判定に使うか）は確定しない。2 実行とも検証は pass で判断材料が無いため、backlog の「検証の失敗の扱い」に残した
