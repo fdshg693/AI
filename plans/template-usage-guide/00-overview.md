@@ -7,7 +7,7 @@ status: implementing-in-progress
 
 - [x] [01-choosing-guide.md](01-choosing-guide.md) — core/README.md を「選び方ガイド」に作り替える（系統別の比較表・どれも合わないケース）
 - [x] [02-readme-scope.md](02-readme-scope.md) — 各テンプレート README に `## 前提と限界` を足し、README 間の「別テンプレート `x` で扱う」を消す
-- [ ] [03-check-script.md](03-check-script.md) — 書く場所のルールを検査する `core/check_readmes.py`
+- [x] [03-check-script.md](03-check-script.md) — 書く場所のルールを検査する `core/check_readmes.py`
 - [ ] [04-rules.md](04-rules.md) — core/AGENTS.md・template-create・template-review にルールを入れる
 
 # テンプレートの使いどころガイド 実装プラン - 概要
