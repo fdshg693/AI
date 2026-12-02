@@ -397,6 +397,11 @@
       "description": "You MUST use this before any creative work - creating features, building components, adding functionality, or modifying behavior. Explores user intent, requirements, and design before implementation, and ends after writing the approved spec."
     },
     {
+      "path": "skills/plugins/coding/skills/crafting-learning-prompts",
+      "name": "crafting-learning-prompts",
+      "description": "指定されたファイル・ディレクトリ、または指定が無ければここまでのセッションの内容から、ユーザーが学ぶべき技術トピックを AskUserQuestion で段階的に絞り込み（1〜5件）、トピックごとに難易度・観点を変えた学習用プロンプトを約3本ずつ出力する。プロンプトはリポジトリ固有の情報を一般化してあり、ChatGPT などの外部チャットにそのまま貼って学習に使える。「このファイルを理解するために何を学べばいい？」「今日のセッションで出てきた知らない技術を勉強したい」「学習用のプロンプトを作って」のような依頼に使う。"
+    },
+    {
       "path": "skills/plugins/coding/skills/gh-pr",
       "name": "gh-pr",
       "description": "gh で現在のブランチのPRを作成・状態確認・マージし、GitHub Actions の run の一覧・詳細取得・手動実行・追跡を行う。Actions の失敗原因の調査は cicd プラグインの diagnosing-actions を使う。"
