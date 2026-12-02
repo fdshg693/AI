@@ -1,6 +1,6 @@
 ---
 type: Plan Step
-status: planning-breakdown
+status: implementing-done
 ---
 
 # Step2: 各 README に「前提と限界」を足し、境界の文を消す
