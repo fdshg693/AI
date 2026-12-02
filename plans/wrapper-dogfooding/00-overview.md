@@ -9,7 +9,7 @@ status: implementing-in-progress
 - [x] [02-runs-cli.md](02-runs-cli.md) — 記録を引く CLI `runs.py`
 - [x] [03-commit-step.md](03-commit-step.md) — 反復ごとの強制コミット（`--commit`）
 - [x] [04-verify-step.md](04-verify-step.md) — 反復ごとの検証コマンドと、失敗のプロンプト注入（`--verify`）
-- [ ] [05-dogfood-skill.md](05-dogfood-skill.md) — スキル `wrapper-dogfood`・補助スクリプト・`wrapper/dogfood/`・スキルのリンク
+- [x] [05-dogfood-skill.md](05-dogfood-skill.md) — スキル `wrapper-dogfood`・補助スクリプト・`wrapper/dogfood/`・スキルのリンク
 - [ ] [06-first-dogfood.md](06-first-dogfood.md) — 1 回目のドッグフーディング（todo_runner × haiku）と、findings によるプランの手直し
 
 # wrapper ドッグフーディング・改善フロー 実装プラン - 概要

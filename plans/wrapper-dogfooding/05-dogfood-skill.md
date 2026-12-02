@@ -1,6 +1,6 @@
 ---
 type: Plan Step
-status: ready
+status: implementing-done
 ---
 
 # Step 5: スキル `wrapper-dogfood`・補助スクリプト・`wrapper/dogfood/`
@@ -96,6 +96,14 @@ Claude Code（オーケストレータ）がドッグフーディングの 1 サ
 
 - `agent-logs` は PATH に無い。SKILL.md とスクリプトでは `uv run --project <umbrella> agent-logs ...` で呼ぶ（`uv tool install` はしない。アンブレラの共有 venv に入っている）。
 - skill-tools の `install-skills` ではなく `.links.yaml` で見せる理由は上の決定事項の表のとおり。
+
+## 実行中に判明した変更
+
+- `automation` / `issue-to-pr` のプリセットの pytest は `--rootdir <worktree>/<pkg>` にした。`--rootdir <worktree>` だと importlib モードがテストを `automation.tests...` と名付けて親の `automation` を仮のモジュールで隠し、`automation.__file__` が None になる。`issue-to-pr` は `tests/test_git_target.py::test_repo_root_is_the_workflow_checkout`（フォルダ名が `workflow` であることを確かめる）を `--deselect`。3 プリセットとも worktree で全件通った（2026-12-02）
+- プリセットはどれも ruff format・ruff check・pytest の 3 コマンド。`--verify-preset` の既定は `none`、選択肢は `wrapper` / `automation` / `issue-to-pr` / `none`。`start` の `--` 以降は todo_runner にそのまま渡す
+- 入れ子の起動は確認せずに `CLAUDECODE` / `CLAUDE_CODE_ENTRYPOINT` / `CLAUDE_CODE_SSE_PORT` と `VIRTUAL_ENV` を子の環境から外した。その状態で `--max-iterations 1` の実行（`20261202T141709Z-todo_runner-477b`、haiku・$0.039）が、サンドボックスの書き込み・検証・コミット・`runs.py` の Git の表示まで通った
+- `cleanup` は Run-Id のトレーラに加え、`meta.json` の workdir / branch が一致する実行も findings の対象にする（コミットの無い実行を取りこぼさない）。未コミットの変更（state ファイル以外）も `--force` が無ければ止める
+- 動作確認で、最後のタスクを終えた反復が上限の回だと `stop_reason=max_iterations` になる既存の振る舞いが見つかった（全完了の判定が次の反復の `prepare`）。直さずに `wrapper/dogfood/backlog.md` に入れた
 
 ## ルール更新ポイント
 
