@@ -12,3 +12,9 @@
 ```sh
 CLAUDE_DOCKER_TEST=1 uv run --locked pytest --import-mode=importlib workflow/schedule/ai-schedule/tests workflow/schedule/issue-agent/tests workflow/claude-docker/tests
 ```
+
+## 完了記録
+
+- 完了範囲: 上の今回の完了記録のとおり。残りの確認項目（Windows 実機での登録・起動、テスト用リポジトリでの PR・返信）は automation-restructure の 05 に引き継ぎ、そこで完了扱いにした（2026-11-30）。
+- 検証: 上記のとおり。引継ぎ先でも実機確認は行わず、`workflow/automation/README.md` の「macOS での確認手順」「Windows 実機の確認項目」に手順と未確認の状態を残した。
+- 計画との差分: Windows 実機と GitHub テスト用リポジトリでの検証は未実施。

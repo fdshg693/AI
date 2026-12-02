@@ -1,6 +1,6 @@
 ---
 type: Plan
-status: implementing-in-progress
+status: implementing-done
 ---
 
 ## 実装ステータス
@@ -8,7 +8,7 @@ status: implementing-in-progress
 - [x] [01 LaunchAgent の挙動と運用条件を確認する](01-research-launchd.md)
 - [x] [02 macOS の登録・照会・削除を実装する](02-launch-agent.md)
 - [x] [03 sync と list を OS ごとの登録処理に接続する](03-cli-integration.md)
-- [ ] [04 運用手順を更新し、実機で確認する](04-operation-and-verification.md) — 運用手順と macOS の登録・発火・停止を確認済み。セッションを切り替える macOS の試験と Windows 実機試験が残る
+- [x] [04 運用手順を更新し、実機で確認する](04-operation-and-verification.md) — 残りの試験は automation-restructure の 05 へ引き継ぎ、未実施のまま完了扱い
 
 # ai-schedule の macOS 定期実行対応
 

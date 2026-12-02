@@ -1,6 +1,6 @@
 ---
 type: Plan
-status: implementing-in-progress
+status: implementing-done
 ---
 
 ## 実装ステータス
@@ -8,7 +8,7 @@ status: implementing-in-progress
 - [x] [01 共通コマンドランナーと時刻トリガー](01-command-runner.md)
 - [x] [02 GitHub ISSUE 監視の接続](02-issue-trigger.md)
 - [x] [03 Claude の Docker 実行を独立](03-claude-docker.md)
-- [ ] [04 既存設定の移行と運用確認](04-migration.md) — 文書と macOS の検証は完了。Windows 実機と実 GitHub の確認は保留
+- [x] [04 既存設定の移行と運用確認](04-migration.md) — Windows 実機と実 GitHub の確認は automation-restructure の 05 へ引き継ぎ、未実施のまま完了扱い
 
 # スケジューラー・ISSUE 監視の共通化と Claude の Docker 分離
 

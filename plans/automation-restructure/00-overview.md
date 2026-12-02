@@ -1,6 +1,6 @@
 ---
 type: Plan
-status: implementing-in-progress
+status: implementing-done
 ---
 
 ## 実装ステータス
@@ -9,7 +9,7 @@ status: implementing-in-progress
 - [x] [02 時刻トリガーをファイル単位で分割し、名前を汎用化する](02-timer-trigger.md)
 - [x] [03 ISSUE トリガーを automation へ移し、実行内容から切り離す](03-github-issue-trigger.md)
 - [x] [04 ISSUE→PR の処理を独立したアクション issue-to-pr にする](04-issue-to-pr-action.md)
-- [ ] [05 文書・ワークスペースを更新し、新しい構成で再登録する](05-docs-and-cutover.md)
+- [x] [05 文書・ワークスペースを更新し、新しい構成で再登録する](05-docs-and-cutover.md)
 
 # workflow/schedule の再構成（トリガー・ランナー・アクションの分離）
 

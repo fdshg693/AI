@@ -1,6 +1,6 @@
 ---
 type: Plan Step
-status: implementing-in-progress
+status: implementing-done
 ---
 
 # 05 文書・ワークスペースを更新し、新しい構成で再登録する
@@ -67,4 +67,4 @@ status: implementing-in-progress
 
 - 01 の時点で稼働中の登録がなく控えもないため、移行手順の「控えから作る」は旧ファイルとの対応表として書いた。
 - 文書・登録の更新、移行手順の作成、旧プランへの引継ぎの記入は済み。アンブレラの `README.md`・`README_EN.md` の `workflow/schedule/` へのリンクも直した。
-- 残り: macOS での切替と確認（`automation issue poll` の手動実行、テスト用リポジトリでの PR 作成、`automation timer sync` での登録）と、Windows の確認依頼と記録。ユーザーの判断で後回しにしている。
+- macOS での切替と確認、Windows の確認依頼は、ユーザーの判断で行わずに完了扱いにした（2026-11-30）。手順と「未実施」「未確認」の状態は `workflow/automation/README.md` に残した。`infra/agent-log-archive` の旧 `ai-schedule` 手順も直した。詳細は [progress](progress/05-docs-and-cutover.md)。
