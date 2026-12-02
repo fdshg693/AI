@@ -1,6 +1,6 @@
 ---
 type: Plan Step
-status: ready
+status: implementing-done
 ---
 
 # Step 3: 反復ごとの強制コミット（`--commit`）
@@ -57,6 +57,14 @@ status: ready
 - lefthook のフックは worktree でも共有の `hooks/` から呼ばれるが、リポジトリの外の worktree では `extends: ../maintenance/...` が見つからず何もしない。`--no-verify` はそれに頼らないための明示。
 - 件名のタスク名は `before/` と `after/` の todo.json の差から取る。`after/` は `after_run` の後の写し（Step1 で順序を組み替え済み）なので、アプリが todo.json を書く `todo_detail_runner` でも反映後の状態で比べられる。取れなければ（異常終了の回など）outcome を件名にする。
 - テストの `git commit` は、一時リポジトリで `-c user.name=... -c user.email=... -c commit.gpgsign=false` を付ける（`git_step.py` が付けるのではなく、テストが一時リポジトリの設定に入れる）。user.name の無い CI（アンブレラの `umbrella-check.yml`）と、ユーザーのグローバル設定（署名など）の影響を受けないため。
+
+## 実行中に判明した変更
+
+- 起動時の検査（`check_commit_ready`）はワークフローではなく `run_loop` が `recorder.start()` の前に呼ぶ。2 ワークフローに同じ呼び出しを書かずに済み、拒否した起動では実行ディレクトリを作らない。`commit=True` には `recorder` が必須（無ければ `ValueError`）
+- 開始時の検査は workdir 配下の未コミットの変更に加えて、リポジトリ全体のステージ済みの変更も拒否する（`git commit` はインデックス全体を確定するため、workdir の外のステージ済みの変更が混ざる）
+- 新しく done になったタスク名は `common/todo.py` の `newly_done_titles()`。`loop.py` が反復ディレクトリの `before/` と `after/` を `load_todo_state` で読んで渡す。トレーラ `Outcome:` は `AgentResult.status`、違反があれば `violation`
+- `commit.json` には `files_changed` も入れた。`runs.py` の COMMIT 列は Step2 で実装済みだったので変更なし
+- 一時リポジトリのテスト用ヘルパ `make_repo` / `git` は `common/test_git_step.py` に置き、`test_loop.py`・`workflows/test_contract.py` から import する。コミット失敗のテストは `commit.gpgsign=true` と `gpg.program=false`（`--no-verify` で飛ばせない失敗）で作る
 
 ## ルール更新ポイント
 

@@ -15,7 +15,7 @@ status: ready
 
 **差し込む場所を確認するため（優先度: 高）**
 
-- 読む: Step3 後の `wrapper/common/loop.py` — 検証はコミットの前（本体は `_iterate`）。次の反復の `IterationCall.prompt` に足す位置（`prepare` の戻り値を受けた直後）
+- 読む: Step3 後の `wrapper/common/loop.py` — 検証はコミットの前（本体は `_iterate` の `# Step4 の検証はここ` の位置）。トレーラ `Verify:` は `_commit()` の trailers の dict に足す（値が None のトレーラは `git_step.build_message` が省く）。次の反復の `IterationCall.prompt` に足す位置（`prepare` の戻り値を受けた直後）
 - 読む: `wrapper/workflows/todo_runner/todo_runner.py` の `build_prompt` — 引継ぎ事項の区切り（`---`）の書き方に揃える
 
 **検証コマンドの決め方を確認するため（優先度: 高）**
