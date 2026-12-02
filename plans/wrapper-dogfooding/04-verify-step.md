@@ -1,6 +1,6 @@
 ---
 type: Plan Step
-status: ready
+status: implementing-done
 ---
 
 # Step 4: 反復ごとの検証と、失敗のプロンプト注入（`--verify`）
@@ -58,6 +58,14 @@ status: ready
 - Windows は対象外（このプランは macOS で回す）。`shlex.split` の POSIX モードは Windows のパスの `\` を壊すので、Windows で使うときは別途直す。
 - **隠れたリスク**: 検証コマンド（pytest）はエージェントが書き換えたコード（`conftest.py` を含む）を、ユーザーの権限で実行する。つまり `--verify` を付けると、エージェントは間接的に任意のコードを実行できる。ドッグフーディングは使い捨ての worktree・自分のリポジトリ・安いモデルの範囲で使い、`AGENTS.md` に明記する。強い隔離が要るなら claude-docker で動かす（今回はやらない）。
 - 出力に秘密情報が出るコマンドは渡さない（`verify.log` は gitignore の `logs/` 配下だが、プロンプトに入る）。
+
+## 実行中に判明した変更
+
+- `--verify-timeout` はコマンドごとの秒数。タイムアウトは `start_new_session` で作ったプロセスグループごと止める（`uv run` → pytest の孫が出力のパイプを握って戻らないため）
+- 起動できないコマンド（見つからない等）も失敗として記録する。`--verify` の文字列は `check_args` で `shlex.split` し、分けられなければ起動時に引数エラー
+- トレーラ `Verify:` の値は `pass (<コマンド数>)` / `fail (<何番目>/<実行数>: <終了コード N・タイムアウトなど>)`。`verify.json` にはコマンドごとの `command` / `exit_code` / `duration_s` / `timed_out` / `error` と `timeout_s` / `duration_s` も入れた。`runs.py show -i N` はコマンドごとの結果と `verify.log` の場所も出す
+- `verify` は recorder が無くても動く（記録だけ飛ばす）。`commit` と違って recorder を必須にしない
+- worktree での確認（2026-12-02）: ruff の 2 コマンドと `PYTHONPATH` による worktree 側の import は計画どおり通った。pytest は `cores/cline/test_cline_core.py::test_missing_node` だけ落ちる（worktree に cline ブリッジの `node_modules` が無い）ので `--deselect` を足した。通った形は [05-dogfood-skill.md](05-dogfood-skill.md) の決定事項に反映
 
 ## ルール更新ポイント
 
