@@ -35,7 +35,7 @@ status: ready
 
 - `wrapper/common/cli.py` — `add_loop_args` に `--commit`
 - `wrapper/common/loop.py` — `run_loop()` に `commit: bool` を足し、反復の後でコミットする。結果を `RunRecorder` に渡す
-- `wrapper/common/run_record.py` — 反復ディレクトリに `commit.json`（ハッシュ・件名・`--stat` の要約、差分が無ければ `null`）。反復とコミットの対応の正はこのファイル（ブランチ・開始時の `HEAD` は Step1 で `meta.json` に入っている）
+- `wrapper/common/run_record.py` — 反復ディレクトリに `commit.json`（ハッシュ・件名・`--stat` の要約、差分が無ければ `null`）。`runs.py`（Step2）はキー `hash` / `subject` / `insertions` / `deletions` を読む。ファイル名は `run_record.COMMIT_FILE`。反復とコミットの対応の正はこのファイル（ブランチ・開始時の `HEAD` は Step1 で `meta.json` に入っている）
 - `wrapper/runs.py` — `show` の表にコミットの短いハッシュと変更行数
 - `wrapper/workflows/todo_runner/todo_runner.py` / `todo_detail_runner/todo_detail_runner.py` — `--commit` を `run()` に通し、起動時の検査（下記）を呼ぶ
 - `wrapper/workflows/test_contract.py` — `_LOOPS` に「`--commit` で反復ごとに 1 コミット、トレーラに `Run-Id`」「`dogfood/` 以外のブランチでは起動時に拒否」を足す

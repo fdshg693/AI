@@ -1,6 +1,6 @@
 ---
 type: Plan Step
-status: ready
+status: implementing-done
 ---
 
 # Step 2: 記録を引く CLI `runs.py`
@@ -60,6 +60,12 @@ status: ready
   | `events.jsonl`（Step1）はコアによらず残す | codex・cline はネイティブの記録が無く、`events.jsonl` が唯一の流れの記録になる （全文を残す改善は [wrapper-native-logs](../wrapper-native-logs/rough/01-initial-idea.md) で後回し） |
 
 - `agent-logs` は PATH に無い（2026-12-02 時点）。案内するコマンドは `uv run --project <umbrella> agent-logs ...` の形にする。
+
+## 実行中に判明した変更
+
+- `show` は前方一致で当たらなければ末尾一致も試す（`show b56e` のように末尾の 16 進だけで引ける）。前方一致だと日付から打つ必要があり使いにくかった
+- `commit.json` / `verify.json` は Step3・4 の前なので、`runs.py` が読むキー（`hash` / `subject` / `insertions` / `deletions`、`ok` / `tail`）を先に決め、[03](03-commit-step.md)・[04](04-verify-step.md) の「触るファイル」に書いた
+- 確認: 実 API（haiku、$0.05）で `todo_runner` を 1 回回し、`list` / `show` / `--iteration 1 --events` と、案内した `agent-logs show claude:<session_id>` で全文が開けることを確かめた（2026-12-02）。claude の extra が venv に無かったので `uv run --package workflow-wrapper --extra claude` で入れた
 
 ## ルール更新ポイント
 

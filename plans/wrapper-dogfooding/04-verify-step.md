@@ -34,7 +34,7 @@ status: ready
 
 - `wrapper/common/cli.py` — `add_loop_args` に `--verify`（`action="append"`）と `--verify-timeout`（秒。既定 600）
 - `wrapper/common/loop.py` — `run_loop()` に `verify: tuple[str, ...]` と `verify_timeout` を足す。反復の後に実行し、結果を `RunRecorder` とコミット（トレーラ）に渡し、失敗なら次の反復のプロンプトに足す
-- `wrapper/common/run_record.py` — 反復ディレクトリに `verify.json` と `verify.log`（全出力）
+- `wrapper/common/run_record.py` — 反復ディレクトリに `verify.json` と `verify.log`（全出力）。`runs.py`（Step2）は `verify.json` のキー `ok`（bool）と `tail`（出力の末尾）を読む。ファイル名は `run_record.VERIFY_FILE`
 - `wrapper/runs.py` — `show` の表に検証の pass/fail、`--iteration` で出力の末尾
 - `wrapper/workflows/todo_runner/todo_runner.py` / `todo_detail_runner/todo_detail_runner.py` — フラグを `run()` に通す
 - `wrapper/workflows/test_contract.py` — `_LOOPS` に「失敗した検証の出力が次の反復のプロンプトに入る」「成功なら入らない」
