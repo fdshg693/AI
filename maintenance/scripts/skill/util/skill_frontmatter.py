@@ -16,6 +16,9 @@ import yaml
 
 from links.fs import walk_no_links
 
+# Experiments hold working copies that can diverge from the maintained skills.
+EXPERIMENTS_DIRECTORY = "experiments"
+
 EXCLUDED_DIRECTORY_NAMES = {
     ".git",
     "__pycache__",
@@ -57,12 +60,30 @@ def find_skill_md_files(root: Path) -> list[Path]:
     # a junction is never counted or rewritten twice.
     found = []
     for dir_path, dir_names, file_names in walk_no_links(root, EXCLUDED_DIRECTORY_NAMES):
+        if Path(dir_path) == root and EXPERIMENTS_DIRECTORY in dir_names:
+            dir_names.remove(EXPERIMENTS_DIRECTORY)
         if NOT_SKILL_MARKERS.intersection(file_names):
             dir_names[:] = []
             continue
         if "SKILL.md" in file_names:
             found.append(Path(dir_path) / "SKILL.md")
     return sorted(found)
+
+
+def target_skill_md_files(root: Path) -> list[Path]:
+    """SKILL.md files a fixer may rewrite.
+
+    Every SKILL.md (:func:`find_skill_md_files`) outside a hook; inside a
+    ``precommit`` hook only those staged in the origin repository, so a commit
+    never rewrites files of another repository or files it does not commit.
+    """
+    import repo_git  # maintenance/scripts top level; only needed for the hook scope
+
+    found = find_skill_md_files(root)
+    if repo_git.hook_origin() is None:
+        return found
+    staged = {path for path in repo_git.scoped_staged_files(root) if path.endswith("SKILL.md")}
+    return [path for path in found if path.relative_to(root).as_posix() in staged]
 
 
 def read_frontmatter(skill_md_path: Path) -> SkillFrontmatter | None:

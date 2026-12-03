@@ -155,3 +155,90 @@ def test_ignored_files_checks_each_owner_even_when_tracked(tmp_path: Path) -> No
     # by the submodule (the umbrella's .gitignore does not apply inside it).
     assert repo_git.ignored_files(root, paths) == {"local.json", "sub/a.txt", "sub/secret.toml"}
     assert repo_git.ignored_files(root, []) == set()
+
+
+def test_resolve_origin_and_staged_in_origin(tmp_path: Path) -> None:
+    root, sub = _umbrella_with_staged_sub(tmp_path)
+    (sub / "deep").mkdir()
+    assert repo_git.resolve_origin(root, root) == "."
+    assert repo_git.resolve_origin(root, sub / "deep") == "sub"
+    assert repo_git.staged_in_origin(root, ".") == ["top.txt"]
+    assert repo_git.staged_in_origin(root, "sub") == ["sub/a.txt"]
+    assert repo_git.in_origin(root, "sub", "sub/a.txt")
+    assert not repo_git.in_origin(root, ".", "sub/a.txt")
+
+    other = tmp_path / "other"
+    init_repo(other)
+    with pytest.raises(RuntimeError, match="neither the umbrella"):
+        repo_git.resolve_origin(root, other)
+
+
+def test_scoped_staged_files_follows_the_hook_origin(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    root, _ = _umbrella_with_staged_sub(tmp_path)
+    monkeypatch.delenv(repo_git.ORIGIN_ENV, raising=False)
+    assert sorted(repo_git.scoped_staged_files(root)) == ["sub/a.txt", "top.txt"]
+    monkeypatch.setenv(repo_git.ORIGIN_ENV, "sub")
+    assert repo_git.scoped_staged_files(root) == ["sub/a.txt"]
+
+
+@pytest.mark.parametrize(
+    ("index", "expected"),
+    [
+        ("", False),
+        (".git/index", False),
+        ("/repo/.git/index.lock", False),
+        ("/repo/.git/next-index-1234.lock", True),
+    ],
+)
+def test_temporary_hook_index(index: str, expected: bool, monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv("GIT_INDEX_FILE", index)
+    assert repo_git.temporary_hook_index() is expected
+
+
+def test_submodule_freshness_errors(tmp_path: Path) -> None:
+    root, sub = _umbrella_with_staged_sub(tmp_path)
+    # a.txt is staged but not committed in the submodule.
+    assert repo_git.submodule_freshness_errors(root, ("sub", "missing")) == [
+        "sub: has uncommitted or untracked changes"
+    ]
+    git(sub, "config", "user.email", "test@example.com")
+    git(sub, "config", "user.name", "test")
+    git(sub, "commit", "-q", "-m", "next")
+    assert repo_git.submodule_freshness_errors(root, ("sub",)) == [
+        "sub: HEAD is not the gitlink staged in the umbrella"
+    ]
+    git(root, "add", "sub")
+    assert repo_git.submodule_freshness_errors(root, ("sub",)) == []
+    (sub / "untracked.txt").write_text("x\n", encoding="utf-8")
+    assert repo_git.submodule_freshness_errors(root, ("sub",)) == [
+        "sub: has uncommitted or untracked changes"
+    ]
+
+
+def test_has_unstaged_change_and_add_paths(tmp_path: Path) -> None:
+    root, sub = _umbrella_with_staged_sub(tmp_path)
+    assert not repo_git.has_unstaged_change(root, "sub/a.txt")
+    (sub / "a.txt").write_text("v3\n", encoding="utf-8")
+    assert repo_git.has_unstaged_change(root, "sub/a.txt")
+    assert repo_git.add_paths(root, ["sub/a.txt", "top.txt"]) == []
+    assert not repo_git.has_unstaged_change(root, "sub/a.txt")
+
+    (sub / "a.txt").write_text("v4\n", encoding="utf-8")
+    lock = (
+        Path(
+            subprocess.run(
+                ["git", "rev-parse", "--absolute-git-dir"],
+                cwd=sub,
+                check=True,
+                capture_output=True,
+                text=True,
+            ).stdout.strip()
+        )
+        / "index.lock"
+    )
+    lock.write_text("", encoding="utf-8")
+    failures = repo_git.add_paths(root, ["sub/a.txt"])
+    lock.unlink()
+    assert [paths for paths, _ in failures] == [["sub/a.txt"]]

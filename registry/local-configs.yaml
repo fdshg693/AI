@@ -7,7 +7,8 @@
 # See maintenance/docs/repo-layout.md ("ローカル設定ファイル").
 #
 # - local_configs: the real file must be untracked and gitignored; the example
-#   must be tracked. Only list files whose real copy lives inside the repository
+#   must be tracked; an empty example explicitly means no example is provided.
+#   Only list files whose real copy lives inside the repository
 #   (templates for ~/.config/... such as tools/gdevdocs/config.example.toml are
 #   not listed).
 # - deny_patterns: a tracked file matching one of these fails unless it is listed
@@ -17,9 +18,36 @@
 version: 1
 
 local_configs:
+  - path: experiments/.claude/skill-tools.hooks.yaml
+    example: experiments/.claude/skill-tools.hooks.example.yaml
+    reason: Local selection of umbrella agent hooks for the experiments checkout.
+  - path: workflow/automation/config/timer.yaml
+    example: workflow/automation/config/timer.example.yaml
+    reason: Local time triggers (jobs, commands, schedules) synced to Windows tasks and macOS LaunchAgents.
+  - path: workflow/automation/config/github-issue.yaml
+    example: workflow/automation/config/github-issue.example.yaml
+    reason: Local GitHub ISSUE trigger settings (repository, allowed logins, label routes, state DB and logs).
+  - path: workflow/claude-docker/config.toml
+    example: workflow/claude-docker/config.example.toml
+    reason: Local model catalog and execution limits for standalone Docker runs.
+  - path: workflow/claude-docker/.env
+    example: workflow/claude-docker/.env.example
+    reason: Anthropic API credential for the host relay.
+  - path: workflow/issue-to-pr/config.toml
+    example: workflow/issue-to-pr/config.example.toml
+    reason: Local issue-to-pr model catalog and execution settings.
+  - path: workflow/issue-to-pr/.env
+    example: workflow/issue-to-pr/.env.example
+    reason: Anthropic API credential for issue-to-pr.
+  - path: workflow/wrapper/config.toml
+    example: workflow/wrapper/config.example.toml
+    reason: Local multi-agent workflow model catalog and execution limits.
+  - path: workflow/wrapper/.env
+    example: workflow/wrapper/.env.example
+    reason: Optional API credentials for the configured workflow cores.
   - path: .codex/config.toml
-    example: .codex/config.example.toml
-    reason: Codex project config (MCP servers); may get machine-specific edits.
+    example: ""
+    reason: Optional machine-specific Codex config; no shared example is provided.
   - path: .mcp.json
     example: .mcp.json.example
     reason: Claude Code project MCP servers; may get machine-specific edits.
@@ -65,6 +93,15 @@ local_configs:
   - path: infra/ai-logs/terraform/archive/terraform.tfvars
     example: infra/ai-logs/terraform/archive/terraform.tfvars.example
     reason: Azure subscription ID and storage account name for the ai-logs Blob archive.
+  - path: infra/azure-speech/terraform/terraform.tfvars
+    example: infra/azure-speech/terraform/terraform.tfvars.example
+    reason: Azure subscription ID and Speech resource name for the azspeech CLI's Azure AI Speech resource.
+  - path: site/openrouter-site/infra/terraform.tfvars
+    example: site/openrouter-site/infra/terraform.tfvars.example
+    reason: Budget notification email and optional overrides for the openrouter-site AWS stack.
+  - path: site/openrouter-site/infra/backend.hcl
+    example: site/openrouter-site/infra/backend.hcl.example
+    reason: S3 backend bucket name (contains the AWS account ID) for the openrouter-site Terraform state.
   - path: infra/agent-log-archive/.env
     example: infra/agent-log-archive/.env.example
     reason: Azure Blob connection string for the private agent-log archive.
@@ -88,5 +125,3 @@ allow_tracked:
     reason: Only the codegraph server via ${workspaceFolder}; no machine-specific values.
   - path: .github/copilot/settings.json
     reason: Shared Copilot settings that register this repository's marketplace.
-  - path: workflow/sandbox/docker/claude-settings/settings.json
-    reason: Baked into the sandbox Docker image; part of the image definition.

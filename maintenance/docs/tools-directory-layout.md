@@ -9,16 +9,16 @@ status: stable
 
 # tools/配下のディレクトリ構成規約
 
-このリポジトリの`tools/`配下は、便利スクリプト・CLIごとに1ディレクトリを割り当てる方針で構成されている。新しいスクリプトを追加する際は、既存ツール（`tools/llm/aim`、`tools/web-research/tav-cli`、`tools/openrouter/model-select`等）と同じ形に揃える。
+このリポジトリの`tools/`配下は、便利スクリプト・CLIごとに1ディレクトリを割り当てる方針で構成されている。新しいスクリプトを追加する際は、既存ツール（`tools/llm/aim`、`tools/web-research/tav-cli`、`tools/openrouter`等）と同じ形に揃える。
 
 ## 配置単位
 
 - 1ツール1ディレクトリ。置き場所は`tools/<name>`か、1段のカテゴリフォルダの中の`tools/<category>/<name>`のどちらか。カテゴリは1段まで（`tools/<category>/<sub>/<name>`にはしない）
 - 現行のカテゴリと振り分け基準:
-  - `llm/` — AIモデル・エージェントを呼び出すツール（`aim`・`aim2`・`my-agents`）
+  - `llm/` — AIモデル・エージェントを呼び出すツール（`aim`・`aim2`・`my-agents`・`imagegen`）
   - `coding-agent/` — AIコーディングエージェントの運用に関わるツール（`agents-rules`・`ai-usage`）
   - `web-research/` — Web・公式ドキュメント・公開コードを調べるツール（`awsdocs`・`grepapp`・`gdevdocs`・`mslearn`・`tav-cli`・`ctx7`）
-  - `openrouter/` — OpenRouterのモデル一覧・選定の補助（`model-list`・`model-select`）。モデルを呼び出すのではないので`llm/`とは分ける
+  - `openrouter/` — OpenRouterのモデル一覧・選定の補助（`openrouter`。Node の CLI `openrouter-models`）。モデルを呼び出すのではないので`llm/`とは分ける
   - `browser/` — `playwright-cli`によるブラウザ操作を補助するツールと、その実測用のローカルテストサイト（`pwq`・`pwdo`・`test-sites`）。`test-sites`はCLIではないので`repo-tools.yaml`に載せない
 - どのカテゴリにも当てはまらないCLIは`tools/<name>`に置く（`skill-tools`・`textgraph`・`pyinspect`等）。同じ性質のツールが複数そろったら新しいカテゴリを作ってよい。そのときは本節に1行足す
 - Pythonパッケージ化が不要なディレクトリもある。すべてを無理に`uv`ワークスペースへ載せる必要はない（判断基準は[uv-workspace](./uv-workspace.md)参照）
@@ -42,7 +42,8 @@ status: stable
 ## 実装スタイルの選び方
 
 - **単一モジュール**: 小さく状態を持たないCLIなら1ファイル+`[tool.setuptools] py-modules = [...]`で十分（`tools/llm/aim/aim_cli.py`）
-- **パッケージ+tests/**: 内部構造やユニットテストを持つ規模になったら、パッケージディレクトリ＋`tests/`に分ける（`tools/openrouter/model-select/model_select/*.py` + `tools/openrouter/model-select/tests/`、`tools/web-research/tav-cli/tav_core/`）
+- **パッケージ+tests/**: 内部構造やユニットテストを持つ規模になったら、パッケージディレクトリ＋`tests/`に分ける（`tools/web-research/tav-cli/tav_core/`、Nodeなら`tools/openrouter/src/` + `tools/openrouter/tests/`）
+- **ロジックをサイトと共有するNodeパッケージ**: CLIと同じロジックをサイトなどからも使うなら、パッケージを分けずに`package.json`の`exports`にサブパスを足して`workspace:*`で参照させる（`tools/openrouter`の`exports["./core"]`を`site/openrouter-site`が使う）。共有するコードにはNode専用API（`node:*`）を入れない
 
 最初から過剰にパッケージ化せず、複雑さが増えたタイミングで単一モジュールからパッケージへ切り出す。
 

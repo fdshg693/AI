@@ -1,0 +1,648 @@
+"""Rerun the commit-boundary cases through the real hooks in a throwaway clone.
+
+Unlike tests/test_precommit_boundary.py (trimmed lefthook
+configs), this clones the umbrella and its submodules from the local checkout,
+overlays the umbrella's uncommitted maintenance/ and lefthook.yml changes,
+installs the real lefthook.yml / maintenance/lefthook/submodule.yml (preflight,
+parallel fix jobs, formatters, checks; every task goes through `just`), and runs
+each case with `git commit`. Every case starts from the same reset state.
+
+Usage (from the umbrella root):
+  uv run python plans/precommit-followups/rough/real-hooks.py <abs workdir> [--setup] [case ...]
+--setup (re)creates <workdir>/real (clone, overlay, uv sync, pnpm install --offline,
+lefthook install). The workdir must be outside the repository.
+"""
+
+from __future__ import annotations
+
+import os
+import re
+import shutil
+import subprocess
+import sys
+import threading
+from pathlib import Path
+
+AI = Path(__file__).resolve().parents[3]
+ENV = {k: v for k, v in os.environ.items() if not k.startswith(("GIT_", "PRECOMMIT_"))}
+ENV.update(NO_COLOR="1", LEFTHOOK_QUIET="meta,summary,success,execution_info,skips")
+SUBS = (
+    "agent-compat",
+    "experiments",
+    "infra",
+    "mcps",
+    "site",
+    "skills",
+    "templates",
+    "tools",
+    "workflow",
+)
+TOOL = "azspeech"  # tools/azspeech, a registered Python tool
+OTHER = "web-research/grepapp"
+SKILL = "skills/plugins/coding/skills/brainstorming/SKILL.md"
+FAILURES: list[str] = []
+NOTES: list[str] = []
+
+
+def run(cwd: Path, *cmd: str, check: bool = True) -> subprocess.CompletedProcess[str]:
+    r = subprocess.run(cmd, cwd=cwd, capture_output=True, text=True, env=ENV)
+    if check and r.returncode != 0:
+        raise RuntimeError(f"{cmd} in {cwd}: {r.stderr}{r.stdout}")
+    return r
+
+
+def git(cwd: Path, *args: str, check: bool = True) -> str:
+    return run(cwd, "git", "-c", "protocol.file.allow=always", *args, check=check).stdout
+
+
+def setup(root: Path) -> None:
+    if root.exists():
+        shutil.rmtree(root)
+    git(root.parent, "clone", "-q", str(AI), root.name)
+    for s in SUBS:
+        git(root, "config", f"submodule.{s}.url", str(AI / s))
+    git(root, "submodule", "update", "--init", "-q")
+    patch = git(AI, "diff", "--binary", "--", "lefthook.yml", "maintenance")
+    if patch:
+        subprocess.run(["git", "apply"], cwd=root, input=patch, text=True, check=True)
+    for rel in git(AI, "ls-files", "--others", "--exclude-standard", "--", "maintenance").split():
+        (root / rel).parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(AI / rel, root / rel)
+    git(root, "switch", "-q", "-c", "work")
+    for s in SUBS:
+        git(root / s, "switch", "-q", "-c", "work")
+    for repo in (root, *(root / s for s in SUBS)):
+        for k, v in (
+            ("user.email", "t@example.com"),
+            ("user.name", "t"),
+            ("commit.gpgsign", "false"),
+        ):
+            git(repo, "config", k, v)
+    git(root, "add", "-A")
+    git(root, "commit", "-q", "-m", "chore: overlay", "--no-verify")
+    run(root, "uv", "sync", "-q")
+    run(root, "pnpm", "install", "--offline", "--frozen-lockfile")
+    run(root, "lefthook", "install")
+    for s in SUBS:
+        run(root / s, "lefthook", "install")
+
+
+def reset(root: Path) -> None:
+    for repo in (root, *(root / s for s in SUBS)):
+        if not (repo / ".git").exists():
+            continue
+        for lock in ("index.lock",):
+            p = Path(git(repo, "rev-parse", "--absolute-git-dir").strip()) / lock
+            p.unlink(missing_ok=True)
+        git(repo, "reset", "-q", "--hard")
+        git(repo, "clean", "-fdq")
+    git(root, "submodule", "update", "--init", "-q")
+
+
+def heads(root: Path) -> dict[str, str]:
+    return {s: git(root / s, "rev-parse", "HEAD").strip() for s in ("", *SUBS)}
+
+
+def snap(root: Path) -> dict[str, str]:
+    """index + working-tree state of every repository (ignoring gitlinks).
+
+    The umbrella's uv.lock is reported separately ("uv.lock"): `uv run` in the
+    later hook jobs relocks the workspace after a tool version bump.
+    """
+    out = {}
+    for s in ("", *SUBS):
+        repo = root / s
+        ex = (":(exclude)uv.lock",) if not s else ()
+        out[s or "umbrella"] = (
+            git(repo, "status", "--porcelain", "--ignore-submodules=all", "--", ".", *ex)
+            + git(repo, "diff", "--cached", "--ignore-submodules=all", "--", ".", *ex)
+            + git(repo, "diff", "--ignore-submodules=all", "--", ".", *ex)
+        )
+    out["uv.lock"] = git(root, "diff", "HEAD", "--", "uv.lock")
+    return out
+
+
+def commit(repo: Path, *args: str) -> subprocess.CompletedProcess[str]:
+    return run(repo, "git", "commit", "-q", "-m", "test: case", *args, check=False)
+
+
+def ver(repo: Path, rev: str | None, rel: str) -> str:
+    text = (repo / rel).read_text() if rev is None else git(repo, "show", f"{rev}:{rel}")
+    return next(x for x in text.splitlines() if x.startswith("version")).split('"')[1]
+
+
+def expect(name: str, cond: bool, detail: str = "") -> None:
+    print(
+        f"    {'ok ' if cond else 'NG '} {name}" + (f" — {detail}" if detail and not cond else "")
+    )
+    if not cond:
+        FAILURES.append(f"{CURRENT}: {name}")
+
+
+def tail(r: subprocess.CompletedProcess[str]) -> str:
+    return (r.stdout + r.stderr).strip()[-1500:]
+
+
+def unchanged(before: dict[str, str], after: dict[str, str], *except_: str) -> None:
+    if before["uv.lock"] != after["uv.lock"]:
+        NOTES.append(f"{CURRENT}: umbrella uv.lock rewritten")
+        print("    note umbrella uv.lock rewritten")
+    diff = [k for k in before if k not in (*except_, "uv.lock") and before[k] != after[k]]
+    expect(
+        f"other repositories unchanged (except {', '.join(except_) or 'none'})",
+        not diff,
+        f"changed: {diff}",
+    )
+
+
+def touch_tool(root: Path, tool: str = TOOL, name: str = "touch.py") -> Path:
+    p = root / "tools" / tool / name
+    p.write_text("x = 1\n")
+    return p
+
+
+def edit_skill(path: Path) -> None:
+    """Append a line and bump meta.version (skill-version-bump-check requires it)."""
+    text = path.read_text() + "\nx\n"
+    m = re.search(r"^(\s+version: )(\d+)\.(\d+)\.(\d+)", text, re.M)
+    if m:
+        text = text[: m.start()] + f"{m[1]}{m[2]}.{m[3]}.{int(m[4]) + 1}" + text[m.end() :]
+    path.write_text(text)
+
+
+# --- cases -------------------------------------------------------------------
+
+
+def case_normal(root: Path) -> None:
+    t = root / "tools"
+    base = ver(t, "HEAD", f"{TOOL}/pyproject.toml")
+    touch_tool(root)
+    git(t, "add", f"{TOOL}/touch.py")
+    before = snap(root)
+    r = commit(t)
+    expect("commit succeeds", r.returncode == 0, tail(r))
+    expect("bump in the same commit", ver(t, "HEAD", f"{TOOL}/pyproject.toml") != base)
+    expect(
+        "tools clean afterwards",
+        git(t, "status", "--porcelain") == "",
+        git(t, "status", "--porcelain"),
+    )
+    unchanged(before, snap(root), "tools")
+
+
+def case_cross_from_submodule(root: Path) -> None:
+    t = root / "tools"
+    touch_tool(root, OTHER)
+    git(t, "add", f"{OTHER}/touch.py")
+    (root / "site/README.md").write_text((root / "site/README.md").read_text() + "\nx\n")
+    git(root / "site", "add", "README.md")
+    before = snap(root)
+    r = commit(root / "site")
+    expect("site commit succeeds", r.returncode == 0, tail(r))
+    unchanged(before, snap(root), "site")
+
+
+def case_cross_from_umbrella(root: Path) -> None:
+    t = root / "tools"
+    touch_tool(root, OTHER)
+    git(t, "add", f"{OTHER}/touch.py")
+    p = root / "plans/README.md"
+    p.write_text(p.read_text() + "\nx\n")
+    git(root, "add", "plans/README.md")
+    before = snap(root)
+    r = commit(root)
+    expect("umbrella commit succeeds", r.returncode == 0, tail(r))
+    unchanged(before, snap(root), "umbrella")
+
+
+def case_concurrent(root: Path) -> None:
+    t = root / "tools"
+    touch_tool(root, OTHER)
+    git(t, "add", f"{OTHER}/touch.py")
+    (root / "site/README.md").write_text((root / "site/README.md").read_text() + "\nx\n")
+    git(root / "site", "add", "README.md")
+    p = root / "plans/README.md"
+    p.write_text(p.read_text() + "\nx\n")
+    git(root, "add", "plans/README.md")
+    before = snap(root)
+    results: dict[str, subprocess.CompletedProcess[str]] = {}
+    th = [
+        threading.Thread(target=lambda k=k, r=r: results.__setitem__(k, commit(r)))
+        for k, r in (("site", root / "site"), ("umbrella", root))
+    ]
+    [x.start() for x in th]
+    [x.join() for x in th]
+    for k, r in results.items():
+        expect(f"{k} commit succeeds", r.returncode == 0, tail(r))
+    unchanged(before, snap(root), "site", "umbrella")
+
+
+def case_other_index_locked(root: Path) -> None:
+    t = root / "tools"
+    touch_tool(root, OTHER)
+    git(t, "add", f"{OTHER}/touch.py")
+    lock = Path(git(t, "rev-parse", "--absolute-git-dir").strip()) / "index.lock"
+    lock.write_text("")
+    (root / "site/README.md").write_text((root / "site/README.md").read_text() + "\nx\n")
+    git(root / "site", "add", "README.md")
+    before = snap(root)
+    r = commit(root / "site")
+    lock.unlink()
+    expect("site commit succeeds while tools/index.lock exists", r.returncode == 0, tail(r))
+    unchanged(before, snap(root), "site")
+
+
+def _unstaged_manifest(root: Path) -> tuple[Path, str]:
+    t = root / "tools"
+    touch_tool(root)
+    git(t, "add", f"{TOOL}/touch.py")
+    m = t / TOOL / "pyproject.toml"
+    # A comment, not a dependency: `uv run` in the hook resolves the workspace from
+    # the working tree, so an unresolvable dependency fails before precommit runs.
+    edited = m.read_text() + "# unstaged-edit\n"
+    m.write_text(edited)
+    return m, edited
+
+
+def case_unstaged_manifest_change(root: Path) -> None:
+    t = root / "tools"
+    m, edited = _unstaged_manifest(root)
+    h, before = heads(root), snap(root)
+    r = commit(t)
+    expect("stops", r.returncode != 0)
+    expect("message names unstaged changes", "unstaged changes" in tail(r), tail(r))
+    expect("no commit", heads(root) == h)
+    expect("nothing written anywhere", snap(root) == before)
+    expect("manifest edit kept", m.read_text() == edited)
+    # rerun after the user stages the manifest edit: the bump goes in with it
+    git(t, "add", f"{TOOL}/pyproject.toml")
+    r = commit(t)
+    expect("rerun after staging succeeds", r.returncode == 0, tail(r))
+    head = git(t, "show", f"HEAD:{TOOL}/pyproject.toml")
+    expect(
+        "rerun commit has the edit and one bump",
+        "unstaged-edit" in head
+        and ver(t, "HEAD", f"{TOOL}/pyproject.toml") != ver(t, "HEAD~1", f"{TOOL}/pyproject.toml"),
+    )
+
+
+def case_partial_manifest(root: Path) -> None:
+    t = root / "tools"
+    touch_tool(root)
+    m = t / TOOL / "pyproject.toml"
+    orig = m.read_text()
+    staged = orig.replace("[project]\n", '[project]\nkeywords = ["staged"]\n', 1)
+    m.write_text(staged)
+    git(t, "add", f"{TOOL}/touch.py", f"{TOOL}/pyproject.toml")
+    m.write_text(staged + "# unstaged-edit\n")
+    r = commit(t)
+    expect("commit succeeds", r.returncode == 0, tail(r))
+    head = git(t, "show", f"HEAD:{TOOL}/pyproject.toml")
+    expect(
+        "staged hunk + bump committed, unstaged hunk not",
+        '"staged"' in head
+        and "unstaged-edit" not in head
+        and ver(t, "HEAD", f"{TOOL}/pyproject.toml") != ver(t, "HEAD~1", f"{TOOL}/pyproject.toml"),
+    )
+    expect("unstaged hunk kept in working tree", "unstaged-edit" in m.read_text())
+
+
+def case_staged_bump_reverted_in_wt(root: Path) -> None:
+    t = root / "tools"
+    touch_tool(root)
+    m = t / TOOL / "pyproject.toml"
+    orig = m.read_text()
+    cur = ver(t, "HEAD", f"{TOOL}/pyproject.toml")
+    m.write_text(orig.replace(f'version = "{cur}"', 'version = "9.0.0"', 1))
+    git(t, "add", f"{TOOL}/touch.py", f"{TOOL}/pyproject.toml")
+    m.write_text(orig)
+    r = commit(t)
+    expect("commit succeeds", r.returncode == 0, tail(r))
+    expect("HEAD has the staged manual bump", ver(t, "HEAD", f"{TOOL}/pyproject.toml") == "9.0.0")
+    expect("working tree keeps the old version", ver(t, None, f"{TOOL}/pyproject.toml") == cur)
+
+
+def case_manual_bump_unstaged(root: Path) -> None:
+    t = root / "tools"
+    touch_tool(root)
+    git(t, "add", f"{TOOL}/touch.py")
+    m = t / TOOL / "pyproject.toml"
+    cur = ver(t, "HEAD", f"{TOOL}/pyproject.toml")
+    m.write_text(m.read_text().replace(f'version = "{cur}"', 'version = "9.0.0"', 1))
+    h = heads(root)
+    r = commit(t)
+    expect("stops", r.returncode != 0)
+    expect("no commit", heads(root) == h)
+    expect(
+        "index and working tree untouched",
+        ver(t, "", f"{TOOL}/pyproject.toml") == cur
+        and ver(t, None, f"{TOOL}/pyproject.toml") == "9.0.0",
+    )
+
+
+def case_manual_bump_staged(root: Path) -> None:
+    t = root / "tools"
+    touch_tool(root)
+    m = t / TOOL / "pyproject.toml"
+    cur = ver(t, "HEAD", f"{TOOL}/pyproject.toml")
+    m.write_text(m.read_text().replace(f'version = "{cur}"', 'version = "9.0.0"', 1))
+    git(t, "add", TOOL)
+    r = commit(t)
+    expect("commit succeeds", r.returncode == 0, tail(r))
+    expect(
+        "manual bump respected (no extra bump)", ver(t, "HEAD", f"{TOOL}/pyproject.toml") == "9.0.0"
+    )
+
+
+def case_commit_all(root: Path) -> None:
+    t = root / "tools"
+    cur = ver(t, "HEAD", f"{TOOL}/pyproject.toml")
+    (t / TOOL / "README.md").write_text((t / TOOL / "README.md").read_text() + "\nx\n")
+    r = commit(t, "-a")
+    expect("commit -a succeeds", r.returncode == 0, tail(r))
+    expect(
+        "bumped once",
+        ver(t, "HEAD", f"{TOOL}/pyproject.toml") != cur
+        and ver(t, "HEAD~1", f"{TOOL}/pyproject.toml") == cur,
+    )
+    expect(
+        "tools clean afterwards",
+        git(t, "status", "--porcelain") == "",
+        git(t, "status", "--porcelain"),
+    )
+
+
+def case_commit_include(root: Path) -> None:
+    t = root / "tools"
+    cur = ver(t, "HEAD", f"{TOOL}/pyproject.toml")
+    (t / TOOL / "README.md").write_text((t / TOOL / "README.md").read_text() + "\nx\n")
+    r = commit(t, "-i", f"{TOOL}/README.md")
+    expect("commit -i succeeds", r.returncode == 0, tail(r))
+    expect("bumped", ver(t, "HEAD", f"{TOOL}/pyproject.toml") != cur)
+    expect(
+        "tools clean afterwards",
+        git(t, "status", "--porcelain") == "",
+        git(t, "status", "--porcelain"),
+    )
+
+
+def case_commit_paths(root: Path) -> None:
+    t = root / "tools"
+    cur = ver(t, "HEAD", f"{TOOL}/pyproject.toml")
+    (t / TOOL / "README.md").write_text((t / TOOL / "README.md").read_text() + "\nx\n")
+    h = heads(root)
+    r = commit(t, "--", f"{TOOL}/README.md")
+    expect("stops", r.returncode != 0)
+    expect("message names path-limited commit", "path-limited commit" in tail(r), tail(r))
+    expect("no commit", heads(root) == h)
+    expect(
+        "no MM state",
+        ver(t, "", f"{TOOL}/pyproject.toml") == cur
+        and ver(t, None, f"{TOOL}/pyproject.toml") == cur,
+    )
+    # a path-limited commit that needs no write still works
+    p = root / "site/README.md"
+    p.write_text(p.read_text() + "\nx\n")
+    r = commit(root / "site", "--", "README.md")
+    expect("path-limited commit without writes succeeds", r.returncode == 0, tail(r))
+
+
+def case_delete_tool_file(root: Path) -> None:
+    t = root / "tools"
+    touch_tool(root)
+    git(t, "add", f"{TOOL}/touch.py")
+    git(t, "commit", "-q", "-m", "test: seed", "--no-verify")
+    cur = ver(t, "HEAD", f"{TOOL}/pyproject.toml")
+    git(t, "rm", "-q", f"{TOOL}/touch.py")
+    r = commit(t)
+    expect("deletion-only commit succeeds", r.returncode == 0, tail(r))
+    expect("no bump for a deletion", ver(t, "HEAD", f"{TOOL}/pyproject.toml") == cur)
+
+
+def case_delete_manifest(root: Path) -> None:
+    t = root / "tools"
+    touch_tool(root)
+    git(t, "rm", "-q", f"{TOOL}/pyproject.toml")
+    git(t, "add", f"{TOOL}/touch.py")
+    h, before = heads(root), snap(root)
+    r = commit(t)
+    expect("stops (fail closed)", r.returncode != 0)
+    expect("no commit, nothing written", heads(root) == h and snap(root) == before)
+
+
+def case_not_checked_out(root: Path) -> None:
+    git(root, "submodule", "deinit", "-q", "-f", "site")
+    t = root / "tools"
+    cur = ver(t, "HEAD", f"{TOOL}/pyproject.toml")
+    touch_tool(root)
+    git(t, "add", f"{TOOL}/touch.py")
+    h = heads(root)
+    r = commit(t)
+    out = r.stdout + r.stderr
+    # local-configs-check (all repositories, unchanged by this plan) flags the
+    # deinitialized site's local configs as not gitignored: pre-existing.
+    expect("bump planned and applied", f"tools/{TOOL}:" in out, tail(r))
+    expect(
+        "commit succeeds, or fails only on local-configs-check (pre-existing)",
+        r.returncode == 0 or ("failed: local-configs-check" in out and heads(root) == h),
+        tail(r),
+    )
+    if r.returncode != 0:
+        NOTES.append(
+            "not_checked_out: local-configs-check fails while a submodule is deinitialized"
+        )
+        # rerun after a check-stage failure: the staged bump is kept and not doubled
+        git(root, "submodule", "update", "--init", "-q", "site")
+        r = commit(t)
+        expect("rerun after the check failure succeeds", r.returncode == 0, tail(r))
+        expect("bumped exactly once", ver(t, "HEAD", f"{TOOL}/pyproject.toml") == bump_patch(cur))
+
+
+def bump_patch(v: str) -> str:
+    a, b, c = v.split(".")
+    return f"{a}.{b}.{int(c) + 1}"
+
+
+def case_skill_fixer_other_repo(root: Path) -> None:
+    s = root / "skills"
+    skill = root / SKILL
+    rel = SKILL.removeprefix("skills/")
+    stripped = (
+        "\n".join(x for x in skill.read_text().splitlines() if not x.strip().startswith("version:"))
+        + "\n"
+    )
+    skill.write_text(stripped)
+    git(s, "commit", "-q", "-am", "test: drop version", "--no-verify")
+    # commit a SKILL.md change in tools
+    tskill = next((root / "tools/_plugin").rglob("SKILL.md"))
+    edit_skill(tskill)
+    git(root / "tools", "add", str(tskill.relative_to(root / "tools")))
+    before = snap(root)
+    r = commit(root / "tools")
+    expect("tools commit succeeds", r.returncode == 0, tail(r))
+    expect("skills SKILL.md not rewritten", (s / rel).read_text() == stripped)
+    unchanged(before, snap(root), "tools")
+
+
+def case_submodule_skill_commit(root: Path) -> None:
+    s = root / "skills"
+    skill = root / SKILL
+    edit_skill(skill)
+    git(s, "add", SKILL.removeprefix("skills/"))
+    before = snap(root)
+    r = commit(s)
+    out = r.stdout + r.stderr
+    catalog = "plugins/coding/skills/CATALOG.md"
+    # skills-catalog-md rewrites the origin's CATALOG.md but does not stage it,
+    # so the skills plugin index check stops the commit (same as before the change).
+    expect(
+        "first commit stops on the unstaged CATALOG.md",
+        r.returncode != 0 and "unstaged or untracked index inputs" in out,
+        tail(r),
+    )
+    expect(
+        "CATALOG.md updated in the skills working tree", catalog in git(s, "diff", "--name-only")
+    )
+    unchanged(before, snap(root), "skills")
+    git(s, "add", catalog)
+    r = commit(s)
+    expect("rerun after staging CATALOG.md succeeds", r.returncode == 0, tail(r))
+    expect(
+        "skills clean afterwards",
+        git(s, "status", "--porcelain") == "",
+        git(s, "status", "--porcelain"),
+    )
+    unchanged(before, snap(root), "skills")
+    # pointer update in the umbrella regenerates the aggregates
+    git(root, "add", "skills")
+    r = commit(root)
+    expect("umbrella pointer commit succeeds", r.returncode == 0, tail(r))
+    left = git(root, "status", "--porcelain", "--ignore-submodules=all").strip()
+    print("      umbrella status after pointer commit:", left.replace("\n", " | ") or "(clean)")
+    if left:
+        NOTES.append(f"submodule_skill_commit: pointer commit leaves {left.replace(chr(10), ', ')}")
+
+
+def case_umbrella_pointer_dirty_submodule(root: Path) -> None:
+    s = root / "skills"
+    skill = root / SKILL
+    edit_skill(skill)
+    git(s, "commit", "-q", "-am", "test: change", "--no-verify")
+    git(root, "add", "skills")
+    (s / "dirty.txt").write_text("u\n")  # untracked in skills
+    h, before = heads(root), snap(root)
+    r = commit(root)
+    expect("stops", r.returncode != 0)
+    # lefthook fails to stash the dirty gitlink before any job (pre-existing lefthook behavior)
+    expect(
+        "stopped by lefthook or preflight",
+        "Failed to save unstaged changes" in tail(r)
+        or "skills: has uncommitted or untracked changes" in tail(r),
+        tail(r),
+    )
+    expect("no commit, nothing written by any fix job", heads(root) == h and snap(root) == before)
+    # rerun after cleaning the submodule
+    (s / "dirty.txt").unlink()
+    r = commit(root)
+    expect("rerun after cleaning succeeds", r.returncode == 0, tail(r))
+
+
+def case_umbrella_pointer_unstaged(root: Path) -> None:
+    s = root / "skills"
+    skill = root / SKILL
+    edit_skill(skill)
+    git(s, "commit", "-q", "-am", "test: change", "--no-verify")
+    reg = root / "registry/ai-tools.yaml"
+    reg.write_text(reg.read_text() + "\n# touched\n")
+    git(root, "add", "registry/ai-tools.yaml")
+    h, before = heads(root), snap(root)
+    r = commit(root)
+    expect("stops", r.returncode != 0)
+    expect(
+        "message names the unstaged gitlink",
+        "skills: HEAD is not the gitlink staged" in tail(r),
+        tail(r),
+    )
+    expect("no commit, nothing written", heads(root) == h and snap(root) == before)
+
+
+def case_preflight_blocks_parallel_jobs(root: Path) -> None:
+    """Preflight failure stops the parallel fix jobs too (gh-aw compile / agent-tooling)."""
+    s = root / "skills"
+    (s / "dirty.txt").write_text("u\n")
+    reg = root / "registry/ai-tools.yaml"
+    reg.write_text(reg.read_text() + "\n# touched\n")
+    wf = next((root / ".github/workflows").glob("*.md"), None)
+    paths = ["registry/ai-tools.yaml"]
+    if wf:
+        wf.write_text(wf.read_text() + "\n")
+        paths.append(str(wf.relative_to(root)))
+    git(root, "add", *paths)
+    h, before = heads(root), snap(root)
+    r = commit(root)
+    expect("stops", r.returncode != 0)
+    expect("no fix job wrote anything", heads(root) == h and snap(root) == before)
+    expect(
+        "message names the stale submodule",
+        "skills: has uncommitted or untracked changes" in tail(r),
+        tail(r),
+    )
+    expect(
+        "lefthook did not start the fix stage", "compile gh-aw" not in r.stdout + r.stderr, tail(r)
+    )
+
+
+def case_hook_env_temp_index(root: Path) -> None:
+    """A user-set GIT_INDEX_FILE (temporary index) for a plain commit."""
+    t = root / "tools"
+    tmp_index = Path(git(t, "rev-parse", "--absolute-git-dir").strip()) / "tmp-index"
+    env_index = dict(ENV, GIT_INDEX_FILE=str(tmp_index))
+    subprocess.run(["git", "read-tree", "HEAD"], cwd=t, env=env_index, check=True)
+    touch_tool(root)
+    subprocess.run(["git", "add", f"{TOOL}/touch.py"], cwd=t, env=env_index, check=True)
+    cur = ver(t, "HEAD", f"{TOOL}/pyproject.toml")
+    r = subprocess.run(
+        ["git", "commit", "-q", "-m", "test: tmp"],
+        cwd=t,
+        env=env_index,
+        capture_output=True,
+        text=True,
+    )
+    print(
+        f"      rc={r.returncode} HEAD version={ver(t, 'HEAD', f'{TOOL}/pyproject.toml')} (was {cur}); real index: {git(t, 'status', '--porcelain').strip() or '(clean)'}"
+    )
+    tmp_index.unlink(missing_ok=True)
+
+
+CASES = {k.removeprefix("case_"): v for k, v in dict(globals()).items() if k.startswith("case_")}
+CURRENT = ""
+
+
+def main() -> int:
+    global CURRENT
+    args = sys.argv[1:]
+    work = Path(args.pop(0))
+    if not work.is_absolute() or work.resolve().is_relative_to(AI):
+        sys.exit("workdir must be absolute and outside the repository")
+    work.mkdir(parents=True, exist_ok=True)
+    root = work / "real"
+    if "--setup" in args or not root.exists():
+        args = [a for a in args if a != "--setup"]
+        print("setup ...", flush=True)
+        setup(root)
+    for name in args or list(CASES):
+        CURRENT = name
+        reset(root)
+        print(f"== {name}", flush=True)
+        try:
+            CASES[name](root)
+        except Exception as e:  # noqa: BLE001
+            expect("case raised", False, repr(e))
+    reset(root)
+    print("\nNOTES:", *NOTES, sep="\n  ")
+    print("\nFAILURES:" if FAILURES else "\nall ok", *FAILURES, sep="\n  ")
+    return 1 if FAILURES else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

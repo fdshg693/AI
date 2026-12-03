@@ -36,15 +36,17 @@ status: stable
 
 `tools/`サブモジュール（fdshg693/AI-tools）の`.github/workflows/tool-release.yml`の`discover`ジョブも、アンブレラのmainから同じ`registry/repo-tools.yaml`を取得して読む。`path`の先頭の`tools/`を外したディレクトリ（AI-toolsのルート直下）を対象にする。各エントリの`release: true`フィールドを見て、値が`true`のエントリの`path`一覧をタグ+GitHub Releaseの対象（`release`ジョブの`strategy.matrix.dir`）として動的に決定する。読み込みは`util/`の共有ローダを使わず、workflow内で完結する独立したPythonスニペット（`uv run --with pyyaml python -c "..."`）で行う——`maintenance/scripts/skill/AGENTS.md`が`util/`モジュールの新規消費者を`set/`・`check/`・`query/`に限っているため。
 
-執筆時点の対象は`aim`/`grepapp`/`mslearn`/`tav`/`ctx7`の5エントリ（`tools/llm/aim`・`tools/web-research/grepapp`・`tools/web-research/mslearn`・`tools/web-research/tav-cli`・`tools/web-research/ctx7`）。`my-agents`はworkspace内兄弟パッケージへ依存し単体インストールで壊れるため`release`未設定（対象外）——詳細は[docs/integrations/cli-tools.md](../../docs/integrations/cli-tools.md)参照。
+現在の対象は`registry/repo-tools.yaml`で`release: true`のエントリを見る（一覧はここに複製しない）。Pythonパッケージ（`pyproject.toml`）は`uv build`、Nodeパッケージ（`package.json`。例: `openrouter-models`）は`pnpm pack`の成果物をReleaseに添付する。`my-agents`はworkspace内兄弟パッケージへ依存し単体インストールで壊れるため`release`未設定（対象外）——詳細は[docs/integrations/cli-tools.md](../../docs/integrations/cli-tools.md)参照。
 
 この`release`フラグは消費側1（チェック対象可否）・消費側2（skills-site公開可否）とは無関係な独立した軸。あるツールがチェック対象・公開対象であっても、タグ+Releaseの対象とは限らない。
 
 ## 消費側4: lefthookによるバージョン自動アップ
 
-`lefthook.yml`のpre-commitジョブ「bump registered tool manifest version」（`maintenance/scripts/release/bump_tool_versions.py`）も同じ`repo-tools.yaml`を読み、**登録済みツール全体**の各`path`について、ステージ済みファイルがそのフォルダ配下に1つでもあれば版数付きマニフェストを調べる。Pythonなら`pyproject.toml`に対して`uv version --bump patch --frozen`、Nodeなら`package.json`に対して`pnpm version patch --no-git-tag-version --no-git-checks`を使い、patchバージョンを1つ上げる。判定はフォルダ単位（そのフォルダ配下の変更ファイル数やdiffの中身は見ない）で、ドキュメントのみの変更でもバージョンが上がる。
+`lefthook.yml`のpre-commitジョブ「bump registered tool manifest version」（`maintenance/scripts/release/bump_tool_versions.py`）も同じ`repo-tools.yaml`を読み、登録済みツールのうちコミット元のリポジトリにあるものの各`path`について、コミット元でステージ済みのファイルがそのフォルダ配下に1つでもあれば版数付きマニフェストを調べる。Pythonなら`pyproject.toml`に対して`uv version --bump patch --frozen`、Nodeなら`package.json`に対して`pnpm version patch --no-git-tag-version --no-git-checks`を使い、patchバージョンを1つ上げる。判定はフォルダ単位（そのフォルダ配下の変更ファイル数やdiffの中身は見ない）で、ドキュメントのみの変更でもバージョンが上がる。
 
-ただし、現在のマニフェストversionがすでに`HEAD`と異なる場合は、自動バンプしない。手動minor/majorや、同コミットで明示したversion変更を尊重するためである。新規マニフェストや、初めてversionを導入したマニフェストも同様に、初期versionだけで止まる。
+ただし、index のマニフェストversionがすでに`HEAD`と異なる場合は、自動バンプしない。手動minor/majorや、同コミットで明示したversion変更を尊重するためである。作業ツリーのversionは判定に使わない。新規マニフェストや、初めてversionを導入したマニフェストも同様に、初期versionだけで止まる。
+
+版上げが要るのにマニフェストにステージしていない変更がある場合（作業ツリーだけの手動version変更を含む）と、パス指定コミット（`git commit -- <path>`。フックの index が一時 index になる）の場合は、何も書かずにコミットを止める。未ステージの変更を丸ごと`git add`してコミットへ混ぜないためである。部分ステージ（`git add -p`）は、lefthookがフック中に未ステージ分を隠すので止まらない。`git add`が失敗したときは、書き換えたマニフェストを元のバイト列に戻す。
 
 再ステージは`lefthook.yml`の`stage_fixed`に任せず、スクリプト自身が更新したマニフェストを`git add`で明示的にステージする。`stage_fixed`はジョブ自身の`glob`にマッチし、かつ元々ステージ済みだったファイルしか再ステージしない（例: `tools/llm/aim/README.md`だけをステージしたコミットでは、`tools/llm/aim/pyproject.toml`はそのどちらにも該当せず、`stage_fixed`では拾われない——実機検証済み）。消費側3と同じくworkflow内蔵スニペット方式を踏襲し、`skill/util/repo_tools_registry.py`は使わない（`maintenance/scripts/skill/AGENTS.md`参照）。
 

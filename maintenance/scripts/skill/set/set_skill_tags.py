@@ -1,6 +1,7 @@
 """Ensure every SKILL.md in the repo declares a meta.tag array.
 
 Walks the whole repo (not just marketplace-listed plugins) for SKILL.md
+files; inside a pre-commit hook only the origin repository's staged SKILL.md
 files. Any file whose frontmatter is missing meta.tag gets it patched
 in-place to an empty array ([]). Files that already declare meta.tag
 (including an empty one) are left untouched. See registry/skill-tags.yaml
@@ -12,7 +13,7 @@ from __future__ import annotations
 import sys
 from pathlib import Path
 
-from skill.util.skill_frontmatter import find_skill_md_files, read_frontmatter
+from skill.util.skill_frontmatter import read_frontmatter, target_skill_md_files
 from skill.util.skill_meta_tag import DEFAULT_TAG_LITERAL, ensure_meta_tag, has_tag
 
 REPO_ROOT = Path(__file__).resolve().parents[4]
@@ -22,7 +23,7 @@ def main() -> None:
     updated = 0
     checked = 0
 
-    for skill_md_path in find_skill_md_files(REPO_ROOT):
+    for skill_md_path in target_skill_md_files(REPO_ROOT):
         rel_path = skill_md_path.relative_to(REPO_ROOT)
         frontmatter = read_frontmatter(skill_md_path)
         if frontmatter is None:

@@ -9,6 +9,12 @@ from every repository and reported with the submodule path as prefix.
 
 Submodules are read from ``.gitmodules`` directly (no ``git config`` call), and a
 submodule that is not checked out is skipped.
+
+Inside a hook the tasks are scoped to the repository being committed (the
+*origin*): ``precommit`` resolves it from ``--origin`` and exports it as
+``PRECOMMIT_ORIGIN`` so every task reads only that repository's staged files
+(:func:`scoped_staged_files`). Without it (manual runs) the staged files of
+every repository are gathered as before.
 """
 
 from __future__ import annotations
@@ -44,8 +50,17 @@ _LOCAL_GIT_ENV = (
 )
 
 
+# Umbrella-relative posix path of the repository a hook runs for ("." = umbrella).
+ORIGIN_ENV = "PRECOMMIT_ORIGIN"
+UMBRELLA = "."
+
+
+def _clean_env() -> dict[str, str]:
+    return {k: v for k, v in os.environ.items() if k not in _LOCAL_GIT_ENV}
+
+
 def _git_dir(repo: Path) -> Path | None:
-    clean = {k: v for k, v in os.environ.items() if k not in _LOCAL_GIT_ENV}
+    clean = _clean_env()
     result = subprocess.run(
         ["git", "rev-parse", "--absolute-git-dir"],
         cwd=repo,
@@ -73,7 +88,18 @@ def _env_for(repo: Path) -> dict[str, str] | None:
     git_dir = _git_dir(repo)
     if git_dir is not None and index_path.resolve().parent == git_dir:
         return None
-    return {k: v for k, v in os.environ.items() if k not in _LOCAL_GIT_ENV}
+    return _clean_env()
+
+
+def temporary_hook_index() -> bool:
+    """True when the running hook was given a temporary index (``git commit -- <path>``).
+
+    ``git commit --only`` builds ``.git/next-index-<pid>.lock`` and discards it
+    afterwards, so a file staged into it never reaches the real index.
+    ``git commit -a``/``-i`` use ``.git/index.lock``, which becomes the index.
+    """
+    name = Path(os.environ.get("GIT_INDEX_FILE", "")).name
+    return name.startswith("next-index-") and name.endswith(".lock")
 
 
 def submodule_paths(root: Path) -> list[str]:
@@ -121,6 +147,63 @@ def _staged_in(repo: Path, *, include_deleted: bool = False) -> list[str]:
     if result.returncode != 0:
         raise RuntimeError(result.stderr.strip() or result.stdout.strip())
     return [line for line in result.stdout.splitlines() if line.strip()]
+
+
+def resolve_origin(root: Path, directory: Path) -> str:
+    """Umbrella-relative path of the repository whose top level contains ``directory``.
+
+    Returns ``"."`` for the umbrella or a checked-out submodule's path. Raises
+    RuntimeError for any other repository (or no repository at all).
+    """
+    result = subprocess.run(
+        ["git", "rev-parse", "--show-toplevel"],
+        cwd=directory,
+        env=_clean_env(),
+        capture_output=True,
+        text=True,
+        encoding="utf-8",
+        errors="replace",
+        check=False,
+    )
+    if result.returncode != 0:
+        raise RuntimeError(f"{directory}: not inside a git repository")
+    top = Path(result.stdout.strip()).resolve()
+    if top == root.resolve():
+        return UMBRELLA
+    for sub in submodule_paths(root):
+        if (root / sub).resolve() == top:
+            return sub
+    raise RuntimeError(f"{top}: neither the umbrella {root} nor one of its checked-out submodules")
+
+
+def hook_origin() -> str | None:
+    """The origin exported by ``precommit`` (``PRECOMMIT_ORIGIN``), or None outside a hook."""
+    return os.environ.get(ORIGIN_ENV) or None
+
+
+def repo_dir(root: Path, origin: str) -> Path:
+    return root if origin == UMBRELLA else root / origin
+
+
+def in_origin(root: Path, origin: str, rel_posix: str) -> bool:
+    """Whether the umbrella-relative path belongs to the ``origin`` repository."""
+    return owner(root, rel_posix)[0] == repo_dir(root, origin)
+
+
+def staged_in_origin(root: Path, origin: str, *, include_deleted: bool = False) -> list[str]:
+    """Staged paths of one repository, umbrella-relative (submodule path as prefix)."""
+    paths = _staged_in(repo_dir(root, origin), include_deleted=include_deleted)
+    if origin == UMBRELLA:
+        return paths
+    return [f"{origin}/{path}" for path in paths]
+
+
+def scoped_staged_files(root: Path, *, include_deleted: bool = False) -> list[str]:
+    """Staged paths of the hook's origin repository, or of every repository outside a hook."""
+    origin = hook_origin()
+    if origin is None:
+        return staged_files(root, include_deleted=include_deleted)
+    return staged_in_origin(root, origin, include_deleted=include_deleted)
 
 
 def staged_files(root: Path, *, include_deleted: bool = False) -> list[str]:
@@ -215,6 +298,67 @@ def show(root: Path, rev: str, rel_posix: str) -> str | None:
     return result.stdout
 
 
+def has_unstaged_change(root: Path, rel_posix: str) -> bool:
+    """Whether the working-tree file differs from its index entry (``git diff --quiet``)."""
+    repo, inner = owner(root, rel_posix)
+    result = subprocess.run(
+        ["git", "diff", "--quiet", "--", inner],
+        cwd=repo,
+        env=_env_for(repo),
+        capture_output=True,
+        check=False,
+    )
+    if result.returncode not in (0, 1):
+        raise RuntimeError(f"git diff failed for {rel_posix}")
+    return result.returncode == 1
+
+
+def submodule_freshness_errors(root: Path, submodules: tuple[str, ...]) -> list[str]:
+    """Problems that make a checked-out submodule unfit as input for umbrella generators.
+
+    A generator reads the submodule's working tree, but the umbrella commit
+    records the staged gitlink. Both agree only when the submodule's HEAD is the
+    staged gitlink and the submodule has no tracked changes or untracked files.
+    """
+    errors: list[str] = []
+    checked_out = set(submodule_paths(root))
+    for sub in submodules:
+        if sub not in checked_out:
+            continue
+        sub_dir = root / sub
+        pointer = subprocess.run(
+            ["git", "rev-parse", f":{sub}"],
+            cwd=root,
+            env=_env_for(root),
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+        head = subprocess.run(
+            ["git", "rev-parse", "HEAD"],
+            cwd=sub_dir,
+            env=_env_for(sub_dir),
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+        if pointer.returncode or head.returncode or pointer.stdout != head.stdout:
+            errors.append(f"{sub}: HEAD is not the gitlink staged in the umbrella")
+        status = subprocess.run(
+            ["git", "status", "--porcelain", "--untracked-files=normal"],
+            cwd=sub_dir,
+            env=_env_for(sub_dir),
+            capture_output=True,
+            text=True,
+            encoding="utf-8",
+            errors="replace",
+            check=False,
+        )
+        if status.returncode or status.stdout.strip():
+            errors.append(f"{sub}: has uncommitted or untracked changes")
+    return errors
+
+
 def add(root: Path, rel_posix: str) -> subprocess.CompletedProcess[str]:
     """``git add -- <path>`` in the repository owning the path."""
     repo, inner = owner(root, rel_posix)
@@ -228,6 +372,35 @@ def add(root: Path, rel_posix: str) -> subprocess.CompletedProcess[str]:
         errors="replace",
         check=False,
     )
+
+
+def add_paths(root: Path, rel_paths: list[str]) -> list[tuple[list[str], str]]:
+    """``git add`` the paths, one call per owning repository.
+
+    Returns ``(paths, error)`` for each repository whose ``git add`` failed;
+    a failed call leaves that repository's index unchanged.
+    """
+    by_repo: dict[Path, list[tuple[str, str]]] = {}
+    for rel in rel_paths:
+        repo, inner = owner(root, rel)
+        by_repo.setdefault(repo, []).append((rel, inner))
+    failures: list[tuple[list[str], str]] = []
+    for repo, pairs in by_repo.items():
+        result = subprocess.run(
+            ["git", "add", "--", *(inner for _, inner in pairs)],
+            cwd=repo,
+            env=_env_for(repo),
+            capture_output=True,
+            text=True,
+            encoding="utf-8",
+            errors="replace",
+            check=False,
+        )
+        if result.returncode != 0:
+            failures.append(
+                ([rel for rel, _ in pairs], result.stderr.strip() or result.stdout.strip())
+            )
+    return failures
 
 
 def submodule_urls(root: Path) -> dict[str, str]:
