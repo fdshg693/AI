@@ -143,19 +143,19 @@ release-version-bump *paths:
 
 # Create/repair declared junctions; registers them in info/exclude first
 links-sync *args:
-    uv run python -m links sync {{ args }}
+    uv run --frozen python -m links sync {{ args }}
 
 # Fail on missing/stale/unexcluded/undeclared junctions or tracked files under a link
 links-check *args:
-    uv run python -m links check {{ args }}
+    uv run --frozen python -m links check {{ args }}
 
 # Remove every declared junction (never its target) and clear the exclude block
 links-clean *args:
-    uv run python -m links clean {{ args }}
+    uv run --frozen python -m links clean {{ args }}
 
 # Advisory warning run by lefthook post-checkout (always exits 0)
 links-post-checkout:
-    uv run python -m links post-checkout
+    uv run --frozen python -m links post-checkout
 
 # Fail with a hint; lefthook's pre-commit runs this only on main (only: ref), so direct commits
 # to main are blocked in the umbrella and every submodule. Merges and rebases are skipped.
@@ -167,32 +167,32 @@ guard-main-branch:
 
 # Branch, upstream ahead/behind, dirty count and pointer state of every repository
 branch-status *args:
-    uv run python -m branches status {{ args }}
+    uv run --frozen python -m branches status {{ args }}
 
 # Local branches across repositories (* marks the current one)
 branch-list *args:
-    uv run python -m branches list {{ args }}
+    uv run --frozen python -m branches list {{ args }}
 
 # Show or set this machine/worktree's working branch name (umbrella.workBranch, not committed)
 branch-work *args:
-    uv run python -m branches work {{ args }}
+    uv run --frozen python -m branches work {{ args }}
 
 # Create a branch and switch to it everywhere; name defaults to the working branch (--from BASE, --only SUB...)
 branch-new *args:
-    uv run python -m branches new {{ args }}
+    uv run --frozen python -m branches new {{ args }}
 
 # Switch everywhere, tracking origin/<name>; name defaults to the working branch (--create, --no-fetch, --only SUB...)
 branch-switch *args:
-    uv run python -m branches switch {{ args }}
+    uv run --frozen python -m branches switch {{ args }}
 
 # Delete a branch wherever it exists; refuses main and unmerged branches (--force, --remote)
 branch-delete name *args:
-    uv run python -m branches delete {{ name }} {{ args }}
+    uv run --frozen python -m branches delete {{ name }} {{ args }}
 
 # Push current branches with upstream set, submodules before the umbrella
 branch-push *args:
-    uv run python -m branches push {{ args }}
+    uv run --frozen python -m branches push {{ args }}
 
 # Fast-forward current branches from their upstream without leaving them (unlike sub-sync)
 branch-pull *args:
-    uv run python -m branches pull {{ args }}
+    uv run --frozen python -m branches pull {{ args }}
