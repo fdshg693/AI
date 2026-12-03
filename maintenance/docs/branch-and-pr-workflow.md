@@ -8,7 +8,7 @@ status: draft
 
 # ブランチ運用とmainへのPR手順（サブモジュール込み）
 
-アンブレラと 5 つのサブモジュール（[repo-layout](./repo-layout.md#サブモジュール)）は別々のリポジトリなので、ブランチも PR もリポジトリごとにある。本ドキュメントは、それらを 1 つの作業セットとして扱うためのブランチ名・PR の順番・取り込みの規約を定める。`just branch-*` レシピ自体の動作は [repo-layout の「作業ブランチ」](./repo-layout.md#作業ブランチアンブレラとサブモジュールで揃える)を参照。
+アンブレラとサブモジュール（[repo-layout](./repo-layout.md#サブモジュール)）は別々のリポジトリなので、ブランチも PR もリポジトリごとにある。本ドキュメントは、それらを 1 つの作業セットとして扱うためのブランチ名・PR の順番・取り込みの規約を定める。`just branch-*` レシピ自体の動作は [repo-layout の「作業ブランチ」](./repo-layout.md#作業ブランチアンブレラとサブモジュールで揃える)を参照。
 
 ## ブランチの規約
 
@@ -124,6 +124,8 @@ just branch-new --from origin/main        # 名前を省くと umbrella.workBran
 just branch-push
 ```
 
+- `just branch-switch main` は、ローカルの `main` が `origin/main` より遅れていれば fast-forward する。古い `main` のままだと、次の `just` が古いスクリプトと古い `.gitmodules`（後から足したサブモジュールが対象外になる）で動き、`uv run` が `uv.lock` を書き換えることもある。`main` に自分の commit があって fast-forward できなかったと表示されたら、先に解消する。
+- `branch-new --from origin/main` は `origin/main` を追跡先にしないので、直後の `just branch-push` で `origin/<作業ブランチ>` ができる。
 - `--force` は、作業ブランチの変更がすべて `main` に入っている（squash 済みを含む）ときだけ使う。`git log "origin/main..$WB"` に残っている commit の中身を確かめてから消す。
 - 他の端末が同じ名前のブランチを使っていないこと（端末ごとに固定名にしている理由）。
 

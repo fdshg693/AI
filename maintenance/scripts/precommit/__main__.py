@@ -4,26 +4,37 @@ lefthook used to start one `just` -> `powershell` -> `uv run python` chain per
 job (~1s of process startup each, ~15 jobs). This runs the same modules
 in-process instead, in a fixed dependency order:
 
-    fix   — SKILL.md meta defaults -> generated catalogs/marketplaces -> tool
-    fix   — SKILL.md meta defaults -> generated catalogs/marketplaces -> tool
-            manifest version bumps -> maintenance/docs/index.md list (all write
-            files; lefthook re-stages them)
-    check — read-only checks (SKILL.md version bump, repo-tools consistency,
-            local config files tracked/ignored)
+    preflight — plan the fix writes and refuse unsafe ones before any fix job
+                writes (lefthook runs it as its own piped job before the fix stage)
+    fix       — the preflight checks, then SKILL.md meta defaults -> generated
+                catalogs/marketplaces -> tool manifest version bumps ->
+                maintenance/docs/index.md list (all write files; lefthook
+                re-stages them)
+    check     — read-only checks (SKILL.md version bump, repo-tools consistency,
+                local config files tracked/ignored)
+
+Inside a hook, ``--origin`` names the repository being committed (just passes
+its invocation directory). Tasks read only that repository's staged files and
+write only into it; it is exported as ``PRECOMMIT_ORIGIN`` for the task modules
+(see repo_git). The umbrella's aggregate generators (``umbrella_only``) run only
+when the umbrella is the origin, and only when the submodules they read are at
+the staged gitlink with nothing uncommitted.
 
 Each task still runs only when a staged path matches its globs (the same globs
-lefthook used per job). `--all` ignores the staged list and runs every task,
-e.g. for a manual regeneration outside a commit.
+lefthook used per job). `--all` ignores the staged list and the origin and runs
+every task over every repository, e.g. for CI or a manual regeneration.
 
-Run via `just --justfile maintenance/scripts/justfile precommit-fix|precommit-check`.
+Run via `just --justfile maintenance/scripts/justfile precommit-preflight|precommit-fix|precommit-check`.
 """
 
 from __future__ import annotations
 
 import argparse
 import importlib
+import os
 import sys
 import time
+import traceback
 from collections.abc import Callable
 from dataclasses import dataclass
 from pathlib import Path, PurePosixPath
@@ -43,6 +54,9 @@ class Task:
     # How to call the module's main(): "none" -> main(), "argv" -> main([module]),
     # "list" -> main([]) (argparse mains that would otherwise read sys.argv).
     call: str = "none"
+    # Writes umbrella outputs from the submodules' working trees: runs only when
+    # the umbrella is the origin, after the submodule freshness check.
+    umbrella_only: bool = False
 
 
 SKILL_MD = ("**/SKILL.md",)
@@ -60,28 +74,33 @@ FIX_TASKS = (
         "marketplace",
         "plugin_meta.generate.generate_marketplace",
         ("**/.claude-plugin/plugin.json", "registry/ai-tools.yaml", *GITLINKS),
+        umbrella_only=True,
     ),
     Task(
         "codex-marketplace",
         "plugin_meta.generate.generate_codex_marketplace",
         ("**/.codex-plugin/plugin.json", "registry/ai-tools.yaml", *GITLINKS),
+        umbrella_only=True,
     ),
     Task(
         "copilot-marketplace",
         "plugin_meta.generate.generate_copilot_marketplace",
         ("**/plugin.json", "registry/ai-tools.yaml", *GITLINKS),
+        umbrella_only=True,
     ),
     Task(
         # Gitignored output: refreshing it never adds files to the commit.
         "workspace-copies",
         "plugin_meta.generate.generate_workspace_copies",
         ("skills/plugins/ai-tools-knowledge/**", "registry/ai-tools.yaml", *GITLINKS),
+        umbrella_only=True,
     ),
     Task(
         "skill-catalog",
         "plugin_meta.generate.generate_skill_catalog",
         ("**/skills/**", ".claude-plugin/marketplace.json", "registry/ai-tools.yaml", *GITLINKS),
         after=("marketplace",),
+        umbrella_only=True,
     ),
     Task(
         "skills-catalog-md",
@@ -92,11 +111,13 @@ FIX_TASKS = (
         "readme-tools-section",
         "plugin_meta.generate.generate_readme_tools_section",
         ("registry/ai-tools.yaml",),
+        umbrella_only=True,
     ),
     Task(
         "skills-plugin-index",
         "plugin_meta.generate.generate_skills_plugin_index",
         (),  # Explicit generation or CI --all; hooks validate without writing across repositories.
+        umbrella_only=True,
     ),
     Task(
         "registry-compat",
@@ -109,6 +130,7 @@ FIX_TASKS = (
             "repo-workflows.yaml",
             "repo-hooks.yaml",
         ),
+        umbrella_only=True,
     ),
     Task("tool-version-bump", "release.bump_tool_versions", ("tools/**",), call="list"),
     Task(
@@ -161,12 +183,13 @@ CHECK_TASKS = (
     ),
 )
 
-PHASES = {"fix": FIX_TASKS, "check": CHECK_TASKS}
+PHASES = {"preflight": FIX_TASKS, "fix": FIX_TASKS, "check": CHECK_TASKS}
+SKILL_FIXERS = ("skill-versions", "skill-descriptions", "skill-tags")
 
 
-def staged_files() -> list[PurePosixPath]:
+def staged_files(origin: str) -> list[PurePosixPath]:
     try:
-        staged = repo_git.staged_files(REPO_ROOT, include_deleted=True)
+        staged = repo_git.staged_in_origin(REPO_ROOT, origin, include_deleted=True)
     except RuntimeError as exc:
         print(exc, file=sys.stderr)
         raise SystemExit(1) from exc
@@ -177,21 +200,85 @@ def matches(task: Task, paths: list[PurePosixPath]) -> bool:
     return any(path.full_match(glob) for path in paths for glob in task.globs)
 
 
-def select(tasks: tuple[Task, ...], paths: list[PurePosixPath] | None) -> list[Task]:
+def select(
+    tasks: tuple[Task, ...], paths: list[PurePosixPath] | None, origin: str | None = None
+) -> list[Task]:
+    """Tasks to run: all of them for ``--all`` (paths None), else those the staged paths hit.
+
+    With an ``origin`` other than the umbrella, ``umbrella_only`` tasks never run.
+    """
     if paths is None:
         return list(tasks)
     selected: list[Task] = []
     names: set[str] = set()
     for task in tasks:
+        if task.umbrella_only and origin not in (None, repo_git.UMBRELLA):
+            continue
         if matches(task, paths) or names.intersection(task.after):
             selected.append(task)
             names.add(task.name)
     return selected
 
 
+def _skill_fixes_needed() -> list[str]:
+    """Staged SKILL.md files of the origin that the meta-default fixers would rewrite."""
+    from skill.util.skill_frontmatter import read_frontmatter, target_skill_md_files
+    from skill.util.skill_meta_description import has_description
+    from skill.util.skill_meta_tag import has_tag
+    from skill.util.skill_meta_version import has_version
+
+    needed: list[str] = []
+    for path in target_skill_md_files(REPO_ROOT):
+        frontmatter = read_frontmatter(path)
+        if frontmatter is None:
+            continue
+        data = frontmatter.data
+        if not (has_version(data) and has_description(data) and has_tag(data)):
+            needed.append(path.relative_to(REPO_ROOT).as_posix())
+    return needed
+
+
+def preflight(selected: list[Task]) -> list[str]:
+    """Reasons the selected fix tasks must not write (empty when they may).
+
+    Runs before any fix task writes, so a refusal leaves every index and
+    working tree as it was. Expects ``PRECOMMIT_ORIGIN`` to be set.
+    """
+    names = {task.name for task in selected}
+    errors: list[str] = []
+    if any(task.umbrella_only for task in selected):
+        stale = repo_git.submodule_freshness_errors(REPO_ROOT, GITLINKS)
+        if stale:
+            errors.extend(stale)
+            errors.append(
+                "umbrella generators read the submodules' working trees: commit or stash "
+                "the submodule changes, `git add <submodule>` in the umbrella, then commit again"
+            )
+    if "tool-version-bump" in names:
+        from release import bump_tool_versions
+
+        try:
+            errors.extend(
+                bump_tool_versions.preflight_errors(
+                    bump_tool_versions.plan(bump_tool_versions.staged_files())
+                )
+            )
+        except bump_tool_versions.ToolVersionError as exc:
+            errors.append(str(exc))
+    if repo_git.temporary_hook_index() and names.intersection(SKILL_FIXERS):
+        needed = _skill_fixes_needed()
+        if needed:
+            errors.append(
+                f"{', '.join(needed)} need meta defaults, which a path-limited commit "
+                "(git commit -- <path>) cannot record in the real index; stage the files "
+                "and commit without paths"
+            )
+    return errors
+
+
 def invoke(task: Task) -> int:
-    main: Callable[..., int | None] = importlib.import_module(task.module).main
     try:
+        main: Callable[..., int | None] = importlib.import_module(task.module).main
         if task.call == "argv":
             result = main([task.module])
         elif task.call == "list":
@@ -205,6 +292,9 @@ def invoke(task: Task) -> int:
             print(exc.code, file=sys.stderr)
             return 1
         return int(exc.code)
+    except Exception:  # noqa: BLE001 - one broken task must not skip the others
+        traceback.print_exc()
+        return 1
     return result or 0
 
 
@@ -228,11 +318,43 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("phase", choices=sorted(PHASES))
     parser.add_argument(
-        "--all", action="store_true", help="run every task regardless of staged files"
+        "--all",
+        action="store_true",
+        help="run every task over every repository regardless of staged files",
+    )
+    parser.add_argument(
+        "--origin",
+        type=Path,
+        default=None,
+        help="a path inside the repository being committed (default: current directory)",
     )
     args = parser.parse_args(argv)
-    paths = None if args.all else staged_files()
-    return run(select(PHASES[args.phase], paths))
+    if args.all:
+        return 0 if args.phase == "preflight" else run(select(PHASES[args.phase], None))
+
+    try:
+        origin = repo_git.resolve_origin(REPO_ROOT, args.origin or Path.cwd())
+    except RuntimeError as exc:
+        print(f"[precommit] cannot resolve the committing repository: {exc}", file=sys.stderr)
+        return 1
+    previous = os.environ.get(repo_git.ORIGIN_ENV)
+    os.environ[repo_git.ORIGIN_ENV] = origin
+    try:
+        selected = select(PHASES[args.phase], staged_files(origin), origin)
+        if args.phase in ("preflight", "fix"):
+            errors = preflight(selected)
+            if errors:
+                for error in errors:
+                    print(f"[precommit] preflight: {error}", file=sys.stderr)
+                return 1
+            if args.phase == "preflight":
+                return 0
+        return run(selected)
+    finally:
+        if previous is None:
+            os.environ.pop(repo_git.ORIGIN_ENV, None)
+        else:
+            os.environ[repo_git.ORIGIN_ENV] = previous
 
 
 if __name__ == "__main__":

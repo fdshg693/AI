@@ -397,6 +397,11 @@
       "description": "You MUST use this before any creative work - creating features, building components, adding functionality, or modifying behavior. Explores user intent, requirements, and design before implementation, and ends after writing the approved spec."
     },
     {
+      "path": "skills/plugins/coding/skills/crafting-learning-prompts",
+      "name": "crafting-learning-prompts",
+      "description": "指定されたファイル・ディレクトリ、または指定が無ければここまでのセッションの内容から、ユーザーが学ぶべき技術トピックを AskUserQuestion で段階的に絞り込み（1〜5件）、トピックごとに難易度・観点を変えた学習用プロンプトを約3本ずつ出力する。プロンプトはリポジトリ固有の情報を一般化してあり、ChatGPT などの外部チャットにそのまま貼って学習に使える。「このファイルを理解するために何を学べばいい？」「今日のセッションで出てきた知らない技術を勉強したい」「学習用のプロンプトを作って」のような依頼に使う。"
+    },
+    {
       "path": "skills/plugins/coding/skills/gh-pr",
       "name": "gh-pr",
       "description": "gh で現在のブランチのPRを作成・状態確認・マージし、GitHub Actions の run の一覧・詳細取得・手動実行・追跡を行う。Actions の失敗原因の調査は cicd プラグインの diagnosing-actions を使う。"
@@ -439,6 +444,11 @@
       "path": "skills/plugins/no-code/skills/french",
       "name": "french",
       "description": "Skill to help user learn French."
+    },
+    {
+      "path": "skills/plugins/no-code/skills/interactive-learning",
+      "name": "interactive-learning",
+      "description": "Creates browser-based quizzes and readings with clickable terms and retrieves saved lessons and results. Use when a learner asks for an interactive lesson, wants to resume or retry one, reports an answer or a finished reading, asks to see a quiz they took before or review past mistakes, or asks to open the learning library."
     }
   ],
   "skills/plugins/others": [
@@ -568,6 +578,11 @@
       "description": "Search and fetch official AWS documentation (docs.aws.amazon.com, AWS Blog, What's New, re:Post Knowledge Center, CDK/CloudFormation references) and check regional availability via the self-built `awsdocs` CLI, a fastmcp wrapper around the official AWS Knowledge MCP Server (https://knowledge-mcp.global.api.aws). Use when you need AWS service docs, API/SDK/CLI references, troubleshooting articles, recent AWS launches, or whether a service/API/CFN resource is available in a region. Do not use for general web research (use `tav-cli`), Microsoft/Azure docs (use `ms-learn`), or running AWS APIs."
     },
     {
+      "path": "tools/_plugin/my-tools/skills/azspeech-cli",
+      "name": "azspeech-cli",
+      "description": "Turns text or multi-speaker dialogue into an mp3/wav audio file with this project's `azspeech` CLI (Azure AI Speech text-to-speech). Covers choosing between `say` (one speaker, text or SSML) and `dialogue` (a YAML script that assigns a voice, style and speed to each speaker), picking Japanese voices from `azspeech voices`, writing scripts that sound natural, checking cost and length with `--dry-run` before synthesizing, and handling the output path. Use when asked to read text aloud, make narration, or produce a conversation/podcast-style audio file."
+    },
+    {
       "path": "tools/_plugin/my-tools/skills/browser-context-tools",
       "name": "browser-context-tools",
       "description": "Keeps browser work with `playwright-cli` from flooding the conversation by using the `pwq` wrapper (summarises / filters `snapshot` and `eval` output, 3–30% of the raw size) and the `pwdo` delegator (hands one stretch of browser steps to a cheap model and returns a short report plus a recovered script). Use when exploring an unfamiliar or large page and the raw snapshot would be big, when a browser stretch would take three or more snapshots and could be delegated, or when a `pwdo` run came back blocked by a login wall. Requires `pwq` / `pwdo` on PATH; without them use the using-playwright-cli skill alone."
@@ -581,6 +596,11 @@
       "path": "tools/_plugin/my-tools/skills/grep-app",
       "name": "grep-app",
       "description": "Search real-world code examples across 1M+ public GitHub repositories via a self-built fastmcp CLI wrapper around the grep.app MCP server (https://mcp.grep.app). Use when you need to see how other real projects actually use an API, pattern, or library — literal code search across public GitHub, not semantic/keyword search."
+    },
+    {
+      "path": "tools/_plugin/my-tools/skills/imagegen-cli",
+      "name": "imagegen-cli",
+      "description": "Generates illustrations, hero images and transparent icons for HTML slides and documents with this project's `imagegen` CLI (OpenAI Image API / Gemini), and covers how to look at generated or existing images without spending thousands of tokens per Read. Includes choosing size and provider, prompts that keep a deck in one style, multi-image decks with `imagegen batch`, cost limits, edits with reference images, and embedding in HTML. Use when asked to add images, illustrations or icons to slides, an HTML page or a document, to generate, regenerate or edit an image, or before reading a large image file or screenshot."
     },
     {
       "path": "tools/_plugin/my-tools/skills/inspecting-python-libraries",

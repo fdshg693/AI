@@ -10,10 +10,19 @@ Version storage stays in each tool's own manifest:
 - Node tools: ``package.json`` -> ``version`` via ``pnpm version``
   (``--no-git-checks`` so lefthook can bump during a dirty pre-commit tree)
 
-If the manifest version already differs from ``HEAD`` (for example a manual
-minor/major bump), the script respects that explicit change and skips the auto
-bump. New manifests added in the current commit are also skipped after their
-initial version is set.
+The decision compares the version in ``HEAD`` with the version in the index;
+the working tree is not consulted. If they already differ (for example a staged
+manual minor/major bump), the script respects that explicit change and skips
+the auto bump. New manifests added in the current commit are also skipped after
+their initial version is set.
+
+Nothing is written when a manifest that needs a bump has unstaged changes
+(``git add`` would commit them) or when the hook runs on a temporary index
+(``git commit -- <path>``, whose staged bump never reaches the real index).
+If a bump or the ``git add`` fails, the manifests are restored byte for byte.
+
+Inside ``precommit`` only the origin repository's staged files are read
+(``repo_git.scoped_staged_files``), so only tools in that repository are bumped.
 
 Run standalone via ``just --justfile maintenance/scripts/justfile tool-version-bump``
 or let lefthook pass the staged file list.
@@ -146,22 +155,29 @@ def resolve_manifest(tool: RegisteredTool) -> ToolManifest:
 
 def staged_files() -> list[str]:
     try:
-        return repo_git.staged_files(REPO_ROOT)
-    except RuntimeError:
-        return []
+        return repo_git.scoped_staged_files(REPO_ROOT)
+    except RuntimeError as exc:
+        raise ToolVersionError(f"cannot read staged files: {exc}") from exc
 
 
-def _git_show(rel_posix_path: str) -> str | None:
-    return repo_git.show(REPO_ROOT, "HEAD", rel_posix_path)
+def _git_show(rev: str, rel_posix_path: str) -> str | None:
+    return repo_git.show(REPO_ROOT, rev, rel_posix_path)
+
+
+def _parse_version(manifest: ToolManifest, text: str) -> str | None:
+    if manifest.kind == "python":
+        return parse_pyproject_version(text)
+    return parse_package_json_version(text)
 
 
 def head_version(manifest: ToolManifest) -> str | None:
-    head_text = _git_show(manifest.manifest_rel_posix)
-    if head_text is None:
-        return None
-    if manifest.kind == "python":
-        return parse_pyproject_version(head_text)
-    return parse_package_json_version(head_text)
+    head_text = _git_show("HEAD", manifest.manifest_rel_posix)
+    return None if head_text is None else _parse_version(manifest, head_text)
+
+
+def index_version(manifest: ToolManifest) -> str | None:
+    index_text = _git_show("", manifest.manifest_rel_posix)
+    return None if index_text is None else _parse_version(manifest, index_text)
 
 
 def tool_changed(tool_path: str, changed_posix: list[str]) -> bool:
@@ -173,7 +189,46 @@ def should_bump(manifest: ToolManifest) -> bool:
     previous = head_version(manifest)
     if previous is None:
         return False
-    return previous == manifest.version
+    staged = index_version(manifest)
+    if staged is None:
+        raise ToolVersionError(f"{manifest.manifest_rel_posix}: no version in the index")
+    return previous == staged
+
+
+def plan(changed: list[str]) -> list[ToolManifest]:
+    """Manifests of registered tools touched by ``changed`` that still need a bump."""
+    changed_posix = [Path(path).as_posix() for path in changed]
+    manifests: list[ToolManifest] = []
+    for tool in load_registered_tools():
+        if not tool_changed(tool.path, changed_posix):
+            continue
+        manifest = resolve_manifest(tool)
+        if should_bump(manifest):
+            manifests.append(manifest)
+    return manifests
+
+
+def preflight_errors(manifests: list[ToolManifest]) -> list[str]:
+    """Reasons the planned bumps cannot be written safely (empty when they can)."""
+    errors: list[str] = []
+    if manifests and repo_git.temporary_hook_index():
+        names = ", ".join(m.manifest_rel_posix for m in manifests)
+        errors.append(
+            f"{names} need a version bump, which a path-limited commit (git commit -- <path>) "
+            "cannot record in the real index; stage the changes and commit without paths"
+        )
+    for manifest in manifests:
+        try:
+            dirty = repo_git.has_unstaged_change(REPO_ROOT, manifest.manifest_rel_posix)
+        except RuntimeError as exc:
+            errors.append(str(exc))
+            continue
+        if dirty:
+            errors.append(
+                f"{manifest.manifest_rel_posix} needs a version bump but has unstaged changes "
+                "that `git add` would commit; stage or stash them, then commit again"
+            )
+    return errors
 
 
 def bump_command(manifest: ToolManifest) -> list[str]:
@@ -182,11 +237,8 @@ def bump_command(manifest: ToolManifest) -> list[str]:
     return ["pnpm", "version", "patch", "--no-git-tag-version", "--no-git-checks"]
 
 
-def bump_manifest(manifest: ToolManifest, *, dry_run: bool) -> str:
+def _bump_file(manifest: ToolManifest) -> str:
     command = bump_command(manifest)
-    if dry_run:
-        return f"{manifest.tool.path}: would bump {manifest.manifest_rel_posix} via {' '.join(command)}"
-
     result = subprocess.run(
         command,
         cwd=REPO_ROOT / manifest.tool.path,
@@ -201,15 +253,42 @@ def bump_manifest(manifest: ToolManifest, *, dry_run: bool) -> str:
             f"failed to bump version for {manifest.tool.path} via {' '.join(command)}:\n"
             f"{result.stderr.strip() or result.stdout.strip()}"
         )
-
-    add_result = repo_git.add(REPO_ROOT, manifest.manifest_rel_posix)
-    if add_result.returncode != 0:
-        raise ToolVersionError(
-            f"failed to stage {manifest.manifest_rel_posix}:\n"
-            f"{add_result.stderr.strip() or add_result.stdout.strip()}"
-        )
-
     return f"{manifest.tool.path}: {result.stdout.strip() or result.stderr.strip()}"
+
+
+def apply(manifests: list[ToolManifest], *, dry_run: bool) -> list[str]:
+    """Bump and stage every manifest; restore the original bytes of any that fail."""
+    if dry_run:
+        return [
+            f"{m.tool.path}: would bump {m.manifest_rel_posix} via {' '.join(bump_command(m))}"
+            for m in manifests
+        ]
+    originals: dict[str, tuple[Path, bytes]] = {}
+    results: list[str] = []
+
+    def restore(rel_paths: list[str]) -> None:
+        for rel in rel_paths:
+            path, data = originals[rel]
+            path.write_bytes(data)
+
+    try:
+        for manifest in manifests:
+            originals[manifest.manifest_rel_posix] = (
+                manifest.manifest_path,
+                manifest.manifest_path.read_bytes(),
+            )
+            results.append(_bump_file(manifest))
+    except (ToolVersionError, OSError):
+        restore(list(originals))
+        raise
+
+    failures = repo_git.add_paths(REPO_ROOT, list(originals))
+    if failures:
+        for rel_paths, _ in failures:
+            restore(rel_paths)
+        detail = "\n".join(f"{', '.join(paths)}: {error}" for paths, error in failures)
+        raise ToolVersionError(f"failed to stage bumped manifests (restored them):\n{detail}")
+    return results
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -230,17 +309,13 @@ def build_parser() -> argparse.ArgumentParser:
 
 
 def run(changed: list[str], *, dry_run: bool) -> int:
-    changed_posix = [Path(path).as_posix() for path in changed]
-    results: list[str] = []
-
-    for tool in load_registered_tools():
-        if not tool_changed(tool.path, changed_posix):
-            continue
-        manifest = resolve_manifest(tool)
-        if not should_bump(manifest):
-            continue
-        results.append(bump_manifest(manifest, dry_run=dry_run))
-
+    manifests = plan(changed)
+    errors = preflight_errors(manifests)
+    if errors:
+        for error in errors:
+            print(f"error: {error}", file=sys.stderr)
+        return 1
+    results = apply(manifests, dry_run=dry_run)
     if results:
         for line in results:
             print(line)

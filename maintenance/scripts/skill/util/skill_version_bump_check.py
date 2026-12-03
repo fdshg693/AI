@@ -13,6 +13,8 @@ from pathlib import Path
 import repo_git
 import yaml
 
+from skill.util.skill_frontmatter import EXPERIMENTS_DIRECTORY
+
 REPO_ROOT = Path(__file__).resolve().parents[4]
 
 _VERSION_LINE_RE = re.compile(r"^[ \t]*version:\s*.*$")
@@ -20,7 +22,7 @@ _VERSION_LINE_RE = re.compile(r"^[ \t]*version:\s*.*$")
 
 def staged_skill_md_files() -> list[str]:
     try:
-        staged = repo_git.staged_files(REPO_ROOT)
+        staged = repo_git.scoped_staged_files(REPO_ROOT)
     except RuntimeError:
         return []
     return [line for line in staged if line.strip().endswith("SKILL.md")]
@@ -88,7 +90,10 @@ def find_unbumped_skill_md(paths: list[str] | None) -> list[str]:
         if not abs_path.exists() or abs_path.name != "SKILL.md":
             continue
 
-        rel_posix = abs_path.relative_to(REPO_ROOT).as_posix()
+        relative_path = abs_path.relative_to(REPO_ROOT)
+        if relative_path.parts[0] == EXPERIMENTS_DIRECTORY:
+            continue
+        rel_posix = relative_path.as_posix()
         head_text = _git_show("HEAD", rel_posix)
         if head_text is None:
             continue  # new file: no baseline to bump against

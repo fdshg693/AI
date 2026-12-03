@@ -9,11 +9,10 @@
 [tool.uv.workspace]
 members = [
     "tools/llm/aim",
-    "workflow/claude-wrapper",
-    "workflow/cursor-wrapper",
+    "workflow/wrapper",
+    "workflow/automation",
     "tools/interactive-cli-wrapper",
-    "workflow/sandbox/orchestrator",
-    "workflow/schedule/issue-agent",
+    "workflow/issue-to-pr",
     "tools/llm/my-agents",
     "tools/web-research/tav-cli",
     "tools/web-research/mslearn",
@@ -23,13 +22,12 @@ members = [
     "tools/pyinspect",
     "tools/web-research/grepapp",
     "tools/coding-agent/ai-usage",
-    "workflow/schedule/ai-schedule",
     "workflow/playwright-app",
-    "tools/openrouter/model-select",
-    "tools/openrouter/model-list",
     "skills/plugins/cc-knowledge/skills/writing-skill-web",
     "tools/skill-tools",
     "tools/textgraph",
+    "tools/azspeech",
+    "tools/llm/imagegen",
     "tools/vscode-profiles",
     "tools/coding-agent/agents-rules",
     "agent-compat/hooks/agent-tooling",
@@ -37,6 +35,9 @@ members = [
     "mcps/dynamic_prompt",
     "mcps/memo",
 ]
+# claude-docker is not a member: issue-to-pr reaches it through a path dependency,
+# which also resolves when the workflow repository is cloned on its own.
+exclude = ["workflow/claude-docker"]
 
 [dependency-groups]
 dev = [

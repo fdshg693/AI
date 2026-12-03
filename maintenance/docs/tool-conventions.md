@@ -28,7 +28,7 @@ status: stable
 5. **必須キー欠落時は直し方が分かるエラーで止める。** 探した場所（環境変数・設定ファイルの絶対パス）と、それぞれが空だった理由を必ず出す。
 6. **版数のSSOTは各ツールのマニフェスト。** Pythonは`pyproject.toml`の`[project].version`、Nodeは`package.json`の`version`を使い、`repo-tools.yaml`へ重複させない。
 7. **公開CLIはすべて`--version`に対応する。** 標準出力1行で`<command> <manifest-version>`を返し、終了コード0で終え、環境変数・設定ファイル・`.env`・API・通常引数・永続副作用を要求しない。
-8. **`repo-tools.yaml`登録ツールは、フォルダ変更時にpre-commitがpatchを自動バンプする。** ただし、すでに手動でversionを変更しているコミットでは追加バンプしない。
+8. **`repo-tools.yaml`登録ツールは、フォルダ変更時にpre-commitがpatchを自動バンプする。** ただし、手動のversion変更をステージ済みのコミットでは追加バンプしない（ステージしていない手動変更があるとコミットが止まる）。
 
 これらを満たせば、同じコマンドをどのCWDから叩いても設定の解決結果が予測でき、版数の正本がぶれず、CLI契約も統一される。
 

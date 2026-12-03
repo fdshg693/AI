@@ -43,7 +43,7 @@
 # tool-release.yml in the tools/ submodule (fdshg693/AI-tools) is a third
 # consumer (it downloads this file from the umbrella's main): entries with
 # `release: true` are the tag+GitHub Release targets (workspace-sibling-free
-# packages only). Entries without `release` (or with `release: false`) are
+# packages only; Python packages via uv build, Node packages via pnpm pack). Entries without `release` (or with `release: false`) are
 # not release targets — see docs/integrations/cli-tools.md for why
 # my-agents is excluded.
 #
@@ -82,6 +82,16 @@ tools:
     path: tools/web-research/mslearn
     install: "uv tool install --editable tools/web-research/mslearn"
     description: tools/web-research/mslearn/pyproject.toml#project.description
+    release: true
+  azspeech:
+    path: tools/azspeech
+    install: "uv tool install --editable tools/azspeech"
+    description: tools/azspeech/pyproject.toml#project.description
+    release: true
+  imagegen:
+    path: tools/llm/imagegen
+    install: "uv tool install --editable tools/llm/imagegen"
+    description: tools/llm/imagegen/pyproject.toml#project.description
     release: true
   awsdocs:
     path: tools/web-research/awsdocs
@@ -131,6 +141,11 @@ tools:
     path: tools/interactive-cli-wrapper
     install: "uv tool install --editable tools/interactive-cli-wrapper"
     description: tools/interactive-cli-wrapper/pyproject.toml#project.description
+  openrouter-models:
+    path: tools/openrouter
+    install: "cd tools/openrouter && pnpm install && pnpm build && pnpm add -g ."
+    description: tools/openrouter/package.json#description
+    release: true
   linear-cli:
     path: tools/linear-cli
     install: "cd tools/linear-cli && pnpm add -g ."

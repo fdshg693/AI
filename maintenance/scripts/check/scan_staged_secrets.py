@@ -4,10 +4,14 @@ lefthook's ``{staged_files}`` substitution hits Windows CreateProcess limits
 on large commits. This script reads staged paths from git and invokes
 secretlint in chunks. Wired via lefthook; run
 ``just --justfile maintenance/scripts/justfile scan-staged-secrets``.
+
+``--origin DIR`` limits the scan to the repository containing DIR (the one being
+committed); without it the staged files of every repository are scanned.
 """
 
 from __future__ import annotations
 
+import argparse
 import subprocess
 import sys
 from pathlib import Path
@@ -26,9 +30,11 @@ _SECRETLINT = [
 ]
 
 
-def staged_files() -> list[str]:
+def staged_files(origin: Path | None = None) -> list[str]:
     try:
-        return repo_git.staged_files(REPO_ROOT)
+        if origin is None:
+            return repo_git.staged_files(REPO_ROOT)
+        return repo_git.staged_in_origin(REPO_ROOT, repo_git.resolve_origin(REPO_ROOT, origin))
     except RuntimeError as exc:
         print(exc, file=sys.stderr)
         raise SystemExit(1) from exc
@@ -51,8 +57,11 @@ def batched(paths: list[str], *, max_chars: int = _MAX_BATCH_CHARS) -> list[list
     return batches
 
 
-def main() -> int:
-    paths = staged_files()
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser.add_argument("--origin", type=Path, help="scan only the repository containing this path")
+    args = parser.parse_args(argv)
+    paths = staged_files(args.origin)
     if not paths:
         return 0
     for batch in batched(paths):

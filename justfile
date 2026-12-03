@@ -32,6 +32,68 @@ skills-site-validate:
 skills-site-test:
     pnpm --filter ai-skill-catalog-site run test
 
+# openrouter-site（site/openrouter-site）。先に `just openrouter-site-snapshot` でローカル用データを作る
+openrouter-site-snapshot:
+    pnpm --filter openrouter-site run snapshot
+
+openrouter-site-dev:
+    pnpm --filter openrouter-site run dev
+
+openrouter-site-build:
+    pnpm --filter openrouter-site run build
+
+openrouter-site-check:
+    pnpm --filter openrouter-models run typecheck
+    pnpm --filter openrouter-site run typecheck
+    pnpm --filter openrouter-site run test
+    pnpm --filter openrouter-site run build
+    pnpm --filter openrouter-site-refresher run typecheck
+    pnpm --filter openrouter-site-refresher run test
+    pnpm --filter openrouter-site-refresher run build
+
+# AWS（site/openrouter-site/infra）。初回は infra/README.md の手順（bootstrap → backend.hcl → init）を先に済ませる
+openrouter_infra := "site/openrouter-site/infra"
+
+openrouter-site-plan:
+    terraform -chdir={{openrouter_infra}} plan
+
+# 通常のデプロイは main への push で workflow が行う。これは手元からの緊急用（Terraform の出力を使う）
+[unix]
+openrouter-site-deploy: openrouter-site-check
+    #!/usr/bin/env bash
+    set -euo pipefail
+    export OPENROUTER_SITE_BUCKET="$(terraform -chdir={{openrouter_infra}} output -raw bucket_name)"
+    export OPENROUTER_SITE_DISTRIBUTION_ID="$(terraform -chdir={{openrouter_infra}} output -raw distribution_id)"
+    export OPENROUTER_SITE_FUNCTION_NAME="$(terraform -chdir={{openrouter_infra}} output -raw function_name)"
+    export AWS_REGION="$(terraform -chdir={{openrouter_infra}} output -raw aws_region)"
+    site/openrouter-site/scripts/deploy.sh
+
+# refresher Lambda を今すぐ 1 回動かし、結果（書いた件数）を表示する
+[unix]
+openrouter-site-refresh:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    fn="$(terraform -chdir={{openrouter_infra}} output -raw function_name)"
+    region="$(terraform -chdir={{openrouter_infra}} output -raw aws_region)"
+    out="$(mktemp)"
+    aws lambda invoke --region "$region" --function-name "$fn" --cli-read-timeout 90 "$out" --query 'FunctionError' --output text
+    cat "$out"; echo; rm -f "$out"
+
+# workflow が読む GitHub の Variables（OPENROUTER_SITE_*）を Terraform の出力から設定する
+[unix]
+openrouter-site-set-github-vars:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    out() { terraform -chdir={{openrouter_infra}} output -raw "$1"; }
+    gh variable set OPENROUTER_SITE_AWS_ROLE_ARN --repo "{{github_repository}}" --body "$(out deploy_role_arn)"
+    gh variable set OPENROUTER_SITE_AWS_REGION --repo "{{github_repository}}" --body "$(out aws_region)"
+    gh variable set OPENROUTER_SITE_BUCKET --repo "{{github_repository}}" --body "$(out bucket_name)"
+    gh variable set OPENROUTER_SITE_DISTRIBUTION_ID --repo "{{github_repository}}" --body "$(out distribution_id)"
+    gh variable set OPENROUTER_SITE_FUNCTION_NAME --repo "{{github_repository}}" --body "$(out function_name)"
+
+openrouter-site-url:
+    terraform -chdir={{openrouter_infra}} output -raw site_url
+
 # tools/browser/test-sites のテストサイトを http://localhost:8080 で配信する（Ctrl+C で停止）
 test-sites *args:
     uv run --no-project tools/browser/test-sites/serve.py {{args}}
@@ -86,7 +148,7 @@ links-check *args:
 links-clean *args:
     just --justfile maintenance/scripts/justfile links-clean {{args}}
 
-# --- submodules (skills / tools / agent-compat / site / workflow / infra / templates / mcps). See maintenance/docs/repo-layout.md ---
+# --- submodules (skills / tools / agent-compat / site / workflow / infra / templates / mcps / experiments). See maintenance/docs/repo-layout.md ---
 
 # Clone/checkout every submodule at the commit the umbrella records (run after clone and pull)
 sub-init:

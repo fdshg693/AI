@@ -2,14 +2,16 @@ packages:
   - "site/skills-site"
   - "site/skills-site/api"
   - "site/tools-site"
-  - "workflow/cline-wrapper"
-  - "workflow/copilot-wrapper"
+  - "site/openrouter-site"
+  - "site/openrouter-site/refresher"
+  - "workflow/wrapper/cores/cline/bridge"
   - "workflow/playwright-app"
   - "tools/linear-cli"
+  - "tools/openrouter"
   - "tools/llm/aim2"
   - "tools/browser/pwq"
   - "tools/browser/pwdo"
 allowBuilds:
   esbuild: true
-  koffi: true
+  koffi: set this to true or false
   protobufjs: true
