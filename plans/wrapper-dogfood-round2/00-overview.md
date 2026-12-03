@@ -8,7 +8,7 @@ status: implementing-in-progress
 - [x] [01-verify-in-prompt.md](01-verify-in-prompt.md) — `--verify` があることをエージェントに伝える
 - [x] [02-stop-records.md](02-stop-records.md) — 反復の後に全完了を判定し、prepare で止まった理由を記録する
 - [x] [03-show-summary.md](03-show-summary.md) — `runs.py show` に反復ごとの done 数・最終の NEXT.md・検証の要約行を出す
-- [ ] [04-dogfood-runs.md](04-dogfood-runs.md) — backlog の 2 ネタでドッグフーディングを回し、01〜03 の効果を findings にする
+- [x] [04-dogfood-runs.md](04-dogfood-runs.md) — backlog の 2 ネタでドッグフーディングを回し、01〜03 の効果を findings にする
 
 # wrapper ドッグフーディング 2 周目 - 概要
 

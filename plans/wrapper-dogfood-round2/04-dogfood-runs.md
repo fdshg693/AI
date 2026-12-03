@@ -1,6 +1,6 @@
 ---
 type: Plan Step
-status: ready
+status: completed
 ---
 
 # Step 4: backlog の 2 ネタでドッグフーディングを回す
