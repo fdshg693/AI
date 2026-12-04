@@ -1,6 +1,6 @@
 ---
 type: Plan Step
-status: ready
+status: implementing-done
 ---
 
 # 02 単一の `agentflow` コマンドにする
@@ -43,3 +43,8 @@ status: ready
 ## 進め方
 
 - メインエージェントが 1 人で進める。コミットは 3 つ: (1) 各ワークフローの `main(argv)` 化と事前パース、(2) 登録表・CLI・テスト、(3) 文書
+
+## 計画との差分
+
+- 2026-12-04: `common/run_record.py` は変更不要だった（argv はそのまま記録するだけなので、`agentflow <name>` を前置するのは `common/cli.py` の `recorded_argv()` にし、各 `main()` から渡す）。各ワークフローの `main()` は `SystemExit` を投げずに終了コードを返す（`raise SystemExit(main())` は `__main__` 側）。ほかに `agentflow help [<workflow>]` を足した
+- `runs.py` の案内文と AGENTS.md の「記録の読み方」は `agentflow runs` に変えた。ほかの AGENTS.md の起動例（`python -m ...`）は 04 で直す

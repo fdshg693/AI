@@ -12,7 +12,7 @@ status: ready
 - `.env` の解決: `<project_root>/.agentflow/.env` → ユーザー共通の `.env` → `<agentflow>/.env` を、あるものはすべて読む。既存の「設定済みの環境変数は上書きしない」挙動により、先に読んだ値が優先される。キーが無いときのエラー文では、探した `.env` を並べる
 - ログの解決順: `--log-dir` → `AGENTFLOW_LOG_DIR` → `<project_root>/.agentflow/logs/`。`agent.jsonl`・`runs/`・`codex_home`・`cline_home`・`copilot_cli_home` は、すべてこの下に置く
 - `.agentflow/` を作るときに、`.agentflow/.gitignore`（中身は `*`）を書く
-- 02 で足した事前パースの既定値を、上の解決関数に差し替える。`agentflow runs` にも同じ解決を使わせる
+- 02 で足した事前パースの既定値を、上の解決関数に差し替える（`common/cli.py` の `PathArgs`・`preparse_path_args()`。今は未指定なら `None` を返し、`load_config()` と `run_agent()` の既定 `CONFIG_FILE`／`LOG_FILE` に落ちる。`add_path_args()` の help の既定値の表示も直す）。`agentflow runs` にも同じ解決を使わせる。`runs.py` は今 `--log-file` だけを持ち `--log-dir` が無いので、`add_path_args()` 相当の `--log-dir` を足す（04 の dogfood が `agentflow runs show --log-dir ...` を使う）
 - 起動時に、使った設定・`.env`・ログの場所を 1 行で表示する。`meta.json` には `config_path`（既存）に加えて `log_dir` を残す
 - workdir が `project_root` を含むときは、`.agentflow/` を `protected_paths` に足す
 - テストを足す: 各解決順の優先、`.env` の重ね方、`.agentflow/.gitignore` の作成、Git の外の cwd、`--commit` の起動時検査で `.agentflow/` が未コミットの差分として数えられないこと
@@ -50,3 +50,7 @@ status: ready
 ## 進め方
 
 - メインエージェントが 1 人で進める。コミットは 3 つ: (1) パスの解決とテスト、(2) コアへの home の受け渡し、(3) CLI の既定値・表示・`protected_paths`・文書
+
+## 計画との差分
+
+- 2026-12-04（02 完了時）: `runs.py` に `--log-dir` が無いことを「やること」に明記し、02 で入れた `PathArgs`・`preparse_path_args()` を差し替え先として書いた
