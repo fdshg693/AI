@@ -1,6 +1,6 @@
 ---
 type: Plan Step
-status: implementing-in-progress
+status: implementing-done
 ---
 
 # Step 2: 知識スキル `copilot-hooks`・`copilot-logs` を書く
@@ -36,7 +36,7 @@ status: implementing-in-progress
 
 ## 実行中に判明した変更
 
-- 2026-12-04: スキル 2 本（`copilot-hooks` は `references/hooks.md` 付き）とリンクの張り替えを書いた。`skills` でのコミットは未実施（ユーザーの指示待ち）。調査で分かった 2 点（トークンの主ソース、フックの既定の作業ディレクトリ）を 04・05 に反映した。
+- 2026-12-04: スキル 2 本（`copilot-hooks` は `references/hooks.md` 付き）とリンクの張り替えを書いた。`skills` でコミット済み（ec0a6c8、アンブレラのポインタは 0881bdc）。調査で分かった 2 点（トークンの主ソース、フックの既定の作業ディレクトリ）を 04・05 に反映した。
 
 ## 進め方
 

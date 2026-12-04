@@ -1,6 +1,6 @@
 ---
 type: Plan Step
-status: ready
+status: done
 ---
 
 # Step 3: agent-tooling に Copilot アダプタを足す
@@ -50,6 +50,20 @@ status: ready
 - `agent_tooling/notify/AGENTS.md`: 対応 agent に Copilot
 - `maintenance/docs/hook-distribution.md`: 対象エージェント一覧と `notify-helper-mac` の agent 一覧
 - `agent_tooling/adapters/README.md`: アダプタ一覧
+
+## 実行中に判明した変更
+
+03 実施時（2026-12-04）、Copilot CLI 1.0.120 の実機で採取したペイロードによる:
+
+- **camelCase 名で登録するとペイロードにイベント名が入らない**（`notification` の `hook_event_name`、`permissionRequest` の `hookName` だけ例外）。共通モジュール `adapters/copilot/payload.py` を足し、イベント固有のフィールド（`source`・`reason`・`prompt`・`toolResult`・`stopReason` など）で判別する。PascalCase 名のペイロードも同じ関数で受ける。
+- **PID は「不明」で固定した。** Windows では親が短命の `python.exe`（シム）になり、`find_agent_pid` はそれを `agent` として返す（すぐ stale になる）。`pid=0`・`pid_source: "unknown"` で登録し TTL に任せる。
+- **`notify` の `notification` の matcher は `permission_prompt|elicitation_dialog`**（`agent_idle` は外した）。`agentStop` と同じターンで二重に出て、本文の無い方で置き換わりうるため。
+- **消す処理は印のファイルがあるときだけ**（`userPromptSubmitted`・`postToolUse`。Antigravity と同じ方式）。`postToolUse` は同期で全ツール呼び出しに来るので、通知を出していないときにヘルパーを呼ばない。`sessionEnd` は常に消す。
+- **サブエージェント**: サブエージェント内のイベントは `sessionId` がサブエージェントの ID。`agent_sessions` と、`notify` の `agentStop`・`userPromptSubmitted`・`sessionEnd` は無視する。`notify` の `notification`・`postToolUse` は `parentAgentId` に寄せる（サブエージェント内の許可待ちもユーザーの操作が要るため。プランの「無視する」から変更）。
+- 登録の `timeout` は notify が 5（同期フック。アダプタがヘルパーを 2 秒で打ち切る）、agent_sessions は既定。
+- 実機確認（Windows）: 手書きの `.github/hooks/agent-tooling.json` で、サブディレクトリから起動してもレジストリのエントリがセッション中に作られ終了で消え、全フックが `hook.end` で `success: true`。`--trust-folder` はサブディレクトリから起動するとリポジトリルートのフックを飛ばす（`COPILOT_ALLOW_ALL=true` で確認）。notify は Windows では何もせず exit 0（macOS の表示は未確認）。
+- 新しい実測は `copilot-hooks` の `references/hooks.md` に追記した（`skills` サブモジュール）。
+- `agent_tooling/notify/__init__.py`・`macos.py` は変更不要だった（agent 固有の分岐が無い）。
 
 ## 進め方
 

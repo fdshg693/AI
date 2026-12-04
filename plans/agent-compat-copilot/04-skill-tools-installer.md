@@ -1,6 +1,6 @@
 ---
 type: Plan Step
-status: ready
+status: done
 ---
 
 # Step 4: skill-tools で Copilot のフックを配置・登録する
@@ -43,6 +43,9 @@ status: ready
 ## 実行中に判明した変更
 
 - 02 実施時（2026-12-04）: `copilot help hooks` に「コマンドはリポジトリルートで走る（リポジトリ外ではカレント）」とあり、プロジェクト範囲のルート相対パスはそのまま解決する。「entry の形」の `cwd` の説明を更新した。
+
+- 04 実施時（2026-12-04）: `copilot --trust-folder -p` はサブディレクトリから起動するとそのディレクトリしか信頼せず、ルートの `.github/hooks/` を読まない（ログに「Skipped repository hooks ... trusts only ...」）。リポジトリルートから起動すると、installer で入れた `agent_sessions`（開始で登録・終了で削除）と `notify` がエラーなく走ることを確かめた。docs/hooks.md の注意に書いた。サブディレクトリからの起動は対話モードで保存済みの信頼がある場合に限られ、`-p` では確かめられていない。
+- 04 実施時: Copilot の注意（信頼・gitignore）は `hooks install`／`update` の警告として出す（プロジェクト範囲のときだけ）。版は 0.15.0。`maintenance/docs/hook-distribution.md` の対象エージェント一覧・`notify-helper-mac` の agent 一覧（03 で漏れていた分）もここで直した。
 
 ## 進め方
 

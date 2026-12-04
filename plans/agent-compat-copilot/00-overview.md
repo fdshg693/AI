@@ -6,9 +6,9 @@ status: implementing-in-progress
 ## 実装ステータス
 
 - [x] [01-research-copilot-hooks-and-logs.md](01-research-copilot-hooks-and-logs.md) — Copilot の hooks 契約とローカルログの所在・形式を調べる
-- [ ] [02-knowledge-skills.md](02-knowledge-skills.md) — 知識スキル `copilot-hooks`・`copilot-logs` を書く（`skills` サブモジュール）
-- [ ] [03-hook-adapters.md](03-hook-adapters.md) — agent-tooling に Copilot アダプタと生成物を足す
-- [ ] [04-skill-tools-installer.md](04-skill-tools-installer.md) — `skill-tools hooks install --agent copilot` を通す（`tools` サブモジュール）
+- [x] [02-knowledge-skills.md](02-knowledge-skills.md) — 知識スキル `copilot-hooks`・`copilot-logs` を書く（`skills` サブモジュール）
+- [x] [03-hook-adapters.md](03-hook-adapters.md) — agent-tooling に Copilot アダプタと生成物を足す
+- [x] [04-skill-tools-installer.md](04-skill-tools-installer.md) — `skill-tools hooks install --agent copilot` を通す（`tools` サブモジュール）
 - [ ] [05-agent-logs-adapter.md](05-agent-logs-adapter.md) — agent-logs に Copilot アダプタを足す
 - [ ] [06-docs-and-rollout.md](06-docs-and-rollout.md) — 資料の更新とアンブレラへの導入
 
@@ -74,4 +74,6 @@ agent-compat は Codex・Cursor・Antigravity・Cline・Kilo Code にはフッ�
 
 - **実行主体**: メインエージェントが順に進める。01 の Web 調査は `github-copilot-docs`・`vscode-copilot-docs`・`copilot-cli-docs`・`github-copilot-observability-docs`・`web-lookup` を使う。03 と 05 は独立なので、02 完了後にサブエージェントへ片方を委任してもよい（採否はメイン）。
 - **TODO化**: 1 ステップ = 1 TODO。コミットはサブモジュールごと（`skills` → `agent-compat` → `tools` → アンブレラのポインタ）に `committing` スキルで行う。
-- 01 完了（調査結果で 03〜05 を書き直し済み）。プランレビュー（1 周）の指摘を反映済み（コミット順、登録ファイル名、プロジェクト範囲のコマンドと `cwd`、触るファイル・ルール更新ポイントの漏れ）。`snapshot/` を取ってから 02 に着手する。
+- 01 完了（調査結果で 03〜05 を書き直し済み）。プランレビュー（1 周）の指摘を反映済み（コミット順、登録ファイル名、プロジェクト範囲のコマンドと `cwd`、触るファイル・ルール更新ポイントの漏れ）。`snapshot/` 取得済み。02 完了。次は 04 の前段（`catalog.py`）と 05。
+- 04 実装済み（`tools` にコミット）。次は 05。
+- 03 実装済み（`agent-compat`・`skills`・アンブレラの `hook-distribution.md` は未コミット。`agent-compat` の生成物は 04 の前段を `tools` に push してからコミットする）。
