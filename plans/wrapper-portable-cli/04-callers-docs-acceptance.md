@@ -45,3 +45,7 @@ status: ready
 ## 進め方
 
 - メインエージェントが進める。文書の起動例の洗い出しだけは `Explore` に任せてもよい。コミットは 3 つ: (1) dogfood の更新、(2) 受け入れテスト、(3) 文書。最後に workflow サブモジュールのコミット → アンブレラのポインタ更新
+
+## 計画との差分
+
+- 2026-12-04（03 完了時）: `workflow/agentflow/AGENTS.md` の「設定とログの場所」節とセットアップ手順のパスは 03 で更新済み（04 では起動例だけ直せばよい）。dogfood の `--log-dir` を固定の場所にすれば、codex・copilot_cli の専用 home もその下に入る（ログインはその場所で 1 回）。`uv run pytest workflow/agentflow` は既存の `workflow/agentflow/logs/codex_home/` 内のプラグインキャッシュのテストまで集めて失敗するので、検証は `uv run pytest workflow/agentflow/src` で行う（または古い `logs/` を整理する）

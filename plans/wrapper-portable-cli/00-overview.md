@@ -9,7 +9,7 @@ status: implementing-in-progress
 
 - [x] [01 `agentflow` へ改名し、名前空間パッケージにする](01-namespace-package.md)
 - [x] [02 単一の `agentflow` コマンドにする](02-single-cli.md)
-- [ ] [03 設定・.env・ログの場所を作業先基準で解決する](03-config-and-log-resolution.md)
+- [x] [03 設定・.env・ログの場所を作業先基準で解決する](03-config-and-log-resolution.md)
 - [ ] [04 呼び出し元と文書を更新し、別リポジトリで受け入れ確認する](04-callers-docs-acceptance.md)
 
 ## 要件

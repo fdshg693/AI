@@ -1,6 +1,6 @@
 ---
 type: Plan Step
-status: ready
+status: implementing-done
 ---
 
 # 03 設定・.env・ログの場所を作業先基準で解決する
@@ -54,3 +54,7 @@ status: ready
 ## 計画との差分
 
 - 2026-12-04（02 完了時）: `runs.py` に `--log-dir` が無いことを「やること」に明記し、02 で入れた `PathArgs`・`preparse_path_args()` を差し替え先として書いた
+- 2026-12-04（03 実行時）: `protect.py` はファイルしか守れない（ディレクトリは `IsADirectoryError`）ため、`.agentflow/` 全体ではなく `config.toml`・`.env`・`.gitignore` の 3 ファイルを保護する。足す場所は各ワークフローではなく `run_agent()`（全ワークフローに効く）。条件は「workdir と project_root のどちらかがもう一方を含む」
+- 2026-12-04（03 実行時）: コアへの home の受け渡しは `AgentRequest.log_dir`（`run_agent` が `log_file` の親を渡す）と `paths.core_home()` にした。モジュール定数 `HOME_DIR`・`WRAPPER_ROOT`・`CONFIG_FILE`・`LOG_FILE`・`ENV_FILE` は廃止し、パッケージのルートは `AGENTFLOW_ROOT`
+- 2026-12-04（03 実行時）: 専用 home がログディレクトリの下に移ったので、codex・copilot_cli の専用 home へのログインはログディレクトリごとに要る（共有したいなら `AGENTFLOW_LOG_DIR`）。AGENTS.md の「設定とログの場所」に記載
+- 2026-12-04（03 実行時）: コミットは 3 つではなく 2 つ（コード＋テスト、文書）。定数の廃止で途中の状態では import が壊れるため
