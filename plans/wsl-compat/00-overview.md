@@ -11,7 +11,7 @@ status: implementing-in-progress
 - [ ] [04-justfile-posix-recipes.md](04-justfile-posix-recipes.md) — PowerShell 専用の just レシピを Linux でも動かす
 - [ ] [05-wsl-notify-backend.md](05-wsl-notify-backend.md) — agent-tooling の通知に WSL バックエンドを足す
 - [ ] [06-linux-ci-guard.md](06-linux-ci-guard.md) — Linux での再発を CI で防ぐ（要ユーザー判断）
-- [ ] [07-skills-python-invocation.md](07-skills-python-invocation.md) — スキルが素の `python` を呼んでいる箇所を直す（書き方はユーザー判断）
+- [x] [07-skills-python-invocation.md](07-skills-python-invocation.md) — スキルが素の `python` を呼んでいる箇所を直す（端末側で uv の `python` を用意し、スキルは変えないと決定）
 
 # WSL 対応 実装プラン - 概要
 
@@ -56,7 +56,7 @@ status: implementing-in-progress
 | ---------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
 | セットアップ由来の不具合はコードで回避せず、手順を実行して直す                                                         | skill-tools は既に Linux 対応済みで、生成物（gitignore 済み）が古いだけ。コード側で `python` を探すなどの回避は二重化になる       |
 | WSL は「Linux」として扱い、Windows 連携が要る所（通知など）だけ WSL を別判定する                                       | `sys.platform` は `linux`。大半のコードは既に Linux 分岐を持つ。WSL 固有にするのは Windows のデスクトップに出す必要がある機能だけ |
-| スキルの Python 呼び出しの書き方は 07 でユーザーと決める。フックと違い、端末ごとに生成し直す仕組みが無い               | フックは skill-tools が端末ごとに `python3`/`python` を書き分けるが、SKILL.md は全 OS で同じ文面が配布される                      |
+| スキルは素の `python` 前提のまま。WSL では `uv python install 3.13 --default` で `python` を用意する（07 で決定）      | Python は uv で管理する方針。Windows・Mac も端末側で `python` を用意している。配布先の素の Linux・macOS は今回対象外              |
 | `appendWindowsPath` は切らず、必要な CLI を WSL 側に入れて Linux 側を優先させる                                        | `powershell.exe`（通知・スキルが使う）と `code` は Windows 側を使い続けたい                                                       |
 | Windows・macOS で動いている挙動は変えない。テスト修正は「期待値を OS ごとに出し分ける」か「OS 依存の前提を外す」で行う | 依頼の範囲は WSL 対応。既存環境の回帰を避ける                                                                                     |
 | サブモジュール内の変更はサブモジュールでコミットしてからアンブレラのポインタを更新する                                 | リポジトリ規約（[[repo-layout]] の「サブモジュール」）                                                                            |
@@ -85,13 +85,12 @@ status: implementing-in-progress
 - `maintenance/docs/tool-conventions.md`（03。テストの OS 依存の規約の追記先候補）
 - `agent-compat/hooks/agent-tooling/tests/test_notify.py`・`tests/claude_hooks/test_claude_only_hooks.py`（05）
 - `maintenance/docs/hook-distribution.md`（01・05。端末を移ったときの手順、WSL の通知）
-- SKILL.md 24 ファイル・本文 md 約 65 ファイルと、スキル執筆の規約文書（07）
 - `agent-compat/hooks/agent-tooling/agent_tooling/notify/__init__.py`・`AGENTS.md`、生成物 `agent_tooling/hooks/generated/*`（05）
 - 02 の結果で増える可能性あり
 
 ## ルール更新ポイント
 
-- スキルで Python を呼ぶときの書き方（Step7）: `maintenance/plugin/skills/changing-skills-and-tools/SKILL.md` かスキル執筆の規約文書
+- `README.md` の「取得」節（Step7）: WSL では `uv python install 3.13 --default` で `python` を用意する
 - `README.md` の「取得」節（Step1）: WSL では `.claude/skill-tools.hooks.yaml` 作成と `hooks-install` を端末ごとに行うこと、Windows 側 PATH の CLI を拾うので WSL 側にも入れることを 1〜2 行
 - `maintenance/docs/justfile-conventions.md` の「共通の型」（Step4）: 「このリポジトリは Windows 前提」を改め、PowerShell 構文のレシピには `[unix]` 版を対で置く、全 OS に効く `set shell` で Windows のパスを指さない、という規約
 - `agent-compat/hooks/agent-tooling/agent_tooling/notify/AGENTS.md`（Step5）: OS 表に WSL の行、判定方法

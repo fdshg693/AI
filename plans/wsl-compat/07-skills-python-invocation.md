@@ -1,6 +1,6 @@
 ---
 type: Plan Step
-status: planning-research
+status: implementing-done
 ---
 
 # Step 7: スキルが素の `python` を呼んでいて WSL で動かない問題を直す
@@ -28,13 +28,15 @@ Ubuntu（WSL）には `python` コマンドが無く `python3` だけがある�
 
 ## 調査結果
 
-（実行時に記入。採った書き方と理由。決まったら次を足して実装ステップとして進める）
+2026-12-04 にユーザーと決定: **(c) 端末側で `python` を用意する。スキルは書き換えない。** ただし `python` は apt の `python-is-python3` ではなく、uv で入れる。
 
-実装に移るときに書くこと:
+- 素の macOS にも `python` は無い（[registrars.py](../../tools/skill-tools/skill_tools/hooks/registrars.py) の `_python_command` の注記）。各端末は自分で `python` を用意して動かしている。Windows は uv の CPython 3.13.9、Mac は Homebrew の `python3` に `alias python=python3`（`~/C/SETTINGS` の `hosts/*`）。WSL のルールも「Python 管理には必ず uv」
+- WSL では `uv python install 3.13 --default` で `~/.local/bin/` に `python`・`python3`・`python3.13`（uv の CPython 3.13.9、Windows と同じ版）を置いた。sudo 不要。`~/.local/bin` は PATH で `/usr/bin` より前にあるので、`python3` も uv の 3.13 になる。`--default` は uv 0.11.7 では experimental 扱いで警告が出る
+- 確認: `meta`・`skill-group` スキルの注入スクリプトが `python` で動いた
+- 配布先（公開サイトの ZIP など）で `python` が無い素の Linux・macOS では、スキルは動かないまま。今回は直さないことにした
+- 文書: README の「取得」節の WSL の注意に 1 行足した。スキルの書き方の規約は変えない（今までどおり `python` を前提にする）
 
-- **触るファイル**: 対象 SKILL.md・md の一覧（サブモジュール `skills` と、アンブレラの `maintenance/plugin` で 2 段階コミット）。規約文書
-- **決定事項**: 書き換える場合はスキルごとに `meta.version` を上げる（`just --justfile maintenance/scripts/justfile skill-version-bump`）。`committing` スキルを書き換える間は、そのスキルの手順でコミットできることを最初に確かめる
-- **ルール更新ポイント**: 「スキル・SKILL.md の `` !`…` `` で Python を呼ぶときの書き方」を `changing-skills-and-tools` かスキル執筆の規約文書に追記
+完了記録は [progress/07-completion.md](progress/07-completion.md)。
 
 ## 進め方
 
