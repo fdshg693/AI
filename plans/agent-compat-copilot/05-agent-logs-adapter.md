@@ -1,6 +1,6 @@
 ---
 type: Plan Step
-status: ready
+status: done
 ---
 
 # Step 5: agent-logs に Copilot アダプタを足す
@@ -50,6 +50,10 @@ status: ready
 ## 実行中に判明した変更
 
 - 02 実施時（2026-12-04）: `session.usage_record` は VS Code のセッションに 1 件も無く、CLI でも出ないセッションがあった。全セッションにあった `session.shutdown.modelMetrics` を主、`usage_record` を補に入れ替えた（「決定事項・注意点」のトークンの行）。根拠は `copilot-logs` の「トークンの数え方」。
+- 05 実施時（2026-12-04）: 実データで `inputTokens` が `cacheReadTokens`・`cacheWriteTokens` を含むと分かった（`modelMetrics.tokenDetails.input` と差し引いた値が一致）。`tokens_in` は両方を差し引く。知識スキル `copilot-logs` の「トークンの数え方」に先に追記した。`outputTokens` と `reasoningTokens` の関係、複数の `session.shutdown`（再開時）の意味は未確認で、アダプタは最後の `session.shutdown` を使う。
+- 05 実施時: `Session.source` は `cli`・`vscode`（それ以外の `client_name` はそのまま）。`events.jsonl` の無いディレクトリは捨てる（README に記載）。`usage_record` の `cost` は USD ではないので `cost` は `None`。
+- 実機確認（2026-12-04）: `sources`・`sessions`・`stats`・`export` で 20 セッション（CLI 12・VS Code 8）、警告 0、各 0.5 秒前後。CLI の `tokens_in` が `tokenDetails.input` と一致。
+- VS Code の旧チャット（`chatSessions`）は後回しにした（未実装。README に「未対応」と記載）。
 
 ## 進め方
 

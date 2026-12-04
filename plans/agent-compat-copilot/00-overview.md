@@ -9,7 +9,7 @@ status: implementing-in-progress
 - [x] [02-knowledge-skills.md](02-knowledge-skills.md) — 知識スキル `copilot-hooks`・`copilot-logs` を書く（`skills` サブモジュール）
 - [x] [03-hook-adapters.md](03-hook-adapters.md) — agent-tooling に Copilot アダプタと生成物を足す
 - [x] [04-skill-tools-installer.md](04-skill-tools-installer.md) — `skill-tools hooks install --agent copilot` を通す（`tools` サブモジュール）
-- [ ] [05-agent-logs-adapter.md](05-agent-logs-adapter.md) — agent-logs に Copilot アダプタを足す
+- [x] [05-agent-logs-adapter.md](05-agent-logs-adapter.md) — agent-logs に Copilot アダプタを足す（VS Code の旧チャット `chatSessions` は後回し）
 - [ ] [06-docs-and-rollout.md](06-docs-and-rollout.md) — 資料の更新とアンブレラへの導入
 
 # agent-compat の GitHub Copilot 対応 実装プラン - 概要
@@ -77,3 +77,4 @@ agent-compat は Codex・Cursor・Antigravity・Cline・Kilo Code にはフッ�
 - 01 完了（調査結果で 03〜05 を書き直し済み）。プランレビュー（1 周）の指摘を反映済み（コミット順、登録ファイル名、プロジェクト範囲のコマンドと `cwd`、触るファイル・ルール更新ポイントの漏れ）。`snapshot/` 取得済み。02 完了。次は 04 の前段（`catalog.py`）と 05。
 - 04 実装済み（`tools` にコミット）。次は 05。
 - 03 実装済み（`agent-compat`・`skills`・アンブレラの `hook-distribution.md` は未コミット。`agent-compat` の生成物は 04 の前段を `tools` に push してからコミットする）。
+- 05 実装済み（`session-state` のアダプタ・テスト・README。`chatSessions` は後回し。`skills` の `copilot-logs` にトークンの数え方を追記）。次は 06。
