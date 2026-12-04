@@ -1,6 +1,6 @@
 ---
 type: Plan Step
-status: planning-breakdown
+status: implementing-done
 ---
 
 # Step 3: Linux で落ちるテストを直す
@@ -58,3 +58,14 @@ status: planning-breakdown
 
 - **実行主体**: メインエージェント。修正は小さく互いに独立なので委任しない。
 - **TODO化**: 表の 1 行 = 1 TODO = 1 コミット（同じツール内の 4・5 は 1 コミットにまとめてよい）。最後に workspace 全メンバーの pytest を再実行する TODO と、ルール追記の TODO。
+
+## 実行中に判明した変更
+
+詳細は [progress/03-test-fixes.md](progress/03-test-fixes.md)。
+
+- 1: `test_screen.py`（OS 非依存）も収集エラーだった。`icw_core/__init__.py` の再エクスポートを遅延 import にした。Windows 専用テストは import 前に `pytest.skip(allow_module_level=True)`
+- 2: テスト側のリストではなく、`DEFAULT_DIMENSIONS` を `icw_core/screen.py` に移して `icw --version` を Linux でも動くようにした（触るファイルに `icw_cli.py`・`icw_core/session.py`・`screen.py`・`README.md` が加わった）
+- 3: aim は `models_config()`／`model_ids()` で初回利用時に読み、`--version` は `main()` 冒頭で早期分岐。テストは `tests/conftest.py`（新規）で example を読む
+- 5: `test_all_projects.py` にも同じ `appdata` 前提があったので一緒に直した
+- 7: macOS の `Path.home()` も隔離するため、autouse fixture で `HOME`／`USERPROFILE` も差し替えた
+- ルールは `maintenance/docs/tool-conventions.md` に「テストの OS 依存」節として追記した
