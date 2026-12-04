@@ -4,6 +4,10 @@ For each plugin across every tool, resolves its skill root according to its
 skills_layout ("subdir" -> <plugin>/skills, "direct" -> <plugin> itself) and
 writes a CATALOG.md there listing its immediate subfolders that contain a
 SKILL.md, with that file's raw frontmatter block concatenated in.
+
+The CATALOG.md files live in the submodules. Inside a pre-commit hook only the
+folders of the origin repository are written, so a commit never writes into
+another repository.
 """
 
 from __future__ import annotations
@@ -12,6 +16,7 @@ import sys
 from pathlib import Path
 from typing import Any
 
+import repo_git
 from plugin_meta.util.ai_tools_config import REPO_ROOT, load_config
 from links.fs import is_link_like
 from skill.util.skill_frontmatter import read_frontmatter
@@ -70,6 +75,13 @@ def main() -> None:
     skills_dirs = find_skills_dirs(config)
     if not skills_dirs:
         sys.exit("no skills/ directories found")
+    origin = repo_git.hook_origin()
+    if origin is not None:
+        skills_dirs = [
+            path
+            for path in skills_dirs
+            if repo_git.in_origin(REPO_ROOT, origin, path.relative_to(REPO_ROOT).as_posix())
+        ]
 
     for skills_dir in skills_dirs:
         catalog_path = skills_dir / "CATALOG.md"

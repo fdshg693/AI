@@ -178,8 +178,10 @@ def test_run_bumps_python_and_node_once_and_stages_manifests(
                 ),
             )
             return subprocess.CompletedProcess(command, 0, "bumped node", "")
+        if command[:3] == ["git", "diff", "--quiet"]:
+            return subprocess.CompletedProcess(command, 0, "", "")
         if command[:2] == ["git", "add"]:
-            staged.append(command[-1])
+            staged.extend(command[3:])
             return subprocess.CompletedProcess(command, 0, "", "")
         raise AssertionError(f"unexpected command: {command!r} cwd={cwd!r}")
 
@@ -247,8 +249,10 @@ def test_run_skips_when_manifest_version_already_changed(
     ):
         del cwd, capture_output, text, encoding, errors, check, env
         if command[:2] == ["git", "show"]:
-            rel_path = command[2].split(":", 1)[1]
-            return subprocess.CompletedProcess(command, 0, head_files[rel_path], "")
+            rev, rel_path = command[2].split(":", 1)
+            # HEAD has 0.1.9; the index holds the staged manual bump (the working tree).
+            content = head_files[rel_path] if rev == "HEAD" else pyproject.read_text()
+            return subprocess.CompletedProcess(command, 0, content, "")
         raise AssertionError(f"unexpected command: {command!r}")
 
     monkeypatch.setattr(module.subprocess, "run", fake_run)
@@ -296,9 +300,85 @@ def test_main_supports_dry_run(tmp_path: Path, monkeypatch: pytest.MonkeyPatch, 
             rel_path = command[2].split(":", 1)[1]
             assert rel_path == "tools/interactive-cli-wrapper/pyproject.toml"
             return subprocess.CompletedProcess(command, 0, manifest.read_text(encoding="utf-8"), "")
+        if command[:3] == ["git", "diff", "--quiet"]:
+            return subprocess.CompletedProcess(command, 0, "", "")
         raise AssertionError(f"unexpected command: {command!r}")
 
     monkeypatch.setattr(module.subprocess, "run", fake_run)
 
     assert module.main(["--dry-run", "tools/interactive-cli-wrapper/README.md"]) == 0
     assert "would bump tools/interactive-cli-wrapper/pyproject.toml" in capsys.readouterr().out
+
+
+def _git(cwd: Path, *args: str) -> str:
+    return subprocess.run(
+        ["git", *args], cwd=cwd, check=True, capture_output=True, text=True
+    ).stdout
+
+
+def _real_repo(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
+    module = load_module()
+    repo = tmp_path / "repo"
+    (repo / "tools" / "aim").mkdir(parents=True)
+    _git(repo, "init", "-q")
+    for key, value in (("user.email", "t@example.com"), ("user.name", "t")):
+        _git(repo, "config", key, value)
+    (repo / "repo-tools.yaml").write_text("tools:\n  aim:\n    path: tools/aim\n")
+    manifest = repo / "tools" / "aim" / "pyproject.toml"
+    write_pyproject(manifest, "0.1.0")
+    (repo / "tools" / "aim" / "main.py").write_text("v = 1\n")
+    _git(repo, "add", ".")
+    _git(repo, "commit", "-q", "-m", "init", "--no-verify")
+    monkeypatch.setattr(module, "REPO_ROOT", repo)
+    monkeypatch.setattr(module, "REPO_TOOLS_YAML_PATH", repo / "repo-tools.yaml")
+    monkeypatch.delenv("GIT_INDEX_FILE", raising=False)
+    return module, repo, manifest
+
+
+def test_unstaged_manifest_change_refuses_without_writing(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+):
+    module, repo, manifest = _real_repo(tmp_path, monkeypatch)
+    manifest.write_text(manifest.read_text() + 'dependencies = ["requests"]\n')
+    before = manifest.read_bytes()
+
+    assert module.run(["tools/aim/main.py"], dry_run=False) == 1
+
+    assert "unstaged changes" in capsys.readouterr().err
+    assert manifest.read_bytes() == before
+    assert _git(repo, "diff", "--cached", "--name-only") == ""
+
+
+def test_index_version_decides_not_the_working_tree(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+):
+    module, repo, manifest = _real_repo(tmp_path, monkeypatch)
+    write_pyproject(manifest, "1.0.0")
+    _git(repo, "add", "tools/aim/pyproject.toml")
+    assert module.plan(["tools/aim/main.py"]) == []
+    write_pyproject(manifest, "0.1.0")
+    _git(repo, "add", "tools/aim/pyproject.toml")
+    write_pyproject(manifest, "2.0.0")  # unstaged manual bump: still needs a bump
+    assert [m.manifest_rel_posix for m in module.plan(["tools/aim/main.py"])] == [
+        "tools/aim/pyproject.toml"
+    ]
+
+
+def test_temporary_index_refuses(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
+    module, repo, _ = _real_repo(tmp_path, monkeypatch)
+    manifests = module.plan(["tools/aim/main.py"])
+    monkeypatch.setenv("GIT_INDEX_FILE", str(repo / ".git" / "next-index-1.lock"))
+    errors = module.preflight_errors(manifests)
+    assert len(errors) == 1 and "path-limited commit" in errors[0]
+
+
+def test_failed_stage_restores_the_manifest(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
+    module, repo, manifest = _real_repo(tmp_path, monkeypatch)
+    before = manifest.read_bytes()
+    (repo / ".git" / "index.lock").write_text("")
+    try:
+        with pytest.raises(module.ToolVersionError, match="restored"):
+            module.apply(module.plan(["tools/aim/main.py"]), dry_run=False)
+    finally:
+        (repo / ".git" / "index.lock").unlink()
+    assert manifest.read_bytes() == before

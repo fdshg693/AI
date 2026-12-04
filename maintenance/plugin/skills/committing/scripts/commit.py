@@ -71,8 +71,14 @@ _REMEDIATIONS: tuple[tuple[tuple[str, ...], str], ...] = (
             "skill-descriptions: failed",
             "skill-tags: failed",
         ),
-        "バックフィルはリポジトリ全体を走査する。"
-        " 意図しない SKILL.md 変更は `git checkout -- <path>` で戻してから再コミット。",
+        "バックフィルはコミット元でステージ済みの SKILL.md だけを補完する。"
+        " 出力のエラーを直し、git status を見て再ステージしてから再コミット。",
+    ),
+    (
+        ("precommit preflight",),
+        "フックは何も書かずに止めている（未ステージのマニフェスト変更、パス指定コミット、"
+        "gitlink とずれた／未コミットのサブモジュール）。"
+        " 対処: maintenance/docs/lefthook-automation.md の「止まったときの対処」",
     ),
     (
         ("bump registered tool manifest", "bump release tool", "tool-version-bump: failed"),

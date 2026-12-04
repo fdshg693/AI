@@ -34,7 +34,7 @@ EXAMPLE = "example"
 @dataclass(frozen=True)
 class LocalConfig:
     path: str
-    example: str
+    example: str | None
 
 
 @dataclass(frozen=True)
@@ -63,7 +63,7 @@ def load_config(path: Path = CONFIG_PATH) -> Config:
         raise ValueError("deny_patterns: must be a list of strings")
     return Config(
         local_configs=tuple(
-            LocalConfig(item["path"], item["example"])
+            LocalConfig(item["path"], item["example"] or None)
             for item in _entries(data, "local_configs", ("path", "example", "reason"))
         ),
         deny_patterns=tuple(patterns),
@@ -98,13 +98,11 @@ def find_violations(
     ignored = is_ignored(real_paths) if real_paths else set()
     for entry in config.local_configs:
         if entry.path in tracked_set:
-            violations.append(
-                f"{entry.path}: local config is tracked (git rm --cached it; "
-                f"commit {entry.example} instead)"
-            )
+            advice = f"; commit {entry.example} instead" if entry.example else ""
+            violations.append(f"{entry.path}: local config is tracked (git rm --cached it{advice})")
         if entry.path not in ignored:
             violations.append(f"{entry.path}: local config is not gitignored")
-        if entry.example not in tracked_set:
+        if entry.example is not None and entry.example not in tracked_set:
             violations.append(f"{entry.example}: example of {entry.path} is not tracked")
 
     for path in sorted(tracked_set):

@@ -17,7 +17,7 @@ meta:
   requires_skills: changing-skills-and-tools
   status: experimental
   description: このリポジトリ固有のgit commit手順（lefthook前提、要約ラッパー同梱、スキル/ツール変更時の下流確認）
-  version: 1.1.15
+  version: 1.1.17
 ---
 
 # このリポジトリでのコミット
@@ -58,10 +58,10 @@ meta:
 
 ## サブモジュールの中を変えたとき
 
-`skills/`・`tools/`・`agent-compat/`・`site/`・`workflow/`・`infra/`・`templates/`・`mcps/` はサブモジュール（[repo-layout](../../../docs/repo-layout.md#サブモジュール)）。中のファイルはアンブレラからはコミットできない。次の 2 段階に分ける。
+`skills/`・`tools/`・`agent-compat/`・`site/`・`workflow/`・`infra/`・`templates/`・`mcps/`・`experiments/` はサブモジュール（[repo-layout](../../../docs/repo-layout.md#サブモジュール)）。中のファイルはアンブレラからはコミットできない。次の 2 段階に分ける。
 
 1. **サブモジュールでコミットする** — そのフォルダへ移り、上の手順 1〜8 をそのリポジトリで行う。detached HEAD なら先に `just branch-switch`（`umbrella.workBranch` の名前。アンブレラと同じ名前のブランチ）。ラッパーは `python ../maintenance/plugin/skills/committing/scripts/commit.py -m "..."`。フックは `maintenance/lefthook/submodule.yml` から来る（未導入なら `just sub-hooks-install`）。
-2. **アンブレラでポインタを更新する** — アンブレラのルートで `git status` を見る。サブモジュールのパス（`M skills` 等）と、手順 1 のフックが再生成したアンブレラ側の生成物（`.claude-plugin/marketplace.json`・`skill-catalog.json` 等）だけをステージしてラッパーでコミットする。件名は `chore(repo): update <submodule> pointer` か、変更の意味が分かる件名にする。
+2. **アンブレラでポインタを更新する** — アンブレラのルートで `git status` を見る。サブモジュールのパス（`M skills` 等）をステージしてラッパーでコミットする。手順 1 のフックはアンブレラに書かず、marketplace・`skill-catalog.json` 等はこのコミットのフックが作る。ツールの版上げをしたときは、変わっていればアンブレラの `uv.lock` も一緒にステージする。サブモジュールに未コミットの変更が残っていると止まるので、先にサブモジュールでコミットするか退避する。件名は `chore(repo): update <submodule> pointer` か、変更の意味が分かる件名にする。
 
 アンブレラ側のファイル（`registry/`・`maintenance/` 等）も同じ変更に含まれるなら、手順 2 のコミットに一緒に入れる。push する場合は、ユーザーの指示があってから、サブモジュールを先に push する。
 
@@ -96,9 +96,9 @@ chore(tools): sync generated files for the grepapp addition
 ジョブ一覧と方針の正本は[lefthook-automation](../../../docs/lefthook-automation.md)。コミット時に（ステージしたファイルの`glob`に当たったものだけ）走る。ラッパーはこれを要約するだけで、同じジョブを先に手実行しない。
 
 - `main`への直接コミットのブロック（merge・rebase中は除く）
-- `ai-tools.yaml`由来の生成物再生成（marketplace / skill-catalog / CATALOG.md / Cline rules / Copilot instructions / Antigravity rules / READMEのAIツール節）
+- `ai-tools.yaml`由来の生成物再生成（marketplace / skill-catalog / CATALOG.md / Cline rules / Copilot instructions / Antigravity rules / READMEのAIツール節）。集約生成物はアンブレラのコミットでだけ、`CATALOG.md`はそれを持つリポジトリのコミットで作る
 - `.github/workflows/*.md`のgh-awコンパイル
-- `SKILL.md`の`meta.version` / `meta.description` / `meta.tag`デフォルト補完（リポジトリ全体を走査する）
+- `SKILL.md`の`meta.version` / `meta.description` / `meta.tag`デフォルト補完（コミット元でステージ済みの`SKILL.md`だけ）
 - 未バンプ`SKILL.md`のブロック、`repo-tools.yaml`との整合チェック
 - `repo-tools.yaml`登録ツールフォルダ変更時のmanifest patchバンプ（Pythonは`pyproject.toml`、Nodeは`package.json`）
 - ステージ済みMarkdownのPrettier、ステージ済みPythonの`ruff format`
@@ -116,15 +116,15 @@ chore(tools): sync generated files for the grepapp addition
 
 `--no-verify`は使わない。ラッパーの`FAILED` / `fix`に従い、必要なら再ステージして**新しい**コミットをラッパーで行う。失敗したコミットを`--amend`しない。
 
-| 症状                                         | 直し方                                                                             |
-| -------------------------------------------- | ---------------------------------------------------------------------------------- |
-| `meta.version`バンプチェックで拒否           | [skill-md-commits](../../../docs/skill-md-commits.md)                              |
-| `repo-tools` consistency で拒否              | [repo-tools-config](../../../docs/repo-tools-config.md)                            |
-| `block direct commits to main`で拒否         | 作業ブランチへ移ってからコミットする（手順0）。`main`へはマージで入れる            |
-| commitlintが件名を拒否                       | 上の「件名」に合わせて書き直す。`Start Case` / `PascalCase` / 全大文字件名は不可   |
-| secretlintがヒット                           | 秘密をファイルから除き、履歴に載せない。フックを飛ばして通さない                   |
-| 生成物やフォーマットで差分が増えただけ       | lefthookが直している。`STATUS`で確認し、意図しないファイルだけ戻す                 |
-| バックフィルが自分の触っていない`SKILL.md`へ | 想定内（全体走査）。意図しない変更は`git checkout -- <path>`で戻してから再コミット |
+| 症状                                                                                                                                                           | 直し方                                                                                                                                  |
+| -------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
+| `meta.version`バンプチェックで拒否                                                                                                                             | [skill-md-commits](../../../docs/skill-md-commits.md)                                                                                   |
+| `repo-tools` consistency で拒否                                                                                                                                | [repo-tools-config](../../../docs/repo-tools-config.md)                                                                                 |
+| `block direct commits to main`で拒否                                                                                                                           | 作業ブランチへ移ってからコミットする（手順0）。`main`へはマージで入れる                                                                 |
+| commitlintが件名を拒否                                                                                                                                         | 上の「件名」に合わせて書き直す。`Start Case` / `PascalCase` / 全大文字件名は不可                                                        |
+| secretlintがヒット                                                                                                                                             | 秘密をファイルから除き、履歴に載せない。フックを飛ばして通さない                                                                        |
+| 生成物やフォーマットで差分が増えただけ                                                                                                                         | lefthookが直している。`STATUS`で確認し、意図しないファイルだけ戻す                                                                      |
+| `has unstaged changes` / `path-limited commit` / `HEAD is not the gitlink staged` / `has uncommitted or untracked changes` / `Failed to save unstaged changes` | フックは何も書かずに止めている。[lefthook-automation の「止まったときの対処」](../../../docs/lefthook-automation.md#止まったときの対処) |
 
 ## やってはいけないこと
 

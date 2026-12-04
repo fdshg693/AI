@@ -16,28 +16,34 @@ pre-commit:
         - merge
         - rebase
       run: just --justfile maintenance/scripts/justfile guard-main-branch
+    # Plans the precommit fix writes and fails before any parallel fix job writes
+    # (stale submodules for the umbrella generators, unstaged manifest changes,
+    # path-limited commits). Same glob as the precommit fix job below.
+    - name: maintenance/scripts precommit preflight
+      glob: &precommit_fix_glob
+        - "**/SKILL.md"
+        - "**/skills/**"
+        - "**/.claude-plugin/plugin.json"
+        - "**/.codex-plugin/plugin.json"
+        - ".claude-plugin/marketplace.json"
+        - "registry/*.yaml"
+        - "ai-tools.yaml"
+        - "repo-tools.yaml"
+        - "repo-workflows.yaml"
+        - "repo-hooks.yaml"
+        - "tools/**"
+        - "maintenance/docs/*.md"
+        # submodule pointer updates (gitlinks) refresh the umbrella's aggregate outputs
+        - "skills"
+        - "tools"
+        - "agent-compat"
+      run: just --justfile maintenance/scripts/justfile precommit-preflight
     - name: fix
       group:
         parallel: true
         jobs:
           - name: maintenance/scripts precommit fix
-            glob:
-              - "**/SKILL.md"
-              - "**/skills/**"
-              - "**/.claude-plugin/plugin.json"
-              - "**/.codex-plugin/plugin.json"
-              - ".claude-plugin/marketplace.json"
-              - "registry/*.yaml"
-              - "ai-tools.yaml"
-              - "repo-tools.yaml"
-              - "repo-workflows.yaml"
-              - "repo-hooks.yaml"
-              - "tools/**"
-              - "maintenance/docs/*.md"
-              # submodule pointer updates (gitlinks) refresh the umbrella's aggregate outputs
-              - "skills"
-              - "tools"
-              - "agent-compat"
+            glob: *precommit_fix_glob
             run: just --justfile maintenance/scripts/justfile precommit-fix
             stage_fixed: true
           - name: regenerate hook generated files

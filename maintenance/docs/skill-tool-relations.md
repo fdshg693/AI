@@ -34,7 +34,7 @@ flowchart LR
 ツールが他のリポジトリ内ツールに依存していても、スキルグラフからは取れない。依存は次のような場所に散在していた。
 
 - `pyproject.toml` の workspace 依存（`my-agents` の `dependencies` にある `mslearn-cli` / `tav-cli`）
-- グループフォルダ（`tools/openrouter/` は `model-list` と `model-select` をまとめる、という説明が [tools-directory-layout](./tools-directory-layout.md) にあるだけ）
+- カテゴリフォルダ（`tools/web-research/` などにまとめた、という説明が [tools-directory-layout](./tools-directory-layout.md) にあるだけ）
 - README / AGENTS.md の散文
 - スキル経由の推論（後述のとおり損失がある）
 
@@ -150,7 +150,6 @@ tools:
 | `aim`             | `aim-cli` スキル              | （ツール→スキル逆引き） | `requires_repo_tools: aim` / `tools/llm/aim`                                                                                     |
 | `aim-cli` スキル  | `tav-cli` / `ms-learn` スキル | （スキル→スキル）       | 各スキルの `requires_skills`（`digest.md` が `aim --parallel` を使う）                                                           |
 | `tav`             | `tav-cli` スキル              | （ツール→スキル逆引き） | `requires_repo_tools`                                                                                                            |
-| `tav-cli` スキル  | `tav-lit` スキル              | （スキル→スキル）       | `requires_skills`。`tav-lit` は実行時に `tav` へ依存しないので、ツール→ツールの辺は張らない                                      |
 
 `tav-cli` スキルの `digest.md` はツールではない。`tav` と `aim` のツール同士に辺は無い。`aim` の CLI 契約を変えたときに `digest.md` を持つスキルへ届ける経路は、`aim` →（逆引き）→ `tav-cli` スキル（`requires_repo_tools`）、および `aim` →（逆引き）→ `aim-cli` スキル →（逆引き）→ `tav-cli` スキル、という **ツール→スキル（→スキル）** である。ツール→ツールを足しても、この経路は残す。
 

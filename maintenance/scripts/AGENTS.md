@@ -6,7 +6,7 @@
 
 ## フォルダ構成（責務ごと）
 
-- `skill/` — `SKILL.md`そのもの（frontmatterの`meta:`ブロック）を扱うスクリプト。マーケットプレイス登録の有無に関わらずリポジトリ全体を走査する
+- `skill/` — `SKILL.md`そのもの（frontmatterの`meta:`ブロック）を扱うスクリプト。マーケットプレイス登録の有無に関わらずリポジトリ全体を走査する（pre-commit から呼ばれたときはコミット元でステージ済みの`SKILL.md`だけ）
   - `set/` — フィールドを補完・変更する（`set_skill_versions.py`, `set_skill_descriptions.py`, `bump_skill_versions.py`, `skill_meta_field_fill.py`）
   - `check/` — lefthook等から呼ばれる検査のみのスクリプト（`check_skill_version_bump.py`, `check_skill_repo_tools.py`, `check_repo_tool_relations.py`）。env検査はここに混ぜない
   - `query/` — 関係グラフなど、書き換えない列挙・照会（`list_skill_tool_impact.py`、`rank_skill_risk.py`）。justレシピのみ。lefthookには繋がない
@@ -17,7 +17,7 @@
   - `util/` — `ai-tools.yaml`ローダ（`ai_tools_config.py`）
 - `okf_docs/` — `maintenance/docs/*.md`のfrontmatter `description`から`maintenance/docs/index.md`の一覧（BEGIN/ENDマーカーの間）を再生成する（`generate_maintenance_docs_index.py`、`--check`で差分検出のみ）。precommitの`fix`タスク
 - `release/` — `repo-tools.yaml`の登録ツールについて、対象フォルダ配下の変更検知に応じて各マニフェスト版数を自動で上げる（Pythonは`pyproject.toml`、Nodeは`package.json`。`bump_tool_versions.py`）。`release: true`は引き続き`.github/workflows/tool-release.yml`のタグ+Release対象だけを表す。`repo-tools.yaml`は`skill/util/repo_tools_registry.py`を経由せず直接読む（同util の新規消費者を`skill/set`・`skill/check`・`skill/query`以外に増やさない方針のため。詳細は[repo-tools-config](../docs/repo-tools-config.md)参照）
-- `precommit/` — lefthookの`pre-commit`から呼ばれる単一エントリ（`python -m precommit fix|check`、justレシピ`precommit-fix`/`precommit-check`）。上記`skill/`・`plugin_meta/`・`release/`の各`main()`をプロセス内で依存順に実行し、タスクごとのglobはステージ済みパスに対してここで判定する。lefthookジョブを1本ずつ増やすとジョブごとに`powershell`+`uv run`の起動コスト（約1秒）がかかるため、新しいPythonタスクは`precommit/__main__.py`の`FIX_TASKS`/`CHECK_TASKS`へ足し、lefthook側は該当ジョブの`glob`に追加するだけにする
+- `precommit/` — lefthookの`pre-commit`から呼ばれる単一エントリ（`python -m precommit preflight|fix|check`、justレシピ`precommit-preflight`/`precommit-fix`/`precommit-check`）。フックではjustが渡す`--origin`のリポジトリ（コミット元）だけを読み書きし、アンブレラの集約生成（`umbrella_only`）はアンブレラのコミットでだけ走る。上記`skill/`・`plugin_meta/`・`release/`の各`main()`をプロセス内で依存順に実行し、タスクごとのglobはステージ済みパスに対してここで判定する。lefthookジョブを1本ずつ増やすとジョブごとに`powershell`+`uv run`の起動コスト（約1秒）がかかるため、新しいPythonタスクは`precommit/__main__.py`の`FIX_TASKS`/`CHECK_TASKS`へ足し、lefthook側は該当ジョブの`glob`に追加するだけにする
 - `links/` — `.links.yaml`で宣言したJunctionの作成・検査・除去（`python -m links sync|check|clean|post-checkout`、justレシピ`links-*`。lefthookの`post-checkout`は警告だけ）。`links/fs.py`の`is_link_like`/`walk_no_links`は、maintenance/scripts内でリポジトリを走査するコードが共通で使う（Junctionは`is_symlink()`がFalseで`os.walk`が辿るため）。仕様は[repo-layout](../docs/repo-layout.md)
 - `branches/` — アンブレラと全サブモジュールで同じ名前のブランチをまとめて扱う（`python -m branches status|list|work|new|switch|delete|push|pull`、justレシピ`branch-*`）。端末・worktree ごとの作業ブランチ名はアンブレラの worktree 単位の git config `umbrella.workBranch`（`work` で設定。`new`/`switch` の既定名、`status` の照合に使う）。状態を変えるコマンドは全リポジトリを先に検査し、1 つでも引っかかれば何も変えない。push はサブモジュール→アンブレラ、pull はアンブレラ→サブモジュールの順。サブモジュールの列挙は`repo_git.submodule_paths`を使う。手動実行のみでlefthookには繋がない
 - `reorg/` — リポジトリ再編（`git mv`）後のパス参照の一括書き換え（`rewrite_moved_paths.py`。移動表は`reorg/tables/*.json`）と、相対Markdownリンクの切れ検出（`check_links.py`）。手動実行のみ

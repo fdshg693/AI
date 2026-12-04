@@ -1,14 +1,14 @@
 ---
 type: Repo Convention
 title: リポジトリ構成とJunctionの規約
-description: "Explains which submodules this umbrella has (skills / tools / agent-compat / site / workflow / infra / templates / mcps), which repository owns which generated file, how to clone, open a submodule alone in Claude Code (skill junctions, `_umbrella/` folders, per-submodule hooks), commit in a submodule and then update the pointer, and how this repository declares directory junctions in a committed `.links.yaml` instead of committing them, how `just links-sync` / `links-check` / `links-clean` create, verify and remove them (registering each in the owning repo's info/exclude first), which junctions are forbidden (pointing at an ancestor, into another junction, overlapping, outside the umbrella), why scanners must not walk into junctions, and the checkout hazard when a commit tracks files at a junction path. Use when cloning, opening a submodule folder alone, committing inside a submodule, updating a submodule pointer, adding a junction, when `links-check` or the post-checkout warning fires, before checking out an old commit, or when writing code that walks the repository tree."
+description: "Explains which submodules this umbrella has (skills / tools / agent-compat / site / workflow / infra / templates / mcps / experiments), which repository owns which generated file, how to clone, open a submodule alone in Claude Code (skill junctions, `_umbrella/` folders, per-submodule hooks), commit in a submodule and then update the pointer, how a package in one submodule depends on another submodule's package via the umbrella workspace (openrouter-site → tools/openrouter), and how this repository declares directory junctions in a committed `.links.yaml` instead of committing them, how `just links-sync` / `links-check` / `links-clean` create, verify and remove them (registering each in the owning repo's info/exclude first), which junctions are forbidden (pointing at an ancestor, into another junction, overlapping, outside the umbrella), why scanners must not walk into junctions, and the checkout hazard when a commit tracks files at a junction path. Use when cloning, opening a submodule folder alone, committing inside a submodule, updating a submodule pointer, adding a junction, when `links-check` or the post-checkout warning fires, before checking out an old commit, or when writing code that walks the repository tree."
 tags: [repo-wide]
 status: draft
 ---
 
 # リポジトリ構成とJunctionの規約
 
-このリポジトリは、アンブレラ（ルート、`fdshg693/AI`）と 8 つのサブモジュールから成る（再編の経緯は完了後に削除したプラン `plans/repo-restructure/` に残る。git 履歴で参照する）。サブモジュール単体のフォルダを Claude Code で開けるように、上位や兄弟のフォルダを **Windows の Junction** で参照する。本ドキュメントは置き場所の判定基準、サブモジュールの運用、Junction の宣言・作成・禁止事項を定める。
+このリポジトリは、アンブレラ（ルート、`fdshg693/AI`）と 9 つのサブモジュールから成る（再編の経緯は完了後に削除したプラン `plans/repo-restructure/` に残る。git 履歴で参照する）。サブモジュール単体のフォルダを Claude Code で開けるように、上位や兄弟のフォルダを **Windows の Junction** で参照する。本ドキュメントは置き場所の判定基準、サブモジュールの運用、Junction の宣言・作成・禁止事項を定める。
 
 ## 置き場所の判定基準
 
@@ -29,6 +29,7 @@ status: draft
 | インフラ定義            | IaC・Docker 構成・運用スクリプトなど、ツールではないインフラの定義。ただし公開サイト自身のインフラ（Bicep）は `site/skills-site/infra/`                                                  | `infra/<name>/`                                                 |
 | 運用テンプレート        | AI エージェントと使うリポジトリ運用のテンプレート（他のリポジトリへコピーして使う雛形と lint）。スキルでもツールでもなく、マーケットプレイス・`ai-tools.yaml` に載せない                 | `templates/core/<name>/`                                        |
 | MCP サーバー            | FastMCP 等で作り、AI ツールから接続して使うサーバー。サーバー固有の IaC（Docker・Terraform 等）もサーバーと一緒に置く。マーケットプレイス・`ai-tools.yaml`・`repo-tools.yaml` に載せない | `mcps/<name>/`                                                  |
+| 長期の実利用            | テンプレート・スキル・ツールを実際の用途で使い続けるケース、導入したコピー、観察、成果物。原本への改善はその所有リポジトリで扱う。                                                       | `experiments/cases/<目的>/`                                     |
 
 他ツールへの届け方（マーケットプレイスの `sources`、gitignore 済みの `workspace_copies`）は [ai-tools-config](./ai-tools-config.md)。生成コピー（`.cline/skills/` 等）は Junction ではなく実ディレクトリで、目印 `.agent-compat-copy` によって走査から外す。
 
@@ -42,10 +43,11 @@ status: draft
 | `tools/`        | [fdshg693/AI-tools](https://github.com/fdshg693/AI-tools)               | CLI 群（`<name>/` か `<category>/<name>/`）と `_plugin/my-tools`                                          |
 | `agent-compat/` | [fdshg693/AI-agent-compat](https://github.com/fdshg693/AI-agent-compat) | `hooks/agent-tooling/`・`logs/agent-logs/`・`_plugin/agent-compat-tools`・`formats/`・`docs/differences/` |
 | `site/`         | [fdshg693/AI-site](https://github.com/fdshg693/AI-site)                 | `skills-site/`・`tools-site/`                                                                             |
-| `workflow/`     | [fdshg693/AI-workflow](https://github.com/fdshg693/AI-workflow)         | `<tool>-wrapper/`・`sandbox/`・`schedule/`                                                                |
-| `infra/`        | [fdshg693/AI-infra](https://github.com/fdshg693/AI-infra)               | `ai-logs/`（インフラ定義と運用スクリプト）                                                                |
+| `workflow/`     | [fdshg693/AI-workflow](https://github.com/fdshg693/AI-workflow)         | `wrapper/`・`claude-docker/`・`automation/`・`issue-to-pr/`                                               |
+| `infra/`        | [fdshg693/AI-infra](https://github.com/fdshg693/AI-infra)               | `ai-logs/`（インフラ定義と運用スクリプト）、`agent-log-archive/`（ローカルログの Blob アーカイブ）        |
 | `templates/`    | [fdshg693/AI-templates](https://github.com/fdshg693/AI-templates)       | `core/<name>/`（テンプレート本体）・`starter/`（適用例）                                                  |
 | `mcps/`         | [fdshg693/AI-mcps](https://github.com/fdshg693/AI-mcps)                 | `<name>/`（MCP サーバー。各々が uv workspace のメンバー）                                                 |
+| `experiments/`  | [fdshg693/AI-experiments](https://github.com/fdshg693/AI-experiments)   | 長期の実利用ケースと成果物（運用手順は [experiments/README.md](../../experiments/README.md)）             |
 
 `workflow/` の「ワークフロー」は、`registry/repo-workflows.yaml`（skill-tools の目的別スキル手順カタログ）・`.github/workflows/`（GitHub Actions）・Claude Code の Workflow ツールとは別物。
 
@@ -53,6 +55,7 @@ status: draft
 
 ### 生成物の所有権
 
+- **実験のケースと成果物**は `experiments/` が持つ。作業用コピーは配布カタログの登録対象から外し、アンブレラの gitlink は共有する節目に更新する。
 - **アンブレラが持つ**: 複数のリポジトリから集める生成物。`.claude-plugin/marketplace.json`・`skill-catalog.json`、`.agents/plugins/marketplace.json`、`.github/plugin/marketplace.json`、README のツール節、`registry/` の互換コピー、`uv.lock`・`pnpm-lock.yaml`（ワークスペースのメンバーはサブモジュールにあるが、ルート定義はアンブレラだけに置く。サブモジュール直下に `pyproject.toml`・`pnpm-workspace.yaml`・lockfile を置かない）。
 - **サブモジュールが持つ**: その中で完結する生成物。各プラグインの `skills/CATALOG.md`、`SKILL.md` の `meta` 既定値、ツールの版数、agent-tooling の `hooks/generated/`。
 - サブモジュール内のプラグインを指す marketplace のエントリは、相対パスではなくそのリポジトリを指す（Claude Code・Codex は `git-subdir`、Copilot は `github`+`path`。`ref` は付けず既定ブランチを追う）。生成器が `.gitmodules` から決める（[`plugin_source.py`](../scripts/plugin_meta/util/plugin_source.py)）。サイトの GitHub リンクも同じ規則でサブモジュールのリポジトリを指す。
@@ -68,6 +71,7 @@ just agent-compat-sync                       # Cline・Kilo・Antigravity 向け
 just hooks-install && just sub-agent-hooks-install  # エージェントフック（下の「サブモジュールを単体で開く」）
 ```
 
+- 実験リポジトリは公開済みで、利用者と CI は標準の再帰取得で読み取れる。実験だけを使う場合は `git clone https://github.com/fdshg693/AI-experiments.git` で取得する。共有 plans とコミット手順へのリンクはアンブレラの checkout から作る。
 - `git pull` のあとは `just sub-init`（`git submodule update --init --recursive`）。未初期化のサブモジュールがあると uv はそのメンバーを黙って無視し、`uv lock` から落ちる。`uv lock` の前に必ず初期化する。
 - サブモジュールは記録された commit で detached HEAD になる。作業する前に `just sub-sync`（全サブモジュールで `main` を checkout して fast-forward）か、そのサブモジュールで `git switch main`。状態は `just sub-status`。
 
@@ -75,16 +79,16 @@ just hooks-install && just sub-agent-hooks-install  # エージェントフッ�
 
 アンブレラでブランチを切っても、サブモジュールのブランチは変わらない（アンブレラが持つのは commit のポインタだけ）。複数の端末で作業するときは、同じ名前のブランチを全リポジトリに切る。`just branch-*` がアンブレラと全サブモジュールでまとめて行う（実体は [`maintenance/scripts/branches/`](../scripts/branches/)）。
 
-| レシピ                                           | 動作                                                                                                                      |
-| ------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------- |
-| `just branch-status`                             | 各リポジトリのブランチ・upstream との差・未コミット数・ポインタの状態                                                     |
-| `just branch-list`                               | ローカルブランチを、どのリポジトリにあるか付きで一覧                                                                      |
-| `just branch-work [name]`                        | この端末（worktree）の作業ブランチ名を表示する。`name` を渡すと設定する（下記）                                           |
-| `just branch-new [name] [--from BASE]`           | 全リポジトリで作って切り替える。`name` を省くと作業ブランチ名                                                             |
-| `just branch-switch [name] [--create]`           | 全リポジトリで切り替える。ローカルに無くても `origin/<name>` があれば追跡ブランチを作る（別の端末で作ったブランチを拾う） |
-| `just branch-push`                               | 今のブランチを upstream 付きで push。サブモジュールを先にし、失敗したらアンブレラは push しない                           |
-| `just branch-pull`                               | 今のブランチを upstream から fast-forward。`sub-sync` と違って `main` に戻さない                                          |
-| `just branch-delete <name> [--remote] [--force]` | ある所だけ削除。`main`・`master`・既定ブランチ、今いるブランチ、未マージのブランチ（`--force` なし）は断る                |
+| レシピ                                           | 動作                                                                                                                                                                                                                                            |
+| ------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `just branch-status`                             | 各リポジトリのブランチ・upstream との差・未コミット数・ポインタの状態                                                                                                                                                                           |
+| `just branch-list`                               | ローカルブランチを、どのリポジトリにあるか付きで一覧                                                                                                                                                                                            |
+| `just branch-work [name]`                        | この端末（worktree）の作業ブランチ名を表示する。`name` を渡すと設定する（下記）                                                                                                                                                                 |
+| `just branch-new [name] [--from BASE]`           | 全リポジトリで作って切り替える。`name` を省くと作業ブランチ名。`--from origin/main` でも追跡先にしない（`branch-push` が `origin/<name>` を作る）                                                                                               |
+| `just branch-switch [name] [--create]`           | 全リポジトリで切り替える。ローカルに無くても `origin/<name>` があれば追跡ブランチを作る（別の端末で作ったブランチを拾う）。ローカルが `origin/<name>` より遅れていて自分の commit が無ければ fast-forward する                                  |
+| `just branch-push`                               | 今のブランチを upstream 付きで push（upstream が `origin/<今のブランチ>` 以外なら付け直す）。サブモジュールを先にし、失敗したらアンブレラは push しない。detached HEAD のサブモジュールは、ポインタが変わらず origin にある commit ならスキップ |
+| `just branch-pull`                               | 今のブランチを upstream から fast-forward。`sub-sync` と違って `main` に戻さない                                                                                                                                                                |
+| `just branch-delete <name> [--remote] [--force]` | ある所だけ削除。`main`・`master`・既定ブランチ、今いるブランチ、未マージのブランチ（`--force` なし）は断る                                                                                                                                      |
 
 - どのレシピも `--only <submodule>...` で対象のサブモジュールを絞れる（アンブレラは常に含む）。
 - 作業ブランチ名は、アンブレラの worktree 単位の git config `umbrella.workBranch` に置く（`just branch-work <name>` が `extensions.worktreeConfig` を有効にして `git config --worktree` で書く）。コミットされないので端末・worktree ごとに違う名前を持てる。サブモジュールには置かず、アンブレラの値を全リポジトリに当てはめる。設定すると `branch-new`・`branch-switch` が名前を省略でき、`branch-status` が作業ブランチにいないリポジトリに `(not <name>)` を付ける。
@@ -95,10 +99,18 @@ just hooks-install && just sub-agent-hooks-install  # エージェントフッ�
 
 ### コミットは 2 段階
 
-1. **サブモジュールの中でコミットする。** そのサブモジュールのフォルダで `committing` スキルのラッパーを使う。フックは `maintenance/lefthook/submodule.yml`（各サブモジュールの `lefthook.yml` が `extends` する）から来て、アンブレラと同じ再生成・整形・検査が走る。単体で clone したときは `extends` 先が無いので何も走らない。
-2. **アンブレラでポインタを更新する。** アンブレラで `git add <submodule>`（と、手順 1 で再生成されたアンブレラ側の生成物）をコミットする。gitlink の変更で marketplace・`skill-catalog.json` が再生成される。push はサブモジュールを先にする（アンブレラが未 push の commit を指さないように）。
+1. **サブモジュールの中でコミットする。** そのサブモジュールのフォルダで `committing` スキルのラッパーを使う。フックは `maintenance/lefthook/submodule.yml`（各サブモジュールの `lefthook.yml` が `extends` する）から来て、アンブレラと同じ再生成・整形・検査が走る。フックはそのサブモジュールだけを読み書きし、アンブレラと他のサブモジュールには書かない（[lefthook-automation の「コミット元の境界」](./lefthook-automation.md#コミット元の境界)）。単体で clone したときは `extends` 先が無いので何も走らない。
+2. **アンブレラでポインタを更新する。** アンブレラで `git add <submodule>` をコミットする。gitlink の変更で marketplace・`skill-catalog.json` が再生成される。再生成は、`skills`・`tools`・`agent-compat` が gitlink どおりの `HEAD` で未コミットの変更が無いときだけ走り、満たさなければ止まる。ツールの版上げをしたあとはアンブレラの `uv.lock` が変わっていることがあるので、一緒にステージする。push はサブモジュールを先にする（アンブレラが未 push の commit を指さないように）。
 
 1 つの変更がサブモジュールとアンブレラの両方にまたがっても、アトミックにはコミットできない。サブモジュール → アンブレラの順に分けてコミットする。CI の [`umbrella-check.yml`](../../.github/workflows/umbrella-check.yml) が、生成物の再生成漏れと `uv lock --check` を検査する。
+
+### サブモジュールをまたぐパッケージ依存
+
+pnpm・uv の workspace はアンブレラにあるので、あるサブモジュールのパッケージが別のサブモジュールのパッケージに `workspace:*`（uv なら `[tool.uv.sources]` の workspace）で依存できる。最初の例は `site/openrouter-site`（と `site/openrouter-site/refresher`）が `tools/openrouter`（パッケージ `openrouter-models`）の `core` を使う形。
+
+- 依存する側のサブモジュール単体の clone では解決できない。ビルド・テスト・デプロイはアンブレラから行う。
+- 両方を変えたら、依存される側（例: `tools/`）→ 依存する側（`site/`）の順にそれぞれのサブモジュールでコミットし、アンブレラで両方のポインタ（と `pnpm-lock.yaml`）を 1 コミットでそろえる。片方のポインタだけを進めると、アンブレラの CI が噛み合わない組み合わせでビルドする。
+- 依存される側を `release: true`（AI-tools の単体ビルド）にするなら、そのパッケージ自身は workspace の兄弟に依存しないこと。
 
 ### サブモジュールを単体で開く
 
@@ -123,7 +135,7 @@ just sub-agent-hooks-install  # 各サブモジュールの .claude/skill-tools.
 
 - アンブレラのワークフローは `actions/checkout` に `submodules: recursive` を付ける。`paths:` はサブモジュールの中のパターンでは発火しない（アンブレラから見えるのは gitlink だけ）ので、`skills`・`tools`・`site` のようにサブモジュールのパスそのものを書く。
 - サイトの公開（Azure Static Web Apps・GitHub Pages）はアンブレラで動く。サブモジュールへの push だけではサイトは更新されず、アンブレラのポインタ更新で動く。
-- CLI のタグと GitHub Release は AI-tools の `tool-release.yml` が作る（対象はアンブレラの `registry/repo-tools.yaml` を読んで決める）。`git+https://github.com/fdshg693/AI-tools.git#subdirectory=<name>` でインストールする。
+- CLI のタグと GitHub Release は AI-tools の `tool-release.yml` が作る（対象はアンブレラの `registry/repo-tools.yaml` を読んで決める）。Python は `git+https://github.com/fdshg693/AI-tools.git#subdirectory=<name>` で、Node（`openrouter-models`）は Release に添付した `pnpm pack` の tarball でインストールする。
 
 ## ローカル設定ファイル
 
@@ -132,7 +144,7 @@ just sub-agent-hooks-install  # 各サブモジュールの .claude/skill-tools.
 検査するのは、アンブレラと全サブモジュールの index（`git ls-files`）。
 
 1. `local_configs` に宣言した実体が追跡されておらず、gitignore されている（持ち主のリポジトリの `git check-ignore --no-index` で判定）
-2. `local_configs` に宣言した example が追跡されている
+2. `local_configs` に宣言した example が追跡されている（`example: ""` は見本なしの明示的な例外）
 3. 名前の規約: 追跡中の example の名前から `example` を除いた実体（`config.example.toml` → `config.toml`）が追跡されていない。gitignore までは求めない（`src.example.md` のような、ローカル設定ではないサンプルもあるため）
 4. 名前のパターン: 追跡中のファイルが `deny_patterns` に一致したら、`allow_tracked` に無い限りエラー。example の名前は対象外
 

@@ -293,7 +293,9 @@ def new(root: Path, name: str, only: list[str] | None = None, base: str | None =
             raise BranchError(f"base '{base}' not found in: {', '.join(missing)}")
 
     def act(repo: Repo) -> str:
-        args = ["switch", "-c", name] + ([base] if base else [])
+        # --no-track: a base like origin/main must not become the upstream, or push would
+        # compare against origin/main and never create origin/<name>.
+        args = ["switch", "--no-track", "-c", name] + ([base] if base else [])
         git(repo.path, *args)
         return f"created and switched to {name}" + (f" from {base}" if base else "")
 
@@ -311,6 +313,11 @@ def switch(
 
     A repository with neither a local nor a remote ``name`` is an error unless
     ``create``, which branches it from its current HEAD.
+
+    A local ``name`` that is strictly behind ``origin/<name>`` (no commits of
+    its own) is fast-forwarded after the switch. Otherwise switching to a stale
+    local ``main`` would run the next command against old code and an old
+    ``.gitmodules``.
     """
     targets = select(repos(root), only)
     if fetch:
@@ -330,7 +337,7 @@ def switch(
             return f"already on {name}"
         if has_local(repo.path, name):
             git(repo.path, "switch", name)
-            return f"switched to {name}"
+            return f"switched to {name}" + _fast_forward_to_remote(repo.path, name)
         if has_remote(repo.path, name):
             git(repo.path, "switch", "--track", f"{REMOTE}/{name}")
             return f"switched to {name} (tracking {REMOTE}/{name})"
@@ -338,6 +345,23 @@ def switch(
         return f"created and switched to {name}"
 
     return _run_all(targets, act, "switch")
+
+
+def _fast_forward_to_remote(repo: Path, name: str) -> str:
+    """Fast-forward the current ``name`` to origin/<name> when it has no commits of its own."""
+    if not has_remote(repo, name):
+        return ""
+    remote = f"{REMOTE}/{name}"
+    counts = git(repo, "rev-list", "--left-right", "--count", f"{remote}...HEAD", check=False)
+    if counts.returncode != 0:
+        return ""
+    behind, ahead = (int(x) for x in counts.stdout.split())
+    if not behind:
+        return ""
+    if ahead:
+        return f" ({remote}: ahead {ahead}, behind {behind}; not fast-forwarded)"
+    git(repo, "merge", "--ff-only", "--quiet", remote)
+    return f", fast-forwarded {behind} commit(s) from {remote}"
 
 
 def delete(
@@ -395,15 +419,20 @@ def _merged(repo: Path, name: str) -> bool:
 def push(root: Path, only: list[str] | None = None) -> int:
     """Push the current branch of each target, submodules first, setting upstream."""
     targets = select(repos(root), only)
-    detached = [r.label for r in targets if current_branch(r.path) is None]
-    if detached:
-        raise BranchError(f"detached HEAD in: {', '.join(detached)} (switch to a branch first)")
+    detached = [r for r in targets if current_branch(r.path) is None]
+    blocking = [r.label for r in detached if not _detached_skippable(root, r)]
+    if blocking:
+        raise BranchError(f"detached HEAD in: {', '.join(blocking)} (switch to a branch first)")
     ordered = [r for r in targets if not r.is_umbrella] + [r for r in targets if r.is_umbrella]
 
     def act(repo: Repo) -> str:
         branch = current_branch(repo.path)
+        if branch is None:
+            return "detached HEAD, pointer unchanged and on origin: skipped"
         up = upstream_counts(repo.path)
-        if up is not None and up[2] == 0:
+        # Only trust the upstream when it is origin/<branch>; a branch cut from origin/main
+        # that tracks origin/main is "in sync" yet still missing on origin.
+        if up is not None and up[0] == f"{REMOTE}/{branch}" and up[2] == 0:
             return f"{branch}: nothing to push"
         git(repo.path, "push", "--quiet", "--set-upstream", REMOTE, f"HEAD:refs/heads/{branch}")
         return f"pushed {branch}"
@@ -415,6 +444,26 @@ def push(root: Path, only: list[str] | None = None) -> int:
         print("umbrella not pushed: fix the submodule push first", file=sys.stderr)
         return code
     return _run_all([r for r in ordered if r.is_umbrella], act, "push")
+
+
+def _detached_skippable(root: Path, repo: Repo) -> bool:
+    """A detached submodule needs no push if the umbrella does not move its pointer.
+
+    That is: the pointer in the umbrella's index and HEAD both equal the
+    submodule's HEAD, and that commit is already on a remote-tracking branch
+    (so the umbrella never points at an unpushed commit).
+    """
+    if repo.is_umbrella:
+        return False
+    head = git(repo.path, "rev-parse", "HEAD").stdout.strip()
+    staged = git(root, "ls-files", "--stage", "--", repo.label).stdout.split()
+    committed = git(root, "ls-tree", "HEAD", "--", repo.label).stdout.split()
+    recorded = staged[1] if len(staged) >= 2 else ""
+    in_head = committed[2] if len(committed) >= 3 else ""
+    if not (head == recorded == in_head):
+        return False
+    remotes = git(repo.path, "branch", "-r", "--contains", head, check=False)
+    return remotes.returncode == 0 and bool(remotes.stdout.strip())
 
 
 def pull(root: Path, only: list[str] | None = None) -> int:

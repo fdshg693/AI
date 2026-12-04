@@ -24,7 +24,8 @@ source:
   type: local
   path: .
 
-# Install into Claude Code only (.claude/skills/).
+# Install into Claude Code only (.claude/skills/). `skill-tools config explain <skill>`
+# shows where a skill goes and which key of which config layer decides it.
 targets:
   claude:
     destination: .claude/skills

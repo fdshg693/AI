@@ -355,7 +355,7 @@
     {
       "path": "skills/plugins/cc-knowledge/skills/writing-skill-web",
       "name": "writing-skill-web",
-      "description": "Use when creating or editing a skill that needs web content — either a pre-downloaded/cached reference snapshot (XML sitemap or llms.txt URL index, or Markdown docs mirrored from a GitHub repository via gh api, refreshed on a freshness window) or dynamic on-the-spot web search/fetch of unknown URLs. Covers choosing between the static-snapshot pattern and the dynamic-query pattern, provides reusable sitemap/llms.txt normalization, compact-tree, selection, constrained-fetch, and GitHub docs-mirror templates, plus freshness checks and an AI-generated excerpt workflow for large indexes. For general skill-writing practice (naming, description, structure, checklist) see writing-skill first — this skill does not repeat it. For dynamic search/fetch, delegates to tav-cli/tav-lit rather than duplicating a client."
+      "description": "Use when creating or editing a skill that needs web content — either a pre-downloaded/cached reference snapshot (XML sitemap or llms.txt URL index, or Markdown docs mirrored from a GitHub repository via gh api, refreshed on a freshness window) or dynamic on-the-spot web search/fetch of unknown URLs. Covers choosing between the static-snapshot pattern and the dynamic-query pattern, provides reusable sitemap/llms.txt normalization, compact-tree, selection, constrained-fetch, and GitHub docs-mirror templates, plus freshness checks and an AI-generated excerpt workflow for large indexes. For general skill-writing practice (naming, description, structure, checklist) see writing-skill first — this skill does not repeat it. For dynamic search/fetch, delegates to tav-cli/web-lookup rather than duplicating a client."
     },
     {
       "path": "skills/plugins/cc-knowledge/skills/writing-subagents",
@@ -395,6 +395,11 @@
       "path": "skills/plugins/coding/skills/brainstorming",
       "name": "brainstorming",
       "description": "You MUST use this before any creative work - creating features, building components, adding functionality, or modifying behavior. Explores user intent, requirements, and design before implementation, and ends after writing the approved spec."
+    },
+    {
+      "path": "skills/plugins/coding/skills/crafting-learning-prompts",
+      "name": "crafting-learning-prompts",
+      "description": "指定されたファイル・ディレクトリ、または指定が無ければここまでのセッションの内容から、ユーザーが学ぶべき技術トピックを AskUserQuestion で段階的に絞り込み（1〜5件）、トピックごとに難易度・観点を変えた学習用プロンプトを約3本ずつ出力する。プロンプトはリポジトリ固有の情報を一般化してあり、ChatGPT などの外部チャットにそのまま貼って学習に使える。「このファイルを理解するために何を学べばいい？」「今日のセッションで出てきた知らない技術を勉強したい」「学習用のプロンプトを作って」のような依頼に使う。"
     },
     {
       "path": "skills/plugins/coding/skills/gh-pr",
@@ -439,6 +444,11 @@
       "path": "skills/plugins/no-code/skills/french",
       "name": "french",
       "description": "Skill to help user learn French."
+    },
+    {
+      "path": "skills/plugins/no-code/skills/interactive-learning",
+      "name": "interactive-learning",
+      "description": "Creates browser-based quizzes and readings with clickable terms and retrieves saved lessons and results. Use when a learner asks for an interactive lesson, wants to resume or retry one, reports an answer or a finished reading, asks to see a quiz they took before or review past mistakes, or asks to open the learning library."
     }
   ],
   "skills/plugins/others": [
@@ -546,11 +556,6 @@
   ],
   "skills/plugins/web-lookup": [
     {
-      "path": "skills/plugins/web-lookup/skills/tav-lit",
-      "name": "tav-lit",
-      "description": "Fetch the raw text/markdown content of a single already-known URL via Tavily extract, or pull just the query-relevant chunks from that one page. Use when exactly one URL is already known and only its text (or a keyword-focused excerpt of it) is needed, via one minimal command. Results are always written to a Markdown file (never printed in full to the terminal) so large pages don't blow up context; only the file path is printed. Do not use for multiple/batch URLs, site maps or crawls, web-wide keyword search when the URL is unknown, or work whose results need to accumulate across many pages/tasks — that belongs to the `tav-cli` skill."
-    },
-    {
       "path": "skills/plugins/web-lookup/skills/web-lookup",
       "name": "web-lookup",
       "description": "Looks up current web information via a bundled CLI covering grep.app (real GitHub code), Microsoft Learn (official Microsoft/Azure docs), AWS Knowledge MCP (official AWS docs, Blog, re:Post), local page fetch with main-content extraction (known URLs), Tavily (general web search), and Context7 (library APIs). Use when you need Microsoft/Azure or AWS official docs, current library/framework API references, real-world public GitHub code examples, the full text of a known web page, or general web research, and the plugin must run without installing tools/ CLIs."
@@ -573,6 +578,11 @@
       "description": "Search and fetch official AWS documentation (docs.aws.amazon.com, AWS Blog, What's New, re:Post Knowledge Center, CDK/CloudFormation references) and check regional availability via the self-built `awsdocs` CLI, a fastmcp wrapper around the official AWS Knowledge MCP Server (https://knowledge-mcp.global.api.aws). Use when you need AWS service docs, API/SDK/CLI references, troubleshooting articles, recent AWS launches, or whether a service/API/CFN resource is available in a region. Do not use for general web research (use `tav-cli`), Microsoft/Azure docs (use `ms-learn`), or running AWS APIs."
     },
     {
+      "path": "tools/_plugin/my-tools/skills/azspeech-cli",
+      "name": "azspeech-cli",
+      "description": "Turns text or multi-speaker dialogue into an mp3/wav audio file with this project's `azspeech` CLI (Azure AI Speech text-to-speech). Covers choosing between `say` (one speaker, text or SSML) and `dialogue` (a YAML script that assigns a voice, style and speed to each speaker), picking Japanese voices from `azspeech voices`, writing scripts that sound natural, checking cost and length with `--dry-run` before synthesizing, and handling the output path. Use when asked to read text aloud, make narration, or produce a conversation/podcast-style audio file."
+    },
+    {
       "path": "tools/_plugin/my-tools/skills/browser-context-tools",
       "name": "browser-context-tools",
       "description": "Keeps browser work with `playwright-cli` from flooding the conversation by using the `pwq` wrapper (summarises / filters `snapshot` and `eval` output, 3–30% of the raw size) and the `pwdo` delegator (hands one stretch of browser steps to a cheap model and returns a short report plus a recovered script). Use when exploring an unfamiliar or large page and the raw snapshot would be big, when a browser stretch would take three or more snapshots and could be delegated, or when a `pwdo` run came back blocked by a login wall. Requires `pwq` / `pwdo` on PATH; without them use the using-playwright-cli skill alone."
@@ -586,6 +596,11 @@
       "path": "tools/_plugin/my-tools/skills/grep-app",
       "name": "grep-app",
       "description": "Search real-world code examples across 1M+ public GitHub repositories via a self-built fastmcp CLI wrapper around the grep.app MCP server (https://mcp.grep.app). Use when you need to see how other real projects actually use an API, pattern, or library — literal code search across public GitHub, not semantic/keyword search."
+    },
+    {
+      "path": "tools/_plugin/my-tools/skills/imagegen-cli",
+      "name": "imagegen-cli",
+      "description": "Generates illustrations, hero images and transparent icons for HTML slides and documents with this project's `imagegen` CLI (OpenAI Image API / Gemini), and covers how to look at generated or existing images without spending thousands of tokens per Read. Includes choosing size and provider, prompts that keep a deck in one style, multi-image decks with `imagegen batch`, cost limits, edits with reference images, and embedding in HTML. Use when asked to add images, illustrations or icons to slides, an HTML page or a document, to generate, regenerate or edit an image, or before reading a large image file or screenshot."
     },
     {
       "path": "tools/_plugin/my-tools/skills/inspecting-python-libraries",
@@ -630,7 +645,7 @@
     {
       "path": "tools/_plugin/my-tools/skills/tav-cli",
       "name": "tav-cli",
-      "description": "Guides multi-step Tavily research with this project's `tav` command, including web-wide search, multiple URLs, site maps/crawls, topic-based result accumulation, and parallel AI extraction of many collected pages via `aim --parallel`. Use when a task needs more than one known URL or a reusable research workspace; use `tav-lit` to extract one already-known URL."
+      "description": "Guides multi-step Tavily research with this project's `tav` command, including web-wide search, multiple URLs, site maps/crawls, topic-based result accumulation, and parallel AI extraction of many collected pages via `aim --parallel`. Use when a task needs more than one known URL or a reusable research workspace; use `web-lookup` (`page`) to read one already-known URL."
     },
     {
       "path": "tools/_plugin/my-tools/skills/textgraph",

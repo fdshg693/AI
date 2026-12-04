@@ -13,16 +13,18 @@ status: stable
 
 `tools/skill-tools`（CLI名 `skill-tools`）は、このリポジトリ全体を1つのカタログとして扱い、**別のプロジェクトや別の環境から、ここにあるスキル・ツールを探して取り込む**ためのCLIである。
 
-| 目的             | コマンド                                                                                                                                               |
-| ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| スキルを一覧する | `skill-tools list-skills`                                                                                                                              |
-| スキルを検索する | `skill-tools build-index` → `skill-tools search --query`                                                                                               |
-| スキルを配置する | `skill-tools install-skills` / `installed-skills` / `update-skills` / `remove-skills`（`install-skills self` で skill-tools 自身のコンパニオンスキル） |
-| CLIツールを扱う  | `skill-tools list-tools` / `install-tools`                                                                                                             |
-| 目的別の組合せ   | `skill-tools workflow list` / `workflow show <id>`                                                                                                     |
-| フックを扱う     | `skill-tools hooks list` / `install` / `installed` / `update` / `remove`                                                                               |
+| 目的             | コマンド                                                                                                                                                                                                                      |
+| ---------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| スキルを一覧する | `skill-tools list-skills`                                                                                                                                                                                                     |
+| スキルを検索する | `skill-tools build-index` → `skill-tools search --query`                                                                                                                                                                      |
+| スキルを配置する | `skill-tools install-skills` / `installed-skills` / `update-skills` / `remove-skills`、手で置いたスキルの取り込みは `installed-skills --unmanaged` → `adopt`（`install-skills self` で skill-tools 自身のコンパニオンスキル） |
+| CLIツールを扱う  | `skill-tools list-tools` / `install-tools`                                                                                                                                                                                    |
+| 目的別の組合せ   | `skill-tools workflow list` / `workflow show <id>`                                                                                                                                                                            |
+| フックを扱う     | `skill-tools hooks list` / `install` / `installed` / `update` / `remove`                                                                                                                                                      |
+| 最新か確かめる   | `skill-tools status`（`--offline` で手元の drift だけ、`--all-projects` で台帳の全スコープ。何も変更しない）                                                                                                                  |
+| インストール数   | `skill-tools report`（スキル・フックごとの今の導入数・管理外のコピー・累計回数。この PC だけ。呼び出し回数ではない）                                                                                                          |
 
-取得元（source）はローカルclone（`source.type: local`）か GitHub（`source.type: github`、既定は `fdshg693/ai@main`）で、どちらでも同じ規約でリポジトリを読む。CLIの使い方・設定・終了コードの詳細は [tools/skill-tools/README.md](../../tools/skill-tools/README.md) と、コンパニオンスキル `tools/_plugin/my-tools/skills/skill-tools-cli` が正本である。このドキュメントは「**skill-tools が読めるように、リポジトリ側が何をどう置いているか**」だけを扱う。
+取得元（source）はローカルclone（`source.type: local`）か GitHub（`source.type: github`、既定は `fdshg693/ai@main`）で、どちらでも同じ規約でリポジトリを読む。CLIの使い方・設定・終了コードの詳細は [tools/skill-tools/README.md](../../tools/skill-tools/README.md)（入口）と [tools/skill-tools/docs/](../../tools/skill-tools/docs/)（詳細。新しいコマンド・設定の説明もここに書く）と、コンパニオンスキル `tools/_plugin/my-tools/skills/skill-tools-cli` が正本である。このドキュメントは「**skill-tools が読めるように、リポジトリ側が何をどう置いているか**」だけを扱う。
 
 ## 前提: 探索範囲は登録済みのものだけ
 
@@ -58,6 +60,7 @@ SSOT yaml は `registry/` に置く。skill-tools は `registry/<name>` を先�
 - frontmatter が YAML mapping として存在すること
 - `name`・`description` が空でない文字列であること
 - `meta` があるなら mapping であること（`meta.status` は表示・検索結果の `status` に使う）
+- `meta.version` は無くてもよい。文字列のときだけスキルの版として読み、manifest・`skill-tools.lock` に記録して `install-skills` / `update-skills` の出力に出す（`1.2.0 -> 1.3.0`）。数値（引用符なしの `1.2`）や空は版なしとして扱い、エラーにはしない。更新の要否は版ではなくファイルの hash で決めるので、版の上げ忘れでも更新は漏れない（このリポジトリでは `check_skill_version_bump.py` が pre-commit で版の更新を強制している）
 
 検索用インデックスの埋め込み入力は `name` と `description` だけで、本文はローカルのlexical検索（BM25）にのみ使う。つまり **`description` の書き方がそのまま意味検索の当たりやすさになる**。書き方は `skills/plugins/cc-knowledge/skills/writing-skill/bestpractices.md`、`meta:` フィールドは [skill-meta-fields](./skill-meta-fields.md) に従う。
 
