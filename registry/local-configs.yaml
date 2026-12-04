@@ -39,11 +39,11 @@ local_configs:
   - path: workflow/issue-to-pr/.env
     example: workflow/issue-to-pr/.env.example
     reason: Anthropic API credential for issue-to-pr.
-  - path: workflow/wrapper/config.toml
-    example: workflow/wrapper/config.example.toml
+  - path: workflow/agentflow/config.toml
+    example: workflow/agentflow/config.example.toml
     reason: Local multi-agent workflow model catalog and execution limits.
-  - path: workflow/wrapper/.env
-    example: workflow/wrapper/.env.example
+  - path: workflow/agentflow/.env
+    example: workflow/agentflow/.env.example
     reason: Optional API credentials for the configured workflow cores.
   - path: .codex/config.toml
     example: ""

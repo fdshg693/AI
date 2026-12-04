@@ -1,5 +1,5 @@
 version = 1
-revision = 3
+revision = 5
 requires-python = ">=3.11"
 resolution-markers = [
     "python_full_version >= '3.14' and sys_platform == 'win32'",
@@ -12,6 +12,7 @@ resolution-markers = [
 members = [
     "agent-logs",
     "agent-tooling",
+    "agentflow",
     "agents-rules",
     "ai-usage-cli",
     "aim-cli",
@@ -34,7 +35,6 @@ members = [
     "tav-cli",
     "textgraph",
     "vscode-profiles",
-    "workflow-wrapper",
     "writing-skill-web-templates",
 ]
 
@@ -73,6 +73,38 @@ dev = [
 
 [package.metadata.requires-dev]
 dev = [{ name = "pyyaml", specifier = ">=6.0" }]
+
+[[package]]
+name = "agentflow"
+version = "0.1.0"
+source = { editable = "workflow/agentflow" }
+dependencies = [
+    { name = "anyio" },
+]
+
+[package.optional-dependencies]
+claude = [
+    { name = "claude-agent-sdk" },
+]
+codex = [
+    { name = "openai-codex" },
+]
+copilot = [
+    { name = "github-copilot-sdk" },
+]
+cursor = [
+    { name = "cursor-sdk" },
+]
+
+[package.metadata]
+requires-dist = [
+    { name = "anyio" },
+    { name = "claude-agent-sdk", marker = "extra == 'claude'", specifier = ">=0.2.134" },
+    { name = "cursor-sdk", marker = "extra == 'cursor'", specifier = ">=1.0.27" },
+    { name = "github-copilot-sdk", marker = "extra == 'copilot'", specifier = ">=1.0.35,<2" },
+    { name = "openai-codex", marker = "extra == 'codex'", specifier = ">=0.172.0" },
+]
+provides-extras = ["claude", "codex", "cursor", "copilot"]
 
 [[package]]
 name = "agents-rules"
@@ -3336,38 +3368,6 @@ wheels = [
     { url = "https://files.pythonhosted.org/packages/1b/6c/c65773d6cab416a64d191d6ee8a8b1c68a09970ea6909d16965d26bfed1e/websockets-15.0.1-cp313-cp313-win_amd64.whl", hash = "sha256:e09473f095a819042ecb2ab9465aee615bd9c2028e4ef7d933600a8401c79561", size = 176837, upload-time = "2025-03-05T20:02:55.237Z" },
     { url = "https://files.pythonhosted.org/packages/fa/a8/5b41e0da817d64113292ab1f8247140aac61cbf6cfd085d6a0fa77f4984f/websockets-15.0.1-py3-none-any.whl", hash = "sha256:f7a866fbc1e97b5c617ee4116daaa09b722101d4a3c170c787450ba409f9736f", size = 169743, upload-time = "2025-03-05T20:03:39.41Z" },
 ]
-
-[[package]]
-name = "workflow-wrapper"
-version = "0.1.0"
-source = { editable = "workflow/wrapper" }
-dependencies = [
-    { name = "anyio" },
-]
-
-[package.optional-dependencies]
-claude = [
-    { name = "claude-agent-sdk" },
-]
-codex = [
-    { name = "openai-codex" },
-]
-copilot = [
-    { name = "github-copilot-sdk" },
-]
-cursor = [
-    { name = "cursor-sdk" },
-]
-
-[package.metadata]
-requires-dist = [
-    { name = "anyio" },
-    { name = "claude-agent-sdk", marker = "extra == 'claude'", specifier = ">=0.2.134" },
-    { name = "cursor-sdk", marker = "extra == 'cursor'", specifier = ">=1.0.27" },
-    { name = "github-copilot-sdk", marker = "extra == 'copilot'", specifier = ">=1.0.35,<2" },
-    { name = "openai-codex", marker = "extra == 'codex'", specifier = ">=0.172.0" },
-]
-provides-extras = ["claude", "codex", "cursor", "copilot"]
 
 [[package]]
 name = "writing-skill-web-templates"
