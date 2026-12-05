@@ -1,6 +1,6 @@
 ---
 type: Plan Step
-status: planning-breakdown
+status: implementing-done
 ---
 
 # Step1 — learning-template の再開まわりの弱点を直す
@@ -67,3 +67,9 @@ status: planning-breakdown
 
 - **実行主体**: メインのエージェントが単独で行う。文言の調整が中心で、委任すると方針の伝達コストのほうが高い。
 - **TODO化**: やることの1〜4を各1項目にし、lint を通したら1コミットにまとめる。
+
+## 実行中に判明した変更
+
+- テーマ `AGENTS.md` の「まだ触れていない主要概念」は、リンクだけを置く「次に触れる概念」節に変えた。あわせて見出しを「ユーザーのレベル感と現状まとめ」にした。
+- guides/03 は「最初は AGENTS 1枚、長くなったら3分割」から「最初から AGENTS と PLAN の2枚、長くなったら HISTORY を足す」に書き換えた。PLAN の「現在地」を正本にするため。
+- `uv run lint_learning_repo.py --allow-placeholders .` は `README.md:9` の `../README.md#一覧`（チェック対象外へのリンク）で1件エラーになる。今回触っていない `README.md` の既存の問題で、`references` 側はエラー0。

@@ -1,11 +1,11 @@
 ---
 type: Plan
-status: planning-breakdown
+status: implementing-in-progress
 ---
 
 ## 実装ステータス
 
-- [ ] [01-template-fixes.md](01-template-fixes.md) — learning-template の再開まわりの弱点を直す
+- [x] [01-template-fixes.md](01-template-fixes.md) — learning-template の再開まわりの弱点を直す
 - [ ] [02-new-experiment-case.md](02-new-experiment-case.md) — 直した版で新しい実験ケースを始める
 
 # learning-template の再開まわりの修正と再実験 - 概要
