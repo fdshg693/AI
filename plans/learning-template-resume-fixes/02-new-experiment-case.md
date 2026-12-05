@@ -1,6 +1,6 @@
 ---
 type: Plan Step
-status: planning-breakdown
+status: implementing-done
 ---
 
 # Step2 — 直した版で新しい実験ケースを始める
@@ -58,3 +58,9 @@ status: planning-breakdown
 
 - **実行主体**: メインのエージェント。`work/` を移したあと、最初の本番条件のセッションは利用者が新しいセッションで行う。
 - **TODO化**: やることの1〜3で1コミット、4〜5で1コミット。
+
+## 実行中に判明した変更
+
+- 作業用ディレクトリは `~/experiment-work/android-app-strategy-2/` にした。親を確かめると `~/.claude/CLAUDE.md`（利用者のグローバル設定）だけは除けないため、ケース README に「読み込まれる前提で記録する」と書いた。
+- 「Step 3 の検証対象に仮置き」は古い記録から利用者の決定か AI の提案かを判別できず、「AI の提案（未決定）」に置いた。移す作業で迷ったことは、この件を含めてケース README の観察に記録した。
+- 1つ目のコミット（`901449d`）は Co-Authored-By の行を付け忘れた。成功したコミットの `--amend` は手順上しないため、そのままにした。
