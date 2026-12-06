@@ -1,6 +1,6 @@
 ---
 type: Plan Step
-status: ready
+status: implementing-done
 ---
 
 # Step3: 束ね・分割と Haiku の要約の質を scratch で確かめる
@@ -38,3 +38,7 @@ status: ready
 
 - **実行主体**: メイン。要約役だけ Haiku のサブエージェント。
 - **TODO化**: `copilot-cli` の検証、`claude-code` の検証、後片付けの 3 TODO。コミットは progress だけ。
+
+## 計画との差分
+
+- glob の出力を「追加」として出すため、古い版に無いファイルは空のスナップショットを state に置いた（作り方のみ）。結果は [progress/03-verify-bundling.md](progress/03-verify-bundling.md)。

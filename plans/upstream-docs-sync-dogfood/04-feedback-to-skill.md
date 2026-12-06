@@ -16,6 +16,10 @@ status: ready
   - 手順 5 の出力形式に「条件付き（要確認）」の区分を足し、それを sonnet の読み直しに回す。
   - 特定役が上流の一次情報（`<cli> --help`・設定スキーマ）を確かめてよいと明記するか決める。
   - CLI のフラグ値の変化を SDK の型・設定キーへそのまま広げない旨を、制約か `codex-cli` の `hint` に入れる。
+- Step3 で出た候補（詳細は [progress/03-verify-bundling.md](progress/03-verify-bundling.md)）:
+  - 手順 4 は `haiku` のままでよい（意味のある取りこぼしは約 5%）。モデルは上げない。
+  - 手順 4 の指示に「同じフラグ・設定の説明文の意味の変化（併用条件・挙動の言い回し）も挙げる」「使い方の表記だけの変更（`[=x]` → `[<x>]`）は挙げない」を足す。取りこぼした 2 件はどちらも説明文の変化だった。
+  - `refresh_and_diff.py` の「largest N」から `Oversize` の片を除く（今は llms-full.txt の片で埋まり、束に入る llms.txt の差分が見えない）。
 - 実際の取得を伴う Step5 より前に直すのは、直す前の手順で state を進めると、その差分をやり直せないため。
 
 ## 読むべきファイル
@@ -27,6 +31,7 @@ status: ready
 
 - `maintenance/plugin/skills/upstream-docs-sync/SKILL.md`（変更。`meta.version` を上げる）
 - `maintenance/plugin/skills/upstream-docs-sync/README.md`（変更）
+- `maintenance/plugin/skills/upstream-docs-sync/scripts/refresh_and_diff.py`（「largest N」の一覧から `Oversize` を除く）
 - `maintenance/plugin/skills/upstream-docs-sync/targets.toml`（必要なときだけ）
 
 ## 決定事項
