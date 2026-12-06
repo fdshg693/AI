@@ -1,6 +1,6 @@
 ---
 type: Plan Step
-status: ready
+status: implementing-done
 ---
 
 # Step 1: 改名し、対象を設定ファイルに出す
@@ -87,3 +87,10 @@ status: ready
 
 - **実行主体**: メインエージェントがそのまま進める（触るファイルが互いに依存し、判断を伴うため）。
 - **TODO化**: (1) 設定ファイルとスクリプト、(2) SKILL.md・README、(3) 参照の更新と検証、の 3 項目。最後にまとめて 1 コミット（+ サブモジュールのコミット）。
+
+## 実行中に判明した変更
+
+- 生成スクリプトが失敗したときは `state/` を書き換えないようにした（旧スクリプトは失敗時も今の出力で上書きし、未処理の差分を失いえた）。差分ファイルは従来どおり書き出す。
+- 差分ファイル名も出力のパスから決める（`skills_dir` からの相対パスの slug。例: `claude-code-docs-output-llms-txt.diff`）。state は `state/<id>/<リポジトリ相対パスの slug>.snapshot`。
+- SKILL.md の本文では `temp/` の差分フォルダを直書きせず、実行結果の `Diff folder` を見る形にした。動的コンテキストは常に `--list` を付けて呼ぶ（`allowed-tools` の `scripts/*.py *` に一致させるため）。
+- 検証結果: `--list` で 2 対象、`claude-code`・`claude-cli` とも `--no-fetch` で「Semantic changes: no」（移した state が読まれていることも確認）。`claude plugin validate ./maintenance/plugin --strict` は既存の README の語数・install 行・icon の指摘で失敗するが、新スキルの読み込みは通っている（今回の変更とは無関係）。

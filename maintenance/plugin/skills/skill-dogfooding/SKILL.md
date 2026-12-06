@@ -5,7 +5,7 @@
 # 仕組みの説明（シグナル・合成点・台帳・他のメタスキルとの棲み分け）の正本は maintenance/docs/skill-risk-maintenance.md。
 # maintenance/plugin は配布しない。ai-tools.yaml には登録しない。
 name: skill-dogfooding
-description: Runs one skill-maintenance cycle in this repository — picks the riskiest skill from the skill-risk ranking, dogfoods it in an isolated `claude -p --plugin-dir` session with realistic requests, records the result in maintenance/skill-risk/dogfood.yaml (and skill-tools --fb), then fixes the skill. Use when explicitly asked to dogfood a skill or decide which skill to fix next.
+description: Runs one skill-improvement cycle in this repository — picks the riskiest skill from the skill-risk ranking, dogfoods it in an isolated `claude -p --plugin-dir` session with realistic requests, records the result in maintenance/skill-risk/dogfood.yaml (and skill-tools --fb), then fixes the skill. Use when explicitly asked to dogfood a skill or decide which skill to fix next.
 disable-model-invocation: true
 argument-hint: "[canonical ID (.../SKILL.md) or skill name — omit to pick from the ranking]"
 allowed-tools: Bash(just --justfile maintenance/scripts/justfile skill-risk *), Bash(uv run python ${CLAUDE_SKILL_DIR}/scripts/*.py *)
@@ -19,7 +19,7 @@ meta:
   requires_skills: writing-skill, changing-skills-and-tools, committing, skill-tools-cli
   status: experimental
   description: 危うさランキングで選んだスキルを隔離 claude -p でドッグフーディングし、台帳に記録して直す周回手順
-  version: 0.1.1
+  version: 0.1.2
 ---
 
 ## 危うさランキング（上位 5 件）
@@ -28,7 +28,7 @@ meta:
 
 # スキルのドッグフーディング周回
 
-1 回の周回で 1 スキルを、選ぶ → ドッグフーディング → 記録 → 改善 の順に進める。仕組みの説明（各要因と合成点、台帳、`skill-maintenance`・`audit-skills` との棲み分け）は[skill-risk-maintenance](../../../docs/skill-risk-maintenance.md)。
+1 回の周回で 1 スキルを、選ぶ → ドッグフーディング → 記録 → 改善 の順に進める。仕組みの説明（各要因と合成点、台帳、`upstream-docs-sync`・`audit-skills` との棲み分け）は[skill-risk-maintenance](../../../docs/skill-risk-maintenance.md)。
 
 このプラグインはマーケットプレイスに無い。リポジトリルートで `claude --plugin-dir ./maintenance/plugin` として起動したセッションで使う。
 

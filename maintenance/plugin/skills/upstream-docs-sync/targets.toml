@@ -1,0 +1,35 @@
+# upstream-docs-sync が追随させる対象の宣言。
+# 対象を足すときは [[targets]] を 1 ブロック足す（書き方は README.md の「対象の足し方」）。
+# パスはすべてリポジトリのルートからの相対パス。
+
+[[targets]]
+id = "claude-code"
+label = "Claude Code 公式ドキュメント"
+skills_dir = "skills/plugins/cc-knowledge/skills"
+catalog = "skills/plugins/cc-knowledge/skills/CATALOG.md"
+hint = "該当する URL/slug や機能名に言及するスキルを優先的に候補に入れる。"
+
+# 1 回の実行で llms.txt と llms-full.txt の両方を書く。
+[[targets.generators]]
+script = "skills/plugins/cc-knowledge/skills/claude-code-docs/download_claude_code_reference.py"
+args = ["--force"]
+
+[[targets.outputs]]
+path = "skills/plugins/cc-knowledge/skills/claude-code-docs/output/llms.txt"
+
+[[targets.outputs]]
+path = "skills/plugins/cc-knowledge/skills/claude-code-docs/output/llms-full.txt"
+
+[[targets]]
+id = "claude-cli"
+label = "Claude CLI のヘルプ"
+skills_dir = "skills/plugins/cc-knowledge/skills"
+catalog = "skills/plugins/cc-knowledge/skills/CATALOG.md"
+hint = "claude-cli-docs と claude-cli-use、および claude コマンドの仕様に言及するスキルを優先的に候補に入れる。"
+
+[[targets.generators]]
+script = "skills/plugins/cc-knowledge/skills/claude-cli-docs/generate_claude_help_yaml.py"
+args = ["--force"]
+
+[[targets.outputs]]
+path = "skills/plugins/cc-knowledge/skills/claude-cli-docs/output/help_result.yaml"

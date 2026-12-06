@@ -1,11 +1,11 @@
 ---
 type: Plan
-status: planning-breakdown
+status: implementing-in-progress
 ---
 
 ## 実装ステータス
 
-- [ ] [01-generalize-and-rename.md](01-generalize-and-rename.md) — 改名し、対象を設定ファイルに出す（claude-code / claude-cli だけで今の動きを移す）
+- [x] [01-generalize-and-rename.md](01-generalize-and-rename.md) — 改名し、対象を設定ファイルに出す（claude-code / claude-cli だけで今の動きを移す）
 - [ ] [02-research-ai-tools-generators.md](02-research-ai-tools-generators.md) — ai-tools-knowledge の取得スクリプトの出力・時刻行・前提 CLI を調べる
 - [ ] [03-add-ai-tools-targets.md](03-add-ai-tools-targets.md) — ai-tools-knowledge の対象を設定ファイルに足す
 

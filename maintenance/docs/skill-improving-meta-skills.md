@@ -22,7 +22,7 @@ status: draft
 Claude Codeの `skills/plugins/cc-knowledge/skills/` 配下には、スキルの品質を保つためのメタスキルが別途存在する。これらは `maintenance/docs/` ではなくClaude Codeのスキル機構に依存するため、そちらに残る。
 
 - [skills/plugins/cc-knowledge/skills/writing-skill](../../skills/plugins/cc-knowledge/skills/writing-skill/SKILL.md)（+ `writing-skill-complex`） — 新規作成・編集・評価。あらゆる`SKILL.md`が満たすべきチェックリストの一次情報源
-- [maintenance/plugin/skills/skill-maintenance](../plugin/skills/skill-maintenance/SKILL.md) — Claude CLI/Claude Code公式ドキュメントのスナップショットを更新し、意味のある差分を検出して依存スキルへ伝播させる
+- [maintenance/plugin/skills/upstream-docs-sync](../plugin/skills/upstream-docs-sync/SKILL.md) — `targets.toml` で宣言した上流（今は Claude CLI のヘルプと Claude Code 公式ドキュメント）のスナップショットを対象ごとに更新し、意味のある差分を検出して依存スキルへ伝播させる
 - `audit-skills`（Workflow） — 多数のスキルを一括でベストプラクティス採点する
 - [maintenance/plugin/skills/skill-dogfooding](../plugin/skills/skill-dogfooding/SKILL.md) — 危うさランキングで選んだ 1 スキルを実際に使って確かめ、直す（仕組みは[skill-risk-maintenance](./skill-risk-maintenance.md)）
 
