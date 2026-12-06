@@ -1,6 +1,6 @@
 ---
 type: Plan Step
-status: ready
+status: implementing-done
 ---
 
 # Step6: 残り 12 対象の baseline 作成と締めくくり
@@ -44,3 +44,7 @@ status: ready
 
 - **実行主体**: メイン。
 - **TODO化**: baseline 作成（docs 系・CLI 系の 2 TODO）、README への反映、台帳への記録、完了記録の 5 TODO。
+
+## 実行中に判明した変更
+
+- 出力をコミットしている docs 系 5 対象は、初回でもコミット済みのスナップショットとの差分が出た。ユーザーの判断で要約せず、スナップショットだけをコミットした。詳細は [progress/06-wrapup.md](progress/06-wrapup.md)。

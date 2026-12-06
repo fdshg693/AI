@@ -1,6 +1,6 @@
 ---
 type: Plan
-status: implementing-in-progress
+status: implementing-done
 ---
 
 ## 実装ステータス
@@ -10,7 +10,7 @@ status: implementing-in-progress
 - [x] [03-verify-bundling.md](03-verify-bundling.md) — 束ね・分割と Haiku の要約の質を scratch で確かめる（スキルは更新しない）
 - [x] [04-feedback-to-skill.md](04-feedback-to-skill.md) — Step2・3 で分かったことをスキルへ戻す
 - [x] [05-live-run.md](05-live-run.md) — state のある対象（claude-cli → claude-code → codex-cli）を取得ありで 1 つずつ回す（codex-cli は再取得で差分なし）
-- [ ] [06-baselines-and-wrapup.md](06-baselines-and-wrapup.md) — 残り 12 対象の baseline 作成、台帳への記録、完了記録
+- [x] [06-baselines-and-wrapup.md](06-baselines-and-wrapup.md) — 残り 12 対象の初回実行（docs 5 対象は差分が出たがスナップショットだけ更新）、台帳への記録、完了記録
 
 # upstream-docs-sync のドッグフードと改善 - 概要
 
