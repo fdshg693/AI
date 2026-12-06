@@ -11,6 +11,7 @@ status: ready
   - 初回は `Baseline created` で差分が出ないので、手順 4〜7 は無い。スキルの更新もしない。
   - この Mac に CLI が無い対象（`agy`・`cline`・`cursor agent`・`kilo` など）は `FAILED` になるのが正常。失敗として報告され、前回値（無い）を壊さないことだけ確かめる。
 - 全体を通して分かったことを `upstream-docs-sync/README.md` に戻す（対象ごとの所要時間、失敗しやすい対象、モデル割り当ての最終結果）。
+  - Step5 claude-cli の回で、haiku の編集役が周りの括弧（全角・半角）に合わせなかった。手順 6 の指示に「周りの表記に合わせる」を足すか決める（[progress/05-live-run.md](progress/05-live-run.md)）。
 - 台帳 `maintenance/skill-risk/dogfood.yaml` に `upstream-docs-sync` の判定を `record_dogfood.py`（`maintenance/plugin/skills/skill-dogfooding/scripts/`）で書く。`maintenance/plugin/` のスキルは `--fb` が使えないので、要点は `note` に書く。
 - 完了記録を書き、概要を `implementing-done` にする。
 
