@@ -44,3 +44,49 @@
 - 特定役は CLI の変化（`--autocompact`）を frontmatter キー（`autoCompactWindow`）に広げず、要確認に留めた（Step4 の制約が効いた）。
 - 読み直し役が範囲外の気付きを返した: subagent.md:135 の「環境変数が優先し、frontmatter は効かない」は新しい changelog と食い違う可能性がある。CLI ヘルプの差分の範囲外なので、claude-code の回で拾えるかを見る。
 - 編集役の Haiku は既存の括弧の全角・半角に合わせなかった。値の置き換えでも、周りの表記に合わせる指示を足すとよい（Step6 で README に入れるか判断する）。
+
+## claude-code（2026-12-06〜07）
+
+取得: 2026-11-10 → 2026-12-06 のスナップショット。差分は 42 ファイル・7.2MB。束 1 つ（llms.txt の差分、45KB）、Oversize は llms-full.txt（7.1MB、41 片）。取得は約 5 秒。
+
+「largest 1 bundled」に llms.txt の差分が出た（Step4 の修正が効いた）。Oversize はプランどおりユーザーに確認し、llms.txt だけで進めると決まった。要約はユーザーの回答を待たずに先に起動した（どちらの答えでも要るため）。
+
+### 起動したサブエージェント
+
+| 手順       | モデル | 数  | 所要 / トークン | 備考                                                                       |
+| ---------- | ------ | --- | --------------- | -------------------------------------------------------------------------- |
+| 4 要約     | haiku  | 1   | 116s / 88k      | llms.txt の束 1 つ                                                         |
+| 5 特定     | haiku  | 1   | 223s / 150k     | 新しい llms-full.txt を `rg` で確認。アンカーを scratch のスクリプトで検証 |
+| 5 読み直し | sonnet | 1   | 38s / 56k       | 3 件。旧版（`git show HEAD:`）と比べた                                     |
+| 6 編集     | sonnet | 1   | 11s / 41k       | writing-skill（記述の書き換え）                                            |
+| 6 編集     | haiku  | 1   | 13s / 43k       | claude-code-memory（アンカー 2 つの置き換え）                              |
+
+### 要約（手順 4）の要点
+
+- 追加: `share-sessions`、`claude-ship`、PR Steward（5 ページ）、Claude Approvals（7 ページ、`.claude/approvals.yml`）、`ship-command`（`/ship`・`/steward`）、`code-mode`、`claude-models-on-google-cloud-anthropic-managed`
+- 削除: `slack`、What's New（`whats-new/index`・`2026-w13`〜`w37`）
+- 説明文の意味の変化: `prompt-caching`、`auto-mode-config`、`plugins/mods/reference`、`agent-sdk/troubleshooting`、`agent-sdk/streaming-vs-single-mode`（改題）、`feature-availability`
+- 重複していた `###` の一覧の削除と翻訳版の索引の書式変更は、構造だけの変化としてまとめて返した
+
+### 手順 5 の候補と最終判断
+
+| スキル・箇所                                   | Haiku  | Sonnet               | 最終                 | 根拠                                                                                            |
+| ---------------------------------------------- | ------ | -------------------- | -------------------- | ----------------------------------------------------------------------------------------------- |
+| writing-skill skills-reference.md:63           | 更新   | 対象外（既存の誤り） | 更新（ユーザー判断） | `claude -p '/code-review ultra'` は結果を待たない。CI は `claude ultrareview`。旧版にも同じ記述 |
+| claude-code-memory memory.md:32,58（アンカー） | 更新   | 対象外（既存の誤り） | 更新（ユーザー判断） | 見出しが新旧どちらにも無い。`how-claude-md-files-load`・`organize-rules-with-claude/rules/`     |
+| writing-subagents subagent.md:122（アンカー）  | 要確認 | 対象外               | 対象外               | 見出しは「Frontmatter reference」だが、公式ドキュメント自身が同じアンカーにリンクしている       |
+| `slack`・`whats-new` を参照する箇所            | —      | —                    | 対象外               | 参照 0 件。参照している slug 41 件と agent-sdk の slug はすべて新しい llms.txt にある           |
+| PR Steward・Approvals・`/ship`・Code Mode ほか | 対象外 | —                    | 対象外               | 未記載なのは「書き足せる」                                                                      |
+
+今回の差分が原因で古くなったスキルは 0 件。差分と無関係な既存の誤り 2 件は、ユーザーの判断で一緒に直し、コミットを分けた。
+
+### コミット（`skills`）
+
+- `742ccf8` スナップショット（llms.txt・llms-full.txt）だけ
+- `72ac7ab` 既存の誤り 2 件（writing-skill 2.0.1 → 2.0.2、claude-code-memory 1.0.2 → 1.0.3、CATALOG.md）
+
+### 観察
+
+- Haiku の特定役は「差分が原因か」と「今の記述が正しいか」を区別せずに更新対象を挙げた。Sonnet の読み直しで旧版と比べて初めて「既存の誤り」と分かった。手順 5 の区分に「差分と無関係な既存の誤り」を足すか、Step6 で判断する。
+- 特定役は Oversize の片（part34）を `rg` で部分的に読んだ。SKILL.md の「該当箇所に絞って読む」の範囲内。Oversize の本文を要約しなくても、本文の変化は新しい llms-full.txt を `rg` すれば候補ごとに確かめられた。
+- コミット時に Prettier が skills-reference.md の表を整形し、1 回目のフックが止まった。再ステージで通った。起動元が先に CATALOG.md を手で再生成したのは不要だった（フックが作る）。
