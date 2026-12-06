@@ -13,10 +13,10 @@ meta:
   dependencies: none
   requires_install: none
   requires_hooks: none
-  requires_skills: claude-cli-docs, claude-code-docs
+  requires_skills: claude-cli-docs, claude-code-docs, antigravity-docs, agy-cli-docs, cline-docs, cline-cli-docs, codex-docs, codex-cli-docs, copilot-cli-docs, cursor-docs, cursor-cli-docs, github-copilot-docs, kilo-code-docs, kilo-cli-guide, ai-chat-apps
   status: experimental
   description: no description
-  version: 1.1.0
+  version: 1.2.0
 ---
 
 !`python ${CLAUDE_SKILL_DIR}/scripts/refresh_and_diff.py --list`
@@ -41,11 +41,13 @@ meta:
    python ${CLAUDE_SKILL_DIR}/scripts/refresh_and_diff.py <対象 ID>
    ```
 
-   スクリプトは、その対象の `generators` を順に走らせ、`outputs` の各ファイルを「前回この対象を処理した時点」の内容（`${CLAUDE_SKILL_DIR}/state/<対象 ID>/`）と比べる。出力の時刻行（既定は `fetched_at:`）は比べる前に取り除く。`outputs` が別経路（生成スクリプトの直接実行、手動編集、git checkout 等）で更新されていても前回値は影響を受けない。そのぶん、別経路で反映済みの変更を再度差分として拾うことがあるが、これは許容する。初回（前回値が無い）は今の出力を基準にする。
+   スクリプトは、その対象の `generators` を順に走らせ、`outputs` の各ファイルを「前回この対象を処理した時点」の内容（`${CLAUDE_SKILL_DIR}/state/<対象 ID>/`）と比べる。出力の時刻行（既定は `fetched_at:`）は比べる前に取り除く。`outputs` が別経路（生成スクリプトの直接実行、手動編集、git checkout 等）で更新されていても前回値は影響を受けない。そのぶん、別経路で反映済みの変更を再度差分として拾うことがあるが、これは許容する。前回値が無い出力は今の出力を基準にする。`glob` で宣言した出力は、増えたファイルを全文追加、消えたファイルを全文削除の差分にする。
+
+   その対象の初回で、取得前に出力ファイルも無かったもの（gitignore された出力など）は、差分を出さずに基準だけを作り、`Baseline created` に列挙される。これは変更ではないので、要約・更新の対象にせず「基準を作成した」とだけ報告する。
 
    差分は出力ごとに、実行結果の `Diff folder` に示されるフォルダ（リポジトリの `temp/` の下、対象ごとに分かれる）へ個別のファイルとして書き出される。実行結果には書き出したファイルの一覧と差分の有無、対象の `skills_dir`・`catalog`・`hint` が表示される。**差分ファイルは自分で直接読まない。** 差分は巨大になりやすく、そのままコンテキストに載せると以降の作業を圧迫する。
 
-   差分が無ければ（`Semantic changes: no`）、取得結果だけを報告して終える。
+   差分が無ければ（`Semantic changes: no`）、取得結果（基準を作成したならその旨も）だけを報告して終える。CLI ヘルプの出力を別 OS で作ったコマンド名の表記（`agy.exe` と `agy` など）だけの差分は、環境差として報告し、スキルの更新理由にしない。
 
 3. **取得失敗を切り分ける**
 

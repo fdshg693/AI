@@ -26,6 +26,32 @@
 | `claude-code` | `claude-code-docs/download_claude_code_reference.py` | `claude-code-docs/output/llms.txt` / `llms-full.txt` | `skills/plugins/cc-knowledge/skills` |
 | `claude-cli`  | `claude-cli-docs/generate_claude_help_yaml.py`       | `claude-cli-docs/output/help_result.yaml`            | `skills/plugins/cc-knowledge/skills` |
 
+`skills/plugins/ai-tools-knowledge/skills` の対象（候補を探す範囲もこのフォルダ）。docs と CLI は別 ID にする。1 つの対象の取得が失敗するとその対象の前回値を更新しないので、まとめると CLI 未導入の端末で docs 側の基準まで止まるため。
+
+| ID                    | 取得元のスキル        | 生成物                                                                   | 前提                    |
+| --------------------- | --------------------- | ------------------------------------------------------------------------ | ----------------------- |
+| `antigravity-docs`    | `antigravity-docs`    | `output/llms.txt`（gitignore 済み）                                      | ネットワーク            |
+| `agy-cli`             | `agy-cli-docs`        | `output/help_result.yaml`                                                | `agy` CLI               |
+| `cline-docs`          | `cline-docs`          | `output/llms.txt` / `llms-full.txt`                                      | ネットワーク            |
+| `cline-cli`           | `cline-cli-docs`      | `output/help_result.yaml`                                                | `cline` CLI             |
+| `codex-docs`          | `codex-docs`          | `output/llms.txt` / `llms-full.txt`（gitignore 済み）                    | ネットワーク            |
+| `codex-cli`           | `codex-cli-docs`      | `output/help_result.yaml`                                                | `codex` CLI             |
+| `copilot-cli`         | `copilot-cli-docs`    | `output/help_result.yaml` と `output/topics/*.txt`・`commands/*.txt`     | `copilot` CLI           |
+| `cursor-docs`         | `cursor-docs`         | `output/llms.txt`                                                        | ネットワーク            |
+| `cursor-cli`          | `cursor-cli-docs`     | `output/help_result.yaml`                                                | Cursor の `agent` CLI   |
+| `github-copilot-docs` | `github-copilot-docs` | `output/llms.txt`                                                        | ネットワーク            |
+| `kilo-docs`           | `kilo-code-docs`      | `output/llms.txt`                                                        | ネットワーク            |
+| `kilo-cli`            | `kilo-cli-guide`      | `output/help_result.yaml`                                                | `kilo` CLI              |
+| `ai-chat-apps`        | `ai-chat-apps`        | `output/claude-index.md` / `chatgpt-index.md`（`download_index.py all`） | ネットワーク（約 1 分） |
+
+- `agy-cli-docs` のコミット済み出力は Windows で作られている（`agy.exe`）。Mac で取り直すとコマンド名の表記だけの差分が出る。スクリプトでは吸収せず、報告で環境差と分かるようにする。
+
+### 乗せていないもの
+
+- `vscode-copilot-docs`: excerpt は上流の取得ではなく、LLM（`aim` CLI）が `others/vscode-docs` の出力から選んだ抜粋で、人がレビューしてから置く。上流の差分で機械的に追随させるものではない。
+- `ai-chat-apps` の `download_url_index.py`（`download_index.py` の部品）と `fetch_claude_pages.py`（記事の都度取得）。
+- topics・cicd・others などのプラグインの取得スクリプト。必要になったら同じ形で `targets.toml` に足す。
+
 生成物の `fetched_at` は取得時刻であり、更新要否の根拠にしない。内容差分の取得は [scripts/refresh_and_diff.py](scripts/refresh_and_diff.py) が Python の unified diff として行い、出力ごとに `temp/upstream-docs-sync/diff/<ID>/` の下の個別ファイルへ書き出す。
 
 ## 対象の足し方
@@ -47,7 +73,13 @@ args = ["--force"]
 [[targets.outputs]]                    # 差分を取るファイル。1 スクリプトが複数書くなら複数並べる
 path = "skills/plugins/<plugin>/skills/<skill>/output/xxx.txt"
 volatile = ['^\s*fetched_at:.*$']      # 省略時はこの値。内容と関係なく毎回変わる行の正規表現
+
+[[targets.outputs]]                    # 書くファイルの組が毎回変わるなら path の代わりに glob
+glob = "skills/plugins/<plugin>/skills/<skill>/output/commands/*.txt"
 ```
+
+- `glob`: 取得の前後で一致したファイルの和集合を比べる。増えたファイルは全文追加、消えたファイルは全文削除の差分になる。一致したファイルは `state/<id>/manifest.txt` に記録し、次回はそこから消えたファイルも拾う。
+- `volatile`: 書くと既定を置き換えるので、`fetched_at:` も落としたいなら一緒に並べる。CLI ヘルプの `version:` 行（CLI を上げただけで変わる）、取得スクリプトが書く `generated_at:` などを足す。記事ごとの更新日など、内容の更新そのものを表す行は入れない。
 
 足したら次を確かめる。
 
@@ -55,7 +87,7 @@ volatile = ['^\s*fetched_at:.*$']      # 省略時はこの値。内容と関係
 - 対象のスキルを `SKILL.md` の `meta.requires_skills` に足し、`meta.version` を上げる（危うさランキングとスキル・ツールの関係グラフは `requires_skills` しか見ないため）。
 - 上の「対象」の表を更新する。
 
-初回の実行は前回値が無いので今の出力を基準にし、過去の差分を変更として拾わない。
+初回の実行は前回値が無いので今の出力を基準にし、過去の差分を変更として拾わない。出力も無い（gitignore された出力を新しい端末で初めて取る、など）ときは、差分を出さずに取得結果を前回値として記録し、`Baseline created` と出す。
 
 ## 前回値（`state/`）
 
