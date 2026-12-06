@@ -11,6 +11,11 @@ status: ready
   - モデルの割り当て（手順 4〜6）の見直し。
   - 手順の抜け・曖昧さ（起動元が迷った箇所）。
   - `codex-cli`・`copilot-cli`・`claude-code` の `hint`/`volatile` に誤検出・取りこぼしがあれば直す。
+- Step2 で出た候補（詳細は [progress/02-pilot-codex-cli.md](progress/02-pilot-codex-cli.md)「Step4 へ渡す観察」）:
+  - 手順 5 の 1 段階目に「`skills_dir` を語句で `rg -l` して本文だけの言及も候補に足す」を書く。
+  - 手順 5 の出力形式に「条件付き（要確認）」の区分を足し、それを sonnet の読み直しに回す。
+  - 特定役が上流の一次情報（`<cli> --help`・設定スキーマ）を確かめてよいと明記するか決める。
+  - CLI のフラグ値の変化を SDK の型・設定キーへそのまま広げない旨を、制約か `codex-cli` の `hint` に入れる。
 - 実際の取得を伴う Step5 より前に直すのは、直す前の手順で state を進めると、その差分をやり直せないため。
 
 ## 読むべきファイル

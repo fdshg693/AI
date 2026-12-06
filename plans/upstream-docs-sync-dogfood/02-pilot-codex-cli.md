@@ -1,6 +1,6 @@
 ---
 type: Plan Step
-status: ready
+status: implementing-done
 ---
 
 # Step2: codex-cli の既存差分で手順 4〜7 を試す（取得なし）

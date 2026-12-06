@@ -6,7 +6,7 @@ status: implementing-in-progress
 ## 実装ステータス
 
 - [x] [01-context-and-model.md](01-context-and-model.md) — 出力の圧縮と、サブエージェントのモデル指定（Haiku 基本）
-- [ ] [02-pilot-codex-cli.md](02-pilot-codex-cli.md) — codex-cli の既存差分で手順 4〜7 を試す（取得なし）
+- [x] [02-pilot-codex-cli.md](02-pilot-codex-cli.md) — codex-cli の既存差分で手順 4〜7 を試す（取得なし）
 - [ ] [03-verify-bundling.md](03-verify-bundling.md) — 束ね・分割と Haiku の要約の質を scratch で確かめる（スキルは更新しない）
 - [ ] [04-feedback-to-skill.md](04-feedback-to-skill.md) — Step2・3 で分かったことをスキルへ戻す
 - [ ] [05-live-run.md](05-live-run.md) — state のある対象（claude-cli → claude-code）を取得ありで 1 つずつ回す
