@@ -1,6 +1,6 @@
 ---
 type: Plan Step
-status: ready
+status: implementing-done
 ---
 
 # Step4: Step2・3 で分かったことをスキルへ戻す
@@ -47,3 +47,7 @@ status: ready
 
 - **実行主体**: メイン。
 - **TODO化**: SKILL.md・README.md・targets.toml の変更で 1 TODO、1 コミット。
+
+## 計画との差分
+
+- 差分なし。候補はすべて反映し、`targets.toml` は `codex-cli` の `hint` だけを変えた（`copilot-cli`・`claude-code` の `hint`/`volatile` に誤検出・取りこぼしは無かった）。詳細は [progress/04-feedback-to-skill.md](progress/04-feedback-to-skill.md)。

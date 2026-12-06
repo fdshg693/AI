@@ -126,7 +126,7 @@ id = "codex-cli"
 label = "Codex CLI のヘルプ"
 skills_dir = "skills/plugins/ai-tools-knowledge/skills"
 catalog = "skills/plugins/ai-tools-knowledge/skills/CATALOG.md"
-hint = "codex-cli-docs と、codex コマンドのフラグ・サブコマンドに言及する codex-* スキルを優先的に候補に入れる。"
+hint = "codex-cli-docs と、codex コマンドのフラグ・サブコマンドに言及する codex-* スキルを優先的に候補に入れる。CLI のフラグ値の変化は codex-sdk-use（SDK の型）・codex-settings（config のキー）へそのまま広げず、それぞれの一次情報で確かめる。"
 
 [[targets.generators]]
 script = "skills/plugins/ai-tools-knowledge/skills/codex-cli-docs/generate_codex_help_yaml.py"

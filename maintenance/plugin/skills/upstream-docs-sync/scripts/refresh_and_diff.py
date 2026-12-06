@@ -533,9 +533,17 @@ def run_target(target: Target, repo_root: Path, fetch: bool) -> int:
             print(f"  - {path.as_posix()}")
     total = sum(p.size for p in pieces)
     print(f"- Diff folder: {diff_dir}/ ({len(pieces)} file(s), {human_size(total)})")
-    shown = pieces if len(pieces) <= LIST_LIMIT else sorted(pieces, key=lambda p: -p.size)[:5]
-    if len(pieces) > LIST_LIMIT:
-        print(f"  largest {len(shown)} of {len(pieces)} (all in {INDEX_NAME}):")
+    if len(pieces) <= LIST_LIMIT:
+        shown = pieces
+    else:
+        # Oversize parts are reported on their own line below; listing them
+        # here would crowd out the bundled diffs the caller actually sends on.
+        bundled = [p for p in pieces if p.output not in oversize_outputs]
+        shown = sorted(bundled, key=lambda p: -p.size)[:5]
+        print(
+            f"  largest {len(shown)} bundled of {len(pieces)} "
+            f"(Oversize parts excluded; all in {INDEX_NAME}):"
+        )
     for piece in shown:
         print(f"  - {piece.path.name} ({human_size(piece.size)})")
     if pieces:
