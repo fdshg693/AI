@@ -1,6 +1,6 @@
 ---
 type: Plan Step
-status: ready
+status: implementing-done
 ---
 
 # Step 2: ai-tools-knowledge の取得スクリプトを調べる
@@ -25,7 +25,21 @@ status: ready
 
 ## 調査結果
 
-（実行時に要約を書く）
+詳細な表は [progress/02-research-results.md](progress/02-research-results.md)。
+
+- 取得スクリプトは 15 本（`ai-chat-apps` は `download_index.py all` の 1 本が取得役。`download_url_index.py` は部品、`fetch_claude_pages.py` は都度取得で対象外）。`--force` はどれも「鮮度チェックを飛ばして取り直す」で同じ意味。
+- 毎回変わる行は全出力とも `fetched_at:`（既定の volatile で落ちる）。加えて `ai-chat-apps` は `generated_at:`、CLI ヘルプ系 6 本は `version:` がある。
+- 前提: docs 系 6 本と `ai-chat-apps` はネットワークだけ。CLI 系 6 本はその CLI が要る（この Mac では `codex`・`copilot` のみ入っている）。
+- 出力の大きさは最大で `kilo-code-docs/output/llms.txt` の 1.4MB。既存の `claude-code`（llms-full.txt 約 10MB）より小さく、出力ファイルごとの diff をサブエージェントに渡す今の形で足りる。
+- 今の設定項目で表せないものが 2 つある。
+  - `copilot-cli-docs` は `output/topics/*.txt`・`output/commands/*.txt`（計 70 余り、毎回作り直し）を書く。出力を固定パスで列挙する今の形では、増えた・消えたファイルを拾えない。
+  - `codex-docs`・`antigravity-docs` は `output/` を gitignore している。state も output も無い状態で初回を走らせると、全文が「追加」として diff に出る。
+- `vscode-copilot-docs` は LLM による選別（`aim` CLI）で excerpt を作るもので、上流の取得ではない。仕組みに乗せない。
+- `agy-cli-docs` のコミット済み出力は Windows で作られており（`agy.exe`）、Mac で取り直すと表記だけの差分が出る見込み。
+
+### 対象 ID のまとめ方（メインの判断）
+
+ツールごとにまとめず、docs と CLI を別 ID にする（`claude-code` / `claude-cli` と同じ分け方）。生成が 1 本でも失敗するとその対象の state を更新しないので、CLI 未導入でまとめると docs 側の基準まで止まるため。ID は `antigravity-docs`・`agy-cli`・`cline-docs`・`cline-cli`・`codex-docs`・`codex-cli`・`copilot-cli`・`cursor-docs`・`cursor-cli`・`github-copilot-docs`・`kilo-docs`・`kilo-cli`・`ai-chat-apps` の 13 件。
 
 ## 進め方
 
