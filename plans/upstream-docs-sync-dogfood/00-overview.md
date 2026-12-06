@@ -1,11 +1,11 @@
 ---
 type: Plan
-status: ready
+status: implementing-in-progress
 ---
 
 ## 実装ステータス
 
-- [ ] [01-context-and-model.md](01-context-and-model.md) — 出力の圧縮と、サブエージェントのモデル指定（Haiku 基本）
+- [x] [01-context-and-model.md](01-context-and-model.md) — 出力の圧縮と、サブエージェントのモデル指定（Haiku 基本）
 - [ ] [02-dogfood-run.md](02-dogfood-run.md) — 全対象をドッグフードし、対象スキルを更新し、分かったことをスキルへ戻す
 
 # upstream-docs-sync のドッグフードと改善 - 概要

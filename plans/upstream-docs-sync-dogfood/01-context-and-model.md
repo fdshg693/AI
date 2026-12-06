@@ -1,6 +1,6 @@
 ---
 type: Plan Step
-status: ready
+status: implementing-done
 ---
 
 # Step1: 出力の圧縮とサブエージェントのモデル指定
@@ -42,7 +42,7 @@ status: ready
 - 差分の索引はファイルに書き、標準出力には要点だけを出す（起動元は件数と場所が分かればよく、中身はサブエージェントが読む）。
 - 生成スクリプトの出力を消すと失敗の切り分け（手順 3）ができなくなるので、失敗時は残す。
 - 注意: `--no-fetch` の挙動と `state/` の更新条件は変えない。既存の `temp/upstream-docs-sync/diff/<ID>/*.diff` の消し方に索引ファイル・分割片も含める（古い索引を今回分と取り違えないため）。
-- 注意: `claude-code` の llms-full.txt の差分を分割するとき、hunk の途中で切らない。
+- 注意: `claude-code` の llms-full.txt の差分を分割するとき、行の途中では切らない。hunk の境目を優先し、上限を超える hunk だけ行の境目で切って `@@` ヘッダを付け直す（下の「実行中に判明した変更」）。
 
 ## ルール更新ポイント
 
@@ -52,3 +52,8 @@ status: ready
 
 - **実行主体**: メイン。スクリプト変更後、`--no-fetch` で既存の state と出力を比べて出力の形を確認する（取得しないので state を壊さない）。
 - **TODO化**: スクリプトの出力圧縮・SKILL.md のモデル指定と起動単位・README の 3 項目。
+
+## 実行中に判明した変更
+
+- 束ね・分割はスクリプト側に寄せた（`_bundle-NN.txt` を束ごとに書き、起動元はそのパスを渡すだけ）。上限は 1 片・1 束 200KB、`Oversize` は 3MB。
+- 「hunk の途中で切らない」は守れなかった。llms-full.txt の 1 日違いの版で単一 hunk が最大 4.3MB あり、hunk 境目だけでは片が要約役に入らない。上限を超える hunk は行の境目で切り、`@@` ヘッダを付け直す。根拠と検証は [progress/01-implementation-notes.md](progress/01-implementation-notes.md)。

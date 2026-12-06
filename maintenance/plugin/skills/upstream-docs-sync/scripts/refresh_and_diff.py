@@ -34,8 +34,17 @@ vanished file a whole-file deletion. The files each glob matched are recorded
 in state/<id>/manifest.txt so a file deleted between runs is still noticed.
 
 Each output's diff is written to its own file under
-temp/upstream-docs-sync/diff/<id>/, so a caller can hand individual files to a
-subagent for summarization rather than loading the full diff content directly.
+temp/upstream-docs-sync/diff/<id>/, so a caller can hand them to subagents for
+summarization rather than loading the full diff content directly. A diff larger
+than PIECE_BYTES is split at hunk boundaries into ``<name>.partNN.diff`` files.
+The pieces are then packed into bundles of at most PIECE_BYTES each, and every
+bundle's piece list is written to ``_bundle-NN.txt`` (absolute paths, one per
+line): the caller starts one summarizing subagent per bundle. An output whose
+diff exceeds OVERSIZE_BYTES is still written but left out of the bundles, so the
+caller can ask the user before spending a large number of subagents on it.
+``_index.tsv`` lists every piece with its size and bundle. Standard output
+carries only counts, the largest pieces, and the bundle files, so the caller's
+context stays small; generator output is shown only when a generator fails.
 """
 
 from __future__ import annotations
@@ -53,6 +62,19 @@ from pathlib import Path
 DEFAULT_VOLATILE = (r"^\s*fetched_at:.*$",)
 DIFF_DIR_RELATIVE = Path("temp/upstream-docs-sync/diff")
 MANIFEST_NAME = "manifest.txt"
+INDEX_NAME = "_index.tsv"
+BUNDLE_PREFIX = "_bundle-"
+# Upper bound of one diff piece and of one bundle (what one summarizing
+# subagent reads). Large enough to keep small diffs together, small enough for
+# a Haiku context with room to spare.
+PIECE_BYTES = 200_000
+# An output whose diff is larger than this is not bundled for summarization;
+# the caller asks the user first (e.g. llms-full.txt rewritten as a whole).
+OVERSIZE_BYTES = 3_000_000
+# Above this many pieces, stdout shows only the largest and points at the index.
+LIST_LIMIT = 10
+# Lines of a failed generator's output to show.
+FAILURE_TAIL_LINES = 20
 
 
 @dataclass(frozen=True)
@@ -260,6 +282,125 @@ def build_diff(before: str, after: str, relative_path: Path) -> str:
     return "".join(lines)
 
 
+@dataclass(frozen=True)
+class Piece:
+    path: Path  # the diff file written
+    output: Path  # the output file it came from, relative to the repo root
+    size: int  # bytes
+    lines: int
+
+
+HUNK_HEADER = re.compile(r"^@@ -(\d+)(?:,(\d+))? \+(\d+)(?:,(\d+))? @@")
+
+
+def split_hunk(hunk: str, limit: int) -> list[str]:
+    """Split one hunk larger than ``limit`` bytes at line boundaries.
+
+    Each sub-hunk gets a recomputed ``@@`` header, so every piece remains a
+    valid diff. A line is never cut. (A whole-page rewrite of llms-full.txt
+    produces single hunks of several MB, so cutting only between hunks is not
+    enough.)
+    """
+    lines = hunk.splitlines(keepends=True)
+    match = HUNK_HEADER.match(lines[0])
+    if len(hunk.encode("utf-8")) <= limit or match is None:
+        return [hunk]
+    old_line, new_line = int(match.group(1)), int(match.group(3))
+    if match.group(2) == "0":
+        old_line += 1
+    if match.group(4) == "0":
+        new_line += 1
+
+    def header(old_start: int, old_count: int, new_start: int, new_count: int) -> str:
+        old_start = old_start - 1 if old_count == 0 else old_start
+        new_start = new_start - 1 if new_count == 0 else new_start
+        return f"@@ -{old_start},{old_count} +{new_start},{new_count} @@\n"
+
+    pieces: list[str] = []
+    body: list[str] = []
+    size = 0
+    start = (old_line, new_line)
+    counts = [0, 0]
+    for line in lines[1:]:
+        line_size = len(line.encode("utf-8"))
+        if body and size + line_size > limit:
+            pieces.append(header(start[0], counts[0], start[1], counts[1]) + "".join(body))
+            start = (start[0] + counts[0], start[1] + counts[1])
+            body, size, counts = [], 0, [0, 0]
+        body.append(line)
+        size += line_size
+        if not line.startswith("+"):
+            counts[0] += 1
+        if not line.startswith("-"):
+            counts[1] += 1
+    if body:
+        pieces.append(header(start[0], counts[0], start[1], counts[1]) + "".join(body))
+    return pieces
+
+
+def split_diff(diff: str, limit: int) -> list[str]:
+    """Split a unified diff into pieces of at most about ``limit`` bytes.
+
+    Cuts between hunks where possible; a hunk larger than ``limit`` is cut at
+    line boundaries (split_hunk). Every piece repeats the ``---``/``+++``
+    header so each stays a valid diff.
+    """
+    if len(diff.encode("utf-8")) <= limit:
+        return [diff]
+    lines = diff.splitlines(keepends=True)
+    header, body = "".join(lines[:2]), lines[2:]
+    hunks: list[str] = []
+    for line in body:
+        if line.startswith("@@") or not hunks:
+            hunks.append(line)
+        else:
+            hunks[-1] += line
+    # Leave room for the file header repeated on every piece.
+    hunks = [
+        part for hunk in hunks for part in split_hunk(hunk, limit - len(header.encode("utf-8")))
+    ]
+    pieces: list[str] = []
+    current = ""
+    for hunk in hunks:
+        if current and len((header + current + hunk).encode("utf-8")) > limit:
+            pieces.append(header + current)
+            current = ""
+        current += hunk
+    if current:
+        pieces.append(header + current)
+    return pieces
+
+
+def bundle_pieces(pieces: list[Piece], limit: int) -> list[list[Piece]]:
+    """Pack pieces, in order, into bundles of at most ``limit`` bytes."""
+    bundles: list[list[Piece]] = []
+    size = 0
+    for piece in pieces:
+        if not bundles or (bundles[-1] and size + piece.size > limit):
+            bundles.append([])
+            size = 0
+        bundles[-1].append(piece)
+        size += piece.size
+    return bundles
+
+
+def human_size(size: int) -> str:
+    if size >= 1_000_000:
+        return f"{size / 1_000_000:.1f}MB"
+    if size >= 1_000:
+        return f"{size / 1_000:.0f}KB"
+    return f"{size}B"
+
+
+def tail(text: str, count: int) -> str:
+    lines = text.splitlines()
+    shown = lines[-count:]
+    prefix = (
+        [f"    ... ({len(lines) - count} earlier line(s) omitted)"] if len(lines) > count else []
+    )
+    return "\n".join(prefix + [f"    {line}" for line in shown])
+
+
 def print_list(targets: list[Target]) -> None:
     print("upstream-docs-sync targets (maintenance/plugin/skills/upstream-docs-sync/targets.toml)")
     for target in targets:
@@ -295,11 +436,13 @@ def run_target(target: Target, repo_root: Path, fetch: bool) -> int:
     diff_dir.mkdir(parents=True, exist_ok=True)
     # Clear this target's previous diff files so a caller never mistakes a
     # stale file for this run's output. Other targets' diffs are left alone.
-    for stale in diff_dir.glob("*.diff"):
-        stale.unlink()
+    for pattern in ("*.diff", INDEX_NAME, f"{BUNDLE_PREFIX}*.txt"):
+        for stale in diff_dir.glob(pattern):
+            stale.unlink()
 
     record = fetch and not failed
-    written: list[Path] = []
+    pieces: list[Piece] = []
+    oversize: list[tuple[Path, int, int]] = []  # output, diff bytes, piece count
     baselined: list[Path] = []
     for path in sorted(files):
         output = files[path]
@@ -312,9 +455,25 @@ def run_target(target: Target, repo_root: Path, fetch: bool) -> int:
         else:
             diff = build_diff(before[path] or "", after or "", relative_path)
             if diff:
-                diff_path = diff_dir / f"{diff_name(path, target, repo_root)}.diff"
-                diff_path.write_text(diff, encoding="utf-8")
-                written.append(diff_path.relative_to(repo_root))
+                name = diff_name(path, target, repo_root)
+                parts = split_diff(diff, PIECE_BYTES)
+                written_parts: list[Piece] = []
+                for number, part in enumerate(parts, start=1):
+                    suffix = f".part{number:02d}" if len(parts) > 1 else ""
+                    diff_path = diff_dir / f"{name}{suffix}.diff"
+                    diff_path.write_text(part, encoding="utf-8")
+                    written_parts.append(
+                        Piece(
+                            diff_path,
+                            relative_path,
+                            len(part.encode("utf-8")),
+                            part.count("\n"),
+                        )
+                    )
+                pieces.extend(written_parts)
+                total = len(diff.encode("utf-8"))
+                if total > OVERSIZE_BYTES:
+                    oversize.append((relative_path, total, len(parts)))
         # Record this run's content as the next baseline. Skip it with
         # --no-fetch (nothing was fetched) and when a generator failed (the
         # output may be stale or partial; keep the old baseline so nothing is
@@ -331,6 +490,25 @@ def run_target(target: Target, repo_root: Path, fetch: bool) -> int:
         present = {path: output for path, output in files.items() if path.is_file()}
         write_manifest(state_dir, present, repo_root)
 
+    oversize_outputs = {output for output, _, _ in oversize}
+    bundles = bundle_pieces([p for p in pieces if p.output not in oversize_outputs], PIECE_BYTES)
+    bundle_of: dict[Path, str] = {}
+    bundle_files: list[tuple[Path, list[Piece]]] = []
+    for number, bundle in enumerate(bundles, start=1):
+        bundle_file = diff_dir / f"{BUNDLE_PREFIX}{number:02d}.txt"
+        bundle_file.write_text("".join(f"{p.path}\n" for p in bundle), encoding="utf-8")
+        bundle_files.append((bundle_file, bundle))
+        for piece in bundle:
+            bundle_of[piece.path] = f"{number:02d}"
+    if pieces:
+        rows = ["bundle\tbytes\tlines\tdiff\toutput"]
+        rows += [
+            f"{bundle_of.get(p.path, '-')}\t{p.size}\t{p.lines}\t"
+            f"{p.path.relative_to(repo_root).as_posix()}\t{p.output.as_posix()}"
+            for p in pieces
+        ]
+        (diff_dir / INDEX_NAME).write_text("".join(f"{row}\n" for row in rows), encoding="utf-8")
+
     print(f"upstream-docs-sync: {target.id} ({target.label})")
     print(f"- skills_dir: {target.skills_dir}")
     print(f"- catalog: {target.catalog}")
@@ -340,8 +518,10 @@ def run_target(target: Target, repo_root: Path, fetch: bool) -> int:
     for result in results:
         status = "OK" if result.returncode == 0 else f"FAILED ({result.returncode})"
         print(f"- Generator {result.generator.script.relative_to(repo_root).as_posix()}: {status}")
-        if result.output:
-            print(result.output)
+        # A successful generator's own log is noise for the caller; keep only
+        # the tail of a failure, which is what step 3 needs to diagnose it.
+        if result.returncode != 0 and result.output:
+            print(tail(result.output, FAILURE_TAIL_LINES))
     if failed:
         print("- State: not updated because a generator failed")
     if baselined:
@@ -351,10 +531,28 @@ def run_target(target: Target, repo_root: Path, fetch: bool) -> int:
         )
         for path in baselined:
             print(f"  - {path.as_posix()}")
-    print(f"- Diff folder: {(DIFF_DIR_RELATIVE / target.id).as_posix()}/ ({len(written)} file(s))")
-    for path in written:
-        print(f"  - {path.as_posix()}")
-    print(f"- Semantic changes: {'yes' if written else 'no'}")
+    total = sum(p.size for p in pieces)
+    print(f"- Diff folder: {diff_dir}/ ({len(pieces)} file(s), {human_size(total)})")
+    shown = pieces if len(pieces) <= LIST_LIMIT else sorted(pieces, key=lambda p: -p.size)[:5]
+    if len(pieces) > LIST_LIMIT:
+        print(f"  largest {len(shown)} of {len(pieces)} (all in {INDEX_NAME}):")
+    for piece in shown:
+        print(f"  - {piece.path.name} ({human_size(piece.size)})")
+    if pieces:
+        print(f"- Index: {diff_dir / INDEX_NAME}")
+    if bundle_files:
+        print(f"- Bundles: {len(bundle_files)} (one summarizing subagent per bundle file)")
+        for bundle_file, bundle in bundle_files[:LIST_LIMIT]:
+            size = human_size(sum(p.size for p in bundle))
+            print(f"  - {bundle_file} ({len(bundle)} file(s), {size})")
+        if len(bundle_files) > LIST_LIMIT:
+            print(f"  ... {len(bundle_files) - LIST_LIMIT} more ({BUNDLE_PREFIX}*.txt)")
+    for output, size, count in oversize:
+        print(
+            f"- Oversize (not bundled; ask the user before summarizing): "
+            f"{output.as_posix()} ({human_size(size)}, {count} part(s))"
+        )
+    print(f"- Semantic changes: {'yes' if pieces else 'no'}")
 
     # Keep diff files available even when a generator fails, so the skill can
     # report the failure without hiding what was collected.

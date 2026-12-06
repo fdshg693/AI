@@ -12,14 +12,14 @@ status: ready
 
 対象の進め方:
 
-1. 小さい対象から（`codex-cli`・`claude-cli` など CLI ヘルプ系）。既に `temp/upstream-docs-sync/diff/codex-cli/` に差分が 1 つ（約 4.5KB）あるので、まずスクリプトを走らせずに、この差分ファイルを入力にして手順 4〜7 だけ通す。`--no-fetch` でも走らせない（`run_target` は冒頭でその対象の `*.diff` を消し、state と今の出力の比較で作り直すので、既存の差分が消える）。
-2. glob で件数の多い `copilot-cli`、サイズの大きい `claude-code`（llms-full.txt 約 9.8MB）で Step1 の束ね・分割が効くか確かめる。起票時点で state があるのは `claude-cli`・`claude-code`・`codex-cli` の 3 対象だけで、他は初回が `Baseline created` になり差分が出ない。上流に差分が無ければ束ね・分割は試せないので、検証用に一時ディレクトリへ state を退避し、古い版の出力（`git log` で過去のコミットから取る）を state に置いて `--no-fetch` で差分を作り、終わったら state を戻す。
+1. 小さい対象から（`codex-cli`・`claude-cli` など CLI ヘルプ系）。既に `temp/upstream-docs-sync/diff/codex-cli/` に差分が 1 つ（約 4.5KB）あるので、まずスクリプトを走らせずに、この差分ファイルを入力にして手順 4〜7 だけ通す。この差分は Step1 より前に作られたので束ファイルが無い。同じフォルダに `_bundle-01.txt`（その差分の絶対パス 1 行）を手で置いてから手順 4 に渡す。`--no-fetch` でも走らせない（`run_target` は冒頭でその対象の `*.diff` を消し、state と今の出力の比較で作り直すので、既存の差分が消える）。
+2. glob で件数の多い `copilot-cli`、サイズの大きい `claude-code`（llms-full.txt 約 9.8MB）で Step1 の束ね・分割が効くか確かめる。起票時点で state があるのは `claude-cli`・`claude-code`・`codex-cli` の 3 対象だけで、他は初回が `Baseline created` になり差分が出ない。上流に差分が無ければ束ね・分割は試せない。Step1 の検証では、スクリプトを import して `skill_dir` と `DIFF_DIR_RELATIVE` を scratch に差し替え、古い版の出力（`skills/` の `git show <rev>:<path>`）を scratch の state に置いて `run_target(..., fetch=False)` を呼んだ（本物の state と diff フォルダを触らない。手順は [progress/01-implementation-notes.md](progress/01-implementation-notes.md)）。Step2 でもこの方法で検証用の差分を作る。
    - Haiku の要約の質は、この検証用の差分で起動元が差分を部分的に確かめ（`grep` で `+`/`-` 行のフラグ名・URL を数える程度）、取りこぼしが目立てば手順 4 のモデルを上げる。
 3. 残りの docs 系。この Mac に CLI が無い対象（`agy`・`cline`・`cursor agent`・`kilo` など）は `FAILED` になるのが正常で、失敗として報告されるか（前回値が守られるか）だけ確かめる。gitignore された出力の対象（`antigravity-docs`・`codex-docs`）は初回 `Baseline created` になる。
 
 ## 読むべきファイル
 
-- `maintenance/plugin/skills/upstream-docs-sync/SKILL.md`（Step1 反映後）
+- `maintenance/plugin/skills/upstream-docs-sync/SKILL.md`（Step1 反映後。手順 4 は束ファイル単位・`model: haiku`、`Oversize` はユーザー確認）
 - `maintenance/plugin/skills/upstream-docs-sync/targets.toml`（対象と前提 CLI）
 - `skills/plugins/cc-knowledge/skills/CATALOG.md`、`skills/plugins/ai-tools-knowledge/skills/CATALOG.md`（候補絞り込みの入力）
 - `maintenance/plugin/skills/committing/SKILL.md`（サブモジュール `skills/` の 2 段階コミット）
