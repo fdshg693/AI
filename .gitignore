@@ -48,6 +48,8 @@ fb/
 .cursor/hooks/
 .agents/hooks.json
 .agents/hooks/
+.github/hooks/agent-tooling.json
+.github/hooks/agent-tooling/
 # skill-tools のプロジェクト manifest・journal
 .skill-tools/
 # 他ツールがワークスペース直下から読むスキルのコピー（registry/ai-tools.yaml の workspace_copies。
