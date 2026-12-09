@@ -8,7 +8,7 @@ status: implementing-in-progress
 - [x] [01-asis-and-scope.md](01-asis-and-scope.md) — asis の更新契機と、規約の適用範囲・記録の置き場
 - [x] [02-dialogue-and-format.md](02-dialogue-and-format.md) — 実行後の方針転換、ユーザーへの依頼の分け方、ラフ案と progress の書式
 - [x] [03-handoff-and-plans-template.md](03-handoff-and-plans-template.md) — フェーズ3から plans への切り替えと、plans テンプレート側の受け口
-- [ ] [04-examples-and-lint.md](04-examples-and-lint.md) — 記入例、導入 README、残った README の lint
+- [x] [04-examples-and-lint.md](04-examples-and-lint.md) — 記入例、導入 README、残った README の lint
 
 # repo-plans をドッグフードのフィードバックに合わせて直す
 
