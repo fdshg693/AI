@@ -1,6 +1,6 @@
 ---
 type: Plan Step
-status: ready
+status: implementing-done
 ---
 
 # Step 3: フェーズ3の終わりの切り替えと、plans 側の受け口
