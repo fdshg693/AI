@@ -27,6 +27,10 @@ hooks:
       destination: .codex/hooks
     kilo:
       destination: .kilo/plugin
+    # Copilot reads .github/hooks/*.json (cloud agent too), so both outputs stay gitignored.
+    # Repository hooks run only after the folder is trusted (`copilot --trust-folder` from the root).
+    copilot:
+      destination: .github/hooks/agent-tooling
   # Recommended set. Delete an agent's key to install nothing for it.
   install:
     claude:
@@ -40,4 +44,6 @@ hooks:
       - scoped_rules
       - agent_sessions
     kilo:
+      - agent_sessions
+    copilot:
       - agent_sessions
