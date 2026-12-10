@@ -6,7 +6,7 @@ status: implementing-in-progress
 ## 実装ステータス
 
 - [x] [01-template.md](01-template.md) — 雛形 `writing-skill-web` の要約・起動・依存の契約を直す
-- [ ] [02-copied-skills.md](02-copied-skills.md) — 同じ経路の既存スキルへ契約を広げる
+- [x] [02-copied-skills.md](02-copied-skills.md) — 同じ経路の既存スキルへ契約を広げる
 - [ ] [03-nicknames-and-hooks.md](03-nicknames-and-hooks.md) — 略記の「基本線」を文書と Claude フックから外す
 
 # WEB参照スキルの aim 依存と起動失敗 実装プラン - 概要

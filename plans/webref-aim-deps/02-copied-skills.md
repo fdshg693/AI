@@ -1,6 +1,6 @@
 ---
 type: Plan Step
-status: ready
+status: implementing-done
 ---
 
 # Step 2: 既存コピーへ契約を広げる
@@ -77,3 +77,10 @@ status: ready
 
 - **実行主体**: メイン。スキルごとに差分を見てから編集する。サブエージェントに機械置換を任せない（サブコマンド表と URL を壊しやすい）。
 - **TODO化**: 「要約経路の 7 スキル」「起動だけの 5 スキルと ai-chat-apps の確認」の 2 項目。どちらも `skills/` サブモジュールの変更。
+
+## 実行中に判明した変更
+
+- `ai-chat-apps` は PEP 723 と `uv run webref_cli.py` があり、起動注入も aim も無いので差分なし
+- `ccusage-docs` の help YAML 注入にも `|| echo` を付けた。download 以外の注入失敗でも本文が落ちないようにするため
+- `vscode-copilot-docs` の `dependencies: none` は、スクリプトが宣言している `pyyaml` を足して埋めた
+- `replit-docs/README.md` の `uv run python` 例も `uv run webref_cli.py` に揃えた
