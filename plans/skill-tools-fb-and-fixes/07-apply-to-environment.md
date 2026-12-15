@@ -1,6 +1,6 @@
 ---
 type: Plan Step
-status: ready
+status: implementing-done
 ---
 
 # Step 7: この環境へ適用する
@@ -53,3 +53,7 @@ status: ready
 
 - **実行主体**: メイン。`--dry-run` の結果をユーザーに見せてから適用する。
 - **TODO化**: (1) CLI、(2) スキルとフック、の 2 TODO。完了記録は `progress/99-completion.md` に書く。
+
+## 実行中に判明した変更
+
+- フックは `just hooks-update`・`just sub-agent-hooks-update`・`--global` ではなく `skill-tools hooks update --all-projects` 1 回で更新した。`sub-agent-hooks-update` は設定ファイルの無いサブモジュール 5 つを飛ばすため。`~/C/ai_bot` の `web-lookup` は `missing` になっていた。詳細と完了記録は [progress/99-completion.md](progress/99-completion.md)。

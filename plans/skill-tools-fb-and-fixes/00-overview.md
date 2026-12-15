@@ -1,6 +1,6 @@
 ---
 type: Plan
-status: implementing-in-progress
+status: implementing-done
 order: 1/2
 blocks:
   - ../skill-tools-telemetry/00-overview.md # 本プランの Step2（FB の frontmatter・`fb list`）完了後に、送信側（Step4）へ着手可
@@ -14,7 +14,7 @@ blocks:
 - [x] [04-review-fixes.md](04-review-fixes.md) — 事後レビューで見つかった実装の問題（lockfile・イベント・台帳・adopt）を直す
 - [x] [05-docs-fixes.md](05-docs-fixes.md) — 事後レビューで見つかったドキュメントの問題を直す
 - [x] [06-agentflow-feedback.md](06-agentflow-feedback.md) — agentflow と `agentflow-cli` スキルへの FB 6 件に対応する
-- [ ] [07-apply-to-environment.md](07-apply-to-environment.md) — この環境の CLI・スキル・フックを更新する
+- [x] [07-apply-to-environment.md](07-apply-to-environment.md) — この環境の CLI・スキル・フックを更新する
 
 # skill-tools の FB 対応・残課題の修正・版の記録 実装プラン - 概要
 
