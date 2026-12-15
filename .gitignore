@@ -19,6 +19,8 @@ memo/
 # temp
 temp/
 
+# upstream-docs-sync の前回値。端末ごとに持つ
+maintenance/plugin/skills/upstream-docs-sync/state/
 
 # log
 logs/

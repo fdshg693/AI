@@ -1,7 +1,7 @@
 ---
 type: Design Decision
 title: スキルの危うさランキングとドッグフーディング周回
-description: Explains how this repository picks the skill most likely to be broken or stale (skill-risk ranking from git history, volatility rules, changed dependencies, the dogfooding ledger and skill-tools --fb), dogfoods it in an isolated claude -p session, records the result and fixes it — and how this differs from skill-maintenance and audit-skills. Use when deciding which skill to fix next, interpreting the skill-risk output, editing maintenance/skill-risk/*.yaml, or running the skill-dogfooding cycle.
+description: Explains how this repository picks the skill most likely to be broken or stale (skill-risk ranking from git history, volatility rules, changed dependencies, the dogfooding ledger and skill-tools --fb), dogfoods it in an isolated claude -p session, records the result and fixes it — and how this differs from upstream-docs-sync and audit-skills. Use when deciding which skill to fix next, interpreting the skill-risk output, editing maintenance/skill-risk/*.yaml, or running the skill-dogfooding cycle.
 tags: [maintenance, skills, repo-wide]
 generated: { by: reference_agent/claude-opus-5-5, at: 2026-11-19T00:00:00Z }
 status: draft
@@ -75,14 +75,14 @@ flowchart LR
 
 ## 他のメタスキルとの棲み分け
 
-| 仕組み                                                                           | 見るもの                                                            | 起点                         |
-| -------------------------------------------------------------------------------- | ------------------------------------------------------------------- | ---------------------------- |
-| skill-dogfooding（本書）                                                         | 実際に使って壊れていないか。全スキルが対象                          | 危うさランキング             |
-| [skill-maintenance](../plugin/skills/skill-maintenance/SKILL.md)                 | Claude CLI・Claude Code 公式ドキュメントの差分。`cc-knowledge` だけ | 上流のスナップショットの差分 |
-| `audit-skills`（Workflow）                                                       | ベストプラクティスに沿った書き方か。多数を一括で採点（費用大）      | 対象パスの指定               |
-| [writing-skill](../../skills/plugins/cc-knowledge/skills/writing-skill/SKILL.md) | 書き方の基準そのもの。改善時の正本                                  | —                            |
+| 仕組み                                                                           | 見るもの                                                                                                    | 起点                         |
+| -------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------- | ---------------------------- |
+| skill-dogfooding（本書）                                                         | 実際に使って壊れていないか。全スキルが対象                                                                  | 危うさランキング             |
+| [upstream-docs-sync](../plugin/skills/upstream-docs-sync/SKILL.md)               | 上流のドキュメント・CLI ヘルプの差分。`targets.toml` に載せた対象（cc-knowledge と ai-tools-knowledge）だけ | 上流のスナップショットの差分 |
+| `audit-skills`（Workflow）                                                       | ベストプラクティスに沿った書き方か。多数を一括で採点（費用大）                                              | 対象パスの指定               |
+| [writing-skill](../../skills/plugins/cc-knowledge/skills/writing-skill/SKILL.md) | 書き方の基準そのもの。改善時の正本                                                                          | —                            |
 
-ドッグフーディングで「上流の仕様が変わっていた」と分かった `cc-knowledge` のスキルは、`skill-maintenance` で差分を取ってから直してもよい。
+ドッグフーディングで「上流の仕様が変わっていた」と分かったスキルは、その上流が `upstream-docs-sync` の対象なら、そこで差分を取ってから直してもよい。
 
 ## 関連
 

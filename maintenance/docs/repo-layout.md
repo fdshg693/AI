@@ -43,7 +43,7 @@ status: draft
 | `tools/`        | [fdshg693/AI-tools](https://github.com/fdshg693/AI-tools)               | CLI 群（`<name>/` か `<category>/<name>/`）と `_plugin/my-tools`                                          |
 | `agent-compat/` | [fdshg693/AI-agent-compat](https://github.com/fdshg693/AI-agent-compat) | `hooks/agent-tooling/`・`logs/agent-logs/`・`_plugin/agent-compat-tools`・`formats/`・`docs/differences/` |
 | `site/`         | [fdshg693/AI-site](https://github.com/fdshg693/AI-site)                 | `skills-site/`・`tools-site/`                                                                             |
-| `workflow/`     | [fdshg693/AI-workflow](https://github.com/fdshg693/AI-workflow)         | `wrapper/`・`claude-docker/`・`automation/`・`issue-to-pr/`                                               |
+| `workflow/`     | [fdshg693/AI-workflow](https://github.com/fdshg693/AI-workflow)         | `agentflow/`・`claude-docker/`・`automation/`・`issue-to-pr/`                                             |
 | `infra/`        | [fdshg693/AI-infra](https://github.com/fdshg693/AI-infra)               | `ai-logs/`（インフラ定義と運用スクリプト）、`agent-log-archive/`（ローカルログの Blob アーカイブ）        |
 | `templates/`    | [fdshg693/AI-templates](https://github.com/fdshg693/AI-templates)       | `core/<name>/`（テンプレート本体）・`starter/`（適用例）                                                  |
 | `mcps/`         | [fdshg693/AI-mcps](https://github.com/fdshg693/AI-mcps)                 | `<name>/`（MCP サーバー。各々が uv workspace のメンバー）                                                 |

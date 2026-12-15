@@ -124,7 +124,7 @@ just branch-new --from origin/main        # 名前を省くと umbrella.workBran
 just branch-push
 ```
 
-- `just branch-switch main` は、ローカルの `main` が `origin/main` より遅れていれば fast-forward する。古い `main` のままだと、次の `just` が古いスクリプトと古い `.gitmodules`（後から足したサブモジュールが対象外になる）で動き、`uv run` が `uv.lock` を書き換えることもある。`main` に自分の commit があって fast-forward できなかったと表示されたら、先に解消する。
+- `just branch-switch main` は、ローカルの `main` が `origin/main` より遅れていれば fast-forward する。古い `main` のままだと、次の `just` が古いスクリプトと古い `.gitmodules`（後から足したサブモジュールが対象外になる）で動く。`branch-*`・`links-*` レシピ（`post-checkout` フックも含む）は `uv run --frozen` で動くので `uv.lock` は書き換えない。それより古い `main` で `uv.lock` が書き換わって fast-forward が止まったら、`git checkout -- uv.lock` ではなく `git show HEAD:uv.lock > uv.lock` で戻す（`git checkout` は `post-checkout` フックを起こして、また書き換える）。`main` に自分の commit があって fast-forward できなかったと表示されたら、先に解消する。
 - `branch-new --from origin/main` は `origin/main` を追跡先にしないので、直後の `just branch-push` で `origin/<作業ブランチ>` ができる。
 - `--force` は、作業ブランチの変更がすべて `main` に入っている（squash 済みを含む）ときだけ使う。`git log "origin/main..$WB"` に残っている commit の中身を確かめてから消す。
 - 他の端末が同じ名前のブランチを使っていないこと（端末ごとに固定名にしている理由）。

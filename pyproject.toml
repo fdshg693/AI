@@ -9,7 +9,7 @@
 [tool.uv.workspace]
 members = [
     "tools/llm/aim",
-    "workflow/wrapper",
+    "workflow/agentflow",
     "workflow/automation",
     "tools/interactive-cli-wrapper",
     "workflow/issue-to-pr",

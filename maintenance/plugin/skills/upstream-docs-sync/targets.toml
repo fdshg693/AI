@@ -1,0 +1,253 @@
+# upstream-docs-sync が追随させる対象の宣言。
+# 対象を足すときは [[targets]] を 1 ブロック足す（書き方は README.md の「対象の足し方」）。
+# パスはすべてリポジトリのルートからの相対パス。
+
+[[targets]]
+id = "claude-code"
+label = "Claude Code 公式ドキュメント"
+skills_dir = "skills/plugins/cc-knowledge/skills"
+catalog = "skills/plugins/cc-knowledge/skills/CATALOG.md"
+hint = "該当する URL/slug や機能名に言及するスキルを優先的に候補に入れる。"
+
+# 1 回の実行で llms.txt と llms-full.txt の両方を書く。
+[[targets.generators]]
+script = "skills/plugins/cc-knowledge/skills/claude-code-docs/download_claude_code_reference.py"
+args = ["--force"]
+
+[[targets.outputs]]
+path = "skills/plugins/cc-knowledge/skills/claude-code-docs/output/llms.txt"
+
+[[targets.outputs]]
+path = "skills/plugins/cc-knowledge/skills/claude-code-docs/output/llms-full.txt"
+
+[[targets]]
+id = "claude-cli"
+label = "Claude CLI のヘルプ"
+skills_dir = "skills/plugins/cc-knowledge/skills"
+catalog = "skills/plugins/cc-knowledge/skills/CATALOG.md"
+hint = "claude-cli-docs と claude-cli-use、および claude コマンドの仕様に言及するスキルを優先的に候補に入れる。"
+
+[[targets.generators]]
+script = "skills/plugins/cc-knowledge/skills/claude-cli-docs/generate_claude_help_yaml.py"
+args = ["--force"]
+
+[[targets.outputs]]
+path = "skills/plugins/cc-knowledge/skills/claude-cli-docs/output/help_result.yaml"
+
+# ---- ai-tools-knowledge ----
+# docs と CLI は別 ID にする（CLI 未導入で docs 側の基準まで止めないため）。
+# CLI ヘルプは version: 行も落とす（CLI を上げただけでヘルプが同じときに差分を出さない）。
+
+# output/ は gitignore 済み。新しい端末の初回は基準の作成だけになる。
+[[targets]]
+id = "antigravity-docs"
+label = "Antigravity 公式ドキュメント"
+skills_dir = "skills/plugins/ai-tools-knowledge/skills"
+catalog = "skills/plugins/ai-tools-knowledge/skills/CATALOG.md"
+hint = "antigravity-docs と、Antigravity の機能・設定・ドキュメント URL に言及する antigravity-* スキルを優先的に候補に入れる。"
+
+[[targets.generators]]
+script = "skills/plugins/ai-tools-knowledge/skills/antigravity-docs/download_antigravity_reference.py"
+args = ["--force"]
+
+[[targets.outputs]]
+path = "skills/plugins/ai-tools-knowledge/skills/antigravity-docs/output/llms.txt"
+
+# 要 agy CLI。コミット済みの出力は Windows で作られており（agy.exe）、Mac で取り直すと表記だけの差分が出る。
+[[targets]]
+id = "agy-cli"
+label = "Antigravity CLI（agy）のヘルプ"
+skills_dir = "skills/plugins/ai-tools-knowledge/skills"
+catalog = "skills/plugins/ai-tools-knowledge/skills/CATALOG.md"
+hint = "agy-cli-docs と、agy コマンドのフラグ・サブコマンドに言及する antigravity-* スキルを優先的に候補に入れる。"
+
+[[targets.generators]]
+script = "skills/plugins/ai-tools-knowledge/skills/agy-cli-docs/generate_agy_help_yaml.py"
+args = ["--force"]
+
+[[targets.outputs]]
+path = "skills/plugins/ai-tools-knowledge/skills/agy-cli-docs/output/help_result.yaml"
+volatile = ['^\s*fetched_at:.*$', '^version:.*$']
+
+[[targets]]
+id = "cline-docs"
+label = "Cline 公式ドキュメント"
+skills_dir = "skills/plugins/ai-tools-knowledge/skills"
+catalog = "skills/plugins/ai-tools-knowledge/skills/CATALOG.md"
+hint = "cline-docs と、Cline の機能・設定・ドキュメント URL に言及する cline-* スキルを優先的に候補に入れる。"
+
+[[targets.generators]]
+script = "skills/plugins/ai-tools-knowledge/skills/cline-docs/scripts/download_cline_reference.py"
+args = ["--force"]
+
+[[targets.outputs]]
+path = "skills/plugins/ai-tools-knowledge/skills/cline-docs/output/llms.txt"
+
+[[targets.outputs]]
+path = "skills/plugins/ai-tools-knowledge/skills/cline-docs/output/llms-full.txt"
+
+# 要 cline CLI。
+[[targets]]
+id = "cline-cli"
+label = "Cline CLI のヘルプ"
+skills_dir = "skills/plugins/ai-tools-knowledge/skills"
+catalog = "skills/plugins/ai-tools-knowledge/skills/CATALOG.md"
+hint = "cline-cli-docs と、cline コマンドのフラグ・サブコマンドに言及する cline-* スキルを優先的に候補に入れる。"
+
+[[targets.generators]]
+script = "skills/plugins/ai-tools-knowledge/skills/cline-cli-docs/generate_cline_help_yaml.py"
+args = ["--force"]
+
+[[targets.outputs]]
+path = "skills/plugins/ai-tools-knowledge/skills/cline-cli-docs/output/help_result.yaml"
+volatile = ['^\s*fetched_at:.*$', '^version:.*$']
+
+# output/ は gitignore 済み。新しい端末の初回は基準の作成だけになる。
+[[targets]]
+id = "codex-docs"
+label = "Codex 公式ドキュメント"
+skills_dir = "skills/plugins/ai-tools-knowledge/skills"
+catalog = "skills/plugins/ai-tools-knowledge/skills/CATALOG.md"
+hint = "codex-docs と、Codex の機能・設定・ドキュメント URL に言及する codex-* スキルを優先的に候補に入れる。"
+
+[[targets.generators]]
+script = "skills/plugins/ai-tools-knowledge/skills/codex-docs/download_codex_reference.py"
+args = ["--force"]
+
+[[targets.outputs]]
+path = "skills/plugins/ai-tools-knowledge/skills/codex-docs/output/llms.txt"
+
+[[targets.outputs]]
+path = "skills/plugins/ai-tools-knowledge/skills/codex-docs/output/llms-full.txt"
+
+# 要 codex CLI。
+[[targets]]
+id = "codex-cli"
+label = "Codex CLI のヘルプ"
+skills_dir = "skills/plugins/ai-tools-knowledge/skills"
+catalog = "skills/plugins/ai-tools-knowledge/skills/CATALOG.md"
+hint = "codex-cli-docs と、codex コマンドのフラグ・サブコマンドに言及する codex-* スキルを優先的に候補に入れる。CLI のフラグ値の変化は codex-sdk-use（SDK の型）・codex-settings（config のキー）へそのまま広げず、それぞれの一次情報で確かめる。"
+
+[[targets.generators]]
+script = "skills/plugins/ai-tools-knowledge/skills/codex-cli-docs/generate_codex_help_yaml.py"
+args = ["--force"]
+
+[[targets.outputs]]
+path = "skills/plugins/ai-tools-knowledge/skills/codex-cli-docs/output/help_result.yaml"
+volatile = ['^\s*fetched_at:.*$', '^version:.*$']
+
+# 要 copilot CLI。help トピックとサブコマンドのヘルプは毎回作り直されるので glob で拾う。
+[[targets]]
+id = "copilot-cli"
+label = "GitHub Copilot CLI のヘルプ"
+skills_dir = "skills/plugins/ai-tools-knowledge/skills"
+catalog = "skills/plugins/ai-tools-knowledge/skills/CATALOG.md"
+hint = "copilot-cli-docs と、copilot コマンドのフラグ・サブコマンドに言及する copilot-* スキルを優先的に候補に入れる。"
+
+[[targets.generators]]
+script = "skills/plugins/ai-tools-knowledge/skills/copilot-cli-docs/generate_copilot_help_yaml.py"
+args = ["--force"]
+
+[[targets.outputs]]
+path = "skills/plugins/ai-tools-knowledge/skills/copilot-cli-docs/output/help_result.yaml"
+volatile = ['^\s*fetched_at:.*$', '^version:.*$']
+
+[[targets.outputs]]
+glob = "skills/plugins/ai-tools-knowledge/skills/copilot-cli-docs/output/topics/*.txt"
+
+[[targets.outputs]]
+glob = "skills/plugins/ai-tools-knowledge/skills/copilot-cli-docs/output/commands/*.txt"
+
+[[targets]]
+id = "cursor-docs"
+label = "Cursor 公式ドキュメント"
+skills_dir = "skills/plugins/ai-tools-knowledge/skills"
+catalog = "skills/plugins/ai-tools-knowledge/skills/CATALOG.md"
+hint = "cursor-docs と、Cursor の機能・設定・ドキュメント URL に言及する cursor-* スキルを優先的に候補に入れる。"
+
+[[targets.generators]]
+script = "skills/plugins/ai-tools-knowledge/skills/cursor-docs/download_cursor_reference.py"
+args = ["--force"]
+
+[[targets.outputs]]
+path = "skills/plugins/ai-tools-knowledge/skills/cursor-docs/output/llms.txt"
+
+# 要 Cursor の agent CLI。
+[[targets]]
+id = "cursor-cli"
+label = "Cursor CLI（agent）のヘルプ"
+skills_dir = "skills/plugins/ai-tools-knowledge/skills"
+catalog = "skills/plugins/ai-tools-knowledge/skills/CATALOG.md"
+hint = "cursor-cli-docs と、agent コマンドのフラグ・サブコマンドに言及する cursor-* スキルを優先的に候補に入れる。"
+
+[[targets.generators]]
+script = "skills/plugins/ai-tools-knowledge/skills/cursor-cli-docs/generate_cursor_agent_help_yaml.py"
+args = ["--force"]
+
+[[targets.outputs]]
+path = "skills/plugins/ai-tools-knowledge/skills/cursor-cli-docs/output/help_result.yaml"
+volatile = ['^\s*fetched_at:.*$', '^version:.*$']
+
+[[targets]]
+id = "github-copilot-docs"
+label = "GitHub Copilot 公式ドキュメント"
+skills_dir = "skills/plugins/ai-tools-knowledge/skills"
+catalog = "skills/plugins/ai-tools-knowledge/skills/CATALOG.md"
+hint = "github-copilot-docs と、Copilot の機能・設定・ドキュメント URL に言及する github-copilot-*・copilot-*・*-copilot-* スキルを優先的に候補に入れる。"
+
+[[targets.generators]]
+script = "skills/plugins/ai-tools-knowledge/skills/github-copilot-docs/download_copilot_reference.py"
+args = ["--force"]
+
+[[targets.outputs]]
+path = "skills/plugins/ai-tools-knowledge/skills/github-copilot-docs/output/llms.txt"
+
+[[targets]]
+id = "kilo-docs"
+label = "Kilo Code 公式ドキュメント"
+skills_dir = "skills/plugins/ai-tools-knowledge/skills"
+catalog = "skills/plugins/ai-tools-knowledge/skills/CATALOG.md"
+hint = "kilo-code-docs と、Kilo の機能・設定・ドキュメント URL に言及する kilo-* スキルを優先的に候補に入れる。"
+
+[[targets.generators]]
+script = "skills/plugins/ai-tools-knowledge/skills/kilo-code-docs/download_kilo_docs_reference.py"
+args = ["--force"]
+
+[[targets.outputs]]
+path = "skills/plugins/ai-tools-knowledge/skills/kilo-code-docs/output/llms.txt"
+
+# 要 kilo CLI。
+[[targets]]
+id = "kilo-cli"
+label = "Kilo CLI のヘルプ"
+skills_dir = "skills/plugins/ai-tools-knowledge/skills"
+catalog = "skills/plugins/ai-tools-knowledge/skills/CATALOG.md"
+hint = "kilo-cli-guide と、kilo コマンドのフラグ・サブコマンドに言及する kilo-* スキルを優先的に候補に入れる。"
+
+[[targets.generators]]
+script = "skills/plugins/ai-tools-knowledge/skills/kilo-cli-guide/generate_kilo_help_yaml.py"
+args = ["--force"]
+
+[[targets.outputs]]
+path = "skills/plugins/ai-tools-knowledge/skills/kilo-cli-guide/output/help_result.yaml"
+volatile = ['^\s*fetched_at:.*$', '^version:.*$']
+
+# chatgpt 側は 1 秒間隔で巡回するので約 1 分かかる。記事ごとの lastmod は更新そのものなので volatile にしない。
+[[targets]]
+id = "ai-chat-apps"
+label = "Claude / ChatGPT ヘルプセンターの記事索引"
+skills_dir = "skills/plugins/ai-tools-knowledge/skills"
+catalog = "skills/plugins/ai-tools-knowledge/skills/CATALOG.md"
+hint = "ai-chat-apps と、Claude アプリ・ChatGPT の機能名や記事 URL に言及するスキルを優先的に候補に入れる。"
+
+[[targets.generators]]
+script = "skills/plugins/ai-tools-knowledge/skills/ai-chat-apps/download_index.py"
+args = ["all", "--force"]
+
+[[targets.outputs]]
+path = "skills/plugins/ai-tools-knowledge/skills/ai-chat-apps/output/claude-index.md"
+volatile = ['^\s*fetched_at:.*$', '^generated_at:.*$']
+
+[[targets.outputs]]
+path = "skills/plugins/ai-tools-knowledge/skills/ai-chat-apps/output/chatgpt-index.md"
+volatile = ['^\s*fetched_at:.*$', '^generated_at:.*$']
