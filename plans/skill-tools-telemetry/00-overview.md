@@ -1,6 +1,9 @@
 ---
 type: Plan
 status: planning-breakdown
+order: 2/2
+depends_on:
+  - ../skill-tools-cli-overhaul/00-overview.md # 全ステップ完了まで待つ（コマンド名の統一で `--fb` が `feedback add` に、docs/commands.md が --help に変わる）
 ---
 
 ## 実装ステータス
