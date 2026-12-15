@@ -1,6 +1,6 @@
 ---
 type: Plan Step
-status: ready
+status: implementing-done
 ---
 
 # Step 2: systemd --user バックエンドの実装
@@ -10,6 +10,7 @@ status: ready
 ## 実行中に判明した変更
 
 - Step1 の結果で、ユニットファイルの中身・操作手順・状態の判定・接続確認と root の拒否を確定し、`handle_sigterm` は変えないことにした（「決定事項」の表と箇条書き、「触るファイル」の `cli.py`・`test_timer_cli.py`）。根拠は [progress/01-research-results.md](progress/01-research-results.md)
+- 実装で決めた点: `stop <service>` は systemctl 側の待ちに任せてタイムアウト 120 秒（`TimeoutStopSec=` 既定 90 秒より長く）とし、接続確認と root の拒否は `SystemdUserTimers()` の生成時に行う。`.timer` の無い状態の削除は `disable` を呼ばず `stop <service>` だけにする（「注意点」の 1 項目目）。詳細は [progress/02-implementation-notes.md](progress/02-implementation-notes.md)
 
 ## やること
 
@@ -65,7 +66,7 @@ status: ready
 | ユーザーマネージャーへの接続を `systemctl --user show -p Version` で確かめ、失敗（`Failed to connect to bus`、終了コード 1）なら systemd --user が動いていない旨と WSL の `systemd=true` を案内して止める。`os.geteuid() == 0` なら拒否する                                                                                                                                                                                                                                                                                                                                                         | `scheduler_backend()` の時点で原因が分かるエラーにする。`is-system-running` は `degraded` でも非 0 なので使わない。root で動かすと root のユーザーマネージャーを探すことになり、ユーザーのジョブを root で動かす要件も無い                                                                                                                                            |
 | ユニットファイルは一時ファイルに書いてから置き換える（新規は `os.link`、更新は `replace`）                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          | 途中で落ちても半端な内容のユニットを読ませない。launchd の `_write_plist` と同じ                                                                                                                                                                                                                                                                                      |
 
-- `systemctl` の呼び出しにはタイムアウトを付ける（launchd の `_LAUNCHCTL_TIMEOUT` と同じ考え方）。`daemon-reload` は 1 件ごとに呼ぶ（1 件で止める方針なので、書き込み → reload → enable を 1 件で完結させる）。`stop <service>` は実行中のジョブの終了を待つので、タイムアウトは launchd の `_STOP_TIMEOUT` 程度にする（既定の `TimeoutStopSec=` 90 秒より短いと先に打ち切るので、systemctl 側の待ちが終わるまで待てる値にするか、`--no-block` で止めて `ActiveState` を確かめるかを実装時に決める）
+- `systemctl` の呼び出しにはタイムアウトを付ける（launchd の `_LAUNCHCTL_TIMEOUT` と同じ考え方）。`daemon-reload` は 1 件ごとに呼ぶ（1 件で止める方針なので、書き込み → reload → enable を 1 件で完結させる）。`stop <service>` は実行中のジョブの終了を待つので、タイムアウトは launchd の `_STOP_TIMEOUT` 程度にする（既定の `TimeoutStopSec=` 90 秒より短いと先に打ち切るので、systemctl 側の待ちが終わるまで待てる値にするか、`--no-block` で止めて `ActiveState` を確かめるかを実装時に決める）→ 前者を採り 120 秒にした
 - 置き場所は `~/.config/systemd/user/` に固定する（ユーザーマネージャーの環境に `XDG_CONFIG_HOME` が無く、CLI のシェルの値は効かない）。`daemon-reload` 後に `FragmentPath` が置いたファイルと違えば、別の置き場所の同名ユニットが優先されているのでエラーにする
 - 実行が周期より長い `interval` ジョブは、並行起動はしないが終了直後に 1 回起動する（`OnUnitActiveSec=` が起動時刻からの相対のため）。挙動として受け入れ、README に書く（Step3）
 - `systemd-analyze --user verify <file>` は生成したユニットの手動確認に使える（テストでは呼ばない）

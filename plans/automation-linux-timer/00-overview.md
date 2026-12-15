@@ -6,7 +6,7 @@ status: implementing-in-progress
 ## 実装ステータス
 
 - [x] [01-research-systemd-wsl.md](01-research-systemd-wsl.md) — systemd --user タイマーと WSL の挙動の事前調査
-- [ ] [02-systemd-backend.md](02-systemd-backend.md) — `backends/systemd.py` の実装と `sync.py`・`cli.py` への組み込み、テスト
+- [x] [02-systemd-backend.md](02-systemd-backend.md) — `backends/systemd.py` の実装と `sync.py`・`cli.py` への組み込み、テスト
 - [ ] [03-docs-and-wsl-check.md](03-docs-and-wsl-check.md) — README・AGENTS.md・設定例の Linux 対応と WSL 実機確認
 
 # automation timer の Linux（WSL）対応 実装プラン - 概要
