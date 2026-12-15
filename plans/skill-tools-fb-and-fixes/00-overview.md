@@ -1,6 +1,6 @@
 ---
 type: Plan
-status: ready
+status: implementing-in-progress
 order: 1/2
 blocks:
   - ../skill-tools-telemetry/00-overview.md # 本プランの Step2（FB の frontmatter・`fb list`）完了後に、送信側（Step4）へ着手可
@@ -8,7 +8,7 @@ blocks:
 
 ## 実装ステータス
 
-- [ ] [01-changelog.md](01-changelog.md) — skill-tools に `CHANGELOG.md` を置き、版と記録を結び付ける
+- [x] [01-changelog.md](01-changelog.md) — skill-tools に `CHANGELOG.md` を置き、版と記録を結び付ける
 - [ ] [02-fb-version-and-status.md](02-fb-version-and-status.md) — FB に対象の版を記録し、`fb list` / `fb resolve` で修正済みかを分かるようにする
 - [ ] [03-remove-missing.md](03-remove-missing.md) — フォルダが無い管理エントリを外せるようにする。`--keep-files` を足す
 - [ ] [04-review-fixes.md](04-review-fixes.md) — 事後レビューで見つかった実装の問題（lockfile・イベント・台帳・adopt）を直す
