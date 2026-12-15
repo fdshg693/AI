@@ -40,6 +40,8 @@ rules:
     level: medium
   - prefix: agent-compat/_plugin/agent-compat-tools/
     level: medium
+  - prefix: workflow/_plugin/workflow-tools/
+    level: medium
   - prefix: maintenance/plugin/
     level: medium
   - prefix: skills/plugins/cicd/

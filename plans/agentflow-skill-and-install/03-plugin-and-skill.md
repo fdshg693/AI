@@ -1,6 +1,6 @@
 ---
 type: Plan Step
-status: ready
+status: implementing-done
 ---
 
 # Step 3: プラグイン `workflow-tools` とスキル `agentflow-cli`
@@ -83,3 +83,8 @@ status: ready
   - `just --justfile maintenance/scripts/justfile skill-tool-impact agentflow` に `agentflow-cli` が出る
   - `uv run pytest maintenance/scripts/tests` と skills-site のテストが通る。サイトのビルドは `OPENROUTER_API_KEY` が要り外部 API を呼ぶので、キーが無ければ CI（`skill-site.yml`）に任せる
   - `workflow/` を cwd にした新しいセッション（`agentflow-dogfood` も見える）で `claude --plugin-dir _plugin/workflow-tools` を使い、「agentflow で TODO を反復実行して」で起動し、agentflow の改善の依頼では起動しないことを見る。実 API を呼ぶ実行は、ユーザーの了承を得てから `minimal_agent` で 1 回だけ行う
+
+## 実行中に判明した変更
+
+- スキルに「作業フォルダに全タスク `done` の `todo.json` が残っていると、新しい目標を渡しても何もせず終了コード 0 で終わる」を足した。`--help` に無く、終了コードだけでは気付けないため。
+- 起動の確認は `claude -p`（sonnet、`--tools Skill`）で行い、反復実行の依頼では `agentflow-cli`、改善の依頼では `agentflow-dogfood` が選ばれた。実 API を呼ぶ `minimal_agent` の実行は、ユーザーの了承を得ていないので行っていない。

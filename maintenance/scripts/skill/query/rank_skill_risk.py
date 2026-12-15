@@ -52,6 +52,7 @@ TARGET_ROOTS = (
     "skills/plugins/",
     "tools/_plugin/",
     "agent-compat/_plugin/",
+    "workflow/_plugin/",
     "maintenance/plugin/",
 )
 

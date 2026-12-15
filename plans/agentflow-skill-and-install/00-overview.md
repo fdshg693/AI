@@ -7,7 +7,7 @@ status: implementing-in-progress
 
 - [x] [01-agentflow-version.md](01-agentflow-version.md) — `agentflow --version` を足す
 - [x] [02-registration.md](02-registration.md) — 登録・検査・自動バンプ・CI を `workflow/` に対応させる（アンブレラ）
-- [ ] [03-plugin-and-skill.md](03-plugin-and-skill.md) — プラグイン `workflow-tools` とスキル `agentflow-cli` を作り、公開する
+- [x] [03-plugin-and-skill.md](03-plugin-and-skill.md) — プラグイン `workflow-tools` とスキル `agentflow-cli` を作り、公開する
 - [ ] [04-docs.md](04-docs.md) — 置き場所の基準と導入手順の文書を直す
 
 # agentflow の使い方スキルと skill-tools でのインストール 実装プラン - 概要
