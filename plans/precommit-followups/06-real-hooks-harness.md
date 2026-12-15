@@ -1,0 +1,58 @@
+---
+type: Plan Step
+status: ready
+---
+
+# Step 6: 本物のフックのハーネスを常設し、02〜05 を両 OS で確かめる
+
+> [00-overview.md](00-overview.md) の続き。01〜05 の完了後に行う（01 は移す前の `rough/real-hooks.py` を使う）。
+
+## やること
+
+`plans/precommit-followups/rough/real-hooks.py` はプランの完了後にフォルダごと消える。`maintenance/scripts/tests/real_hooks.py` へ移し、02〜05 で足した動き（`uv.lock` がポインタ更新のコミットに入る、`CATALOG.md` が同じコミットに入る、deinit したサブモジュールで `local-configs-check` が通る、汚れた gitlink をラッパーが止める）のケースを足して、Linux（WSL）と Windows で全ケースを流す。
+
+## 読むべきファイル・実行推奨Grep
+
+**ハーネスの今の形を確かめるため（優先度: 高）**
+
+- 読む: `plans/precommit-followups/rough/real-hooks.py` — `setup()`（clone・上書き・`uv sync`・`pnpm install --offline`・`lefthook install`）、`reset()`、`CASES` の集め方、`AI = parents[3]`（置き場所が変わると段数が変わる）
+- 読む: `maintenance/scripts/tests/test_precommit_boundary.py` — pytest で回る境界テストとの棲み分け（あちらは削った lefthook 設定、こちらは本物の設定）
+
+**置き場所の規約を確かめるため（優先度: 中）**
+
+- 読む: `maintenance/scripts/AGENTS.md` — `tests/` に pytest でないスクリプトを置いてよいか。置けないなら `maintenance/scripts/check/` など規約に合う場所にする
+- 読む: `pyproject.toml` の pytest 設定 — `real_hooks.py` が `test_` で始まらないので収集されないことの確認
+
+## 触るファイル
+
+### 新規
+
+- `maintenance/scripts/tests/real_hooks.py` — `rough/real-hooks.py` を移したもの。`AI` の段数、docstring の使い方を直し、02〜05 のケースを足す
+
+### 変更
+
+- `maintenance/docs/lefthook-automation.md` — ハーネスの使い方を 1 段落足す
+- `maintenance/scripts/AGENTS.md` — `tests/real_hooks.py` が pytest でない手動のスクリプトであることを足す
+- `plans/precommit-followups/rough/real-hooks.py` — 削除（移したので）
+
+## 決定事項・注意点／落とし穴
+
+| 決定                                 | 理由                                                                                                                    |
+| ------------------------------------ | ----------------------------------------------------------------------------------------------------------------------- |
+| ハーネスは CI で流さない（手で流す） | 全サブモジュールの clone・`uv sync`・`pnpm install` をするので重い。CI の境界は `test_precommit_boundary.py` が受け持つ |
+| ハーネスの上書き（overlay）は残す    | 未コミットの `maintenance/` と `lefthook.yml` の変更を流せるので、フックを変えるたびに使える                            |
+
+- 02 のケースはネットワークが無いと `uv lock` が失敗しうる。`uv lock` が要るケースだけ、失敗時に「ネットワーク不通」と分かる出し方にする
+- Windows で 01 のときに落ちて直したケースも、ここでもう一度流して通ることを確かめる
+- ハーネスの上書き（overlay）は `git diff -- lefthook.yml maintenance` だけを写す。02 で変える `agent-compat/hooks/agent-tooling/justfile` はサブモジュールのコミットで入るので、clone 元の `agent-compat` でコミットしてから流す（上書きに足すなら、サブモジュールの差分も写す形にする）
+- 02 の後は、`snap()` で `uv.lock` を不変の確認から外している扱いをやめ、「サブモジュールのコミットで `uv.lock` が変わらない」ことを確かめる
+- 05 のケースはラッパー（`commit.py`）経由で流す必要がある。ほかのケースは生の `git commit` なので、ケースの書き方が違う
+
+## ルール更新ポイント
+
+- `maintenance/docs/lefthook-automation.md`: 「フックを変えたら `maintenance/scripts/tests/real_hooks.py` で本物の設定のまま流せる（使い方と所要時間）」を足す
+
+## 進め方
+
+- **実行主体**: 移設とケースの追加、Linux での実行はメインのエージェント。Windows での実行はユーザー。
+- **TODO化**: 「移設」「02〜05 のケース追加」「Linux で全ケース」「Windows で全ケース」の 4 項目。

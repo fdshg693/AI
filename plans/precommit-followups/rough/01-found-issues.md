@@ -1,6 +1,6 @@
 ---
 type: Rough Plan
-status: drafting
+status: promoted
 ---
 
 # pre-commit の境界まわりの残課題 ラフプラン
