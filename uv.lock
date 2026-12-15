@@ -2872,7 +2872,7 @@ wheels = [
 
 [[package]]
 name = "skill-tools"
-version = "0.17.0"
+version = "0.17.3"
 source = { editable = "tools/skill-tools" }
 dependencies = [
     { name = "pathspec" },

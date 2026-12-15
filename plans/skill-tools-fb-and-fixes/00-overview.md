@@ -11,7 +11,7 @@ blocks:
 - [x] [01-changelog.md](01-changelog.md) — skill-tools に `CHANGELOG.md` を置き、版と記録を結び付ける
 - [x] [02-fb-version-and-status.md](02-fb-version-and-status.md) — FB に対象の版を記録し、`fb list` / `fb resolve` で修正済みかを分かるようにする
 - [x] [03-remove-missing.md](03-remove-missing.md) — フォルダが無い管理エントリを外せるようにする。`--keep-files` を足す
-- [ ] [04-review-fixes.md](04-review-fixes.md) — 事後レビューで見つかった実装の問題（lockfile・イベント・台帳・adopt）を直す
+- [x] [04-review-fixes.md](04-review-fixes.md) — 事後レビューで見つかった実装の問題（lockfile・イベント・台帳・adopt）を直す
 - [ ] [05-docs-fixes.md](05-docs-fixes.md) — 事後レビューで見つかったドキュメントの問題を直す
 - [ ] [06-agentflow-feedback.md](06-agentflow-feedback.md) — agentflow と `agentflow-cli` スキルへの FB 6 件に対応する
 - [ ] [07-apply-to-environment.md](07-apply-to-environment.md) — この環境の CLI・スキル・フックを更新する

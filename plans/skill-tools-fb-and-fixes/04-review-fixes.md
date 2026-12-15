@@ -1,6 +1,6 @@
 ---
 type: Plan Step
-status: ready
+status: implementing-done
 ---
 
 # Step 4: 事後レビューで見つかった実装の問題
@@ -69,3 +69,11 @@ status: ready
 
 - **実行主体**: メイン。1〜7 はそれぞれ、先に失敗するテストを書いてから直す。
 - **TODO化**: (1) lockfile（1・2）、(2) イベント（3・4）、(3) 台帳・sync・adopt（5〜7）、の 3 TODO。コミットごとに版を上げ、CHANGELOG に書く。
+
+## 実行中に判明した変更
+
+- 1: すでに入っているスキルは `--check-lock` と同じ `_differences` で比べ、これから入れるスキルの配置先は `resolve_install_target` だけで求めた（`build_plan` は既存フォルダの検査も兼ねるため使わない）。2 target の不足は該当行の末尾に `install-skills --target <名前> <id>` を出す。
+- 5: ホームの行は `ledger_scopes` が状態 `home`（scope なし）として返し、`run_each`・`report`・`status`・`--unmanaged` が同じ判定で飛ばす。`run_each` の個別のホーム判定はそこへ寄せた。
+- 6: journal の復旧を `install_skills` の確認の後へ移した（1 プロジェクトでの実行も同じ順）。
+- 4: Windows での実行（`msvcrt.LK_NBLCK` での取得と再試行）は**未確認**。Linux で 4 プロセスの同時追記のテストだけ通した。
+- skill-tools は 0.17.1（lockfile）・0.17.2（イベント）・0.17.3（台帳・sync・adopt）。
