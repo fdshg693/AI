@@ -1,6 +1,6 @@
 ---
 type: Plan Step
-status: ready
+status: implementing-done
 ---
 
 # Step 3: フォルダが無い管理エントリを外せるようにする
@@ -60,3 +60,8 @@ status: ready
 
 - **実行主体**: メイン。
 - **TODO化**: (1) `remove-skills`・`sync-skills` での取り外し、(2) `--keep-files`、(3) `update-skills` の案内と復元、の 3 TODO。
+
+## 実行中に判明した変更
+
+- `--keep-files` は `--force` と併用できない（終了コード 2）とした。消すものが無いので意味を持たないため。`docs/commands.md`・`docs/safety.md` に加え、`docs/link-mode-and-store.md` にも改造の手順を書いた。
+- skill-tools は 0.17.0、`skill-tools-cli` スキルは 1.2.24。
