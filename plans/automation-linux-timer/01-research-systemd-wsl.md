@@ -1,6 +1,6 @@
 ---
 type: Plan Step
-status: ready
+status: implementing-done
 ---
 
 # Step 1: systemd --user タイマーと WSL の挙動の事前調査
@@ -47,7 +47,19 @@ Step2 のユニットファイルの中身と `systemctl --user` の操作手順
 
 ## 調査結果
 
-（実行時に記入）
+2026-12-15 にこの WSL（systemd 255.4、TZ=Asia/Tokyo、linger 無効）で一時ユニットを作って実測し、man ページと Microsoft Learn で裏を取った。生データと判断の詳細は [progress/01-research-results.md](progress/01-research-results.md)。
+
+- **置き場所**: ユーザーマネージャーの環境には `XDG_CONFIG_HOME` が無く、`systemd-analyze --user unit-paths` の先頭（制御用を除く）が `~/.config/systemd/user`。`~/.config/systemd/user/` に固定し、読み込み元は `FragmentPath` で確かめる
+- **スケジュール**: `OnCalendar=*-*-* HH:MM:00` / `Mon,Wed *-*-* HH:MM:00` はローカル時刻で解釈される（`systemd-analyze calendar` で確認）。`interval` は `OnActiveSec=` + `OnUnitActiveSec=` で「有効化から N 分後に初回、以降は前回起動から N 分ごと」になる（実測）。`Persistent=` は `OnCalendar=` だけに効く（man）。`AccuracySec=` の既定は 1 分で、その範囲でずれる
+- **Persistent の状態ファイル**: `~/.local/share/systemd/timers/stamp-<unit>.timer`。有効化時に現在時刻で作られ、新規ジョブは追い実行されない。`disable --now` でもユニットファイル削除でも消えず、古い状態ファイルが残ったまま同じ名前で作り直すとすぐ 1 回実行される（実測）。逃した回が複数でも実行は 1 回
+- **重複起動**: 実行中に時刻が来ても新たには起動しない（man）。ただし `OnUnitActiveSec=` は起動時刻からの相対なので、実行が周期より長いと終了直後に 1 回起動する（実測）
+- **ExecStart**: 引数をすべて `"…"` で囲み、`\`→`\\`、`"`→`\"`、`%`→`%%`、`$`→`$$` にすれば、空白・日本語・`;`・`@`・`-` で始まる値を含めて 1 引数ずつ渡る（実測）。C 形式のエスケープ（`\t` など）が効くので `\` の escape は必須
+- **Type**: `oneshot` の `TimeoutStartSec=` は既定で無効（`infinity`、実測・man）。実行中の `ActiveState` は `activating`
+- **停止**: `KillMode=control-group`・SIGTERM で、ランナーと子孫（別セッションの子も）に SIGTERM が届く（実測）。`handle_sigterm` は要らない。`disable --now <timer>` では実行中の `.service` は止まらないので、`stop <service>` が別に要る。止めた `.service` は `failed`（`Result=signal`）になる
+- **状態の判定**: `show -p LoadState,ActiveState,UnitFileState,FragmentPath,NeedDaemonReload` で判定できる。書き換え後 `daemon-reload` 前は `NeedDaemonReload=yes`（実測）。存在しないユニットは `show` が終了コード 0 で `LoadState=not-found`、`disable` は 1、`stop` は 5
+- **接続できないとき**: バスに接続できないと `systemctl --user` は終了コード 1、`Failed to connect to bus: …`。`systemctl --user show -p Version` で早めに検出できる
+- **名前・検証**: `automation-timer-<64 桁>.service` は 89 文字で上限 255 に収まり、`systemd-analyze --user verify` も通る
+- **WSL**: Ubuntu（`wsl --install`）は systemd が既定。systemd のサービスは WSL を起こし続けず、シェルを全部閉じると既定 15 秒（`instanceIdleTimeout`）でディストリビューションが止まる。linger はユーザーマネージャーをログインなしで起動・維持するだけで、WSL 自体は止まる。素の Linux でログアウト中も発火させるには linger が要る
 
 ## 進め方
 
