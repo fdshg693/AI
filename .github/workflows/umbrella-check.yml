@@ -55,7 +55,7 @@ jobs:
 
       - name: Generated files are up to date
         run: |
-          git diff --exit-code -- . ':(exclude)skills' ':(exclude)tools' ':(exclude)agent-compat' ':(exclude)site'
+          git diff --exit-code -- . ':(exclude)skills' ':(exclude)tools' ':(exclude)agent-compat' ':(exclude)site' ':(exclude)workflow'
           git submodule foreach --quiet 'git diff --exit-code'
 
   # Workspace members live in submodules whose own CI does not run their tests,

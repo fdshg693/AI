@@ -37,6 +37,7 @@ pre-commit:
         - "skills"
         - "tools"
         - "agent-compat"
+        - "workflow"
       run: just --justfile maintenance/scripts/justfile precommit-preflight
     - name: fix
       group:

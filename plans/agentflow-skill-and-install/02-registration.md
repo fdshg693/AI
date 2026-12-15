@@ -1,6 +1,6 @@
 ---
 type: Plan Step
-status: ready
+status: implementing-done
 ---
 
 # Step 2: ツールの登録と、検査・バンプ・CI の対応
@@ -67,3 +67,7 @@ status: ready
   - `just --justfile maintenance/scripts/justfile skill-repo-tools-check` が通る
   - `skill-tools list-tools` に `agentflow` と概要が出る
   - `UV_TOOL_DIR`・`UV_TOOL_BIN_DIR` を一時フォルダに向けて `skill-tools install-tools agentflow` を実行し、アンブレラの外で `agentflow --version` と `agentflow list` が動く
+
+## 実行中に判明した変更
+
+- `uv.lock`: 手元の uv が古いと、書き直しのときに先頭の `revision` も 5 から 3 へ下がる。版数の行だけを残し、`revision` は元に戻してコミットした。Step3 以降で `workflow/agentflow/` の版数が上がるときも同じ確認をする。

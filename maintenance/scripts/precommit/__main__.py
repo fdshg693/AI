@@ -63,7 +63,7 @@ SKILL_MD = ("**/SKILL.md",)
 # Submodule gitlinks as staged in the umbrella by a pointer update. The files
 # inside were already handled by the submodule's own pre-commit; the umbrella
 # only refreshes the aggregate outputs it owns (marketplaces, skill-catalog.json).
-GITLINKS = ("skills", "tools", "agent-compat")
+GITLINKS = ("skills", "tools", "agent-compat", "workflow")
 
 FIX_TASKS = (
     # SKILL.md meta defaults first: the catalog generators below read the frontmatter.
@@ -132,7 +132,13 @@ FIX_TASKS = (
         ),
         umbrella_only=True,
     ),
-    Task("tool-version-bump", "release.bump_tool_versions", ("tools/**",), call="list"),
+    Task(
+        # Every submodule that holds a tool registered in repo-tools.yaml.
+        "tool-version-bump",
+        "release.bump_tool_versions",
+        ("tools/**", "agent-compat/**", "workflow/**"),
+        call="list",
+    ),
     Task(
         "maintenance-docs-index",
         "okf_docs.generate_maintenance_docs_index",
@@ -157,6 +163,7 @@ CHECK_TASKS = (
             "tools/**/pyproject.toml",
             "tools/**/package.json",
             "agent-compat/**/pyproject.toml",
+            "workflow/**/pyproject.toml",
         ),
         call="argv",
     ),
@@ -169,6 +176,7 @@ CHECK_TASKS = (
             "tools/**/pyproject.toml",
             "tools/**/package.json",
             "agent-compat/**/pyproject.toml",
+            "workflow/**/pyproject.toml",
         ),
         call="argv",
     ),

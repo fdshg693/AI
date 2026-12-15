@@ -46,7 +46,7 @@ dev = [
 
 [[package]]
 name = "agent-logs"
-version = "0.1.0"
+version = "0.1.1"
 source = { editable = "agent-compat/logs/agent-logs" }
 
 [package.dev-dependencies]

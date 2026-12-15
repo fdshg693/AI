@@ -2,8 +2,9 @@
 # Edit registry/repo-tools.yaml; maintenance/scripts/plugin_meta/generate/
 # generate_registry_compat.py rewrites this file for skill-tools releases
 # that still read SSOT files from the repository root.
-# SSOT for first-class CLI tools under tools/ (and agent-compat/<hooks|logs>/):
-# tools that a SKILL.md may declare (meta.requires_repo_tools / meta.requires_install) and/or that
+# SSOT for first-class CLI tools under tools/ (and agent-compat/<hooks|logs>/, plus
+# the workflow/ CLIs that are installed and used from other repositories; workflows
+# customized in place, e.g. workflow/automation, stay unregistered): tools that a SKILL.md may declare (meta.requires_repo_tools / meta.requires_install) and/or that
 # participate in tool-to-tool edges (requires_tools).
 #
 # Register a tool if at least one skill references it, or if another
@@ -158,3 +159,9 @@ tools:
     path: agent-compat/logs/agent-logs
     install: "uv tool install --editable agent-compat/logs/agent-logs"
     description: agent-compat/logs/agent-logs/pyproject.toml#project.description
+  agentflow:
+    path: workflow/agentflow
+    # One extra only: meta.requires_install is comma-separated. The inner double quotes
+    # keep the shell from expanding [claude] (cmd.exe does not treat '...' as quotes).
+    install: 'uv tool install --editable "workflow/agentflow[claude]"'
+    description: workflow/agentflow/pyproject.toml#project.description
