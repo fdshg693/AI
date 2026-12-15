@@ -5,7 +5,7 @@ status: planning-breakdown
 
 # Step 4: skill-tools 側の送信
 
-> [00-overview.md](00-overview.md) の続き。[02-local-fb-frontmatter-and-list.md](02-local-fb-frontmatter-and-list.md)（FB の `id`・`version`）と [03-aws-ingest-infra.md](03-aws-ingest-infra.md)（エンドポイント・ingest キー）が前提。
+> [00-overview.md](00-overview.md) の続き。[先行プランの Step2](../skill-tools-fb-and-fixes/02-fb-version-and-status.md)（FB の `id`・`version`・`installed_version`）と [03-aws-ingest-infra.md](03-aws-ingest-infra.md)（エンドポイント・ingest キー）が前提。
 
 ## やること
 
@@ -20,7 +20,7 @@ status: planning-breakdown
 
 - 共通: `schema`（1）、`id`（UUID）、`type`（`event` / `fb`）、`at`（UNIX 秒）、`user`（`telemetry.user` または null）、`install_id`、`cli_version`、`os`（`platform.system()`）、`python`（メジャー.マイナー）、`source`（`local` / `owner/repository`）
 - `event`: `kind`（skill / hook）、`operation`、`target`（canonical ID / フック ID）、`version`（スキルの `meta.version`。無ければ null）、`scope`、`mode`、`agent`、`project`（`sha256(install_id + root)` の先頭 16 桁。project スコープのみ）
-- `fb`: `kind`（skill / tool / workflow）、`target`（スキルは canonical ID、ツールは登録キー、workflow は id）、`folder`（ローカルの保存先フォルダ名）、`version`、`title`、`body`
+- `fb`: `kind`（skill / tool / workflow）、`target`（スキルは canonical ID、ツールは登録キー、workflow は id）、`folder`（ローカルの保存先フォルダ名）、`version`、`installed_version`、`title`、`body`
 
 ## 読むべきファイル
 
@@ -62,7 +62,7 @@ status: planning-breakdown
 - `tools/skill-tools/skill_tools/cli/fb_cmd.py` — FB のキュー投入
 - `tools/skill-tools/tests/conftest.py`
 - `tools/skill-tools/docs/configuration.md`・`docs/projects.md`・`docs/commands.md`・`README.md`・`AGENTS.md`・`skill-tools.yaml.example`
-- `tools/skill-tools/pyproject.toml` — version を上げる（0.15.0）
+- `tools/skill-tools/pyproject.toml` — version を次のマイナーへ上げ、`CHANGELOG.md` に書く
 
 ## 決定事項・注意点／落とし穴
 
@@ -74,7 +74,7 @@ status: planning-breakdown
 - `user` は送信前に長さ制限（64 文字）と制御文字除去。FB の `body` は 03 の上限に合わせて切り詰め、切り詰めた旨をフラグで送る。
 - オフラインでコマンドが遅くならないよう、直前の送信が接続失敗だった場合は一定時間（例 10 分）送信を試みない（`telemetry/state.json` に時刻）。`urllib` のタイムアウトは DNS 解決に効かないため、名前解決も含めて全体の上限を守る仕組み（短いソケットタイムアウト＋バックオフ）にする。
 - 初回は送信せず、stderr へ 1 度だけ「次回から送信すること・止め方」を出してキューに積むだけにする（告知より先に送らない）。2 回目以降の実行から送る。
-- `repo-tools.yaml` 登録ツールはコミット時に patch 版が自動で上がる。Step2 のコミットで 0.14.x になった後、ここで手動で 0.15.0 にする。
+- `repo-tools.yaml` 登録ツールはコミット時に patch 版が自動で上がる。ここでは手動で次のマイナーにし、`CHANGELOG.md` の見出しと揃える（先行プランの Step1 の手順）。
 - グローバルの uv tool install 版と editable 版で状態ディレクトリは共通。`install_id` も共通になるのは意図どおり。
 
 ## ルール更新ポイント

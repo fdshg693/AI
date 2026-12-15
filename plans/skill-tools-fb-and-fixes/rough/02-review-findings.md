@@ -1,6 +1,6 @@
 ---
 type: Rough Plan
-status: drafting
+status: promoted
 ---
 
 # skill-tools 改善シリーズ（全7本）の事後レビューで見つかった問題 ラフプラン

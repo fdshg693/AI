@@ -5,7 +5,7 @@ status: planning-breakdown
 
 # Step 5: スキル本文・ルールに FB の運用を書く
 
-> [00-overview.md](00-overview.md) の続き。[02-local-fb-frontmatter-and-list.md](02-local-fb-frontmatter-and-list.md) と [04-telemetry-client.md](04-telemetry-client.md) の挙動が確定してから書く。
+> [00-overview.md](00-overview.md) の続き。[先行プランの Step2](../skill-tools-fb-and-fixes/02-fb-version-and-status.md) と [04-telemetry-client.md](04-telemetry-client.md) の挙動が確定してから書く。
 
 ## やること
 

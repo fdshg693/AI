@@ -1,6 +1,6 @@
 ---
 type: Rough Plan
-status: drafting
+status: promoted
 ---
 
 # skill-tools: フォルダが無い管理エントリを remove-skills で外せない ラフプラン
