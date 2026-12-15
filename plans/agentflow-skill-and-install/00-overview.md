@@ -1,11 +1,11 @@
 ---
 type: Plan
-status: ready
+status: implementing-in-progress
 ---
 
 ## 実装ステータス
 
-- [ ] [01-agentflow-version.md](01-agentflow-version.md) — `agentflow --version` を足す
+- [x] [01-agentflow-version.md](01-agentflow-version.md) — `agentflow --version` を足す
 - [ ] [02-registration.md](02-registration.md) — 登録・検査・自動バンプ・CI を `workflow/` に対応させる（アンブレラ）
 - [ ] [03-plugin-and-skill.md](03-plugin-and-skill.md) — プラグイン `workflow-tools` とスキル `agentflow-cli` を作り、公開する
 - [ ] [04-docs.md](04-docs.md) — 置き場所の基準と導入手順の文書を直す
