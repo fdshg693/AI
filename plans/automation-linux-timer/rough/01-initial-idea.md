@@ -1,6 +1,6 @@
 ---
 type: Rough Plan
-status: drafting
+status: promoted
 ---
 
 # automation timer の Linux（WSL）対応 ラフプラン
