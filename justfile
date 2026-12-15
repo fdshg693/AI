@@ -99,7 +99,7 @@ test-sites *args:
     uv run --no-project tools/browser/test-sites/serve.py {{args}}
 
 infra-validate:
-    az bicep build --file "{{infra_dir}}/main.bicep" --stdout > $null
+    az bicep build --file "{{infra_dir}}/main.bicep" --outfile temp/bicep/skills-site.json
 
 azure-provision: infra-validate
     az deployment sub create --location "{{azure_location}}" --template-file "{{infra_dir}}/main.bicep" --parameters location="{{azure_location}}" resourceGroupName="{{azure_resource_group}}" staticSiteName="{{azure_static_site}}"

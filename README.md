@@ -22,9 +22,11 @@ cp skill-tools.example.yaml skill-tools.yaml && skill-tools sync-skills  # 任�
 - `just links-sync` — `.links.yaml` で宣言した Junction を作る（[repo-layout](maintenance/docs/repo-layout.md)）
 - `just branch-work <name> && just branch-switch --create` — この端末の作業ブランチ名（`windows` など）を git config に記録し、全リポジトリをそのブランチにする（[branch-and-pr-workflow](maintenance/docs/branch-and-pr-workflow.md#作業ブランチ名を設定する)）
 - `just agent-compat-sync` — Cline・Kilo Code・Antigravity 向けのスキルのコピーを作る
-- `cp .claude/skill-tools.hooks.example.yaml ...`／`just hooks-install`／`just sub-agent-hooks-install` — エージェントフックをアンブレラと各サブモジュールに入れる。入れるフックは gitignore したローカルの設定（`hooks.install`）で選び、git にはサンプルだけがある。サブモジュールはそれぞれの `.claude/` で同じようにコピーしたものだけが対象（[hook-distribution](maintenance/docs/hook-distribution.md)）
+- `cp .claude/skill-tools.hooks.example.yaml ...`／`just hooks-install`／`just sub-agent-hooks-install` — エージェントフックをアンブレラと各サブモジュールに入れる。入れるフックは gitignore したローカルの設定（`hooks.install`）で選び、git にはサンプルだけがある。サブモジュールはそれぞれの `.claude/` で同じようにコピーしたものだけが対象。登録ファイル（`.claude/settings.json` など）は端末ごとの生成物で、Python の起動名（Windows は `python`、それ以外は `python3`）を実行した OS で書く。別 OS の端末から持ち込んだ・別 OS で作ったままのときは `just hooks-update && just sub-agent-hooks-update` で作り直す（`hooks-install` は既に入っているフックの登録を書き換えない）（[hook-distribution](maintenance/docs/hook-distribution.md)）
 - `cp skill-tools.example.yaml skill-tools.yaml && skill-tools sync-skills` — このリポジトリの作業で使うスキル（一覧は `install_skills`）を `.claude/skills/` に入れる（gitignore 済み）。`skill-tools` CLI（[tools/skill-tools](tools/skill-tools/README.md)）が必要
-- ローカル設定は example だけをコミットしている。必要に応じて `.mcp.json.example` → `.mcp.json`、`tools/llm/aim2/models.json.example` → `tools/llm/aim2/models.json` をコピーする（pull で実体が消えたときも同じ）。`.codex/config.toml` は必要に応じて各自で作成する。
+- ローカル設定は example だけをコミットしている。必要に応じて `.mcp.json.example` → `.mcp.json`、`tools/llm/aim/models.json.example` → `tools/llm/aim/models.json`、`tools/llm/aim2/models.json.example` → `tools/llm/aim2/models.json` をコピーする（pull で実体が消えたときも同じ）。`.codex/config.toml` は必要に応じて各自で作成する。
+- WSL では Windows 側の PATH が後ろに連結されるので、WSL に入れていない CLI（pnpm グローバルの `codegraph` など、`docker`）は Windows 側の実行ファイルに解決される。使う CLI は WSL 側にも入れ（pnpm 11 のグローバル bin は `$PNPM_HOME/bin`）、`command -v` が `/mnt/c/...` を指さないことを確かめる。`docker` は Docker Desktop の WSL インテグレーションを有効にする。
+- スキルは素の `python` コマンドを呼ぶ。Ubuntu には `python` が無いので、WSL・Linux では `uv python install 3.13 --default` で `~/.local/bin/python` を入れる（`~/.local/bin` が PATH にあること）。
 
 pull のあとは `just sub-init`。サブモジュールの中でコミットしてからアンブレラでポインタを更新する 2 段階の手順は [repo-layout](maintenance/docs/repo-layout.md#サブモジュール) を参照。
 

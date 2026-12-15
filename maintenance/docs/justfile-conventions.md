@@ -1,7 +1,7 @@
 ---
 type: Repo Convention
 title: justfileの書き方規約
-description: "Explains how justfiles are structured across this repo (root + per-tool, each with `set windows-shell`, a `default` recipe that runs `@just --list`, and a leading cwd comment) and the convention of routing recipes through mise-managed tool versions so they resolve identically regardless of which shell/GUI process launched them. Use when adding or editing a justfile recipe, deciding whether a new justfile is warranted, or a recipe behaves differently across shells/terminals."
+description: "Explains how justfiles are structured across this repo (root + per-tool, each with `set windows-shell` and recipes that also run under sh on Linux/macOS/WSL via shared syntax or paired `[windows]`/`[unix]` recipes, a `default` recipe that runs `@just --list`, and a leading cwd comment) and the convention of routing recipes through mise-managed tool versions so they resolve identically regardless of which shell/GUI process launched them. Use when adding or editing a justfile recipe, deciding whether a new justfile is warranted, or a recipe behaves differently across shells/terminals."
 tags: [repo-wide]
 generated: { by: reference_agent/cline-glm-5.2, at: 2026-08-09T14:39:30Z }
 status: stable
@@ -15,7 +15,11 @@ status: stable
 
 新しい`justfile`・レシピを追加する際は、既存のものと同じ型に揃える。
 
-- 先頭に`set windows-shell := ["powershell.exe", "-NoLogo", "-NoProfile", "-Command"]`（このリポジトリはWindows前提）
+- 先頭に`set windows-shell := ["powershell.exe", "-NoLogo", "-NoProfile", "-Command"]`。justfileはWindowsだけでなくWSL・Linux・macOSでも使われる。`set windows-shell`はWindowsにだけ効き、それ以外のOSではレシピ本文が`sh`で実行される
+- レシピ本文は`sh`とPowerShellの両方で同じ意味になる書き方にする。PowerShellでしか通らない構文（`> $null`、`$env:X`、`$LASTEXITCODE`、`Test-Path`・`Remove-Item`などのcmdlet、`& "C:/…"`）が要るときは、同名のレシピを`[windows]`と`[unix]`の属性付きで対に置く（`[unix]`側は複数行ならshebangで`#!/usr/bin/env bash`と`set -euo pipefail`。ルートの`openrouter-site-*`や`site/skills-site/justfile`の`azure-set-openrouter-key`が例）
+  - 両方で通る書き方の例: `A; if ($LASTEXITCODE -eq 0) { B }`は2行に分ける（justは行ごとに終了コードを見て止まる）。出力を捨てたいときは`> $null`ではなくコマンド側の出力先指定（`az bicep build --outfile temp/...`など）を使う
+  - `powershell.exe`（Windows PowerShell 5.1）は`&&`を解釈しないので使わない
+- `set shell`は全OSに効く。Windowsのパス（`C:/Program Files/Git/bin/bash.exe`など）を書かない。Windowsで別のシェルを使いたいときは`set windows-shell`で指定し、`set shell`には`["bash", "-uc"]`などOS非依存のものを書く（`infra/ai-logs/justfile`はWindowsでGit Bashを使う例）
 - `default:` レシピで`@just --list`を呼び、引数なし`just`実行時に一覧が出るようにする
 - レシピが前提とするcwdがそのjustfile自身の置き場所と異なる場合、レシピごとに繰り返さず、ファイル冒頭に一言でまとめる（例: `# Recipes run with this directory (docs/integrations) as cwd, so paths below are relative to it.`）
 - 別ディレクトリのレシピを呼ぶ場合は`cd`ではなく`just --justfile <path>/justfile <recipe>`を使う（`lefthook.yml`がルートから`maintenance/scripts/justfile`のレシピを呼ぶ例を参照）

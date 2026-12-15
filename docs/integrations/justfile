@@ -28,11 +28,13 @@ tavily-git:
 
 # Install skill-tools from a local clone as an editable global CLI.
 skill-tools-local:
-    uv tool install --editable --force ../../tools/skill-tools; if ($LASTEXITCODE -eq 0) { skill-tools config init } else { exit $LASTEXITCODE }
+    uv tool install --editable --force ../../tools/skill-tools
+    skill-tools config init
 
 # Install or update skill-tools directly from GitHub main, without a local clone.
 skill-tools-git:
-    uv tool install --force "git+{{repo_url}}#subdirectory=skill-tools"; if ($LASTEXITCODE -eq 0) { skill-tools config init } else { exit $LASTEXITCODE }
+    uv tool install --force "git+{{repo_url}}#subdirectory=skill-tools"
+    skill-tools config init
 
 # Install the textgraph CLI (tools/textgraph) as an editable global tool via uv, from a local clone. See tools/textgraph/README.md.
 textgraph-local:
@@ -67,6 +69,11 @@ imagegen-git:
     uv tool install "git+{{repo_url}}#subdirectory=llm/imagegen"
 
 # Install the cline-personal-info plugin (agent-compat/formats/cline/personal-info) globally for Cline SDK/CLI.
-# Shells out to Git Bash to dodge a PowerShell/cmd "uv_spawn 'npm'" ENOENT bug — see docs/integrations/cline.md.
+# On Windows it shells out to Git Bash to dodge a PowerShell/cmd "uv_spawn 'npm'" ENOENT bug — see docs/integrations/cline.md.
+[windows]
 cline-personal-info:
     & "C:/Program Files/Git/bin/bash.exe" -c "cline plugin install ../../agent-compat/formats/cline/personal-info --force"
+
+[unix]
+cline-personal-info:
+    cline plugin install ../../agent-compat/formats/cline/personal-info --force

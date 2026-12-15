@@ -4,7 +4,7 @@
     {
       "path": "agent-compat/_plugin/agent-compat-tools/skills/agent-logs-cli",
       "name": "agent-logs-cli",
-      "description": "AI コーディングツール（Claude Code・Cursor・Cline・Kilo Code・Antigravity・Codex）がこの PC に残すローカルログを、ツールをまたいで一覧・検索・集計する `agent-logs` CLI の使い方を説明する。「前にどのツールで何をしたか探したい」「過去のセッションで特定のコマンドやファイル名が出た箇所を横断検索したい」「ツール別・モデル別・日別のセッション数やトークンを集計したい」「どのツールのログがどこにあるか確かめたい」ときに使う。個々のツールのログ形式そのものを知りたいときは各ツールの `*-logs` 知識スキル（Claude Code は claude-logs-investigate）を使う。"
+      "description": "AI コーディングツール（Claude Code・Cursor・Cline・Kilo Code・Antigravity・Codex・GitHub Copilot）がこの PC に残すローカルログを、ツールをまたいで一覧・検索・集計する `agent-logs` CLI の使い方を説明する。「前にどのツールで何をしたか探したい」「過去のセッションで特定のコマンドやファイル名が出た箇所を横断検索したい」「ツール別・モデル別・日別のセッション数やトークンを集計したい」「どのツールのログがどこにあるか確かめたい」ときに使う。個々のツールのログ形式そのものを知りたいときは各ツールの `*-logs` 知識スキル（Claude Code は claude-logs-investigate）を使う。"
     }
   ],
   "skills/plugins/ai-tools-knowledge": [
@@ -137,6 +137,16 @@
       "path": "skills/plugins/ai-tools-knowledge/skills/copilot-cli-docs",
       "name": "copilot-cli-docs",
       "description": "Use when answering questions about the GitHub Copilot CLI (`copilot` command) — options, commands, help topics, MCP config, permissions, etc. Grounds answers in the CLI's own `--help` output instead of training-data memory, which may be stale."
+    },
+    {
+      "path": "skills/plugins/ai-tools-knowledge/skills/copilot-hooks",
+      "name": "copilot-hooks",
+      "description": "Use when creating, editing, reviewing, or debugging GitHub Copilot hooks for Copilot CLI, the Copilot harness in VS Code / Copilot app, or Copilot cloud agent — where hook files are read (.github/hooks/*.json, ~/.copilot/hooks/*.json, the hooks key of settings.json including a repository's .claude/settings.json, plugin hooks.json), the {version, hooks} file format and entry keys (command/bash/powershell, exec+args, cwd, env, timeoutSec, matcher), choosing events (sessionStart, sessionEnd, userPromptSubmitted, preToolUse, postToolUse, agentStop, subagentStart/Stop, notification, preCompact, errorOccurred), camelCase vs Claude-style PascalCase payloads, stdout JSON output (permissionDecision, additionalContext, decision), exit codes and fail-closed preToolUse, folder trust, and host differences. Do not use for Copilot plugin packaging in general (use copilot-writing-plugins), Copilot product questions (use github-copilot-docs), CLI flags (use copilot-cli-docs), or Claude Code hooks (use writing-hooks — same event names behave differently)."
+    },
+    {
+      "path": "skills/plugins/ai-tools-knowledge/skills/copilot-logs",
+      "name": "copilot-logs",
+      "description": "GitHub Copilot（Copilot CLI と VS Code の Copilot Chat・Copilot ハーネス）がローカルに残す会話ログ （~/.copilot/session-state/<id>/ の events.jsonl と workspace.yaml、VS Code の workspaceStorage の chatSessions）の所在・保存系統・レコード構造・プロジェクトとの対応・トークンの数え方・安全な読み方・ 秘密情報の扱いを説明する。「Copilot の過去の会話を探したい」「Copilot のログを集計・解析したい」 「Copilot CLI と VS Code のセッションを区別したい」「Copilot のトークン使用量をローカルで数えたい」 ときに使う。OpenTelemetry・診断ログ・監査ログ・usage metrics は対象外（github-copilot-observability-docs を使う）。 hooks の書き方は copilot-hooks を使う。"
     },
     {
       "path": "skills/plugins/ai-tools-knowledge/skills/copilot-writing-plugins",

@@ -1,7 +1,7 @@
 ---
 type: Repo Convention
 title: ツールの版数・`--version`・環境変数規約
-description: "Explains this repository's shared rules for first-class CLI tools and scripts: process environment variables always win; installable CLIs with path or per-project settings use layered TOML config (nearest project file up to the git root, then a global user config) instead of .env, with relative paths resolved against the defining project file, otherwise the git root; other scripts keep a fixed-path .env; missing required keys must fail with diagnostics listing every place looked; each tool's package manifest is the version SSOT, repo-tools.yaml registered tools auto-bump patch versions on change, and every public CLI entrypoint must support --version with one-line output and no side effects."
+description: "Explains this repository's shared rules for first-class CLI tools and scripts: process environment variables always win; installable CLIs with path or per-project settings use layered TOML config (nearest project file up to the git root, then a global user config) instead of .env, with relative paths resolved against the defining project file, otherwise the git root; other scripts keep a fixed-path .env; missing required keys must fail with diagnostics listing every place looked; each tool's package manifest is the version SSOT, repo-tools.yaml registered tools auto-bump patch versions on change, every public CLI entrypoint must support --version with one-line output and no side effects (and without reading gitignored local config such as models.json); and tests must take OS-dependent locations and the Python command name from the product's own resolvers and isolate every OS's environment variables, so they pass on Windows, macOS and Linux without touching the real home."
 tags: [tools, repo-wide]
 generated: { by: reference_agent/cursor-grok-4.6, at: 2026-09-15T11:00:00Z }
 status: stable
@@ -248,6 +248,18 @@ maintenance/scripts/release/bump_tool_versions.py
 5. 必要なら`release: true`を付ける
 
 手順4を忘れると、自動patchバンプの対象にも、スキル依存の参照対象にもならない。
+
+## テストの OS 依存
+
+テストは Windows・macOS・Linux（WSL を含む）のどれでも通り、実ホームに書き込まないようにする。Windows 前提で書いたテストは、Linux で落ちるか、実ホームに書き込みがちである。
+
+- **OS で変わる値は製品コードの解決関数から取る。** 設定・キャッシュの置き場所（例: skill-tools の `user_config_path()`、vscode-profiles の `user_cache_dir()`）や Python の起動名（skill-tools の `_python_command()`）を、テストで `tmp_path / "appdata"` や `"python"` と書き直さない。テスト独自の `sys.platform` 分岐も増やさない
+- **環境変数は全 OS 分をまとめて隔離する。** `APPDATA`／`LOCALAPPDATA` だけを差し替えると、Linux（`XDG_*`、`~/.cache` など）・macOS（`~/Library/...`）では実ホームを読み書きする。`HOME`・`USERPROFILE`・`XDG_*` も含めて `tests/conftest.py` の autouse fixture で `tmp_path` に向ける
+- **ホストに依存する判定は固定する。** wheel の互換タグ（`packaging.tags.sys_tags`）のようにホストで結果が変わるものは monkeypatch で固定する
+- **OS 専用の依存はモジュール単位でスキップしてから import する。** `pytestmark = skipif(...)` は import の後に効くので、`pywinpty` のような Windows 専用ライブラリを読むモジュールでは、import より前に `pytest.skip(..., allow_module_level=True)` を置く。OS 非依存のサブモジュールまで巻き込まないよう、パッケージの `__init__` で OS 専用モジュールを即時 import しない
+- **gitignore したローカル設定を前提にしない。** 実体（例: `tools/llm/aim/models.json`）ではなくコミット済みの example を読む。製品コードも import 時や `--version` では読まない
+
+CI（`.github/workflows/umbrella-check.yml` の `workspace-tests` ジョブ）は main への push・PR で uv workspace の全メンバーのテストを Ubuntu で回す。メンバーを足したら手元でも `just --justfile maintenance/scripts/justfile workspace-test <メンバーのパス>` で通ることを確かめる。ネットワーク・API キーが要るテストは、無いときにスキップする（CI には秘密情報を渡していない）
 
 ## 検査
 

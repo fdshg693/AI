@@ -57,3 +57,24 @@ jobs:
         run: |
           git diff --exit-code -- . ':(exclude)skills' ':(exclude)tools' ':(exclude)agent-compat' ':(exclude)site'
           git submodule foreach --quiet 'git diff --exit-code'
+
+  # Workspace members live in submodules whose own CI does not run their tests,
+  # so tests that only fail on Linux went unnoticed. Run them all here on Ubuntu.
+  # See maintenance/docs/tool-conventions.md ("テストの OS 依存").
+  workspace-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository with submodules
+        uses: actions/checkout@v6
+        with:
+          submodules: recursive
+
+      - name: Set up uv
+        uses: astral-sh/setup-uv@v6
+
+      - name: Install the workspace
+        run: uv sync --all-packages --locked
+
+      - name: Test every workspace member
+        working-directory: maintenance/scripts
+        run: uv run python -m check.run_workspace_tests
