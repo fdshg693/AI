@@ -9,7 +9,7 @@ status: stable
 
 # スキルとツールの関係グラフ
 
-スキルや `tools/` 配下のCLIを変えるとき、関連して直すべきスキル・ツールをグラフから列挙する。スキル起点の辺は各 `SKILL.md` の `meta:`、ツール→ツールは [`repo-tools.yaml`](../../registry/repo-tools.yaml) の `requires_tools`。変更時の手順は [changing-skills-and-tools](../plugin/skills/changing-skills-and-tools/SKILL.md) がスクリプト実行とこの文書への誘導だけを持つ。コミット直前の確認は [committing](../plugin/skills/committing/SKILL.md)。
+スキルや登録済みCLI（`tools/`・`agent-compat/`・`workflow/`）を変えるとき、関連して直すべきスキル・ツールをグラフから列挙する。スキル起点の辺は各 `SKILL.md` の `meta:`、ツール→ツールは [`repo-tools.yaml`](../../registry/repo-tools.yaml) の `requires_tools`。変更時の手順は [changing-skills-and-tools](../plugin/skills/changing-skills-and-tools/SKILL.md) がスクリプト実行とこの文書への誘導だけを持つ。コミット直前の確認は [committing](../plugin/skills/committing/SKILL.md)。
 
 ## スキル起点の辺
 

@@ -1,7 +1,7 @@
 ---
 type: Design Decision
 title: repo-tools.yamlによるSKILL.md自作ツール依存の管理
-description: Explains how repo-tools.yaml registers which tools/-rooted CLI tools a SKILL.md may declare as an install-time prerequisite (meta.requires_repo_tools / meta.requires_install), which other registered tools each entry depends on (requires_tools), how commit-time checks and auto version bumps consume that registry, and how .github/workflows/tool-release.yml still uses only its `release` field to determine tag+GitHub Release targets. Use when adding a new tools/ CLI that a skill or another tool depends on, when a lefthook "repo-tools consistency" or tool-version bump step fails, when deciding whether a tool needs registering here at all, or when deciding whether a tool should be a tag+Release target.
+description: Explains how repo-tools.yaml registers which CLI tools (under tools/, agent-compat/, or installable ones under workflow/) a SKILL.md may declare as an install-time prerequisite (meta.requires_repo_tools / meta.requires_install), which other registered tools each entry depends on (requires_tools), how commit-time checks and auto version bumps consume that registry, and how .github/workflows/tool-release.yml still uses only its `release` field to determine tag+GitHub Release targets. Use when adding a new CLI that a skill or another tool depends on, when a lefthook "repo-tools consistency" or tool-version bump step fails, when deciding whether a tool needs registering here at all, or when deciding whether a tool should be a tag+Release target.
 tags: [tools, repo-wide]
 generated: { by: reference_agent/claude-sonnet-5, at: 2026-08-11T00:00:00Z }
 status: stable
@@ -11,7 +11,7 @@ status: stable
 
 ## SSOT: `repo-tools.yaml`
 
-[`registry/repo-tools.yaml`](../../registry/repo-tools.yaml)が、「`SKILL.md`の`meta.requires_repo_tools`/`meta.requires_install`が参照してよい、`tools/`配下の自作CLIツール」と、ツール同士の依存（`requires_tools`）の単一の情報源（SSOT）。各エントリは`path`（`tools/`配下のディレクトリ）、`install`（インストールコマンド）、`description`（ツール概要の取得元を示す`<repo相対path>[#<dotted key>]` locator。例`tools/llm/aim/pyproject.toml#project.description`）を持つ。概要本文はここに書かず、locatorが指す先（各ツールのマニフェスト、無ければREADME）をSSOTとする（[tool-conventions](./tool-conventions.md)）。他の登録ツールに依存するときは`requires_tools`（キーは同ファイルのツール名、値は`library` / `subprocess` / `family`）を書く。辺の意味は[skill-tool-relations](./skill-tool-relations.md)。
+[`registry/repo-tools.yaml`](../../registry/repo-tools.yaml)が、「`SKILL.md`の`meta.requires_repo_tools`/`meta.requires_install`が参照してよい自作CLIツール」と、ツール同士の依存（`requires_tools`）の単一の情報源（SSOT）。対象は`tools/`配下のCLI、`agent-compat/<hooks|logs>/`のCLI、`workflow/`のうち他のリポジトリから使うインストール型のCLI（登録の基準は[repo-layout](./repo-layout.md#置き場所の判定基準)）。各エントリは`path`（ツールのディレクトリ。リポジトリルート相対）、`install`（インストールコマンド）、`description`（ツール概要の取得元を示す`<repo相対path>[#<dotted key>]` locator。例`tools/llm/aim/pyproject.toml#project.description`）を持つ。概要本文はここに書かず、locatorが指す先（各ツールのマニフェスト、無ければREADME）をSSOTとする（[tool-conventions](./tool-conventions.md)）。他の登録ツールに依存するときは`requires_tools`（キーは同ファイルのツール名、値は`library` / `subprocess` / `family`）を書く。辺の意味は[skill-tool-relations](./skill-tool-relations.md)。
 
 版数はここには置かない。Pythonは各ツールの`pyproject.toml`、Nodeは`package.json`がSSOTであり、公開CLIの`--version`もその値を返す。詳細は[tool-conventions](./tool-conventions.md)。
 
@@ -19,7 +19,7 @@ status: stable
 
 ## 消費側1: コミット時チェック
 
-`maintenance/scripts/skill/check/check_skill_repo_tools.py`が、全`SKILL.md`の`requires_repo_tools`/`requires_install`に含まれる`tools/...`パスを`repo-tools.yaml`の`path`一覧と突き合わせ、未登録のパスがあれば失敗する。同じlefthookジョブで`check_repo_tool_relations.py`が`requires_tools`の参照先・`kind`・自己参照と、`library`辺と`pyproject.toml`のworkspace依存の一致を見る。読み込みは共有ローダ`maintenance/scripts/skill/util/repo_tools_registry.py`の`load_repo_tools()`経由で行い、スクリプト側にパスをハードコードしない。
+`maintenance/scripts/skill/check/check_skill_repo_tools.py`が、全`SKILL.md`の`requires_repo_tools`/`requires_install`に含まれる`tools/...`・`agent-compat/<hooks|logs>/...`・`workflow/<name>`のパスを`repo-tools.yaml`の`path`一覧と突き合わせ、未登録のパスがあれば失敗する。同じlefthookジョブで`check_repo_tool_relations.py`が`requires_tools`の参照先・`kind`・自己参照と、`library`辺と`pyproject.toml`のworkspace依存の一致を見る。読み込みは共有ローダ`maintenance/scripts/skill/util/repo_tools_registry.py`の`load_repo_tools()`経由で行い、スクリプト側にパスをハードコードしない。
 
 以下は対象外（`check_skill_repo_tools.py`冒頭のコメント参照）:
 
@@ -62,17 +62,17 @@ status: stable
 just --justfile maintenance/scripts/justfile skill-repo-tools-check
 ```
 
-`lefthook.yml`のpre-commitに、`**/SKILL.md`・`repo-tools.yaml`・`tools/**/pyproject.toml`・`tools/**/package.json`の変更をトリガーとして登録済み（`stage_fixed`は使わない — このチェックはファイルを書き換えない）。workspace依存やNodeマニフェストだけ変えてYAMLを触らないドリフトを落とすため、両方のマニフェストをglobに含む。`tools/**`全体にはしない（自動version bumpと衝突する）。通常は手動実行不要で、コミット時に任せればよい。
+`lefthook.yml`のpre-commitに、`**/SKILL.md`・`repo-tools.yaml`・`tools/**/pyproject.toml`・`tools/**/package.json`・`agent-compat/**/pyproject.toml`・`workflow/**/pyproject.toml`の変更をトリガーとして登録済み（`stage_fixed`は使わない — このチェックはファイルを書き換えない）。workspace依存やNodeマニフェストだけ変えてYAMLを触らないドリフトを落とすため、両方のマニフェストをglobに含む。`tools/**`や`workflow/**`の全体にはしない（自動version bumpと衝突する）。通常は手動実行不要で、コミット時に任せればよい。
 
 変更時に下流スキル/ツールを列挙するクエリは別レシピ（`just --justfile maintenance/scripts/justfile skill-tool-impact`）。lefthookには繋がない。
 
 ## 新しい`tools/`配下ツールを追加する手順
 
-1. `tools/<name>/`にツール本体を作成する
+1. `tools/<name>/`にツール本体を作成する（`agent-compat/`・`workflow/`のCLIを登録するときも、以降の手順は同じ）
 2. いずれかの`SKILL.md`の`meta.requires_repo_tools`（および必要なら`meta.requires_install`）でそのツールを参照する（[skill-meta-fields](./skill-meta-fields.md)参照）。または他の登録ツールとの依存だけでも登録する
 3. 版数付きマニフェストを1つ用意する（Pythonは`pyproject.toml`、Nodeは`package.json`）。公開CLIには`--version`を実装し、`<command> <manifest-version>`を返すようにする（[tool-conventions](./tool-conventions.md)）
 4. `repo-tools.yaml`の`tools:`に`path`と`install`を追記する（アルファベット順を維持）。リポジトリ内ツールへ依存するなら同じエントリに`requires_tools`を書く
-5. そのツールをタグ+GitHub Releaseの対象にもしたい場合は、同じエントリに`release: true`を追記する（workspace内の兄弟パッケージに依存しないツールのみ——理由は[docs/integrations/cli-tools.md](../../docs/integrations/cli-tools.md)参照）
+5. そのツールをタグ+GitHub Releaseの対象にもしたい場合は、同じエントリに`release: true`を追記する（`tools/`配下で、workspace内の兄弟パッケージに依存しないツールのみ。`tools/`以外に付けると`tool-release.yml`がエラーにする——理由は[docs/integrations/cli-tools.md](../../docs/integrations/cli-tools.md)参照）
 
 手順4を忘れると、次のコミットでlefthookの「check SKILL.md repo-tools consistency」が失敗する。手順5は任意（省略時は`.github/workflows/tool-release.yml`のタグ+Release対象にならないだけで、他の消費側には影響しない）。
 

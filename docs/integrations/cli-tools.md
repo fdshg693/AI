@@ -1,7 +1,7 @@
 ---
 type: Setup Guide
 title: このリポジトリのCLIツールのインストール方法
-description: Explains how to install this repository's own CLI tools (aim, tav-cli, skill-tools, textgraph, agents-rules, azspeech, imagegen) via docs/integrations/justfile's *-local (editable, for a cloned checkout) and *-git (uv tool install from a git URL, no clone needed) recipe pairs, plus how release:true packages are pinned with a git tag. Use when a skill or script fails because a prerequisite CLI isn't installed, or when deciding whether to install editable-local vs git-remote vs a pinned tag.
+description: Explains how to install this repository's own CLI tools (aim, tav-cli, skill-tools, textgraph, agents-rules, azspeech, imagegen, agentflow) via docs/integrations/justfile's *-local (editable, for a cloned checkout) and *-git (uv tool install from a git URL, no clone needed) recipe pairs (agentflow is local-only), plus how release:true packages are pinned with a git tag. Use when a skill or script fails because a prerequisite CLI isn't installed, or when deciding whether to install editable-local vs git-remote vs a pinned tag.
 tags: [tools]
 generated: { by: reference_agent/claude-sonnet-5, at: 2026-08-09T15:58:38Z }
 status: stable
@@ -13,7 +13,7 @@ status: stable
 
 `skill-tools` の本体は [tools/skill-tools/](../../tools/skill-tools/) にある。ここには導入レシピだけを書き、コマンドの詳細はそちらの README に任せる。
 
-インストールコマンドは `docs\integrations\justfile` を参照。各ツールとも次の2通りのインストール方法を用意している。
+インストールコマンドは `docs\integrations\justfile` を参照。次の2通りのインストール方法を用意している（`agentflow` は local だけ）。
 
 - **local**（`*-local` レシピ）: リポジトリを clone 済みの開発者向け。エディタブルインストール（`uv tool install --editable`、`pip install -e` の代替）なので、ソースを編集すれば即座に反映される。
 - **git**（`*-git` レシピ）: リポジトリを clone せずに手軽に入れたい場合向け。`uv tool install "git+<repo_url>#subdirectory=..."` でGitHub上のソースを直接インストールする。エディタブルではないため、更新を取り込むには同じコマンドを再実行する。`docs\integrations\justfile` 内の `repo_url` を実際のリポジトリURLに置き換えてから使うこと。
@@ -80,7 +80,23 @@ OpenAI（Image API）・Gemini で、HTML のスライドや資料の挿絵を�
 - インストール: リポジトリルートから `just -f docs/integrations/justfile imagegen-local`（clone済み）または `just -f docs/integrations/justfile imagegen-git`（clone不要）。
 - 実行前に使うプロバイダのキー（`OPENAI_API_KEY` か `GEMINI_API_KEY`、片方だけでよい）を、環境変数かグローバル設定 `~/.config/imagegen/config.toml` に設定する。`imagegen inspect` はキー無しで動く。
 
-## 8. Cline プラグイン
+## 8. agentflow
+
+Claude・Codex・Cursor・Copilot・Cline・Antigravity を別セッションで動かすワークフロー CLI。単発実行と、TODO を使った反復実行ができる。
+
+- 設定・API キー・コアごとの準備は [workflow/agentflow/AGENTS.md](../../workflow/agentflow/AGENTS.md#他のリポジトリで使う) を参照。
+- インストール: リポジトリルートから `just -f docs/integrations/justfile agentflow-local`（clone済み）。`skill-tools install-tools agentflow` でも同じものが入る。
+- 入るのは claude コアだけ。ほかのコアも使うなら、使う extra をすべて並べて入れ直す。
+
+  ```bash
+  uv tool install --reinstall --editable "workflow/agentflow[claude,codex]"
+  ```
+
+  そのあとで `agentflow-local` か `install-tools agentflow` を実行すると、extra は `[claude]` だけに戻る。
+
+- `-git` レシピは無い。非 editable では Cline コアの bridge と設定の見本ファイルが入らず、`--version` も動かないため。
+
+## 9. Cline プラグイン
 
 `cline-personal-info` は Cline 向けプラグインの導入で、CLI の `uv tool install` とは別手順。詳細と Windows での既知の不具合は [cline](cline.md) を参照。リポジトリルートから `just -f docs/integrations/justfile cline-personal-info`。
 
@@ -121,4 +137,4 @@ OpenAI（Image API）・Gemini で、HTML のスライドや資料の挿絵を�
 
 ## 関連
 
-- [claude-code](claude-code.md) — `my-tools` プラグインなど、ここでインストールしたCLIを前提にするAIツール側の導入手順
+- [claude-code](claude-code.md) — `my-tools`・`workflow-tools` プラグインなど、ここでインストールしたCLIを前提にするAIツール側の導入手順

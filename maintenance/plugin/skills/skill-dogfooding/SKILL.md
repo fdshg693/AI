@@ -19,7 +19,7 @@ meta:
   requires_skills: writing-skill, changing-skills-and-tools, committing, skill-tools-cli
   status: experimental
   description: 危うさランキングで選んだスキルを隔離 claude -p でドッグフーディングし、台帳に記録して直す周回手順
-  version: 0.1.2
+  version: 0.1.3
 ---
 
 ## 危うさランキング（上位 5 件）
@@ -62,7 +62,7 @@ uv run python ${CLAUDE_SKILL_DIR}/scripts/run_dogfood.py \
   [--allow "Bash(<必要なコマンド>:*)" ...] [--add-dir <読ませるディレクトリ>]
 ```
 
-- `--plugin-dir` は `SKILL.md` から上にたどって `.claude-plugin/plugin.json` がある最初のディレクトリ（例 `skills/plugins/topics`、`tools/_plugin/my-tools`、`maintenance/plugin`）。
+- `--plugin-dir` は `SKILL.md` から上にたどって `.claude-plugin/plugin.json` がある最初のディレクトリ（例 `skills/plugins/topics`、`tools/_plugin/my-tools`、`workflow/_plugin/workflow-tools`、`maintenance/plugin`）。
 - スクリプトは設定・フック・他プラグイン・MCP を切り離し（`--setting-sources ""`・`--strict-mcp-config`）、`--permission-mode dontAsk` で許可リスト外のツールを確認なしに拒否する。既定の許可は読み取り系（`Read`・`Grep`・`Skill`・`WebFetch`・`git log` など）だけで、push・PR・Issue・`gh api`・クラウド CLI は常に拒否する。中身は `--dry-run` で確認できる。
 - **対象スキルが実行するコマンドは `--allow` で渡す**。動的コンテキスト（`` !`...` `` の行）と本文の手順にあるコマンドのうち、外部に書き込まないものを渡す（例: `--allow "Bash(uv run:*)"`）。渡し忘れると、スキル自体は起動しても動的コンテキストが「tool errors」に出て中身が空になる。それはスキルの不具合ではないので、許可を足して走らせ直す。
 - リポジトリのファイルを読む・`just` を叩くスキルは `--add-dir C:/C/ai` などでリポジトリを読ませる。作業ディレクトリは scratchpad のままにする。
@@ -105,7 +105,7 @@ uv run python ${CLAUDE_SKILL_DIR}/scripts/run_dogfood.py \
 1. 書き方の基準は [writing-skill](../../../../skills/plugins/cc-knowledge/skills/writing-skill/SKILL.md)、影響範囲は [changing-skills-and-tools](../changing-skills-and-tools/SKILL.md)。ドッグフーディングで裏の取れた問題だけを直す。ついでの書き換えはしない。
 2. `meta.version` を上げる（[skill-md-commits](../../../docs/skill-md-commits.md)）。
 3. 直したシナリオだけ手順 3 をもう一度走らせ、問題が消えたことを確かめる。
-4. [committing](../committing/SKILL.md) に従ってコミットする。対象がサブモジュール（`skills/`・`tools/`・`agent-compat/`）にあれば、中でコミットしてからアンブレラでポインタを更新する。
+4. [committing](../committing/SKILL.md) に従ってコミットする。対象がサブモジュール（`skills/`・`tools/`・`agent-compat/`・`workflow/`）にあれば、中でコミットしてからアンブレラでポインタを更新する。
 5. 台帳を `fixed` にし、改善コミットを `<repo>@<short-hash>`（`repo` は `umbrella` かサブモジュールのパス）で記録する。台帳の変更はアンブレラでコミットする。
 
    ```text

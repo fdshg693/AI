@@ -9,7 +9,7 @@ status: stable
 
 # ツールの版数・`--version`・設定読み込み規約
 
-このリポジトリのCLI・スクリプト・スキル同梱スクリプトが従う共通ルール。対象は主に`tools/`配下の first-class CLI と、その周辺スクリプトである。設定（環境変数・設定ファイル・`.env`）の読み込み規約、版数のSSOT、`--version`の公開契約、`repo-tools.yaml`登録ツールの自動patchバンプをここにまとめる。個別ツールのREADMEや実装が食い違うときは、このドキュメントを優先する。
+このリポジトリのCLI・スクリプト・スキル同梱スクリプトが従う共通ルール。対象は主に`tools/`配下と、`repo-tools.yaml`に登録した`agent-compat/`・`workflow/`の first-class CLI と、その周辺スクリプトである。設定（環境変数・設定ファイル・`.env`）の読み込み規約、版数のSSOT、`--version`の公開契約、`repo-tools.yaml`登録ツールの自動patchバンプをここにまとめる。個別ツールのREADMEや実装が食い違うときは、このドキュメントを優先する。
 
 ## 対象
 
@@ -174,8 +174,8 @@ TAVILY_API_KEY が解決できません。
 
 ### どこに置くか
 
-- **Pythonツール**: `tools/<name>/pyproject.toml` の `project.version`
-- **Nodeツール**: `tools/<name>/package.json` の `version`
+- **Pythonツール**: ツールのディレクトリ（`repo-tools.yaml`の`path`。例 `tools/<name>`・`workflow/agentflow`）の `pyproject.toml` の `project.version`
+- **Nodeツール**: 同じく `package.json` の `version`
 
 `repo-tools.yaml`はツール登録・依存関係・Release対象のSSOTであり、版数は持たない。版数を別のYAMLやREADMEへ複写しない。
 
@@ -226,7 +226,7 @@ maintenance/scripts/release/bump_tool_versions.py
 
 ### ルール
 
-- 判定はフォルダ単位。`tools/<name>/README.md`だけの変更でも、そのツールのpatchは上がる
+- 判定はフォルダ単位。`tools/<name>/README.md`や`workflow/agentflow/dogfood/`だけの変更でも、そのツールのpatchは上がる
 - バンプはコミットごとに起きる。1つの改善を複数コミットに分けると、その数だけpatchが上がる（例: 7コミットで0.1.0→0.1.7）。「作業の最後に1回だけ上げる」計画はこのフックと合わないので、プランでは版数を固定せず「フック任せ」と書く
 - ただし **すでにHEADと異なるversionが入っている** 場合は、自動バンプしない。手動minor/majorや、同コミットで明示したversion変更を尊重する
 - 新しいマニフェストを追加したコミットや、初めて`version`を入れたコミットでも、初期versionだけで止める

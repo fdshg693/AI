@@ -1,6 +1,6 @@
 ---
 type: Plan Step
-status: ready
+status: implementing-done
 ---
 
 # Step 4: 置き場所の基準と導入手順の文書
@@ -59,3 +59,7 @@ status: ready
 - **実行主体**: メインエージェント。
 - **TODO化**: 1 項目（コミットは `workflow/` → アンブレラの 2 つ）。
 - **検証**: 上の Grep をもう一度実行して古い記述が残っていないこと、`textgraph` でリンク切れが増えていないこと、`uv run --directory maintenance/scripts python -m precommit fix --all` で差分が出ないことを確かめる。
+
+## 実行中に判明した変更
+
+- `skill-tool-relations.md` と `committing/SKILL.md` も同じ前提で書かれていたので直した。詳細と完了記録は [progress/04-completion.md](progress/04-completion.md)。

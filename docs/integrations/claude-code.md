@@ -44,7 +44,7 @@ claude plugin marketplace add /path/to/AI
 
 以降の手順（インストール・確認・管理）はリモート追加時と同じ。
 
-プラグイン本体はサブモジュールのリポジトリ（[fdshg693/AI-skills](https://github.com/fdshg693/AI-skills)・[fdshg693/AI-tools](https://github.com/fdshg693/AI-tools)）にあり、`marketplace.json` の各エントリは `git-subdir` でそれらを指す。そのため、ローカルパスで追加しても、プラグインは各リポジトリの GitHub 上の既定ブランチから取得される。手元で編集中のスキルを試すには、サブモジュール側で push するか、`claude --plugin-dir skills/plugins/<name>` で直接読み込む。
+プラグイン本体はサブモジュールのリポジトリ（[fdshg693/AI-skills](https://github.com/fdshg693/AI-skills)・[fdshg693/AI-tools](https://github.com/fdshg693/AI-tools)・[fdshg693/AI-agent-compat](https://github.com/fdshg693/AI-agent-compat)・[fdshg693/AI-workflow](https://github.com/fdshg693/AI-workflow)）にあり、`marketplace.json` の各エントリは `git-subdir` でそれらを指す。そのため、ローカルパスで追加しても、プラグインは各リポジトリの GitHub 上の既定ブランチから取得される。手元で編集中のスキルを試すには、サブモジュール側で push するか、`claude --plugin-dir skills/plugins/<name>` で直接読み込む。
 
 ## 2. プラグインをインストールする
 
@@ -95,12 +95,13 @@ Codex・Cursor・Antigravity・Cline・Kilo・Copilot の使い方を説明す�
 }
 ```
 
-## 補足: `my-tools` プラグインの前提ツール
+## 補足: `my-tools`・`workflow-tools` プラグインの前提ツール
 
 `my-tools` プラグイン（`tools/_plugin/my-tools`）内の skill は 自作 CLI のインストール済を前提にしていることが多い。
+`workflow-tools` プラグイン（`workflow/_plugin/workflow-tools`）の `agentflow-cli` も、`agentflow` のインストールと設定が済んでいることを前提にする。
 事前に [cli-tools](cli-tools.md) の手順でインストールしておくこと。
 
 ## 関連
 
-- [cli-tools](cli-tools.md) — `my-tools` プラグインが前提とする `aim`/`tav` CLI 自体のインストール手順
+- [cli-tools](cli-tools.md) — `my-tools` プラグインが前提とする `aim`/`tav`、`workflow-tools` が前提とする `agentflow` など CLI 自体のインストール手順
 - [codex](codex.md) / [cline](cline.md) — 他のAIツールへの同種の導入手順
