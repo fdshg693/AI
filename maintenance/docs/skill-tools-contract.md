@@ -23,6 +23,8 @@ status: stable
 | フックを扱う     | `skill-tools hooks list` / `install` / `installed` / `update` / `remove`                                                                                                                                                      |
 | 最新か確かめる   | `skill-tools status`（`--offline` で手元の drift だけ、`--all-projects` で台帳の全スコープ。何も変更しない）                                                                                                                  |
 | インストール数   | `skill-tools report`（スキル・フックごとの今の導入数・管理外のコピー・累計回数。この PC だけ。呼び出し回数ではない）                                                                                                          |
+| 使った場所の台帳 | `skill-tools projects list` / `scan` / `prune` / `forget`（skill-tools を使ったプロジェクトの一覧。この PC だけ）                                                                                                             |
+| フィードバック   | `skill-tools --fb <対象>` で記録、`skill-tools fb list` / `fb resolve`（対象の版と修正済みかの確認・記録）                                                                                                                    |
 
 取得元（source）はローカルclone（`source.type: local`）か GitHub（`source.type: github`、既定は `fdshg693/ai@main`）で、どちらでも同じ規約でリポジトリを読む。CLIの使い方・設定・終了コードの詳細は [tools/skill-tools/README.md](../../tools/skill-tools/README.md)（入口）と [tools/skill-tools/docs/](../../tools/skill-tools/docs/)（詳細。新しいコマンド・設定の説明もここに書く）と、コンパニオンスキル `tools/_plugin/my-tools/skills/skill-tools-cli` が正本である。このドキュメントは「**skill-tools が読めるように、リポジトリ側が何をどう置いているか**」だけを扱う。
 

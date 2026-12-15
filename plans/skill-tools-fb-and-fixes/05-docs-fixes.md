@@ -1,6 +1,6 @@
 ---
 type: Plan Step
-status: ready
+status: implementing-done
 ---
 
 # Step 5: 事後レビューで見つかったドキュメントの問題
@@ -55,3 +55,8 @@ status: ready
 
 - **実行主体**: メイン。
 - **TODO化**: (1) tools の docs とテスト、(2) agent-compat と maintenance の docs、の 2 TODO。
+
+## 実行中に判明した変更
+
+- `report` の `updates` の説明は `docs/projects.md` の「インストール数の集計」に書いた（`docs/commands.md` の `report` からはそこへリンク済み）。docs だけの変更なので CHANGELOG には書かず、版は pre-commit の自動バンプに任せた。
+- リンク検査は `tests/test_docs_links.py` に GitHub のアンカー規則を自前で実装した（`check_links.py` はアンブレラ側にあり、`tools` 単独の clone では使えない）。
