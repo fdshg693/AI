@@ -13,7 +13,7 @@ blocks:
 - [x] [03-remove-missing.md](03-remove-missing.md) — フォルダが無い管理エントリを外せるようにする。`--keep-files` を足す
 - [x] [04-review-fixes.md](04-review-fixes.md) — 事後レビューで見つかった実装の問題（lockfile・イベント・台帳・adopt）を直す
 - [x] [05-docs-fixes.md](05-docs-fixes.md) — 事後レビューで見つかったドキュメントの問題を直す
-- [ ] [06-agentflow-feedback.md](06-agentflow-feedback.md) — agentflow と `agentflow-cli` スキルへの FB 6 件に対応する
+- [x] [06-agentflow-feedback.md](06-agentflow-feedback.md) — agentflow と `agentflow-cli` スキルへの FB 6 件に対応する
 - [ ] [07-apply-to-environment.md](07-apply-to-environment.md) — この環境の CLI・スキル・フックを更新する
 
 # skill-tools の FB 対応・残課題の修正・版の記録 実装プラン - 概要

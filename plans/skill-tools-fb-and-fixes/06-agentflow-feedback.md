@@ -1,6 +1,6 @@
 ---
 type: Plan Step
-status: ready
+status: implementing-done
 ---
 
 # Step 6: agentflow への FB
@@ -73,3 +73,10 @@ status: ready
 
 - **実行主体**: メイン、または `workflow` だけを触るサブエージェント 1 体。決定事項の変更はメインが判断する。
 - **TODO化**: (1) 停止時の表示と run の結び付け（1・2）、(2) 検証まわり（3・6）、(3) 接頭辞（4）、(4) planner の model（5）、(5) スキル（7）、の 5 TODO。
+
+## 実行中に判明した変更
+
+- `configured_models` を記録するのは todo_detail_runner だけにした（todo_runner はタスクに model を持たない）。詳細は [progress/06-implementation-notes.md](progress/06-implementation-notes.md)。
+- 計画に加えて、`runs show` も「最後の検証が失敗したまま all_done」を表の下で警告する。`--require-verify` で起動時点の全完了を検証した結果は、その回の `iterations/01/` に `stop.json` と並べて `verify.json` に残す。
+- `workflow/docs/coding-conventions.md` は変えていない（`dogfood/` への言及はドッグフーディングの worktree の話で、接頭辞の設定とは関係ない）。`agentflow-dogfood` の SKILL.md は 1 文直し、`meta.version` を 1.0.3 にした。
+- 5 のプロンプト変更の実 API での確認（haiku）は、ユーザーの判断で行っていない（未確認）。
