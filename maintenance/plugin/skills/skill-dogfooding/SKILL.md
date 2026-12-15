@@ -19,7 +19,7 @@ meta:
   requires_skills: writing-skill, changing-skills-and-tools, committing, skill-tools-cli
   status: experimental
   description: 危うさランキングで選んだスキルを隔離 claude -p でドッグフーディングし、台帳に記録して直す周回手順
-  version: 0.1.3
+  version: 0.1.4
 ---
 
 ## 危うさランキング（上位 5 件）
@@ -113,6 +113,12 @@ uv run python ${CLAUDE_SKILL_DIR}/scripts/run_dogfood.py \
    ```
 
    `--keep` で既存の `fb`・`note` を残す。
+
+6. 直した問題を「4. 記録」で `--fb` に残していたら、そのファイルを対応済みにする（`fb list <canonical ID> --fb-kind skill` で探せる）。
+
+   ```text
+   skill-tools fb resolve <保存パス> --as fixed --fixed-in <上げた meta.version>
+   ```
 
 ## やらないこと
 

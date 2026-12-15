@@ -1,6 +1,6 @@
 ---
 type: Plan Step
-status: ready
+status: implementing-done
 ---
 
 # Step 2: FB に版と対応状況を持たせる
@@ -90,3 +90,8 @@ status: ready
 
 - **実行主体**: メイン。
 - **TODO化**: (1) 版の取得と frontmatter 付きの保存、(2) `fb list` / `fb resolve`、(3) スキルと規約の更新、の 3 TODO。
+
+## 実行中に判明した変更
+
+- 版は 0.16.0（`tools` の 1 コミットにまとめた）。`fb resolve` の対象パスの拒否と `fb list --since` の書式誤りは終了コード `2`（使用法エラー）にし、`docs/safety.md` の終了コードに足した。
+- 旧形式を `resolve` したときは `id` も振る（`version`・`installed_version`・`cli_version` は `null`）。`fb list` は記録した版と今の版が違うとき `current` に ` *` を付ける。題名の既定値は `---` だけの行を飛ばす（本文が `---` で始まる旧形式で題名が `---` になるため）。

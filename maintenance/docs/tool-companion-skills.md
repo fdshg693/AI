@@ -52,7 +52,7 @@ meta:
 `--fb`はサブコマンドと併用しない、書き込み専用の入口。指定したらAPI呼び出しや本処理は走らせない。
 
 ```bash
-skill-tools --fb <name> [--fb-kind skill|tool|workflow] [--fb-text "<本文>"]
+skill-tools --fb <name> [--fb-kind skill|tool|workflow] [--fb-title "<1行>"] [--fb-text "<本文>"]
 echo "<本文>" | skill-tools --fb <name>
 ```
 
@@ -78,7 +78,38 @@ echo "<本文>" | skill-tools --fb <name>
 <fbルート>/workflows/<workflow-id>/<id>-fb.md
 ```
 
-`id`はUTCの`YYYYMMDD-HHMMSS`。同一秒の衝突は`-2`、`-3`…を`id`側に付ける（`…-2-fb.md`）。本文は受け取ったまま（frontmatterは足さない）。作成は排他的で、既存ファイルは開かない。
+`id`はUTCの`YYYYMMDD-HHMMSS`。同一秒の衝突は`-2`、`-3`…を`id`側に付ける（`…-2-fb.md`）。ファイル名とフォルダ構成は`skill-dogfooding`の`record_dogfood.py`と`rank_skill_risk.py`が依存しているので変えない。作成は排他的で、既存ファイルは開かない。
+
+### 形式と対応状況
+
+ファイルはYAML frontmatterの後に、受け取った本文をそのまま置く（skill-tools 0.16.0から。それより前のファイルは本文だけで、`fb list`はパス・ファイル名・先頭行から補って読む）。
+
+| キー                                            | 中身                                                                                     |
+| ----------------------------------------------- | ---------------------------------------------------------------------------------------- |
+| `id`                                            | UUID                                                                                     |
+| `status`                                        | `open`。対応したら`resolved`                                                             |
+| `kind`・`target`                                | `skill`/`tool`/`workflow`と、canonical ID・登録キー・workflow id                         |
+| `version`                                       | 書いた時点のsourceの版（スキルは`meta.version`、ツールはmanifestの版、workflowは`null`） |
+| `installed_version`                             | 実際に入っていた版。複数の配置先で違えば全部。分からなければ`null`                       |
+| `cli_version`                                   | skill-tools自身の版                                                                      |
+| `created`・`title`                              | UTCの時刻と、`--fb-title`（省略時は本文の最初の行）                                      |
+| `resolution`・`fixed_in`・`note`・`resolved_at` | `fb resolve`が書く                                                                       |
+
+版はskill-toolsが記録するので、書き手は本文に書き写さない。入っていたコピーはsourceより古いことがあるので、「直る前の版へのFBか」は`installed_version`で判断する。
+
+確認と対応済みの付け方:
+
+```bash
+skill-tools fb list [<name>] [--fb-kind K] [--since YYYY-MM-DD] [--all] [--json]
+skill-tools fb resolve <path>... --as fixed --fixed-in <版> [--note "..."]
+skill-tools fb resolve <path>... --as wontfix|invalid|duplicate --note "<理由>"
+```
+
+- `fb list`は既定で`open`だけを新しい順に出し、記録した版と**今のsourceの版**を並べる。違えば今の版に` *`が付く（その後に変更があった印）
+- FBに対応するコミットをした後に、そのFBを`fb resolve`する。`fixed`では`--fixed-in`（直した版）が必須。変更履歴を持たない対象でも、どの版で直ったかがFBファイルに残る
+- FBファイルは消さない。対応済みは`status: resolved`で見分ける
+
+`rank_skill_risk.py`の「open fb」は「最後のdogfoodより新しいFBファイルの数」で、ここの`status`とは別物。
 
 各ツールのインストールパス直下や`tools/<name>/fb/`には書かない。
 
@@ -90,11 +121,13 @@ echo "<本文>" | skill-tools --fb <name>
 
 指示は`skill-tools-cli`にだけ書き、次に限る。
 
-- ユーザーが使い方への不満・誤案内・抜け・紛らわしいエラーを指摘したら、チャットに残すだけで終わらせず`skill-tools --fb <name> --fb-text "..."`で保存する
+- ユーザーが使い方への不満・誤案内・抜け・紛らわしいエラーを指摘したら、チャットに残すだけで終わらせず`skill-tools --fb <name> --fb-title "..." --fb-text "..."`で保存する
 - エージェント自身がスキルの判断基準と実際の挙動のずれに気づいたときも同様
+- 書く前に`fb list <name>`で、同じ指摘が`open`で残っていないかを確かめる
 - 保存したFBを材料に、その場でスキルやツールを自動改稿しない。残すことが先
+- FBの指摘を直すよう頼まれて直したら、コミットの後に`fb resolve`で対応済みにする
 
-セットアップ手順をスキルが引き受けないのと同じで、`--fb`の実装や`fb/`の掃除もスキルの仕事ではない。
+セットアップ手順をスキルが引き受けないのと同じで、`--fb`の実装もスキルの仕事ではない。FBファイルを消すのもスキルの仕事ではない（対応済みは`fb resolve`で付ける）。
 
 ## Claude Code以外のツールへは自動的に広げない
 
