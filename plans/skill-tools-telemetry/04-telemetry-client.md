@@ -5,7 +5,7 @@ status: planning-breakdown
 
 # Step 4: skill-tools 側の送信
 
-> [00-overview.md](00-overview.md) の続き。[先行プランの Step2](../skill-tools-fb-and-fixes/02-fb-version-and-status.md)（FB の `id`・`version`・`installed_version`）と [03-aws-ingest-infra.md](03-aws-ingest-infra.md)（エンドポイント・ingest キー）が前提。
+> [00-overview.md](00-overview.md) の続き。[skill-tools 0.16.0 で入った FB の frontmatter](../../maintenance/docs/tool-companion-skills.md#使い方フィードバックskill-tools---fb)（FB の `id`・`version`・`installed_version`）と [03-aws-ingest-infra.md](03-aws-ingest-infra.md)（エンドポイント・ingest キー）が前提。
 
 ## やること
 

@@ -1,9 +1,6 @@
 ---
 type: Plan
 status: planning-breakdown
-order: 2/2
-depends_on:
-  - ../skill-tools-fb-and-fixes/00-overview.md # Step2（FB の frontmatter・`fb list`）まで完了していること。Step1・3 は待たずに着手可
 ---
 
 ## 実装ステータス
@@ -21,14 +18,14 @@ depends_on:
 
 - インストール履歴（既存の `events.jsonl` に記録している install / update / remove 等）と `--fb` のフィードバックを、**既定で有効**な送信で AWS の収集 API へ送る。ローカル（`events.jsonl`・FB ファイル・送信済み記録）にも引き続き残す。
 - 送る情報に、設定のユーザー名（`telemetry.user`）・スキルのバージョン（`meta.version`）・skill-tools のバージョン・OS 等を含める。絶対パス・ファイル本文（FB 本文を除く）は送らない。
-- ローカル FB の frontmatter と `skill-tools fb list` は [skill-tools-fb-and-fixes](../skill-tools-fb-and-fixes/02-fb-version-and-status.md) で用意する。本プランはその `id`・版を使って送信する。
+- ローカル FB の frontmatter と `skill-tools fb list` は先行プラン（skill-tools-fb-and-fixes、完了・削除済み）で用意した（[skill-tools 0.16.0 で入った FB の frontmatter](../../maintenance/docs/tool-companion-skills.md#使い方フィードバックskill-tools---fb)、実装は `tools/skill-tools/skill_tools/feedback/records.py`）。本プランはその `id`・版を使って送信する。
 - `skill-tools-cli` スキルに「スキルの説明の不具合に気づいたらすぐ FB に記載する」「記載前に `fb list` で重複確認する」を書く。
 - 収集 API は AWS で、低トラフィック前提の最小コスト構成にし、悪用時のコスト上限も持たせる。
 
 ## 実装ステップ
 
 1. [01-research-aws-ingest.md](01-research-aws-ingest.md) — Function URL / HTTP API / DynamoDB / Budgets の料金・制限の確認（Web 調査。コードは書かない）
-2. （欠番）ローカル FB の frontmatter と `fb list` は [skill-tools-fb-and-fixes の Step2](../skill-tools-fb-and-fixes/02-fb-version-and-status.md) へ移した
+2. （欠番）ローカル FB の frontmatter と `fb list` は先行プラン skill-tools-fb-and-fixes の Step2 へ移し、完了した（[skill-tools 0.16.0 で入った FB の frontmatter](../../maintenance/docs/tool-companion-skills.md#使い方フィードバックskill-tools---fb)）
 3. [03-aws-ingest-infra.md](03-aws-ingest-infra.md) — 01 の結果を前提に `infra/skill-tools-telemetry/` を作り、デプロイしてエンドポイントを確定
 4. [04-telemetry-client.md](04-telemetry-client.md) — 先行プランの frontmatter・03 のエンドポイントを前提に送信を実装
 5. [05-skill-guidance.md](05-skill-guidance.md) — 04 の挙動確定後に文言を書く
