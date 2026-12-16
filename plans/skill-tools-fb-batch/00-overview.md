@@ -1,6 +1,6 @@
 ---
 type: Plan
-status: implementing-in-progress
+status: implementing-done
 ---
 
 ## 実装ステータス
@@ -10,7 +10,7 @@ status: implementing-in-progress
 - [x] [03-copilot-cli-tools.md](03-copilot-cli-tools.md) — copilot_cli コアの編集ツール・フォルダ作成の修正
 - [x] [04-core-extra-preflight.md](04-core-extra-preflight.md) — 設定のコアが使う extra の欠落を起動時に知らせる
 - [x] [05-final-verify-fix.md](05-final-verify-fix.md) — 最後の検証が失敗したら直すだけの反復を 1 回足す
-- [ ] [06-wrapup.md](06-wrapup.md) — 同伴スキル・文書の更新と FB の削除
+- [x] [06-wrapup.md](06-wrapup.md) — 同伴スキル・文書の更新と FB の削除
 
 # tools/skill-tools/fb にたまった FB の一括対応 - 概要
 
