@@ -1,6 +1,6 @@
 ---
 type: Rough Plan
-status: drafting
+status: promoted
 ---
 
 # GitHub Copilot 対応の後続候補 ラフプラン
