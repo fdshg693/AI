@@ -6,7 +6,7 @@ status: implementing-in-progress
 ## 実装ステータス
 
 - [x] [01-research-learning-approaches.md](01-research-learning-approaches.md) — 既存の学習支援の手法・事例と、リポジトリ内のスキル規約の事前調査
-- [ ] [02-mvp-skill.md](02-mvp-skill.md) — MVP スキル（SKILL.md・進捗ファイル書式・質問パターン）の実装
+- [x] [02-mvp-skill.md](02-mvp-skill.md) — MVP スキル（SKILL.md・進捗ファイル書式・質問パターン）の実装
 - [ ] [03-dogfood.md](03-dogfood.md) — このリポジトリの一部を題材にしたドッグフード（experiments のケース）
 - [ ] [04-feedback-reflection.md](04-feedback-reflection.md) — ドッグフードの発見をスキルへ反映
 

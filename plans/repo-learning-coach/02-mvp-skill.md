@@ -1,6 +1,6 @@
 ---
 type: Plan Step
-status: ready
+status: implementing-done
 ---
 
 # Step 2: MVP スキルの実装
@@ -80,3 +80,4 @@ MVP のセッションの流れ（詳細は実装時に SKILL.md へ）:
 
 - **実行主体**: メインエージェントが書く。書き終えたら `writing-skill` の `evaluating.md` の観点で1回だけ自己評価する。
 - **TODO化**: (1) SKILL.md、(2) 同梱2ファイル、(3) サブモジュールのコミットとアンブレラのポインタ更新、の3項目。生成物（サブモジュール側 `CATALOG.md`、アンブレラ側 `skill-catalog.json`）がフック後に残ったら `chore(repo): sync generated files after hooks` で追加コミットする。
+- 実装完了（skills `26368e1`）。スキル名は `learning-codebase` で確定。`crafting-learning-prompts` への逆向きの誘導行は足していない（本スキル側からの誘導で足り、Step4 のドッグフード結果で再判断）。実装中の判断は [progress/02-implementation-notes.md](progress/02-implementation-notes.md)。
