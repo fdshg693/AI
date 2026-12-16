@@ -1,6 +1,6 @@
 ---
 type: Plan Step
-status: ready
+status: implementing-done
 ---
 
 # Step 2: サブコマンドの統一と CLI モジュールの再編
@@ -75,3 +75,10 @@ status: ready
   - (d) projects report・feedback
   - (e) 共通オプションの監査と、文言を持つモジュール（lockfile 等）
   - (f) CHANGELOG・README・docs・yaml.example
+
+## 計画との差分
+
+- TODO (a)〜(f) の 6 コミットを、tools サブモジュールの 2 コミット（コード+テスト+CHANGELOG・版／docs）にまとめた。骨組み（`command_key` での表引き）と各グループの改名が同じ `cli/__init__.py` の表に乗るため、途中の状態を緑に保つための一時コードが要らない形を選んだ。
+- `tests/test_cli.py` は消さず、トップレベル（help・`--version`・旧名の拒否・CWD 非依存）だけを残した。他は `test_cli_skills.py`・`test_cli_index.py`・`test_cli_config.py`・`test_cli_tools.py`・`test_cli_workflows.py`・`test_cli_hooks_list.py` へ。
+- 共通オプションの監査では名前・dest・metavar のずれは無く、変更なし。`hooks installed` に `--all-projects` が無い（`skills installed` にはある）のは機能差なので本プランでは扱わない。
+- `--help` のグループ見出しを「install & manage」「browse the source」「state & setup」「feedback」に変えた。詳細は [progress/02-unify-notes.md](progress/02-unify-notes.md)。
