@@ -1,6 +1,6 @@
 ---
 type: Plan
-status: ready
+status: implementing-in-progress
 order: 1/2
 blocks:
   - ../skill-tools-telemetry/00-overview.md # 本プランの全ステップ完了後に着手。telemetry の Step4・Step5 は新しいコマンド名（`feedback add` 等）と docs/commands.md 廃止を前提に書き直す
@@ -8,7 +8,7 @@ blocks:
 
 ## 実装ステータス
 
-- [ ] [01-split-large-modules.md](01-split-large-modules.md) — 600 行超えの非 CLI モジュールとテストを、挙動を変えずに分割
+- [x] [01-split-large-modules.md](01-split-large-modules.md) — 600 行超えの非 CLI モジュールとテストを、挙動を変えずに分割
 - [ ] [02-unify-subcommands.md](02-unify-subcommands.md) — サブコマンドを「名詞グループ + 動詞」に統一（破壊的変更）し、CLI モジュールをグループ単位に再編
 - [ ] [03-help-as-ssot.md](03-help-as-ssot.md) — `--help` に説明・例を移し、ヘルプページ生成器を作り、docs/commands.md を削除
 - [ ] [04-precommit-help-build.md](04-precommit-help-build.md) — skill-tools の版が上がったコミットでヘルプページを再生成・ステージする pre-commit タスク

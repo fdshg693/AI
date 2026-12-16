@@ -1,6 +1,6 @@
 ---
 type: Plan Step
-status: ready
+status: implementing-done
 ---
 
 # Step 1: 600 行超えの非 CLI モジュールとテストの分割
@@ -62,3 +62,7 @@ status: ready
 ## 進め方
 
 - メインのエージェントが実行。ファイル 1 本（とそのテスト追従）= 1 TODO = 1 コミット。各コミットで `uv run --project tools/skill-tools pytest tools/skill-tools/tests` を緑にする。
+
+## 計画との差分
+
+- 分割先は `install/{state,transaction,plan,link_install}.py`・`config/{model,paths,defaults,parse,load,sources}.py`・`install/{store_keys,store_links}.py`・`install/{manifest_entries,manifest_verify}.py`、テストは `test_hooks_{install,update_remove,global}.py`・`test_link_install{,_recovery,_cli}.py`。`installer.py` は 433 行（目安 400 をわずかに超えるが、コピー配置・削除の実行だけになったのでこれ以上割らない）。詳細は [progress/01-split-notes.md](progress/01-split-notes.md)。
