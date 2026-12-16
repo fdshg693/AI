@@ -1,6 +1,6 @@
 ---
 type: Plan Step
-status: ready
+status: implementing-done
 ---
 
 # Step 2: 起動するワークフローの設定だけを必須にする + cline の例のモデル ID 差し替え
@@ -58,3 +58,8 @@ status: ready
 
 - **実行主体**: メインエージェント。
 - **TODO化**: 「設定の必須範囲の変更 + テスト」「cline の例の ID 差し替え」の 2 コミット。
+
+## 実行結果
+
+- `workflow/` の `f38da31`（設定の必須範囲。agentflow 0.2.6）と `3039d50`（cline の例の ID）。`uv run pytest workflow/agentflow` は 488 passed / 4 skipped。
+- 計画との差分なし。`todo_detail_runner` の planner は `allowed_catalog(WORKFLOW)` だけを引き、他ワークフローを参照しないことを確認した。

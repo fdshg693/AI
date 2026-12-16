@@ -6,7 +6,7 @@ status: implementing-in-progress
 ## 実装ステータス
 
 - [x] [01-research-copilot-cli-tools.md](01-research-copilot-cli-tools.md) — Copilot CLI のモデル系統ごとのツール名・フォルダ作成手段の調査
-- [ ] [02-config-per-workflow.md](02-config-per-workflow.md) — 起動するワークフローの設定だけを必須にする + cline の例のモデル ID 差し替え
+- [x] [02-config-per-workflow.md](02-config-per-workflow.md) — 起動するワークフローの設定だけを必須にする + cline の例のモデル ID 差し替え
 - [ ] [03-copilot-cli-tools.md](03-copilot-cli-tools.md) — copilot_cli コアの編集ツール・フォルダ作成の修正
 - [ ] [04-core-extra-preflight.md](04-core-extra-preflight.md) — 設定のコアが使う extra の欠落を起動時に知らせる
 - [ ] [05-final-verify-fix.md](05-final-verify-fix.md) — 最後の検証が失敗したら直すだけの反復を 1 回足す
