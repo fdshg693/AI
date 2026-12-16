@@ -1,7 +1,7 @@
 ---
 type: Design Decision
 title: ツールへの使い方スキル併設
-description: Explains the repository's pattern of pairing a CLI (under tools/, agent-compat/, or a registered one under workflow/) with a SKILL.md that documents just its non-obvious usage decisions (e.g. tools/_plugin/my-tools/skills/aim-cli for the `aim` CLI), so a human or agent isn't left guessing which flag/model/enum value to pick, and how usage feedback is stored with `skill-tools --fb` (one file per note under a configured fb root, gitignored) instead of a per-tool `--fb` flag. Use when adding a new tool and deciding whether it needs a companion skill, when writing one, or when recording usage feedback about a skill, tool, or workflow.
+description: Explains the repository's pattern of pairing a CLI (under tools/, agent-compat/, or a registered one under workflow/) with a SKILL.md that documents just its non-obvious usage decisions (e.g. tools/_plugin/my-tools/skills/aim-cli for the `aim` CLI), so a human or agent isn't left guessing which flag/model/enum value to pick, and how usage feedback is stored with `skill-tools feedback add` (one file per note under a configured fb root, gitignored) instead of a per-tool feedback flag. Use when adding a new tool and deciding whether it needs a companion skill, when writing one, or when recording usage feedback about a skill, tool, or workflow.
 tags: [tools, repo-wide]
 generated: { by: reference_agent/cursor-grok-4.7, at: 2026-10-13T04:10:00Z }
 status: stable
@@ -43,23 +43,23 @@ meta:
 
 詳細は[skill-meta-fields](./skill-meta-fields.md)参照。
 
-## 使い方フィードバック（`skill-tools --fb`）
+## 使い方フィードバック（`skill-tools feedback`）
 
-使い方・スキル本文・挙動についてのフィードバック（FB）は、各ツールの`--fb`では残さない。`skill-tools`のトップレベル`--fb`に一本化する。各ツールは`--fb`を実装しない。`skill-tools-cli`以外のスキルも`--fb`に言及しない。FBを残す判断は`skill-tools-cli`だけが持つ。
+使い方・スキル本文・挙動についてのフィードバック（FB）は、各ツールの独自フラグでは残さない。`skill-tools feedback add`に一本化する。各ツールはFBの入口を実装しない。`skill-tools-cli`以外のスキルもFBの入口に言及しない。FBを残す判断は`skill-tools-cli`だけが持つ。
 
 ### 取得
 
-`--fb`はサブコマンドと併用しない、書き込み専用の入口。指定したらAPI呼び出しや本処理は走らせない。
+`feedback add`は書き込み専用の入口で、API呼び出しは走らせない。各フラグの正本は`skill-tools feedback add --help`。
 
 ```bash
-skill-tools --fb <name> [--fb-kind skill|tool|workflow] [--fb-title "<1行>"] [--fb-text "<本文>"]
-echo "<本文>" | skill-tools --fb <name>
+skill-tools feedback add <name> [--kind skill|tool|workflow] [--title "<1行>"] [--text "<本文>"]
+echo "<本文>" | skill-tools feedback add <name>
 ```
 
 - `<name>`はスキル名（またはcanonical ID）、ツール名（`repo-tools.yaml`の登録キーまたはリポジトリ相対path）、workflowの`id`
-- `--fb-kind`は省略できる。省略時はskill / tool / workflowの3種すべてから探す。複数種別・複数件で一致したら保存せず終了コード`2`で、候補を`kind: id`として出す。`--fb-kind`を付けて指定し直す
+- `--kind`は省略できる。省略時はskill / tool / workflowの3種すべてから探す。複数種別・複数件で一致したら保存せず終了コード`2`で、候補を`kind: id`として出す。`--kind`を付けて指定し直す
 - 0件も終了コード`2`。本文が空なら終了コード`1`で保存しない
-- 本文は`--fb-text`、または`--fb-text`を省略したときの標準入力
+- 本文は`--text`、または`--text`を省略したときの標準入力
 - 成功時は保存したファイルの絶対パスだけを標準出力に出す。本文は再表示しない
 
 解決対象はsourceのカタログ。skillは`ai-tools.yaml`登録スキル、toolは`repo-tools.yaml`、workflowは`repo-workflows.yaml`の`id`（`title`では一致させない）。`ai-tools.yaml`未登録のスキル（`maintenance/plugin/skills/**`など）は対象外。
@@ -82,7 +82,7 @@ echo "<本文>" | skill-tools --fb <name>
 
 ### 形式と対応状況
 
-ファイルはYAML frontmatterの後に、受け取った本文をそのまま置く（skill-tools 0.16.0から。それより前のファイルは本文だけで、`fb list`はパス・ファイル名・先頭行から補って読む）。
+ファイルはYAML frontmatterの後に、受け取った本文をそのまま置く（skill-tools 0.16.0から。それより前のファイルは本文だけで、`feedback list`はパス・ファイル名・先頭行から補って読む）。
 
 | キー                                            | 中身                                                                                     |
 | ----------------------------------------------- | ---------------------------------------------------------------------------------------- |
@@ -92,21 +92,21 @@ echo "<本文>" | skill-tools --fb <name>
 | `version`                                       | 書いた時点のsourceの版（スキルは`meta.version`、ツールはmanifestの版、workflowは`null`） |
 | `installed_version`                             | 実際に入っていた版。複数の配置先で違えば全部。分からなければ`null`                       |
 | `cli_version`                                   | skill-tools自身の版                                                                      |
-| `created`・`title`                              | UTCの時刻と、`--fb-title`（省略時は本文の最初の行）                                      |
-| `resolution`・`fixed_in`・`note`・`resolved_at` | `fb resolve`が書く                                                                       |
+| `created`・`title`                              | UTCの時刻と、`--title`（省略時は本文の最初の行）                                         |
+| `resolution`・`fixed_in`・`note`・`resolved_at` | `feedback resolve`が書く                                                                 |
 
 版はskill-toolsが記録するので、書き手は本文に書き写さない。入っていたコピーはsourceより古いことがあるので、「直る前の版へのFBか」は`installed_version`で判断する。
 
 確認と対応済みの付け方:
 
 ```bash
-skill-tools fb list [<name>] [--fb-kind K] [--since YYYY-MM-DD] [--all] [--json]
-skill-tools fb resolve <path>... --as fixed --fixed-in <版> [--note "..."]
-skill-tools fb resolve <path>... --as wontfix|invalid|duplicate --note "<理由>"
+skill-tools feedback list [<name>] [--kind K] [--since YYYY-MM-DD] [--all] [--json]
+skill-tools feedback resolve <path>... --as fixed --fixed-in <版> [--note "..."]
+skill-tools feedback resolve <path>... --as wontfix|invalid|duplicate --note "<理由>"
 ```
 
-- `fb list`は既定で`open`だけを新しい順に出し、記録した版と**今のsourceの版**を並べる。違えば今の版に` *`が付く（その後に変更があった印）
-- FBに対応するコミットをした後に、そのFBを`fb resolve`する。`fixed`では`--fixed-in`（直した版）が必須。変更履歴を持たない対象でも、どの版で直ったかがFBファイルに残る
+- `feedback list`は既定で`open`だけを新しい順に出し、記録した版と**今のsourceの版**を並べる。違えば今の版に` *`が付く（その後に変更があった印）
+- FBに対応するコミットをした後に、そのFBを`feedback resolve`する。`fixed`では`--fixed-in`（直した版）が必須。変更履歴を持たない対象でも、どの版で直ったかがFBファイルに残る
 - FBファイルは消さない。対応済みは`status: resolved`で見分ける
 
 `rank_skill_risk.py`の「open fb」は「最後のdogfoodより新しいFBファイルの数」で、ここの`status`とは別物。
@@ -121,13 +121,13 @@ skill-tools fb resolve <path>... --as wontfix|invalid|duplicate --note "<理由>
 
 指示は`skill-tools-cli`にだけ書き、次に限る。
 
-- ユーザーが使い方への不満・誤案内・抜け・紛らわしいエラーを指摘したら、チャットに残すだけで終わらせず`skill-tools --fb <name> --fb-title "..." --fb-text "..."`で保存する
+- ユーザーが使い方への不満・誤案内・抜け・紛らわしいエラーを指摘したら、チャットに残すだけで終わらせず`skill-tools feedback add <name> --title "..." --text "..."`で保存する
 - エージェント自身がスキルの判断基準と実際の挙動のずれに気づいたときも同様
-- 書く前に`fb list <name>`で、同じ指摘が`open`で残っていないかを確かめる
+- 書く前に`feedback list <name>`で、同じ指摘が`open`で残っていないかを確かめる
 - 保存したFBを材料に、その場でスキルやツールを自動改稿しない。残すことが先
-- FBの指摘を直すよう頼まれて直したら、コミットの後に`fb resolve`で対応済みにする
+- FBの指摘を直すよう頼まれて直したら、コミットの後に`feedback resolve`で対応済みにする
 
-セットアップ手順をスキルが引き受けないのと同じで、`--fb`の実装もスキルの仕事ではない。FBファイルを消すのもスキルの仕事ではない（対応済みは`fb resolve`で付ける）。
+セットアップ手順をスキルが引き受けないのと同じで、FBの入口の実装もスキルの仕事ではない。FBファイルを消すのもスキルの仕事ではない（対応済みは`feedback resolve`で付ける）。
 
 ## Claude Code以外のツールへは自動的に広げない
 

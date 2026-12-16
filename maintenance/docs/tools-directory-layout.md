@@ -53,12 +53,12 @@ status: stable
 
 ## 使い方スキルを併設するかの判断
 
-ツールを作った時点で、CLIとしての使い方に迷いが生じそうなら（フラグの意味、enum値の選び方、ログの意味論など）、対応する使い方スキルを検討する。使い方FBは各ツールの`--fb`ではなく`skill-tools --fb`が受ける。判断基準・置き場所は[tool-companion-skills](./tool-companion-skills.md)を参照。
+ツールを作った時点で、CLIとしての使い方に迷いが生じそうなら（フラグの意味、enum値の選び方、ログの意味論など）、対応する使い方スキルを検討する。使い方FBは各ツールの独自フラグではなく`skill-tools feedback add`が受ける。判断基準・置き場所は[tool-companion-skills](./tool-companion-skills.md)を参照。
 
 ## 関連
 
 - [uv-workspace](./uv-workspace.md) — Pythonパッケージとしてのワークスペース管理（`uv sync`/`uv tool install`の使い分け）
-- [tool-companion-skills](./tool-companion-skills.md) — ツールに使い方スキルを併設する方針と置き場所。FBは `skill-tools --fb`
+- [tool-companion-skills](./tool-companion-skills.md) — ツールに使い方スキルを併設する方針と置き場所。FBは `skill-tools feedback add`
 - [skill-tool-relations](./skill-tool-relations.md) — グループフォルダはツール→ツールの辺の代わりにしない。依存は `repo-tools.yaml` の `requires_tools` に書く
 - [justfile-conventions](./justfile-conventions.md) — インストール・実行コマンドをjustfileレシピとして揃える規約
 - [tool-conventions](./tool-conventions.md) — 版数SSOT、`--version`、設定の読み込み（レイヤー設定 / 固定パス`.env`）の規約

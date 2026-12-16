@@ -1,6 +1,6 @@
 ---
 type: Plan Step
-status: ready
+status: implementing-done
 ---
 
 # Step 5: リポジトリ全体の旧コマンド名・commands.md 参照の更新
@@ -46,3 +46,8 @@ status: ready
 ## 進め方
 
 - 洗い出しは Explore サブエージェントに「ファイル:行 と前後 1 行の一覧」で委任し、置換の採否と書き換えはメインが行う。TODO はサブモジュール単位（1 リポジトリ = 1 コミット）、最後にアンブレラでポインタ更新。完了後、Grep が履歴以外で 0 件になることを確認する。
+
+## 実行中に判明した変更
+
+- 洗い出しは Explore に委任せず、メインが Grep で直接行った（件数が少なかった）。結果と採否は [progress/05-references-notes.md](progress/05-references-notes.md)。
+- 計画に無かった対象として、各サブモジュールの `.gitignore` の `fb/` のコメント（`--fb`）と、`plans/skill-tools-telemetry` 本文の旧モジュール名（`cli/fb_cmd.py`・`cli/skills.py`）も張り替えた。

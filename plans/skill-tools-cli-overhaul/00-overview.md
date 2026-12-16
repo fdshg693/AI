@@ -1,6 +1,6 @@
 ---
 type: Plan
-status: implementing-in-progress
+status: implementing-done
 order: 1/2
 blocks:
   - ../skill-tools-telemetry/00-overview.md # 本プランの全ステップ完了後に着手。telemetry の Step4・Step5 は新しいコマンド名（`feedback add` 等）と docs/commands.md 廃止を前提に書き直す
@@ -12,7 +12,7 @@ blocks:
 - [x] [02-unify-subcommands.md](02-unify-subcommands.md) — サブコマンドを「名詞グループ + 動詞」に統一（破壊的変更）し、CLI モジュールをグループ単位に再編
 - [x] [03-help-as-ssot.md](03-help-as-ssot.md) — `--help` に説明・例を移し、ヘルプページ生成器を作り、docs/commands.md を削除
 - [x] [04-precommit-help-build.md](04-precommit-help-build.md) — skill-tools の版が上がったコミットでヘルプページを再生成・ステージする pre-commit タスク
-- [ ] [05-update-external-references.md](05-update-external-references.md) — アンブレラ・スキル・他プランにある旧コマンド名と commands.md への参照を更新
+- [x] [05-update-external-references.md](05-update-external-references.md) — アンブレラ・スキル・他プランにある旧コマンド名と commands.md への参照を更新
 
 # skill-tools の CLI 整理（分割リファクタ・サブコマンド統一・--help SSOT 化）実装プラン - 概要
 

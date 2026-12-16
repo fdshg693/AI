@@ -5,24 +5,24 @@ status: planning-breakdown
 
 # Step 5: スキル本文・ルールに FB の運用を書く
 
-> [00-overview.md](00-overview.md) の続き。[skill-tools 0.16.0 で入った FB の frontmatter](../../maintenance/docs/tool-companion-skills.md#使い方フィードバックskill-tools---fb) と [04-telemetry-client.md](04-telemetry-client.md) の挙動が確定してから書く。
+> [00-overview.md](00-overview.md) の続き。[skill-tools 0.16.0 で入った FB の frontmatter](../../maintenance/docs/tool-companion-skills.md#使い方フィードバックskill-tools-feedback) と [04-telemetry-client.md](04-telemetry-client.md) の挙動が確定してから書く。
 
 ## やること
 
-- `skill-tools-cli` の SKILL.md の `--fb` 節に次を書く:
+- `skill-tools-cli` の SKILL.md の `feedback` 節に次を書く:
   - スキルの説明（SKILL.md の手順・判断基準・コマンド例）と実挙動のずれ・誤り・抜けに気づいたら、作業の区切りを待たず**その場で** FB を記載する。
-  - 記載前に `skill-tools fb list <name>` で既存 FB のタイトルを確認し、同じ指摘があれば新規に書かない（追記したい事実がある場合だけ、既存タイトルに触れて新規に書く）。
-  - `--fb-title` で一覧で判別できる短いタイトルを付ける。
+  - 記載前に `skill-tools feedback list <name>` で既存 FB のタイトルを確認し、同じ指摘があれば新規に書かない（追記したい事実がある場合だけ、既存タイトルに触れて新規に書く）。
+  - `feedback add --title` で一覧で判別できる短いタイトルを付ける。
   - FB は既定で収集 API にも送られる（ユーザー名・スキルのバージョン付き）。本文に秘密・絶対パス・顧客情報を書かない。止め方は `docs/telemetry.md`。
 - `meta.version` を上げる（`just --justfile maintenance/scripts/justfile skill-version-bump`）。
 - スキルの `README.md`（設計判断）に「なぜ即時 FB・事前の重複確認にしたか」を 1〜2 行足す。
-- `maintenance/docs/tool-companion-skills.md` の FB 節を frontmatter・`fb list`・送信に合わせて更新する。
+- `maintenance/docs/tool-companion-skills.md` の FB 節を frontmatter・`feedback list`・送信に合わせて更新する。
 
 ## 読むべきファイル
 
 **今の文言を確認するため（優先度: 高）**
 
-- 読む: `tools/_plugin/my-tools/skills/skill-tools-cli/SKILL.md` の「`--fb` — 使い方フィードバックを残す」節と frontmatter の `description`・`meta`
+- 読む: `tools/_plugin/my-tools/skills/skill-tools-cli/SKILL.md` の「`feedback` — 使い方フィードバックを残す」節と frontmatter の `description`・`meta`
 - 読む: `tools/_plugin/my-tools/skills/skill-tools-cli/README.md` の「使い方フィードバック」節 — 「FB 導線はこのスキルだけが持つ」方針
 - 読む: `maintenance/plugin/skills/changing-skills-and-tools/SKILL.md` — スキル変更時の手順（version bump・カタログ再生成）
 
@@ -35,9 +35,9 @@ status: planning-breakdown
 
 ### 変更
 
-- `tools/_plugin/my-tools/skills/skill-tools-cli/SKILL.md` — 即時 FB・事前の `fb list`・`--fb-title`・送信の注意。`meta.version`
+- `tools/_plugin/my-tools/skills/skill-tools-cli/SKILL.md` — 即時 FB・事前の `feedback list`・`--title`・送信の注意。`meta.version`
 - `tools/_plugin/my-tools/skills/skill-tools-cli/README.md` — 設計判断
-- `maintenance/docs/tool-companion-skills.md` — `fb list` で重複確認してから書く運用（形式・送信の記述は Step2・Step4 で更新済み）
+- `maintenance/docs/tool-companion-skills.md` — `feedback list` で重複確認してから書く運用（形式・送信の記述は Step2・Step4 で更新済み）
 - `tools/_plugin/my-tools/skills/CATALOG.md` — description を変えた場合に再生成
 - アンブレラ `AGENTS.md` — 冒頭の確認で「AGENTS.md にも書く」になった場合のみ 1 行
 

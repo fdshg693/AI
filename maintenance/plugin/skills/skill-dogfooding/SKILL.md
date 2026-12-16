@@ -5,7 +5,7 @@
 # 仕組みの説明（シグナル・合成点・台帳・他のメタスキルとの棲み分け）の正本は maintenance/docs/skill-risk-maintenance.md。
 # maintenance/plugin は配布しない。ai-tools.yaml には登録しない。
 name: skill-dogfooding
-description: Runs one skill-improvement cycle in this repository — picks the riskiest skill from the skill-risk ranking, dogfoods it in an isolated `claude -p --plugin-dir` session with realistic requests, records the result in maintenance/skill-risk/dogfood.yaml (and skill-tools --fb), then fixes the skill. Use when explicitly asked to dogfood a skill or decide which skill to fix next.
+description: Runs one skill-improvement cycle in this repository — picks the riskiest skill from the skill-risk ranking, dogfoods it in an isolated `claude -p --plugin-dir` session with realistic requests, records the result in maintenance/skill-risk/dogfood.yaml (and skill-tools feedback add), then fixes the skill. Use when explicitly asked to dogfood a skill or decide which skill to fix next.
 disable-model-invocation: true
 argument-hint: "[canonical ID (.../SKILL.md) or skill name — omit to pick from the ranking]"
 allowed-tools: Bash(just --justfile maintenance/scripts/justfile skill-risk *), Bash(uv run python ${CLAUDE_SKILL_DIR}/scripts/*.py *)
@@ -19,7 +19,7 @@ meta:
   requires_skills: writing-skill, changing-skills-and-tools, committing, skill-tools-cli
   status: experimental
   description: 危うさランキングで選んだスキルを隔離 claude -p でドッグフーディングし、台帳に記録して直す周回手順
-  version: 0.1.4
+  version: 0.1.5
 ---
 
 ## 危うさランキング（上位 5 件）
@@ -84,13 +84,13 @@ uv run python ${CLAUDE_SKILL_DIR}/scripts/run_dogfood.py \
 
 判定を決める: 直すべき問題が裏の取れた形で 1 つ以上あれば `needs-fix`、無ければ `ok`。
 
-1. **本文（何が起きたか）**: シナリオ、起動したか、見つけた問題を `skill-tools --fb` に残す（[skill-tools-cli](../../../../tools/_plugin/my-tools/skills/skill-tools-cli/SKILL.md)）。
+1. **本文（何が起きたか）**: シナリオ、起動したか、見つけた問題を `skill-tools feedback add` に残す（[skill-tools-cli](../../../../tools/_plugin/my-tools/skills/skill-tools-cli/SKILL.md)）。
 
    ```text
-   skill-tools --fb <canonical ID> --fb-kind skill --fb-text "<本文>"
+   skill-tools feedback add <canonical ID> --kind skill --text "<本文>"
    ```
 
-   出力された保存パスのファイル名（`YYYYMMDD-HHMMSS-fb.md`）を控える。カタログ未登録のスキル（`maintenance/plugin/` の 7 件など。ランキングの `fb` 列が `n/a`）は `--fb` が使えないので飛ばし、要点を次の `--note` に 1 行で書く。
+   出力された保存パスのファイル名（`YYYYMMDD-HHMMSS-fb.md`）を控える。カタログ未登録のスキル（`maintenance/plugin/` の 7 件など。ランキングの `fb` 列が `n/a`）は `feedback add` が使えないので飛ばし、要点を次の `--note` に 1 行で書く。
 
 2. **台帳**: リポジトリルートから同梱スクリプトで書く（yaml を手で編集しない）。
 
@@ -114,10 +114,10 @@ uv run python ${CLAUDE_SKILL_DIR}/scripts/run_dogfood.py \
 
    `--keep` で既存の `fb`・`note` を残す。
 
-6. 直した問題を「4. 記録」で `--fb` に残していたら、そのファイルを対応済みにする（`fb list <canonical ID> --fb-kind skill` で探せる）。
+6. 直した問題を「4. 記録」で `feedback add` に残していたら、そのファイルを対応済みにする（`feedback list <canonical ID> --kind skill` で探せる）。
 
    ```text
-   skill-tools fb resolve <保存パス> --as fixed --fixed-in <上げた meta.version>
+   skill-tools feedback resolve <保存パス> --as fixed --fixed-in <上げた meta.version>
    ```
 
 ## やらないこと

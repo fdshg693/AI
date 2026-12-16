@@ -20,7 +20,7 @@ Factors per skill (all shown in the output, so the order can be explained):
   longest prefix rule, then ``default`` reported as "no rule").
 - changed dependencies: ``requires_repo_tools`` / ``requires_skills`` targets
   changed after the skill's last change.
-- open fb: ``skill-tools --fb`` files newer than the last dogfooding. fb is
+- open fb: ``skill-tools feedback add`` files newer than the last dogfooding. fb is
   terminal-local (gitignored), so this factor can differ between machines.
   Skills missing from the skill catalog cannot receive fb ("n/a").
 

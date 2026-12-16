@@ -34,7 +34,7 @@
 # `#key`; any other target (README.md, ...) is read as plain text, using its
 # first heading line (after skipping YAML frontmatter). The summary source is
 # the tool's own manifest when it has one, otherwise its README. Only
-# skill-tools `list-tools` resolves this field (for its fourth column and
+# skill-tools `tools list` resolves this field (for its fourth column and
 # --json); the other consumers ignore it.
 #
 # skills-site also reads this file (site/skills-site/scripts/repo-tools-registry.mjs)

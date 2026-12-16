@@ -285,7 +285,7 @@ uv run pytest maintenance/scripts/tests/test_registered_cli_versions.py
 
 - [repo-tools-config](./repo-tools-config.md) — `repo-tools.yaml` 登録と自動patchバンプ
 - [tools-directory-layout](./tools-directory-layout.md) — `tools/`配下の置き方とCLI化
-- [tool-companion-skills](./tool-companion-skills.md) — コンパニオンスキルと `skill-tools --fb`
+- [tool-companion-skills](./tool-companion-skills.md) — コンパニオンスキルと `skill-tools feedback add`
 - [uv-workspace](./uv-workspace.md) — Pythonツールのworkspace管理
 - [lefthook-automation](./lefthook-automation.md) — pre-commitへ寄せる方針
 
