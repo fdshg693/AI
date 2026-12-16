@@ -1,6 +1,6 @@
 ---
 type: Plan Step
-status: ready
+status: implementing-done
 ---
 
 # Step 4: 設定のコアが使う extra の欠落を起動時に知らせる
@@ -58,3 +58,8 @@ status: ready
 
 - **実行主体**: メインエージェント。
 - **TODO化**: 「コアのフックと契約テスト」「起動時の検査と案内」の 2 コミット。
+
+## 計画との差分
+
+- フックは `Core` のクラス属性 `sdk_module`・`sdk_extra`（両方か両方 None を `check_core` が検査）と、それを使う具象メソッド `missing_dependency()` にした。SDK コアは属性を 2 行書くだけで、契約テストの `SDK_MODULES` もこの属性から作る。
+- 検査は `load_config_or_exit` の中ではなく、`common/cli.py` の `check_core_dependencies(config, workflow, cli_model)` を各ワークフローの main が `check_args` の直後に呼ぶ（`--help` を検査しないため、`--model` のコアも同じ 1 回で見る）。足りなければ `SystemExit`（終了コード 1）。
