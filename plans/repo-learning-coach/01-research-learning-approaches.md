@@ -1,6 +1,6 @@
 ---
 type: Plan Step
-status: ready
+status: implementing-done
 ---
 
 # Step 1: 学習支援の手法・事例とスキル規約の事前調査
@@ -31,7 +31,14 @@ MVP の設計（対話の流れ・理解度の段階・進捗ファイルの形�
 
 ## 調査結果（後続ステップから参照する）
 
-（実行時に要約 + 参照URLを書く）
+- **Output Style との差**: 組み込みの `Learning`／`Explanatory` は「タスクのついでに学ぶ」指示で、状態を持たない（`Insight` ブロック、`TODO(human)` で書かせる）。本スキルは「リポジトリの理解が目的・読む/予測/説明が中心・進捗を永続化・双方向」で差別化し、併用可と明記する — https://code.claude.com/docs/en/output-styles
+- **近い先行例**: [teach-me](https://github.com/citypaul/.dotfiles/blob/HEAD/claude/.claude/skills/teach-me/SKILL.md)（Markdown ワークスペース、再開時に前回分を復習、証拠・誤解の訂正をログへ追記、単発の質問ではファイルを作らない）。JSON＋フックの [claude-tutor](https://github.com/kirilxd/claude-tutor) は MVP には重いので見送り。オンボーディング資料系（[ECC codebase-onboarding](https://github.com/affaan-m/ECC/blob/HEAD/skills/codebase-onboarding/SKILL.md)）からは「入口・1 リクエストの流れ・Where to Look 表」を地図の作り方に取り込む。
+- **理解度スケール**: Bloom（https://en.wikipedia.org/wiki/Bloom%27s_taxonomy ）と PRIMM（https://primmportal.com/ ）を合成し、Lv0 未着手／1 場所と役割を言える／2 流れを説明できる／3 挙動を予測できる／4 変更できる／5 設計・トレードオフを語れる、の 6 値（実質 5 段階）。上げるのは観察した行動の証拠があるときだけ。
+- **次の一歩**: 現レベル +1 を狙い、XS（約 5 分: 予測問題か想起質問 1 問）／S（15〜30 分: 1 機能を入口から出口まで追う）／M（1 時間〜: 小さな変更とテスト）。上達に応じてヒントを減らす（足場かけの漸減）。
+- **セッション冒頭**: 前回分の想起質問を 1〜2 問（想起練習。https://www.learningscientists.org/blog/2016/6/23-1 ）。地図の「最終確認日」が古い・誤答ありの項目を優先する軽い間隔反復で足り、SM-2 は入れない。
+- **リポジトリ内規約**: description は三人称で「何を＋いつ」、ワークフロー要約は書かない（writing-skill）。`interactive-learning` は起動条件がブラウザ教材なので「リポジトリ・コードベースの理解」に限定すれば重ならない。`crafting-learning-prompts` の AskUserQuestion のラウンド設計と行動ベースの理解度ラベルを流用する。codegraph は `.codegraph/` があれば `status`→`files --max-depth 2`→名前付きの `explore`、無ければ README・grep。名前 `learning-codebase` は衝突なし。meta は `status: draft`・`version: 0.1.0`。
+
+> 上記は要約。サブエージェントの調査の詳細・見送った選択肢は [progress/01-research-results.md](progress/01-research-results.md)。Step2 のプラン本文は反映済みで、progress を読み直す必要はない。
 
 ## 進め方
 
