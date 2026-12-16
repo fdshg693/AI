@@ -1,6 +1,6 @@
 ---
 type: Plan Step
-status: ready
+status: implementing-done
 ---
 
 # Step 4: 版が上がったコミットでヘルプページを自動ビルドする pre-commit タスク
@@ -85,3 +85,8 @@ status: ready
 ## 進め方
 
 - メインのエージェントが実行する。TODO は 1 つ（タスク・preflight・検査・テスト・設定）で、アンブレラ本体の 1 コミットにする。その後、上の動作確認を行う。
+
+## 計画との差分
+
+- `test_precommit_boundary.py` は変えず、タスク一覧・preflight・生成とステージ・`--all` 相当の検証は新規の `test_build_skill_tools_help.py` に置いた（境界テストの架空アンブレラには skill-tools が無いので、新タスクは何もしない）。
+- skill-tools の README には足さず、既存の `tools/skill-tools/AGENTS.md` の記述（版が上がるコミットではアンブレラの pre-commit が作り直す）と `tool-conventions.md` の段落で足りるとした（このステップをアンブレラ 1 コミットに保つため）。詳細は [progress/04-precommit-notes.md](progress/04-precommit-notes.md)。

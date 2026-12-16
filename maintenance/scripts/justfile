@@ -140,6 +140,11 @@ skill-risk *args:
 tool-version-bump *paths:
     uv run python -m release.bump_tool_versions {{ paths }}
 
+# Regenerate tools/skill-tools/docs/cli-reference.md (every --help on one page).
+# The pre-commit hook does this, and stages it, whenever the skill-tools version changes.
+skill-tools-help-doc:
+    uv run python -m release.build_skill_tools_help
+
 # Deprecated alias kept for existing docs/scripts until they are migrated.
 release-version-bump *paths:
     uv run python -m release.bump_tool_versions {{ paths }}

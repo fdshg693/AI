@@ -233,6 +233,10 @@ maintenance/scripts/release/bump_tool_versions.py
 - 新しいマニフェストを追加したコミットや、初めて`version`を入れたコミットでも、初期versionだけで止める
 - 再ステージは`stage_fixed`任せではなく、スクリプトが更新したマニフェストを`git add`する
 
+### 版に連動して生成するヘルプページ（skill-tools）
+
+`tools/skill-tools/docs/cli-reference.md` は、全コマンドの `--help` を 1 枚にまとめた生成物で、手編集しない。説明の正本は各パーサーの `help`/`description`/`epilog`。pre-commit の `skill-tools-help-doc` タスク（`maintenance/scripts/release/build_skill_tools_help.py`）が、上のバンプの後に、skill-tools の版がこのコミットで変わるとき（自動・手動どちらも）だけ作り直して同じコミットにステージする。版が変わるコミットで、生成物・`skill_tools/`・`pyproject.toml` に未ステージの変更があるか、`git commit -- <path>` のときは、preflight が何も書かずにコミットを止める。`precommit check` は生成物の先頭の版が `pyproject.toml` と一致するかを、CI は `precommit fix --all` の後の `git diff --exit-code` で全文の一致を確かめる。手で作り直すときは `just --justfile maintenance/scripts/justfile skill-tools-help-doc`。tools を単独で clone した環境では pre-commit が走らないので、生成はアンブレラから行う。
+
 ### PythonとNodeの違い
 
 - Python: `uv version --bump patch --frozen`
