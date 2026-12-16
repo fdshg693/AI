@@ -12,7 +12,7 @@
 
 ## 完了記録
 
-- 完了範囲: Step 1 の全部。`agent-compat` で `9d50b10 feat(hooks): skip generated Claude hooks under GitHub Copilot CLI`（`build.py`・テスト・再生成）と `docs(hooks): document the Copilot CLI guard in generated Claude hooks`（`hooks/AGENTS.md`・`generated/README.md`・`docs/differences/copilot.md`）。アンブレラで `just hooks-update` と `just sub-agent-hooks-update`（`templates` 等の `.claude/hooks/` を更新）。
+- 完了範囲: Step 1 の全部。`agent-compat` で `9d50b10 feat(hooks): skip generated Claude hooks under GitHub Copilot CLI`（`build.py`・テスト・再生成）と `7a4a91f docs(hooks): document the Copilot CLI guard in generated Claude hooks`（`hooks/AGENTS.md`・`generated/README.md`・`docs/differences/copilot.md`）。アンブレラで `just hooks-update` と `just sub-agent-hooks-update`（`templates` 等の `.claude/hooks/` を更新）。
 - 検証:
   - `just --justfile agent-compat/hooks/agent-tooling/justfile test` — 564 passed, 2 skipped。外側の環境を `COPILOT_CLI=1`（`CLAUDECODE` なし）にしても、`COPILOT_CLI=1 CLAUDECODE=1` にしても同じ結果。
   - `generate-check` 成功。`ruff check` 成功。
