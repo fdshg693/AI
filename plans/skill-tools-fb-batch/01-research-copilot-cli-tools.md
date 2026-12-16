@@ -1,6 +1,6 @@
 ---
 type: Plan Step
-status: ready
+status: implementing-done
 ---
 
 # Step 1: Copilot CLI のモデル系統ごとのツール名・フォルダ作成手段の調査
@@ -21,7 +21,17 @@ copilot_cli コアが `--available-tools create edit view grep glob` を渡す�
 
 ## 調査結果
 
-（実行時に要約 + 参照 URL / 確認したコマンドを書き、Step3 の「やること」「決定事項」へ反映する）
+Copilot CLI 1.0.125 の既存のセッション記録（`session.tool_baseline`）と、使い捨てリポジトリでの実 API 5 回、`copilot help permissions` で確認した。詳細 → [progress/01-research-results.md](progress/01-research-results.md)
+
+- **ツール名は系統ごとに違う**: GPT 系（surface `responses:`）は `view` / `rg` / `glob` / `apply_patch`、Claude 系（`anthropic:`）は `view` / `grep` / `glob` / `create` / `edit`。GPT 系には `create` / `edit` が無く、`grep` は `rg` に置き換わる
+- **`--available-tools` の知らない名前・他系統の名前は黙って無視される**（エラーにならない）。系統ごとの名前を全部並べれば、モデル ID での系統判定は要らない（BYOK も同じ扱いにできる）
+- **`apply_patch` は親フォルダを作る**。`write(<path>)` の拒否は `apply_patch` の Update にも効く（同じパッチの Add は適用され、保護ファイルの Update だけ拒否）
+- **Claude 系の `create` は親フォルダを作れない**（`Parent directory ... does not exist`。引数は `path` / `file_text` だけ）
+- **シェルは安全なフォルダ作成手段にならない**: `--allow-all-tools` を外して `--allow-tool write 'shell(mkdir)'` + `bash` にすると `mkdir -p` はできるが、`echo x >> protected.txt` と `cat protected.txt` が通った。パス付きの `read` / `write` 拒否はシェルに効かず、読み取り専用のコマンドは許可無しで走る
+- **既存の不具合**: `read(<path>)` の拒否は検索ツールの引数のパスにだけ照合される。作業ディレクトリ全体を `grep`（Claude）/ `rg`（GPT）で検索すると保護ファイルの中身が返る。今のコアでも `.agentflow/.env` などが読め、pre-deny の約束を満たしていない
+- `--deny-tool` はツール名では拒否できない（種類は `shell` / `write` / `read` / `memory` / MCP / `url`）
+
+Step3 のやること・決定事項・触るファイルはこの結果で更新した。
 
 ## 進め方
 

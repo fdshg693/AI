@@ -1,11 +1,11 @@
 ---
 type: Plan
-status: ready
+status: implementing-in-progress
 ---
 
 ## 実装ステータス
 
-- [ ] [01-research-copilot-cli-tools.md](01-research-copilot-cli-tools.md) — Copilot CLI のモデル系統ごとのツール名・フォルダ作成手段の調査
+- [x] [01-research-copilot-cli-tools.md](01-research-copilot-cli-tools.md) — Copilot CLI のモデル系統ごとのツール名・フォルダ作成手段の調査
 - [ ] [02-config-per-workflow.md](02-config-per-workflow.md) — 起動するワークフローの設定だけを必須にする + cline の例のモデル ID 差し替え
 - [ ] [03-copilot-cli-tools.md](03-copilot-cli-tools.md) — copilot_cli コアの編集ツール・フォルダ作成の修正
 - [ ] [04-core-extra-preflight.md](04-core-extra-preflight.md) — 設定のコアが使う extra の欠落を起動時に知らせる
@@ -25,6 +25,7 @@ status: ready
 | `20261215-161442`           | 例の `cline-pass/minimax-m3` が `model not found`                                                  | 02           |
 | `20261215-165348`           | copilot_cli + GPT 系モデルに編集ツールが渡らない                                                   | 01 → 03      |
 | `20261215-165353`           | copilot_cli のエージェントが新しいフォルダを作れず stagnant                                        | 01 → 03      |
+| （Step1 で発見）            | copilot_cli の `grep` で保護ファイル（`.env` など）の中身が読める                                  | 03           |
 | `20261215-172410`           | `skill-tools tools install agentflow` で extra が `[claude]` に戻り codex コアが黙って使えなくなる | 04           |
 | `20261215-172415`           | 最後の反復で検証が失敗しても直す反復が無く all_done で終わる                                       | 05           |
 
@@ -46,7 +47,7 @@ status: ready
 | FB の extra 問題は agentflow 側の起動時検査で直し、`registry/repo-tools.yaml` の install と skill-tools は変えない | `requires_install` はカンマ区切りで extra を 1 つしか書けない（`repo-tools.yaml` のコメント）。uv の receipt から既存 extras を拾って保つのは skill-tools に uv 固有の知識を持ち込む。FB の「せめて」の期待（起動時に再インストールのコマンド付きで知らせる）を満たし、どの入れ方でも効く |
 | 最終検証の修正反復は `--fix-final-verify` を付けたときだけ有効（`--require-verify` と組み合わせ可）                | `--require-verify` の既定を変えると、エージェント呼び出しが増える破壊的変更になり、既存の契約テスト（`test_require_verify_when_all_done_at_start`）も壊れる。opt-in にして既存の動作を保つ                                                                                                |
 | 修正反復は `max_iterations` の範囲内で 1 回だけ                                                                    | FB の期待どおり。直らなければ現状と同じ終わり方（警告 / `--require-verify` なら 1）                                                                                                                                                                                                       |
-| copilot_cli の修正方針は Step1 の調査結果で決める                                                                  | GPT 系のツール名・フォルダを作る手段は Copilot CLI の版に依存し、コードからは分からない                                                                                                                                                                                                   |
+| copilot_cli は両系統のツール名を並べ（`apply_patch` 追加）、`grep` を外し、シェルは見せない                        | Step1 で実機確認: 知らないツール名は無視される。ディレクトリ全体の検索で保護ファイルが読める既存の不具合がある。シェルは `read` / `write` の拒否をすり抜ける（詳細は Step3）                                                                                                              |
 | alpha の FB はコード変更なしで削除                                                                                 | 現在のテストでは再現しない（概要の要件参照）                                                                                                                                                                                                                                              |
 
 ## 変更/新規ファイル一覧
