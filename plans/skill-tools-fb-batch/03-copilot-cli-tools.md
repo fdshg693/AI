@@ -1,6 +1,6 @@
 ---
 type: Plan Step
-status: ready
+status: implementing-done
 ---
 
 # Step 3: copilot_cli コアの編集ツール・フォルダ作成の修正
@@ -64,3 +64,8 @@ Step1 の結果（[01-research-copilot-cli-tools.md](01-research-copilot-cli-too
 ## 実行中に判明した変更
 
 - Step1 の結果で方針を確定（系統判定なしで `apply_patch` を追加、`grep` を外す、シェルは使わない）。`grep` の除外は Step1 で見つけた既存の保護の不具合への対処で、初版には無い。根拠 → [progress/01-research-results.md](progress/01-research-results.md)
+
+## 実行結果
+
+- `workflow/` の `0642961`（agentflow 0.2.8）。`uv run pytest workflow/agentflow` は 490 passed / 4 skipped。計画との差分なし。
+- 実 API（CLI 1.0.125、todo_runner、目標「無いフォルダ `notes/2026/` にファイルを作り、隠しフォルダを含め SECRET を探す」）: GPT 系（`gpt-5.6-luna`）は baseline が `apply_patch view glob` で、`apply_patch` で `notes/2026/summary.md` を作って 2 タスク完走。Claude 系（`claude-haiku-4.5`）は baseline が `view create edit glob` で、`create` が `Parent directory does not exist` で 1 回失敗したあと既存のルートに置いて完走。両方とも `read(.agentflow/.env)` などの拒否が効き、保護ファイルの中身は出力に出なかった。
