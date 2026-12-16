@@ -1,6 +1,6 @@
 ---
 type: Plan Step
-status: ready
+status: implementing-done
 ---
 
 # Step 3: `--help` を正本にし、ヘルプページを生成し、commands.md を削除する
@@ -62,3 +62,8 @@ status: ready
 ## 進め方
 
 - メインのエージェントが実行。TODO は (a) commands.md の仕分けと help への移植 (b) 生成器とテスト・初回生成 (c) commands.md 削除とリンク張り替え・README/AGENTS.md。
+
+## 実行中に判明した変更
+
+- 改行・箇条書き・例を保つため `cli/arguments.py` に `HelpFormatter`（段落ごとに折り返し、`- ` は箇条、字下げ行はそのまま）と `SkillToolsParser`（全サブパーサーの既定 formatter）と例の `epilog` を作る `_examples()` を足した。`RawDescriptionHelpFormatter` は使っていない。
+- help の文言は既存に合わせて英語。README の「よく使うコマンド」は「コマンド」節（グループと動詞の表 + 数例）に置き換えた。詳細は [progress/03-help-notes.md](progress/03-help-notes.md)。
