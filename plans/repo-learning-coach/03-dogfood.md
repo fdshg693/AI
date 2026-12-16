@@ -1,6 +1,6 @@
 ---
 type: Plan Step
-status: ready
+status: implementing-in-progress
 ---
 
 # Step 3: ドッグフード（このリポジトリの小範囲を題材に試す）
@@ -50,6 +50,13 @@ status: ready
 - 落とし穴: 試用はユーザーの時間を使う。エージェントが代わりに回答して「試した」ことにしない。
 - 落とし穴: ケース名・題材の選択はユーザーの判断。推測で決めない。
 - 落とし穴: このリポジトリを題材にすると `exploring-this-repo` など別のスキルが先に起動しうる。最初はスキル名を明示して起動し、自動起動の具合は観察として別に記録する。
+
+## 実行中に判明した変更
+
+- ケース準備まで完了（2026-12-16）。題材は `tools/skill-tools`、ケース名は `learn-repo-with-coach`（いずれもユーザーが選択）。ケース README の「次の一手」に初回セッションの起動コマンドを書いた。残りはユーザーの試用セッション（最低 3 回）と観察の追記。
+- 試用環境: アンブレラにローカルの `skill-tools.yaml` が無かったため example から作ったが、`install_skills` は `learning-codebase` だけにした。example のままだと 12 個入り、ユーザー全体（`~/.claude/skills/`）のスキルと重複する警告が出たため。詳細は [progress/03-dogfood-notes.md](progress/03-dogfood-notes.md)。
+- 進捗の保存先は `--progress experiments/cases/learn-repo-with-coach/private/learning` で渡す。`private/` は experiments の `.gitignore`（`/cases/*/private/`）で除外済みであることを確認した。
+- `maintenance/skill-risk/dogfood.yaml` への記録は、最初の試用セッションを終えてから行う（未試用のうちに記録しない）。
 
 ## ルール更新ポイント
 
