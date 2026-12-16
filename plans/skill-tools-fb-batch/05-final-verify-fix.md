@@ -1,6 +1,6 @@
 ---
 type: Plan Step
-status: ready
+status: implementing-done
 ---
 
 # Step 5: 最後の検証が失敗したら直すだけの反復を 1 回足す
@@ -63,3 +63,11 @@ status: ready
 
 - **実行主体**: メインエージェント。
 - **TODO化**: 「loop の修正反復 + テスト」「ワークフローのプロンプトと引数」の 2 コミット。
+
+## 実行中に判明した変更
+
+- コミットは予定どおり 2 つ（`workflow` の `ab761d6` loop・記録・`runs show`、`615f8ec` CLI・プロンプト・文書）。agentflow は 0.2.12 に自動バンプ。
+- 修正反復の印は `call.json` ではなく `result.json` の `fix_final_verify: true`（`RunRecorder.save_call(fix_final_verify=)`）。`--commit` では件名に「最後の検証の修正」、トレーラ `Fix-Final-Verify: yes`。`runs show` は OUTCOME に `（修正）`。`_last_verify_failed` は変更不要（最後に検証した回 = 修正反復を見る）。
+- todo_detail_runner の修正反復は、`execute` を解決し直さず最後の反復の `IterationCall`（モデル・システムプロンプト・保護）を使い回す（タスクの model しか解決できない設定でも失敗しないため）。`RESULT.json` は呼ぶ前に消し、修正反復では `after_run` を呼ばないので適用しない。
+- 修正反復のエージェントが異常終了したら `agent_failed`（1）。上限の回に全完了したときは「上限に達しているため修正の反復はしません」と出す。
+- `--max-iterations` を 1 つ多めに取る案内は、FB の run を見直さずに AGENTS.md の `--verify` 節へ書いた（上限の回に全完了すると修正できないことは run を見なくても成り立つため）。
