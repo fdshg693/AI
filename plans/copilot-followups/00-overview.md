@@ -1,11 +1,13 @@
 ---
 type: Plan
-status: planning-breakdown
+status: implementing-done
 ---
 
 ## 実装ステータス
 
-- [ ] [01-claude-hook-copilot-guard.md](01-claude-hook-copilot-guard.md) — 生成する Claude 用フックの入口に「Copilot CLI から起動されたら何もしない」判定を入れる
+完了記録: [progress/01-implementation-notes.md](progress/01-implementation-notes.md)
+
+- [x] [01-claude-hook-copilot-guard.md](01-claude-hook-copilot-guard.md) — 生成する Claude 用フックの入口に「Copilot CLI から起動されたら何もしない」判定を入れる
 
 # GitHub Copilot 対応の後続 実装プラン - 概要
 

@@ -1,6 +1,6 @@
 ---
 type: Plan Step
-status: planning-breakdown
+status: implementing-done
 ---
 
 # Step 1: 生成する Claude 用フックに Copilot の判定を入れる
@@ -114,3 +114,7 @@ status: planning-breakdown
   2. 手元で `just hooks-update` し、`COPILOT_CLI=1 claude` で `CLAUDECODE` が渡ることを確かめる。
   3. 文書（`hooks/AGENTS.md`・`generated/README.md`・`docs/differences/copilot.md`）を書く。
   4. `agent-compat` でコミットし、アンブレラでポインタを更新する。`just sub-agent-hooks-update` を走らせ、完了記録を書く。
+
+## 計画との差分
+
+- 判定のテストは新規の `tests/claude_hooks/test_copilot_guard.py` に置いた（プランで許していた選択肢）。`CLAUDECODE` がフックに渡ることは、`agent-sessions` のレジストリではなく、環境を書き出すフックを入れた使い捨てプロジェクトで確かめた。詳細は [progress/01-implementation-notes.md](progress/01-implementation-notes.md)。
