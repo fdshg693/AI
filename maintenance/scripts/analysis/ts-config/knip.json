@@ -1,0 +1,26 @@
+{
+  "$schema": "https://unpkg.com/knip@6/schema.json",
+  "ignore": ["**/generated/**"],
+  "workspaces": {
+    ".": {
+      "entry": [],
+      "project": [],
+      "ignoreDependencies": [
+        "@commitlint/cli",
+        "@commitlint/config-conventional",
+        "@secretlint/secretlint-rule-preset-recommend",
+        "ccusage",
+        "jscpd",
+        "knip",
+        "prettier",
+        "secretlint"
+      ]
+    },
+    "site/skills-site": {
+      "entry": ["scripts/*.{mjs,cjs}", "tests/**/*.test.mjs"]
+    },
+    "site/skills-site/api": {
+      "entry": ["src/functions/*.js"]
+    }
+  }
+}

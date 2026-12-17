@@ -1,6 +1,6 @@
 ---
 type: Plan Step
-status: planning-breakdown
+status: implementing-done
 ---
 
 # Step 4: TS/JS の collector
@@ -28,7 +28,9 @@ knip で TS/JS の未使用ファイル・export・依存を出す collector を
 ## 触るファイル
 
 - 新規: `maintenance/scripts/analysis/collectors/knip.py` — `pnpm exec knip -c <絶対パス> --no-progress --no-exit-code --reporter json`
-- 新規: `maintenance/scripts/analysis/ts-config/knip.json` — パッケージ外に置く設定（`-c` に絶対パスで渡す）
+- 新規: `maintenance/scripts/analysis/ts-config/knip.json` — パッケージ外に置く設定（`-c` に絶対パスで渡す。ワークスペースモード用）
+- 新規: `maintenance/scripts/analysis/ts-config/knip-package.json` — workspace 外のパッケージを `-D` で解析するときの設定（`ignore` だけ）
+- 変更: `maintenance/scripts/analysis/collectors/__init__.py`（`knip` を登録）、`maintenance/scripts/AGENTS.md`（`analysis/` の説明に knip）
 - 新規: `maintenance/scripts/tests/test_analysis_collectors_knip.py`
 - 変更: root `package.json`・`pnpm-lock.yaml` — `knip` を devDependencies に版固定で追加
 
@@ -56,3 +58,4 @@ knip で TS/JS の未使用ファイル・export・依存を出す collector を
 ## 実行中に判明した変更
 
 - 2026-12-17（Step1）: 採用ツールを knip に確定。複雑度と重複は Step3 へ移したので、このステップは knip の collector だけになった。対象範囲と knip の設定の初期値を書いた。
+- 2026-12-17（Step4 完了）: knip は 6.56.0 に固定した（6.56.2 は公開から 1 日未満で、pnpm が `pnpm-workspace.yaml` に `minimumReleaseAgeExclude` を書き込むため）。workspace 外のパッケージ用に設定を 2 つに分けた。未インストールのパッケージは解析したうえで依存系の指摘だけ落とす。詳細は [progress/04-implementation-notes.md](progress/04-implementation-notes.md)。

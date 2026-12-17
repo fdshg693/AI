@@ -46,9 +46,16 @@ def _imports(root: Path, targets: Targets, out_dir: Path) -> list[Finding]:
     return imports.run(root)
 
 
+def _knip(root: Path, targets: Targets, out_dir: Path) -> list[Finding]:
+    from analysis.collectors import knip
+
+    return knip.run(root)
+
+
 COLLECTORS: dict[str, Collector] = {
     "imports": _imports,
     "jscpd": _jscpd,
+    "knip": _knip,
     "lizard": _lizard,
     "ruff": _ruff,
     "vulture": _vulture,

@@ -8,7 +8,7 @@ status: implementing-in-progress
 - [x] [01-research-tools.md](01-research-tools.md) — 解析ツールの選定（Python・TS/JS・churn）と、このリポジトリでの実測
 - [x] [02-ruff-profile-and-runner.md](02-ruff-profile-and-runner.md) — 解析用 ruff プロファイルと `analysis` パッケージの骨格（対象列挙・共通の指摘形式）
 - [x] [03-python-collectors.md](03-python-collectors.md) — Python の追加解析（未使用コード・重複・import 依存）を collector として足す
-- [ ] [04-ts-collectors.md](04-ts-collectors.md) — TS/JS パッケージの解析を collector として足す
+- [x] [04-ts-collectors.md](04-ts-collectors.md) — TS/JS パッケージの解析を collector として足す
 - [ ] [05-hotspot-report.md](05-hotspot-report.md) — churn と合わせたホットスポット順位付けと Markdown レポート
 - [ ] [06-docs-and-skill.md](06-docs-and-skill.md) — 規約文書・メンテ用スキル・索引の更新
 
@@ -56,7 +56,7 @@ Step3 と Step4 は互いに独立していて、どちらも Step2 の後に進
 ### 新規
 
 - `maintenance/scripts/analysis/`（`__init__.py`、`__main__.py`、対象列挙、指摘形式、collector 群、スコアリング、レポート）
-- `maintenance/scripts/analysis/whitelist/`（vulture の誤検知の抑制）、`maintenance/scripts/analysis/ts-config/knip.json`
+- `maintenance/scripts/analysis/whitelist/`（vulture の誤検知の抑制）、`maintenance/scripts/analysis/ts-config/knip.json`・`knip-package.json`
 - `maintenance/scripts/analysis/ruff-analysis.toml`
 - `maintenance/scripts/tests/test_analysis_*.py`
 - `maintenance/docs/static-analysis.md`
@@ -85,6 +85,7 @@ Step3 と Step4 は互いに独立していて、どちらも Step2 の後に進
 
 ## 実行中に判明した変更
 
+- 2026-12-17（Step4 完了）: knip の collector を足した。knip は 6.56.0 に固定（最新版は pnpm の minimumReleaseAge に掛かる）。workspace 外のパッケージ用の設定 `ts-config/knip-package.json` を足した。詳細は [progress/04-implementation-notes.md](progress/04-implementation-notes.md)。
 - 2026-12-17（Step3 完了）: lizard・vulture・jscpd・grimp の collector を足した。スキル間の複製用にカテゴリ `intentional-copy` を `findings.CATEGORIES` に足し、全関数の値を `temp/static-analysis/functions.json` に書く形にして Step5 に反映した。詳細は [progress/03-implementation-notes.md](progress/03-implementation-notes.md)。
 - 2026-12-17（Step2 完了）: collector の結果は `temp/static-analysis/collectors/<name>.json` に 1 ファイルずつ書く形にし、Step3・5 の本文に反映した。`templates/starter/` を除外に足した。詳細は [progress/02-implementation-notes.md](progress/02-implementation-notes.md)。
 - 2026-12-17（Step1 完了）: 採用ツールを決定事項に足し、Step3・4 の分担を変えた（lizard・jscpd は Step3 で TS も扱い、Step4 は knip だけ）。全リポジトリの履歴が 2026-11-10 から始まることが分かり、Step5 の churn の記述を直した。詳細は [progress/01-research-results.md](progress/01-research-results.md)。

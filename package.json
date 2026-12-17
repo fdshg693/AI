@@ -20,6 +20,7 @@
     "@secretlint/secretlint-rule-preset-recommend": "^13.0.4",
     "ccusage": "^20.0.20",
     "jscpd": "5.4.3",
+    "knip": "6.56.0",
     "prettier": "^3.0.0",
     "secretlint": "^13.0.4"
   },
