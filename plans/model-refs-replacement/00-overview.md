@@ -11,7 +11,7 @@ status: implementing-in-progress
 - [x] [04-tools.md](04-tools.md) — tools サブモジュール（my-agents・pwq/pwdo・aim2 ほか）の置き換え
 - [x] [05-skills.md](05-skills.md) — skills サブモジュールのスキル本文の置き換え
 - [x] [06-workflow-and-others.md](06-workflow-and-others.md) — workflow（playwright-app ほか）・templates・site の置き換え
-- [ ] [07-runtime-verification.md](07-runtime-verification.md) — model-selection-ssot から持ち越した実機確認（エイリアスの解決先・model-refresh の手動実行）
+- [ ] [07-runtime-verification.md](07-runtime-verification.md) — model-selection-ssot から持ち越した実機確認（エイリアスの解決先・model-refresh の手動実行）。エイリアスは確認済み、model-refresh と pwdo の実測が残り
 - [ ] [08-enforce.md](08-enforce.md) — 古い世代を `retired` に足し、pre-commit と CI で退役 ID を止める
 
 # 古いモデル参照の順次置き換え 実装プラン - 概要

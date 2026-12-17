@@ -57,7 +57,7 @@ models:
     openrouter: anthropic/claude-haiku-5.5
     evaluated: { at: 2026-12-17, intelligence: 37, input: 0.50, output: 2.5, pareto: [] }
     surfaces:
-      - { core: claude, id: haiku, how: Claude Code alias; resolved model not yet observed in agentflow logs }
+      - { core: claude, id: haiku, verified_at: 2026-12-17, how: Claude Code alias; resolves to claude-haiku-5-5 in agentflow minimal_agent result.json }
       - { core: anthropic-api, id: claude-haiku-5-5, verified_at: 2026-12-17, how: claude-api skill model table }
       - { core: copilot, id: claude-haiku-5.5, how: copilot-cli-docs config model list only }
     note: OpenRouter price is the >100K-token override (worst case); Anthropic direct is $0.10/$0.50 up to 100K. Subscription login for Claude Code.
@@ -85,7 +85,7 @@ models:
     openrouter: anthropic/claude-sonnet-5.5
     evaluated: { at: 2026-12-17, intelligence: 55, input: 2.0, output: 10, pareto: [input, output] }
     surfaces:
-      - { core: claude, id: sonnet, how: Claude Code alias; resolved model not yet observed in agentflow logs }
+      - { core: claude, id: sonnet, verified_at: 2026-12-17, how: Claude Code alias; resolves to claude-sonnet-5-5 in agentflow minimal_agent result.json; 1M context (464K-token input) ok via claude -p }
       - { core: anthropic-api, id: claude-sonnet-5-5, verified_at: 2026-12-17, how: claude-api skill model table }
       - { core: copilot, id: claude-sonnet-5.5, how: copilot-cli-docs config model list only }
     note: agentflow's models.default and dogfood plan/split model.
@@ -130,7 +130,7 @@ models:
     openrouter: anthropic/claude-opus-5.5
     evaluated: { at: 2026-12-17, intelligence: 59, input: 4.0, output: 20, pareto: [] }
     surfaces:
-      - { core: claude, id: opus, how: Claude Code alias; resolved model not yet observed in agentflow logs }
+      - { core: claude, id: opus, verified_at: 2026-12-17, how: Claude Code alias; resolves to claude-opus-5-5 in agentflow minimal_agent result.json }
       - { core: anthropic-api, id: claude-opus-5-5, verified_at: 2026-12-17, how: claude-api skill model table }
       - { core: cursor, id: claude-opus-5-5-high, how: listed by `agent --list-models` on 2026-12-17; not yet run }
     note: Cheapest complex model among Claude models (just dominated by gemini-4-carbon on OpenRouter). claude-fable-5-2 (65) costs twice as much and is not a default.
