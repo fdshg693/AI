@@ -31,6 +31,7 @@ status: planning-breakdown
 - **pwq/pwdo**: `tools/browser/pwq/models.json.example`・`README.md`、`tools/browser/pwdo/models.json.example`・`README.md`。alias を `ds-flash`（既定、`deepseek/deepseek-v4.1-flash-1214`）と `kimi`（一段上、`moonshotai/kimi-k3.1-pro`）の 2 つにし、`flash-lite`・`flash`・`glm-flash`・`nano`・`gpt-5-mini` は消す。入力はテキストだけ（pwq は 300K 文字で切る）なので画像入力・文脈長の制約は無い。pwdo の README・AGENTS.md は既に既定を `ds-flash` と書いているので、ID だけ新しくする（346・445 行のコスト出力の記録は allow 済み、触らない）
 - **aim2**: `tools/llm/aim2/models.json.example`・`README.md`。provider ごとの例は残して ID を SSOT に揃える: openrouter `glm-5.3-flash` → `ds-flash`（`deepseek/deepseek-v4.1-flash-1214`、既定）、google `gemini-2.5-flash` → `gemini-3.8-flash`、openai `gpt-4o-mini` → `gpt-6.1-terra`、anthropic `claude-3-7-sonnet`（と日付付きの `claude-3-7-sonnet-20250219`。Step2 で検査が拾うようになった）→ `claude-haiku-5-5`。ollama の `llama3.2` は検査対象外なので残す。`src/cli.ts` のヘルプ例（212 行 `glm-5.3-flash`・213 行 `gpt-4o`・217 行 `claude-sonnet`）も example の alias に揃える。`tests/` は example を読まないので変えなくてよい
 - **aim**: `tools/llm/aim/README.md`（`openai/gpt-oss-120b:free`）、`aim_cli.py`（ヘルプ文の略記の例）、`docs/library.md`、`tools/_plugin/my-tools/skills/aim-cli/SKILL.md`（エスカレーション表）、`models.json.example`。既定を `glm-5.3-flash`（`z-ai/glm-5.3-flash`、SSOT 外）から `ds-flash`（`deepseek/deepseek-v4.1-flash-1214`）に、エスカレーション先を `gemini-3.8-flash` から `kimi`（`moonshotai/kimi-k3.1-pro`）にする。README・`aim_cli.py`・`docs/library.md` の古い略記（`mini-m3`・`gpt-120b`・`glm-5.2`・`gpt-luna`）・`openai/gpt-oss-120b:free`（OpenRouter から消えた）・`minimax/minimax-m3` のログ例もこの 2 つに揃える。略記を変えたら skills 側の `vscode-copilot-docs` のスクリプト（Step5）とアンブレラの `maintenance/docs/aim-automation.md`・`tool-companion-skills.md`（Step3）も同じ回に揃える
+- **アンブレラの docs**（Step3 から移した。各ツールと同じ回に直し、ポインタ更新のコミットに入れる）: `docs/topics/browser-automation/site-recon.md:25`（pwq の既定モデル。測定条件の表なので、当時の値を残して注記を足すか allow にするかをこの回に決める）は pwq/pwdo の回、`maintenance/docs/aim-automation.md`（古い略記の段階の説明 → `ds-flash` 既定・`kimi` エスカレーション）・`maintenance/docs/tool-companion-skills.md:18`（aim のエスカレーション例）は aim の回
 - **openrouter**: 変更なし（`README.md:50` の `--id gpt-6` は部分一致フィルタで、Step2 で allow 済み）
 - **imagegen**: 変更なし（Step2 で allow 済み）
 
@@ -61,3 +62,4 @@ status: planning-breakdown
 ## 実行中に判明した変更
 
 - Step1 の仕分け（[progress/01-research-results.md](progress/01-research-results.md)）を受けて「触るファイル」の置き換え先・対象を確定した。
+- Step3 より後に回したアンブレラの docs 3 か所を「触るファイル」に足した。
