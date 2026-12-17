@@ -1,6 +1,6 @@
 ---
 type: Plan Step
-status: planning-breakdown
+status: implementing-in-progress
 ---
 
 # Step 8: 古い世代の退役登録と、pre-commit・CI での検査

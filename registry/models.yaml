@@ -175,6 +175,53 @@ retired:
   - pattern: google/gemini-2.5-flash
     successor: deepseek/deepseek-v4.1-flash-1214
     reason: Removed from the OpenRouter catalog (checked 2026-12-17).
+  # Older generations whose references were all replaced on 2026-12-17. The remaining
+  # mentions are dated records or upstream quotes, listed in `allow` with their IDs.
+  - pattern: gpt-5.6-sol
+    successor: gpt-6.2-sol
+    reason: Older generation; superseded by gpt-6.2-sol.
+  - pattern: gpt-5.6-terra
+    successor: gpt-6.1-terra
+    reason: Older generation; superseded by gpt-6.1-terra.
+  - pattern: gpt-5-mini
+    successor: gpt-6.1-terra (OpenAI API) / deepseek/deepseek-v4.1-flash-1214 (OpenRouter)
+    reason: Older generation; below every role floor.
+  - pattern: gpt-5-nano
+    successor: deepseek/deepseek-v4.1-flash-1214
+    reason: Older generation; below every role floor.
+  - pattern: gpt-4*
+    successor: gpt-6.1-terra (OpenAI API) / deepseek/deepseek-v4.1-flash-1214 (OpenRouter)
+    reason: Older generation (gpt-4o, gpt-4.1, gpt-4-turbo ...).
+  - pattern: claude-3*
+    successor: claude-sonnet-5-5 / claude-haiku-5-5
+    reason: Older generation (generation-first naming such as claude-3-7-sonnet).
+  - pattern: claude-opus-4*
+    successor: claude-opus-5-5
+    reason: Older generation.
+  - pattern: claude-sonnet-4*
+    successor: claude-sonnet-5-5
+    reason: Older generation.
+  - pattern: claude-haiku-4*
+    successor: claude-haiku-5-5
+    reason: Older generation.
+  - pattern: gemini-2.5-*
+    successor: deepseek/deepseek-v4.1-flash-1214 (OpenRouter) / gemini-3.8-flash (Google API)
+    reason: Older generation.
+  - pattern: z-ai/glm-5.3-flash
+    successor: deepseek/deepseek-v4.1-flash-1214
+    reason: Costs more than the simple-role model, which also meets the floor.
+  - pattern: minimax/minimax-m3
+    successor: deepseek/deepseek-v4.1-flash-1214
+    reason: Older generation; replaced as the skills-site suggestion model.
+  - pattern: cline-pass/glm-5.2
+    successor: cline-pass/deepseek-v4.1-flash
+    reason: Older generation on ClinePass.
+  - pattern: cline-pass/minimax-m3
+    successor: cline-pass/deepseek-v4.1-flash
+    reason: Older generation on ClinePass.
+  - pattern: cline-pass/kimi-k3
+    successor: cline-pass/kimi-k3.1-pro
+    reason: Older generation on ClinePass.
 
 allow:
   - path: plans/**
