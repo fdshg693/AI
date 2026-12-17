@@ -15,7 +15,7 @@ status: stable
 
 サブモジュール（skills / tools / agent-compat / site / workflow / infra / templates / mcps / experiments）はアンブレラのワークフローから`actions/checkout`の`submodules: recursive`で取得する。`paths:`フィルタはサブモジュールの中のパターンでは発火しないので、サブモジュールのパス（gitlink）を書く。生成物の再生成漏れと`uv lock --check`は`umbrella-check.yml`が検査する。CLIのタグ+GitHub Releaseはアンブレラではなく`tools/`サブモジュール（fdshg693/AI-tools）の`tool-release.yml`が作る（[repo-layout](./repo-layout.md#ci-とリリース)）。
 
-大きく2系統に分かれる。
+大きく2系統に分かれる（ほかに定期レポートの`model-refresh.yml`がある。後述の3）。
 
 1. **skills-siteのビルド→検証→デプロイ→タグ付け**（このリポジトリで唯一の「リリース・デプロイ」パイプライン）
 2. **gh-aw / Claude / Codex / PR-Agentによるissue・PR自動化**（リリースではないが、GitHub上のライフサイクルを回す仕組みという点で同じ層）
@@ -58,6 +58,10 @@ just --justfile .github/workflows/justfile compile        # 全ワークフロ�
 このリポジトリはpublicなため、issueやPRコメントは書き込み権限の無い第三者でも作成できる。それだけで課金や書き込み権限込みのエージェントが起動しないよう、`claude-issue-triage.yml` / `codex-issue-triage.yml` / `pr-agent.yml`はいずれもジョブの`if`条件で`github.event.issue.author_association` / `github.event.comment.author_association`を`OWNER`または`COLLABORATOR`に制限している。`gaw-issue-triage.md`（gh-aw）は`pre_activation`ジョブの`is_team_member`チェックで同等の制限を自前実装済みのため、追加のガードは不要。
 
 新しいissue/PR bot系ワークフローを追加するときは、同じ観点（誰が起動できるか、書き込み権限をどこまで渡すか）を必ず確認し、`author_association`によるガード無しでOWNER/COLLABORATOR以外に課金・書き込み権限を渡さない。
+
+## 3. 定期レポート（`model-refresh.yml`）
+
+毎月 1 日の cron と`workflow_dispatch`で、モデル選定の SSOT（`registry/models.yaml`）を OpenRouter の現在の Pareto と比べ、再評価が要るときだけラベル`model-refresh`の issue を立てる（open の issue があれば更新）。OpenRouter の Models API は認証不要なのでシークレットは使わず、権限は`issues: write`だけ。SSOT は書き換えず PR も作らない。詳細は[model-selection](./model-selection.md#定期更新)。
 
 ## 落とし穴
 
