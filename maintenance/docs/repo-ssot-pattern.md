@@ -20,6 +20,7 @@ status: stable
 | [`repo-tools.yaml`](../../registry/repo-tools.yaml)       | スキルがCLIインストール前提として依存する`tools/`配下ツールの名前とパスの対応                                   | [repo-tools-config](./repo-tools-config.md)          |
 | [`repo-hooks.yaml`](../../registry/repo-hooks.yaml)       | 配布するエージェントフックのカタログ（agent-tooling が `hook.yaml` 群から生成する `catalog.json`）の所在        | [hook-distribution](./hook-distribution.md)          |
 | [`local-configs.yaml`](../../registry/local-configs.yaml) | コミットしないローカル設定ファイルと example の対応、追跡を禁じる名前のパターンと例外（生成ではなく検査の入力） | [repo-layout](./repo-layout.md#ローカル設定ファイル) |
+| [`models.yaml`](../../registry/models.yaml)               | 役割ごとの採用モデル、コア／ツールごとの指定 ID、退役 ID（生成ではなく検査の入力）                              | [model-selection](./model-selection.md)              |
 
 SSOT yaml は `registry/` にまとめる（サブモジュール単体で開いたときも Junction 1 本で参照できるように）。ルート直下の `ai-tools.yaml`・`repo-tools.yaml`・`repo-workflows.yaml`・`repo-hooks.yaml` は旧 skill-tools 向けの生成コピーで、SSOT ではない（[skill-tools-contract](./skill-tools-contract.md)参照）。
 
@@ -46,6 +47,7 @@ SSOT yaml は `registry/` にまとめる（サブモジュール単体で開い
 - [repo-tools-config](./repo-tools-config.md) — `repo-tools.yaml`というSSOTの詳細（現状はスキルが参照してよいツールの登録）
 - [skill-tool-relations](./skill-tool-relations.md) — 同じ `repo-tools.yaml` の `requires_tools` に置くツール→ツールの辺
 - [lefthook-automation](./lefthook-automation.md) — 再生成をコミット時に強制する仕組み
+- [model-selection](./model-selection.md) — `models.yaml`というSSOTの詳細（生成ではなく検査の入力）
 - [skill-improving-meta-skills](./skill-improving-meta-skills.md) — 同じ「ドリフト防止」の発想をスキル・ドキュメントの品質側に適用したもの
 
 ## このドキュメントの位置づけ

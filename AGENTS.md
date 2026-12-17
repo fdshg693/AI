@@ -23,7 +23,7 @@
 
 ## AIツール/プラグイン設定のSSOT
 
-- AIツール・プラグイン・マーケットプレイス・スキルカタログの所在は `registry/ai-tools.yaml` がSSOT。SSOT yaml（`ai-tools` / `repo-tools` / `meta_field` / `skill-tags` / `repo-workflows` / `repo-hooks` / `local-configs`）は `registry/` に置く。ルート直下の同名 yaml 4 本は旧 skill-tools 向けの生成コピーで、手編集しない。
+- AIツール・プラグイン・マーケットプレイス・スキルカタログの所在は `registry/ai-tools.yaml` がSSOT。SSOT yaml（`ai-tools` / `repo-tools` / `meta_field` / `skill-tags` / `repo-workflows` / `repo-hooks` / `local-configs` / `models`）は `registry/` に置く。ルート直下の同名 yaml 4 本は旧 skill-tools 向けの生成コピーで、手編集しない。
 - 新しいプラグインを追加・削除したら、先に `registry/ai-tools.yaml` を更新する。
 - `./README.md` の `<!-- BEGIN: ai-tools-section -->`〜`<!-- END: ai-tools-section -->` は `maintenance/scripts/plugin_meta/generate/generate_readme_tools_section.py` が `ai-tools.yaml` の `readme` ブロックから生成する。手編集しない。
 
@@ -38,6 +38,11 @@
   - 判断結果は必ず`git diff`でレビューしてからコミットする（lefthookには紐づいていない）。
   - 新7フィールドの意味・メンテ手順の詳細は`maintenance/docs/skill-meta-fields.md`を参照。
 - コミット時は `maintenance/plugin/skills/committing/SKILL.md` を参照（サブモジュールの中の変更は 2 段階コミット）。
+
+## モデル選定のSSOT
+
+- リポジトリ内で使う AI モデルは `registry/models.yaml` がSSOT。モデル ID を書く・変える前にここを見て、役割（simple / daily / complex）に合うモデルの、そのコア／ツール向けの ID（`surfaces`）を使う。`verified_at` の無い ID は未確認なので推奨しない。
+- `retired` の ID は使わない。モデル ID を変えたら `just models-check` で残る古い参照を確かめる。選定基準と書き方は `maintenance/docs/model-selection.md`。
 
 ## コマンド
 

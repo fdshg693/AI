@@ -1,6 +1,6 @@
 ---
 type: Plan Step
-status: planning-breakdown
+status: implementing-done
 ---
 
 # Step 2: モデル選定基準の SSOT と規約ドキュメント
@@ -55,3 +55,5 @@ SSOT に持たせる情報（形は実装時に既存 registry の yaml に合�
 ## 実行中に判明した変更
 
 - Step1 の結果を「やること」に反映した（役割を 3 つに、初期値と退役の初期値）
+- 実装（2026-12-17）: `surfaces` は `{core, id, verified_at?, how}`。未確認は `verified_at` を省き、`how` に理由を書く形にした。下限の例外と Cursor の自社モデルは `models[].exception` に書く。`core` には agentflow のコア名に加え `anthropic-api`・`openrouter` を使う。kimi-k3.1-pro の出力単価（$8.1/M）は調査記録に無かったので OpenRouter の API から補った
+- `generate_registry_compat.py` は 4 ファイルだけを写すので、`models.yaml` を足しても生成結果は変わらない（precommit の glob から外す必要なし）

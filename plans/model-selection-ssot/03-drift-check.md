@@ -30,6 +30,7 @@ status: planning-breakdown
 - pre-commit で全走査すると、無関係なコミットが既存の不一致で止まる。pre-commit は staged ファイルの退役 ID だけ、未登録・期限切れの警告は just と CI に限る。
 - Junction を辿らない（`git ls-files --recurse-submodules` ベースにする）。
 - `surfaces` の `verified_at` の期限切れも警告にする（OpenRouter で追えない ID の陳腐化対策）。
+- SSOT の形（Step2 で確定）: `models[].surfaces[]` は `{core, id, verified_at?, how}` で、`verified_at` の無い surface は未確認（推奨扱いにしない）。`models[].exception` があるモデルは役割の下限の検査から外す（OpenRouter に無い Cursor の自社モデルは `openrouter`・`evaluated` も無い）。`retired[].pattern` は `fnmatch` を ID 全体に当てる（`claude-sonnet-5` が `claude-sonnet-5-5` に当たらないよう、部分一致にしない）。
 - `reviewed_at` の期限切れを pre-commit でエラーにすると、期限が来た日に全コミットが止まる。警告に留める。
 
 ## ルール更新ポイント
