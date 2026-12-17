@@ -1,6 +1,6 @@
 """Fail if a SKILL.md's requires_repo_tools/requires_install mentions a
-tools/- or agent-compat/-rooted path that isn't registered (or is stale) in
-repo-tools.yaml.
+tools/-, agent-compat/- or workflow/-rooted path that isn't registered (or is
+stale) in repo-tools.yaml.
 
 maintenance/plugin/** is excluded: its SKILL.md files reuse requires_repo_tools to mean
 "files this meta-skill documents" rather than "CLI dependency" (see
@@ -27,10 +27,10 @@ from skill.util.skill_frontmatter import find_skill_md_files, read_frontmatter
 REPO_ROOT = Path(__file__).resolve().parents[4]
 EXCLUDED_PREFIXES = ("maintenance/plugin/", "maintenance/scripts/")
 FIELDS = ("requires_repo_tools", "requires_install")
-# tools/<group>/<name> or agent-compat/<hooks|logs|...>/<name>. The lookbehind keeps
-# "tools/..." from matching inside a longer segment (e.g. "my-tools/...").
+# tools/<group>/<name>, agent-compat/<hooks|logs|...>/<name> or workflow/<name>. The
+# lookbehind keeps "tools/..." from matching inside a longer segment (e.g. "my-tools/...").
 TOOLS_PATH_PATTERN = re.compile(
-    r"(?<![\w.-])(?:agent-compat/[\w.-]+/[\w.-]+|tools/[\w.-]+(?:/[\w.-]+)?)"
+    r"(?<![\w.-])(?:agent-compat/[\w.-]+/[\w.-]+|tools/[\w.-]+(?:/[\w.-]+)?|workflow/[\w.-]+)"
 )
 
 
@@ -73,7 +73,8 @@ def main(argv: list[str]) -> int:
 
     if failures:
         print(
-            "SKILL.md references a tools/ path that isn't registered in repo-tools.yaml:",
+            "SKILL.md references a tools/, agent-compat/ or workflow/ path that isn't "
+            "registered in repo-tools.yaml:",
             file=sys.stderr,
         )
         for rel_posix, bad_path in failures:

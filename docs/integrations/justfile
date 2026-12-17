@@ -68,6 +68,10 @@ imagegen-local:
 imagegen-git:
     uv tool install "git+{{repo_url}}#subdirectory=llm/imagegen"
 
+# Install the agentflow CLI (workflow/agentflow, claude core only) as an editable global tool via uv, from a local clone. No -git recipe: it only works editable. See docs/integrations/cli-tools.md for other cores.
+agentflow-local:
+    uv tool install --editable "../../workflow/agentflow[claude]"
+
 # Install the cline-personal-info plugin (agent-compat/formats/cline/personal-info) globally for Cline SDK/CLI.
 # On Windows it shells out to Git Bash to dodge a PowerShell/cmd "uv_spawn 'npm'" ENOENT bug — see docs/integrations/cline.md.
 [windows]

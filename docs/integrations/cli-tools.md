@@ -1,7 +1,7 @@
 ---
 type: Setup Guide
 title: このリポジトリのCLIツールのインストール方法
-description: Explains how to install this repository's own CLI tools (aim, tav-cli, skill-tools, textgraph, agents-rules, azspeech, imagegen) via docs/integrations/justfile's *-local (editable, for a cloned checkout) and *-git (uv tool install from a git URL, no clone needed) recipe pairs, plus how release:true packages are pinned with a git tag. Use when a skill or script fails because a prerequisite CLI isn't installed, or when deciding whether to install editable-local vs git-remote vs a pinned tag.
+description: Explains how to install this repository's own CLI tools (aim, tav-cli, skill-tools, textgraph, agents-rules, azspeech, imagegen, agentflow) via docs/integrations/justfile's *-local (editable, for a cloned checkout) and *-git (uv tool install from a git URL, no clone needed) recipe pairs (agentflow is local-only), plus how release:true packages are pinned with a git tag. Use when a skill or script fails because a prerequisite CLI isn't installed, or when deciding whether to install editable-local vs git-remote vs a pinned tag.
 tags: [tools]
 generated: { by: reference_agent/claude-sonnet-5, at: 2026-08-09T15:58:38Z }
 status: stable
@@ -13,7 +13,7 @@ status: stable
 
 `skill-tools` の本体は [tools/skill-tools/](../../tools/skill-tools/) にある。ここには導入レシピだけを書き、コマンドの詳細はそちらの README に任せる。
 
-インストールコマンドは `docs\integrations\justfile` を参照。各ツールとも次の2通りのインストール方法を用意している。
+インストールコマンドは `docs\integrations\justfile` を参照。次の2通りのインストール方法を用意している（`agentflow` は local だけ）。
 
 - **local**（`*-local` レシピ）: リポジトリを clone 済みの開発者向け。エディタブルインストール（`uv tool install --editable`、`pip install -e` の代替）なので、ソースを編集すれば即座に反映される。
 - **git**（`*-git` レシピ）: リポジトリを clone せずに手軽に入れたい場合向け。`uv tool install "git+<repo_url>#subdirectory=..."` でGitHub上のソースを直接インストールする。エディタブルではないため、更新を取り込むには同じコマンドを再実行する。`docs\integrations\justfile` 内の `repo_url` を実際のリポジトリURLに置き換えてから使うこと。
@@ -42,13 +42,13 @@ tav search "Microsoft Fabric overview" --topic msfabric_overview
 - 詳細なコマンド・設定形式・安全性は [tools/skill-tools/docs/](../../tools/skill-tools/docs/)（入口は [README](../../tools/skill-tools/README.md)）を参照。
 - インストール: リポジトリルートから `just -f docs/integrations/justfile skill-tools-local`（clone済み）または `just -f docs/integrations/justfile skill-tools-git`（clone不要）。
 - インストールレシピは `skill-tools config init` も実行し、グローバル設定ファイルを作成する。対象プロジェクトの `skill-tools.yaml`（既定は CWD、`--project-dir <path>` を付けたときはそのディレクトリのもの）はグローバル設定への差分として source / index / destination を上書きできる。
-- `skill-tools list-skills` で source path（local なら絶対パス、GitHub なら blob URL）を確認して、`skill-tools install-skills <source path または一意な名前>` で導入する。`skill-tools install-skills self` は skill-tools 自身のコンパニオンスキル（`self_skill` 設定、既定は `skill-tools-cli`）を入れる。
+- `skill-tools skills list` で source path（local なら絶対パス、GitHub なら blob URL）を確認して、`skill-tools skills install <source path または一意な名前>` で導入する。`skill-tools skills install self` は skill-tools 自身のコンパニオンスキル（`self_skill` 設定、既定は `skill-tools-cli`）を入れる。
 - 既定ではプロジェクトの `.claude/skills/<skill-name>/` に展開する。`skill-tools.yaml` にリポジトリ相対 canonical ID ごとの `destination` を指定すれば `.agents/skills/` や `Docs/` などへ変更できる。
-- 全プロジェクト共通で使うスキルは `skill-tools install-skills --global <skill>` でユーザー全体の場所（既定は `~/.claude/skills/`、target ごとに `global_destination` で変更）へ入れる。`--global` ではプロジェクトの `skill-tools.yaml` を読まず、`installed-skills` / `update-skills` / `remove-skills` にも `--global` を付けて管理する。ホームをプロジェクトにした `install-skills` / `update-skills` は止まるので、ユーザー全体へは `--global` を使う。
-- ローカル source の `install-skills` はスキル同梱の生成物（`.venv`、`__pycache__`、`node_modules` 等）を同梱しない。除外/包含は source の `tools/skill-tools/.gitignore` と `tools/skill-tools/.skill-tools` の `include:` で決まり、`.env` は既定除外（コピーさせたい場合だけ利用者が追記する）。優先順位は [tools/skill-tools/docs/bundle-policy.md](../../tools/skill-tools/docs/bundle-policy.md) を参照。
-- `skill-tools build-index` は CLI 専用のグローバルキャッシュを作成し、`skill-tools search --query "<検索語>"` は CWD に依存せずその snapshot を検索する。GitHub source は build 時に解決済み commit SHA へ固定する。
-- インデックスは既定で7日間キャッシュされ、その間の `build-index` は再生成せずスキップする。強制的に作り直すなら `skill-tools build-index --force`（日数を変えるなら `--max-age-days N`、`0` は常に再生成）。再生成時も `name` / `description` が変わっていないスキルは前回のベクトルを再利用し、`embedded: N, reused: M` として件数が出る。
-- `search` は fingerprint 不一致やインデックスの古さでは失敗せず、stderr の警告にとどめる。別 source のインデックス・未作成・APIキー未設定は従来どおり非ゼロ終了。
+- 全プロジェクト共通で使うスキルは `skill-tools skills install --global <skill>` でユーザー全体の場所（既定は `~/.claude/skills/`、target ごとに `global_destination` で変更）へ入れる。`--global` ではプロジェクトの `skill-tools.yaml` を読まず、`skills installed` / `skills update` / `skills remove` にも `--global` を付けて管理する。ホームをプロジェクトにした `skills install` / `skills update` は止まるので、ユーザー全体へは `--global` を使う。
+- ローカル source の `skills install` はスキル同梱の生成物（`.venv`、`__pycache__`、`node_modules` 等）を同梱しない。除外/包含は source の `tools/skill-tools/.gitignore` と `tools/skill-tools/.skill-tools` の `include:` で決まり、`.env` は既定除外（コピーさせたい場合だけ利用者が追記する）。優先順位は [tools/skill-tools/docs/bundle-policy.md](../../tools/skill-tools/docs/bundle-policy.md) を参照。
+- `skill-tools index build` は CLI 専用のグローバルキャッシュを作成し、`skill-tools index search --query "<検索語>"` は CWD に依存せずその snapshot を検索する。GitHub source は build 時に解決済み commit SHA へ固定する。
+- インデックスは既定で7日間キャッシュされ、その間の `index build` は再生成せずスキップする。強制的に作り直すなら `skill-tools index build --force`（日数を変えるなら `--max-age-days N`、`0` は常に再生成）。再生成時も `name` / `description` が変わっていないスキルは前回のベクトルを再利用し、`embedded: N, reused: M` として件数が出る。
+- `index search` は fingerprint 不一致やインデックスの古さでは失敗せず、stderr の警告にとどめる。別 source のインデックス・未作成・APIキー未設定は従来どおり非ゼロ終了。
 - APIキーはプロセス環境変数を優先し、ソース checkout から実行する場合は `tools/skill-tools/.env` に `OPENROUTER_API_KEY` を置けます。`site/skills-site/.env` は参照しません。
 - 新規に追加した skill が AI ツールに表示されない場合は、セッションまたは IDE を再起動する。
 
@@ -80,7 +80,23 @@ OpenAI（Image API）・Gemini で、HTML のスライドや資料の挿絵を�
 - インストール: リポジトリルートから `just -f docs/integrations/justfile imagegen-local`（clone済み）または `just -f docs/integrations/justfile imagegen-git`（clone不要）。
 - 実行前に使うプロバイダのキー（`OPENAI_API_KEY` か `GEMINI_API_KEY`、片方だけでよい）を、環境変数かグローバル設定 `~/.config/imagegen/config.toml` に設定する。`imagegen inspect` はキー無しで動く。
 
-## 8. Cline プラグイン
+## 8. agentflow
+
+Claude・Codex・Cursor・Copilot・Cline・Antigravity を別セッションで動かすワークフロー CLI。単発実行と、TODO を使った反復実行ができる。
+
+- 設定・API キー・コアごとの準備は [workflow/agentflow/AGENTS.md](../../workflow/agentflow/AGENTS.md#他のリポジトリで使う) を参照。
+- インストール: リポジトリルートから `just -f docs/integrations/justfile agentflow-local`（clone済み）。`skill-tools tools install agentflow` でも同じものが入る。
+- 入るのは claude コアだけ。ほかのコアも使うなら、使う extra をすべて並べて入れ直す。
+
+  ```bash
+  uv tool install --reinstall --editable "workflow/agentflow[claude,codex]"
+  ```
+
+  そのあとで `agentflow-local` か `tools install agentflow` を実行すると、extra は `[claude]` だけに戻る。
+
+- `-git` レシピは無い。非 editable では Cline コアの bridge と設定の見本ファイルが入らず、`--version` も動かないため。
+
+## 9. Cline プラグイン
 
 `cline-personal-info` は Cline 向けプラグインの導入で、CLI の `uv tool install` とは別手順。詳細と Windows での既知の不具合は [cline](cline.md) を参照。リポジトリルートから `just -f docs/integrations/justfile cline-personal-info`。
 
@@ -121,4 +137,4 @@ OpenAI（Image API）・Gemini で、HTML のスライドや資料の挿絵を�
 
 ## 関連
 
-- [claude-code](claude-code.md) — `my-tools` プラグインなど、ここでインストールしたCLIを前提にするAIツール側の導入手順
+- [claude-code](claude-code.md) — `my-tools`・`workflow-tools` プラグインなど、ここでインストールしたCLIを前提にするAIツール側の導入手順

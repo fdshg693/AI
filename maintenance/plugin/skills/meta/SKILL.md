@@ -13,7 +13,7 @@ meta:
   requires_skills: none
   status: experimental
   description: no description
-  version: 1.1.13
+  version: 1.1.14
 ---
 
 !`python ${CLAUDE_SKILL_DIR}/scripts/list_repo_meta_docs.py`
@@ -34,8 +34,8 @@ meta:
    - 環境変数・設定ファイル（レイヤー設定 / `.env`）の優先順位・置き場所、版数SSOT、`--version`規約（ツールの作り方・呼び方） → `tool-conventions`
    - スキルまたは tools/ CLI を変えたときの影響範囲（どの下流を見るか） → `changing-skills-and-tools`スキル（辺の意味・変更時に見る場所の正本は`skill-tool-relations`）
    - スキルとツールの依存関係の辺の意味・宣言場所 → `skill-tool-relations`
-   - `skill-tools`（リポジトリ横断のスキル検索・配置CLI）に載せるための登録・配置規約、`skill-tools list-skills`/`search`がカタログエラーで止まる → `skill-tools-contract`
-   - 便利ツールに使い方スキルを併設するかの判断、使い方FB（`skill-tools --fb`）の残し方 → `tool-companion-skills`
+   - `skill-tools`（リポジトリ横断のスキル検索・配置CLI）に載せるための登録・配置規約、`skill-tools skills list`/`index search`がカタログエラーで止まる → `skill-tools-contract`
+   - 便利ツールに使い方スキルを併設するかの判断、使い方FB（`skill-tools feedback add`）の残し方 → `tool-companion-skills`
    - lefthook/justfileのレシピ追加・挙動 → `lefthook-automation` / `justfile-conventions`
    - `aim`系ツールで単純作業を自動化すべきか → `aim-automation`
    - スキルをClaude Code以外（Cline/Codex/Copilot等）へポートすべきか → `claude-code-first-skills`

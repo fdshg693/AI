@@ -1,5 +1,5 @@
 version = 1
-revision = 5
+revision = 3
 requires-python = ">=3.11"
 resolution-markers = [
     "python_full_version >= '3.14' and sys_platform == 'win32'",
@@ -46,7 +46,7 @@ dev = [
 
 [[package]]
 name = "agent-logs"
-version = "0.1.0"
+version = "0.1.1"
 source = { editable = "agent-compat/logs/agent-logs" }
 
 [package.dev-dependencies]
@@ -76,7 +76,7 @@ dev = [{ name = "pyyaml", specifier = ">=6.0" }]
 
 [[package]]
 name = "agentflow"
-version = "0.1.0"
+version = "0.2.12"
 source = { editable = "workflow/agentflow" }
 dependencies = [
     { name = "anyio" },
@@ -2872,7 +2872,7 @@ wheels = [
 
 [[package]]
 name = "skill-tools"
-version = "0.15.0"
+version = "0.18.2"
 source = { editable = "tools/skill-tools" }
 dependencies = [
     { name = "pathspec" },

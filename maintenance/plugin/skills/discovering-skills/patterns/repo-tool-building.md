@@ -28,7 +28,7 @@
 | 環境変数・設定ファイル・`.env`の優先順位、版数SSOT、`--version`規約 | `maintenance/docs/tool-conventions.md`                                |
 | `repo-tools.yaml`への登録、ツール間依存、自動patchバンプ            | `maintenance/docs/repo-tools-config.md`                               |
 | justfileレシピの追加、lefthookへの接続                              | `maintenance/docs/justfile-conventions.md` / `lefthook-automation.md` |
-| 使い方スキルを併設するか、`skill-tools --fb` によるFB蓄積           | `maintenance/docs/tool-companion-skills.md`                           |
+| 使い方スキルを併設するか、`skill-tools feedback add` によるFB蓄積   | `maintenance/docs/tool-companion-skills.md`                           |
 | 変更が下流のどのスキル・ツールに波及するか                          | `changing-skills-and-tools`スキル（正本は`skill-tool-relations.md`）  |
 
 ## スキルの場所

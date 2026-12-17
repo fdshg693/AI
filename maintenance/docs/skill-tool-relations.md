@@ -9,7 +9,7 @@ status: stable
 
 # スキルとツールの関係グラフ
 
-スキルや `tools/` 配下のCLIを変えるとき、関連して直すべきスキル・ツールをグラフから列挙する。スキル起点の辺は各 `SKILL.md` の `meta:`、ツール→ツールは [`repo-tools.yaml`](../../registry/repo-tools.yaml) の `requires_tools`。変更時の手順は [changing-skills-and-tools](../plugin/skills/changing-skills-and-tools/SKILL.md) がスクリプト実行とこの文書への誘導だけを持つ。コミット直前の確認は [committing](../plugin/skills/committing/SKILL.md)。
+スキルや登録済みCLI（`tools/`・`agent-compat/`・`workflow/`）を変えるとき、関連して直すべきスキル・ツールをグラフから列挙する。スキル起点の辺は各 `SKILL.md` の `meta:`、ツール→ツールは [`repo-tools.yaml`](../../registry/repo-tools.yaml) の `requires_tools`。変更時の手順は [changing-skills-and-tools](../plugin/skills/changing-skills-and-tools/SKILL.md) がスクリプト実行とこの文書への誘導だけを持つ。コミット直前の確認は [committing](../plugin/skills/committing/SKILL.md)。
 
 ## スキル起点の辺
 
@@ -120,7 +120,7 @@ tools:
 
 1. その `SKILL.md`（本文・`meta:`）。`meta.version` 以外を変えたらバージョンバンプ（[skill-md-commits](./skill-md-commits.md)）
 2. **下流スキル** — このスキル名を `requires_skills` に書いているスキル（逆引き）
-3. このスキルがコンパニオンなら、対象ツールの README / `--help` / `--ai-help`。使い方FBは `skill-tools --fb`（[tool-companion-skills](./tool-companion-skills.md)）。スキルは使い方だけを持ち、セットアップはツールREADME側
+3. このスキルがコンパニオンなら、対象ツールの README / `--help` / `--ai-help`。使い方FBは `skill-tools feedback add`（[tool-companion-skills](./tool-companion-skills.md)）。スキルは使い方だけを持ち、セットアップはツールREADME側
 4. `requires_repo_tools` / `requires_install` を変えたら `repo-tools.yaml` にそのツールが既にあることを確認する（lefthook チェック）
 
 フィールド定義そのものを増やす・意味を変えるときだけ [`meta_field.yaml`](../../registry/meta_field.yaml) を先に直す。個別スキルの依存を足す作業で `meta_field.yaml` は触らない。

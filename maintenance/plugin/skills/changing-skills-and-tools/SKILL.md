@@ -5,7 +5,7 @@
 # 起動時に全グラフを注入しない。対象が決まってからスクリプトを叩く。
 # ai-tools.yaml には登録しない。
 name: changing-skills-and-tools
-description: Lists the related skills and tools to review when a SKILL.md or tools/ CLI changes. Use when editing a skill or a tools/ CLI and unsure which downstream skills or tools to update.
+description: Lists the related skills and tools to review when a SKILL.md or a registered CLI (tools/, agent-compat/, workflow/) changes. Use when editing a skill or a registered CLI and unsure which downstream skills or tools to update.
 meta:
   tag: []
   requires_repo_tools: maintenance/scripts/justfile
@@ -15,13 +15,13 @@ meta:
   requires_hooks: none
   requires_skills: none
   status: experimental
-  description: スキルまたは tools/ CLI 変更時の影響範囲列挙と設計正本への誘導
-  version: 1.0.9
+  description: スキルまたは登録済み CLI 変更時の影響範囲列挙と設計正本への誘導
+  version: 1.0.10
 ---
 
-# スキルまたは tools/ CLI を変えるとき
+# スキルまたは登録済み CLI を変えるとき
 
-スキルまたは `tools/` 配下のCLIを変えるとき、関連して見るスキル・ツールをスクリプトで絞り、設計正本の該当節に従って直す。チェックリスト本文はここに複製しない。方針の正本は[skill-tool-relations](../../../docs/skill-tool-relations.md)。
+スキルまたは `repo-tools.yaml` に登録したCLI（`tools/`・`agent-compat/`・`workflow/`）を変えるとき、関連して見るスキル・ツールをスクリプトで絞り、設計正本の該当節に従って直す。チェックリスト本文はここに複製しない。方針の正本は[skill-tool-relations](../../../docs/skill-tool-relations.md)。
 
 起動時に全グラフは注入しない。対象が決まってからスクリプトを叩く。
 
@@ -37,18 +37,18 @@ just --justfile maintenance/scripts/justfile skill-tool-impact --help
 
 ## 手順
 
-1. **変更対象を特定する** — スキルなら frontmatter の `name` または `SKILL.md` パス。ツールなら `repo-tools.yaml` のキーまたは登録済み `tools/...` パス。git の差分から対象を推定するモードは無い。同名がツールキーとスキル名で衝突するときはツールキーが優先される（例: `textgraph`）。スキル側を見るときは `SKILL.md` パスで指定する。
+1. **変更対象を特定する** — スキルなら frontmatter の `name` または `SKILL.md` パス。ツールなら `repo-tools.yaml` のキーまたは登録済みパス（`tools/...`・`workflow/agentflow` など）。git の差分から対象を推定するモードは無い。同名がツールキーとスキル名で衝突するときはツールキーが優先される（例: `textgraph`）。スキル側を見るときは `SKILL.md` パスで指定する。
 2. **影響範囲を列挙する** — リポジトリルートから:
 
    ```text
-   just --justfile maintenance/scripts/justfile skill-tool-impact <skill-name|tool-key|SKILL.md|tools/...>
+   just --justfile maintenance/scripts/justfile skill-tool-impact <skill-name|tool-key|SKILL.md|tool-path>
    ```
 
    出力は下流ツール（`kind` と hop）と下流スキル（パスと hop）。`library` / `subprocess` は `must-see`、`family` は `check`。チェックリスト本文は出さない。
 
 3. **設計正本の該当節に従って直す** — [skill-tool-relations](../../../docs/skill-tool-relations.md)の「変更時に見る場所」。スキル変更なら「スキルを変える」、ツール変更なら「ツールを変える」。
 4. **辺そのものを変えたら検査に任せる** — `requires_tools` や workspace 依存の整合は lefthook の check 段（`maintenance/scripts precommit check`）が見る。同じ検査コマンドを手で先に叩かない。
-5. **下流が別のリポジトリにあればコミットを分ける** — `skills/` のスキルと `tools/` の CLI、`registry/` の登録は、それぞれ別のリポジトリ（サブモジュールとアンブレラ）に属する。直した下流はそのリポジトリごとにコミットし、最後にアンブレラでポインタを更新する（[committing](../committing/SKILL.md) の「サブモジュールの中を変えたとき」）。
+5. **下流が別のリポジトリにあればコミットを分ける** — `skills/` のスキル、`tools/`・`agent-compat/`・`workflow/` の CLI と付属スキル、`registry/` の登録は、それぞれ別のリポジトリ（サブモジュールとアンブレラ）に属する。直した下流はそのリポジトリごとにコミットし、最後にアンブレラでポインタを更新する（[committing](../committing/SKILL.md) の「サブモジュールの中を変えたとき」）。
 
 ## やらないこと
 

@@ -6,8 +6,8 @@
 # sessions. Written by the skill-dogfooding cycle; read by
 # maintenance/scripts/skill/query/rank_skill_risk.py.
 #
-# The narrative (what happened) lives in `skill-tools --fb`; this file keeps
-# only short structured data. Skills that `--fb` cannot resolve (not in the
+# The narrative (what happened) lives in `skill-tools feedback add`; this file keeps
+# only short structured data. Skills that `feedback add` cannot resolve (not in the
 # catalog, e.g. maintenance/plugin/) use `note` instead of `fb`.
 #
 # Fields:

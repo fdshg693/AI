@@ -2,17 +2,17 @@
 #
 # Only this sample is committed. To use it:
 #   cp skill-tools.example.yaml skill-tools.yaml
-#   skill-tools sync-skills --dry-run        # check what install_skills below would change
-#   skill-tools sync-skills                  # install the listed skills
-# Edit install_skills in your copy to add or drop skills (`skill-tools search` / `list-skills`
-# to find them), then run sync-skills again.
+#   skill-tools skills sync --dry-run        # check what install_skills below would change
+#   skill-tools skills sync                  # install the listed skills
+# Edit install_skills in your copy to add or drop skills (`skill-tools index search` / `skills list`
+# to find them), then run skills sync again.
 # skill-tools reads a skill-tools.yaml in the current directory and merges it on top of the
 # global config (%APPDATA%/skill-tools/skill-tools.yaml), so list only what differs here.
 #
 # Installed skills are copied into .claude/skills/ (gitignored) and recorded in
-# .skill-tools/manifest.json (gitignored). sync-skills installs listed skills that are
+# .skill-tools/manifest.json (gitignored). skills sync installs listed skills that are
 # missing and removes managed skills that are no longer listed; it does not refresh
-# skills that are already installed — `skill-tools update-skills` does that.
+# skills that are already installed — `skill-tools skills update` does that.
 #
 # Hooks are configured separately in .claude/skill-tools.hooks.yaml (`just hooks-install`
 # passes it with --config, so this file does not affect them). Do not add a hooks: block here.
@@ -30,7 +30,7 @@ targets:
   claude:
     destination: .claude/skills
 
-# Skills that `skill-tools sync-skills` keeps installed in this checkout
+# Skills that `skill-tools skills sync` keeps installed in this checkout
 # (canonical ID, unique name, or self). This list replaces any install_skills in the
 # global config.
 install_skills:

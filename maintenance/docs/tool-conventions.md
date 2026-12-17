@@ -9,7 +9,7 @@ status: stable
 
 # ツールの版数・`--version`・設定読み込み規約
 
-このリポジトリのCLI・スクリプト・スキル同梱スクリプトが従う共通ルール。対象は主に`tools/`配下の first-class CLI と、その周辺スクリプトである。設定（環境変数・設定ファイル・`.env`）の読み込み規約、版数のSSOT、`--version`の公開契約、`repo-tools.yaml`登録ツールの自動patchバンプをここにまとめる。個別ツールのREADMEや実装が食い違うときは、このドキュメントを優先する。
+このリポジトリのCLI・スクリプト・スキル同梱スクリプトが従う共通ルール。対象は主に`tools/`配下と、`repo-tools.yaml`に登録した`agent-compat/`・`workflow/`の first-class CLI と、その周辺スクリプトである。設定（環境変数・設定ファイル・`.env`）の読み込み規約、版数のSSOT、`--version`の公開契約、`repo-tools.yaml`登録ツールの自動patchバンプをここにまとめる。個別ツールのREADMEや実装が食い違うときは、このドキュメントを優先する。
 
 ## 対象
 
@@ -174,8 +174,8 @@ TAVILY_API_KEY が解決できません。
 
 ### どこに置くか
 
-- **Pythonツール**: `tools/<name>/pyproject.toml` の `project.version`
-- **Nodeツール**: `tools/<name>/package.json` の `version`
+- **Pythonツール**: ツールのディレクトリ（`repo-tools.yaml`の`path`。例 `tools/<name>`・`workflow/agentflow`）の `pyproject.toml` の `project.version`
+- **Nodeツール**: 同じく `package.json` の `version`
 
 `repo-tools.yaml`はツール登録・依存関係・Release対象のSSOTであり、版数は持たない。版数を別のYAMLやREADMEへ複写しない。
 
@@ -226,11 +226,16 @@ maintenance/scripts/release/bump_tool_versions.py
 
 ### ルール
 
-- 判定はフォルダ単位。`tools/<name>/README.md`だけの変更でも、そのツールのpatchは上がる
+- 判定はフォルダ単位。`tools/<name>/README.md`や`workflow/agentflow/dogfood/`だけの変更でも、そのツールのpatchは上がる
 - バンプはコミットごとに起きる。1つの改善を複数コミットに分けると、その数だけpatchが上がる（例: 7コミットで0.1.0→0.1.7）。「作業の最後に1回だけ上げる」計画はこのフックと合わないので、プランでは版数を固定せず「フック任せ」と書く
+  - 例外: 変更履歴（`CHANGELOG.md`）を持つツールは、挙動を変えるコミットごとに`HEAD`の次の版を手で上げ（新機能はminor、修正はpatch）、同じコミットでその版の見出しを`CHANGELOG.md`に足す。手で上げた版は下の規則でフックが尊重する。この場合もプランには版番号を書かない（コミットの分け方次第で番号が逆行するため）。docs・テストだけのコミットはフック任せでよく、変更履歴に載らない版があってよい。`CHANGELOG.md`は任意で、今あるのは`skill-tools`だけ
 - ただし **すでにHEADと異なるversionが入っている** 場合は、自動バンプしない。手動minor/majorや、同コミットで明示したversion変更を尊重する
 - 新しいマニフェストを追加したコミットや、初めて`version`を入れたコミットでも、初期versionだけで止める
 - 再ステージは`stage_fixed`任せではなく、スクリプトが更新したマニフェストを`git add`する
+
+### 版に連動して生成するヘルプページ（skill-tools）
+
+`tools/skill-tools/docs/cli-reference.md` は、全コマンドの `--help` を 1 枚にまとめた生成物で、手編集しない。説明の正本は各パーサーの `help`/`description`/`epilog`。pre-commit の `skill-tools-help-doc` タスク（`maintenance/scripts/release/build_skill_tools_help.py`）が、上のバンプの後に、skill-tools の版がこのコミットで変わるとき（自動・手動どちらも）だけ作り直して同じコミットにステージする。版が変わるコミットで、生成物・`skill_tools/`・`pyproject.toml` に未ステージの変更があるか、`git commit -- <path>` のときは、preflight が何も書かずにコミットを止める。`precommit check` は生成物の先頭の版が `pyproject.toml` と一致するかを、CI は `precommit fix --all` の後の `git diff --exit-code` で全文の一致を確かめる。手で作り直すときは `just --justfile maintenance/scripts/justfile skill-tools-help-doc`。tools を単独で clone した環境では pre-commit が走らないので、生成はアンブレラから行う。
 
 ### PythonとNodeの違い
 
@@ -280,7 +285,7 @@ uv run pytest maintenance/scripts/tests/test_registered_cli_versions.py
 
 - [repo-tools-config](./repo-tools-config.md) — `repo-tools.yaml` 登録と自動patchバンプ
 - [tools-directory-layout](./tools-directory-layout.md) — `tools/`配下の置き方とCLI化
-- [tool-companion-skills](./tool-companion-skills.md) — コンパニオンスキルと `skill-tools --fb`
+- [tool-companion-skills](./tool-companion-skills.md) — コンパニオンスキルと `skill-tools feedback add`
 - [uv-workspace](./uv-workspace.md) — Pythonツールのworkspace管理
 - [lefthook-automation](./lefthook-automation.md) — pre-commitへ寄せる方針
 

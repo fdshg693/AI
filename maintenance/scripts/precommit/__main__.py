@@ -8,10 +8,12 @@ in-process instead, in a fixed dependency order:
                 writes (lefthook runs it as its own piped job before the fix stage)
     fix       — the preflight checks, then SKILL.md meta defaults -> generated
                 catalogs/marketplaces -> tool manifest version bumps ->
+                skill-tools CLI reference page (when its version changed) ->
                 maintenance/docs/index.md list (all write files; lefthook
                 re-stages them)
     check     — read-only checks (SKILL.md version bump, repo-tools consistency,
-                local config files tracked/ignored)
+                local config files tracked/ignored, skill-tools CLI reference
+                version)
 
 Inside a hook, ``--origin`` names the repository being committed (just passes
 its invocation directory). Tasks read only that repository's staged files and
@@ -63,7 +65,7 @@ SKILL_MD = ("**/SKILL.md",)
 # Submodule gitlinks as staged in the umbrella by a pointer update. The files
 # inside were already handled by the submodule's own pre-commit; the umbrella
 # only refreshes the aggregate outputs it owns (marketplaces, skill-catalog.json).
-GITLINKS = ("skills", "tools", "agent-compat")
+GITLINKS = ("skills", "tools", "agent-compat", "workflow")
 
 FIX_TASKS = (
     # SKILL.md meta defaults first: the catalog generators below read the frontmatter.
@@ -132,7 +134,22 @@ FIX_TASKS = (
         ),
         umbrella_only=True,
     ),
-    Task("tool-version-bump", "release.bump_tool_versions", ("tools/**",), call="list"),
+    Task(
+        # Every submodule that holds a tool registered in repo-tools.yaml.
+        "tool-version-bump",
+        "release.bump_tool_versions",
+        ("tools/**", "agent-compat/**", "workflow/**"),
+        call="list",
+    ),
+    Task(
+        # Regenerates and stages tools/skill-tools/docs/cli-reference.md when the
+        # skill-tools version changes in the index (after the bump above).
+        "skill-tools-help-doc",
+        "release.build_skill_tools_help",
+        ("tools/**",),
+        after=("tool-version-bump",),
+        call="list",
+    ),
     Task(
         "maintenance-docs-index",
         "okf_docs.generate_maintenance_docs_index",
@@ -157,6 +174,7 @@ CHECK_TASKS = (
             "tools/**/pyproject.toml",
             "tools/**/package.json",
             "agent-compat/**/pyproject.toml",
+            "workflow/**/pyproject.toml",
         ),
         call="argv",
     ),
@@ -169,6 +187,7 @@ CHECK_TASKS = (
             "tools/**/pyproject.toml",
             "tools/**/package.json",
             "agent-compat/**/pyproject.toml",
+            "workflow/**/pyproject.toml",
         ),
         call="argv",
     ),
@@ -179,6 +198,13 @@ CHECK_TASKS = (
         "local-configs-check",
         "check.check_local_configs",
         ("**",),
+        call="list",
+    ),
+    Task(
+        # The version in the staged page's header matches the staged pyproject.toml.
+        "skill-tools-help-check",
+        "check.check_skill_tools_help",
+        ("tools/skill-tools/**",),
         call="list",
     ),
 )
@@ -254,16 +280,19 @@ def preflight(selected: list[Task]) -> list[str]:
                 "umbrella generators read the submodules' working trees: commit or stash "
                 "the submodule changes, `git add <submodule>` in the umbrella, then commit again"
             )
-    if "tool-version-bump" in names:
-        from release import bump_tool_versions
+    if names.intersection(("tool-version-bump", "skill-tools-help-doc")):
+        from release import build_skill_tools_help, bump_tool_versions
 
         try:
-            errors.extend(
-                bump_tool_versions.preflight_errors(
-                    bump_tool_versions.plan(bump_tool_versions.staged_files())
-                )
+            bumps = (
+                bump_tool_versions.plan(bump_tool_versions.staged_files())
+                if "tool-version-bump" in names
+                else []
             )
-        except bump_tool_versions.ToolVersionError as exc:
+            errors.extend(bump_tool_versions.preflight_errors(bumps))
+            if "skill-tools-help-doc" in names:
+                errors.extend(build_skill_tools_help.preflight_errors(bumps))
+        except RuntimeError as exc:  # ToolVersionError or a failed git call
             errors.append(str(exc))
     if repo_git.temporary_hook_index() and names.intersection(SKILL_FIXERS):
         needed = _skill_fixes_needed()

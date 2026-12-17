@@ -162,6 +162,17 @@
       "description": "Usage skills for the agent-compat CLIs (agent-logs: search and stats over local AI coding agent logs)",
       "version": "0.1.0",
       "strict": true
+    },
+    {
+      "name": "workflow-tools",
+      "source": {
+        "source": "git-subdir",
+        "url": "https://github.com/fdshg693/AI-workflow.git",
+        "path": "_plugin/workflow-tools"
+      },
+      "description": "Usage skills for the installable workflow CLIs (agentflow: run coding agents in repeated fresh sessions driven by a TODO file)",
+      "version": "0.1.0",
+      "strict": true
     }
   ]
 }

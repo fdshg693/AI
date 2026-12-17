@@ -1,7 +1,7 @@
 ---
 type: Design Decision
 title: スキルの危うさランキングとドッグフーディング周回
-description: Explains how this repository picks the skill most likely to be broken or stale (skill-risk ranking from git history, volatility rules, changed dependencies, the dogfooding ledger and skill-tools --fb), dogfoods it in an isolated claude -p session, records the result and fixes it — and how this differs from upstream-docs-sync and audit-skills. Use when deciding which skill to fix next, interpreting the skill-risk output, editing maintenance/skill-risk/*.yaml, or running the skill-dogfooding cycle.
+description: Explains how this repository picks the skill most likely to be broken or stale (skill-risk ranking from git history, volatility rules, changed dependencies, the dogfooding ledger and skill-tools feedback), dogfoods it in an isolated claude -p session, records the result and fixes it — and how this differs from upstream-docs-sync and audit-skills. Use when deciding which skill to fix next, interpreting the skill-risk output, editing maintenance/skill-risk/*.yaml, or running the skill-dogfooding cycle.
 tags: [maintenance, skills, repo-wide]
 generated: { by: reference_agent/claude-opus-5-5, at: 2026-11-19T00:00:00Z }
 status: draft
@@ -15,7 +15,7 @@ status: draft
 flowchart LR
   R[skill-risk ランキング] --> P[1 件選ぶ]
   P --> D[隔離 claude -p で<br/>ドッグフーディング]
-  D --> L[記録<br/>台帳 + skill-tools --fb]
+  D --> L[記録<br/>台帳 + skill-tools feedback]
   L --> F[改善とコミット]
   F --> L2[台帳を fixed に]
   L2 -.次回の入力.-> R
@@ -23,7 +23,7 @@ flowchart LR
 
 ## 対象
 
-4 ルート（`skills/plugins/`・`tools/_plugin/`・`agent-compat/_plugin/`・`maintenance/plugin/`）の `SKILL.md` から、祖先にも `SKILL.md` がある入れ子（`special` の `sub_skills/` など）と `meta.status: deprecated` を除いたもの。`.claude/skills/`（sync-skills のコピー）・`temp/`・`templates/.claude/skills/` は同じスキルを二重に数えるので含めない。スキルのキーは skill-tools と同じ canonical ID（リポジトリ相対の `.../SKILL.md` パス）。
+5 ルート（`skills/plugins/`・`tools/_plugin/`・`agent-compat/_plugin/`・`workflow/_plugin/`・`maintenance/plugin/`）の `SKILL.md` から、祖先にも `SKILL.md` がある入れ子（`special` の `sub_skills/` など）と `meta.status: deprecated` を除いたもの。`.claude/skills/`（skills sync のコピー）・`temp/`・`templates/.claude/skills/` は同じスキルを二重に数えるので含めない。スキルのキーは skill-tools と同じ canonical ID（リポジトリ相対の `.../SKILL.md` パス）。
 
 ## 危うさの要因
 
@@ -36,7 +36,7 @@ flowchart LR
 | 最後のドッグフーディング | 台帳 `maintenance/skill-risk/dogfood.yaml` の日付と判定                                                                                                      | 周回で書く |
 | 変化しやすさ             | `maintenance/skill-risk/volatility.yaml` の規則（個別の上書き → 最長 prefix → 既定）。外部ツールの仕様が題材なら high、自作ツール・リポジトリ構成なら medium | 規則だけ   |
 | 依存先の変化             | `meta.requires_repo_tools`・`requires_skills` の先が、スキルの最後の変更より後に変わったか                                                                   | しない     |
-| 未対応 fb                | 最後のドッグフーディングより新しい `skill-tools --fb` ファイルの数                                                                                           | しない     |
+| 未対応 fb                | 最後のドッグフーディングより新しい `skill-tools feedback add` ファイルの数                                                                                   | しない     |
 
 アンブレラもサブモジュールも履歴は 2026-11-10 の取り込みから始まる。それ以降に実質的な変更がないスキルは「基準日（2026-11-10 以前）」として基準日から数える。git の日付が取れないスキルは「不明」として上位に出す（確かめられないものは危うい扱い）。
 
@@ -58,7 +58,7 @@ flowchart LR
 
 `registry/` に置かないのは、読むのがランキングのスクリプト 1 本だけで、複数の生成物・検査が読む SSOT（[repo-ssot-pattern](./repo-ssot-pattern.md)）に当たらないため。
 
-ドッグフーディングの記録は 2 か所に分ける。本文（何が起きたか）は `skill-tools --fb`（[tool-companion-skills](./tool-companion-skills.md)）、日付と判定は台帳。`--fb` の保存先は gitignore されていて端末をまたげないので、ランキングの入力にはコミットする台帳を使う。そのため「未対応 fb」の列だけは端末によって変わりうる。`--fb` はカタログ（`ai-tools.yaml`）に登録されたスキルしか受け付けないので、`maintenance/plugin/` のスキルは `fb` 列が `n/a` になり、本文の要点を台帳の `note` に書く。
+ドッグフーディングの記録は 2 か所に分ける。本文（何が起きたか）は `skill-tools feedback add`（[tool-companion-skills](./tool-companion-skills.md)）、日付と判定は台帳。FB の保存先は gitignore されていて端末をまたげないので、ランキングの入力にはコミットする台帳を使う。そのため「未対応 fb」の列だけは端末によって変わりうる。`--fb` はカタログ（`ai-tools.yaml`）に登録されたスキルしか受け付けないので、`maintenance/plugin/` のスキルは `fb` 列が `n/a` になり、本文の要点を台帳の `note` に書く。
 
 ## ドッグフーディングの方法
 

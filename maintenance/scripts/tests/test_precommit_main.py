@@ -22,6 +22,24 @@ def test_umbrella_only_tasks_are_skipped_for_a_submodule_origin() -> None:
     assert len(every) == len(precommit.FIX_TASKS)
 
 
+def test_a_workflow_pointer_update_refreshes_the_aggregate_outputs() -> None:
+    selected = precommit.select(precommit.FIX_TASKS, [PurePosixPath("workflow")], ".")
+    assert {"marketplace", "skill-catalog"} <= {t.name for t in selected}
+    assert "workflow" in precommit.GITLINKS
+
+
+@pytest.mark.parametrize(
+    ("origin", "path"),
+    [
+        ("workflow", "workflow/agentflow/src/agentflow/cli.py"),
+        ("agent-compat", "agent-compat/logs/agent-logs/agent_logs/cli.py"),
+    ],
+)
+def test_registered_tools_outside_tools_are_version_bumped(origin: str, path: str) -> None:
+    selected = precommit.select(precommit.FIX_TASKS, [PurePosixPath(path)], origin)
+    assert "tool-version-bump" in {t.name for t in selected}
+
+
 def test_a_crashing_task_fails_without_stopping_the_rest(
     monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
 ) -> None:

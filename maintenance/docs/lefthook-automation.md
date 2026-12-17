@@ -17,7 +17,7 @@ status: stable
 - `ai-tools.yaml`由来の各種生成ファイルの再生成（`marketplace.json`×2、`skill-catalog.json`、各`CATALOG.md`、Clineルール、Copilot instructions、READMEのAIツール節。詳細は[ai-tools-config](./ai-tools-config.md)）。複数リポジトリから集める生成物（marketplace・`skill-catalog.json`・READMEのツール節・`registry/`の互換コピー）はアンブレラのコミットでだけ作る。`CATALOG.md`はそれを持つリポジトリのコミットで作る（下の「コミット元の境界」）
 - `SKILL.md`の`meta.version`/`meta.description`デフォルト値のバックフィル（コミット元でステージ済みの`SKILL.md`だけ）
 - `meta.version`が未バンプのままステージされた`SKILL.md`があればコミットをブロック（[skill-meta-fields](./skill-meta-fields.md) / [skill-md-commits](./skill-md-commits.md)参照）
-- `repo-tools.yaml`との整合チェック（スキルの`requires_repo_tools`/`requires_install`、およびツール同士の`requires_tools`。`library`辺はworkspace依存と一致）。`**/SKILL.md`・`repo-tools.yaml`・`tools/**/pyproject.toml`がトリガー。影響範囲の列挙（`skill-tool-impact`）はlefthookに繋がない。直すかどうかは判断が要るため、スキル/`tools/` を含むコミットでは[committing](../plugin/skills/committing/SKILL.md)がエージェントに叩かせる（[skill-tool-relations](./skill-tool-relations.md)）
+- `repo-tools.yaml`との整合チェック（スキルの`requires_repo_tools`/`requires_install`、およびツール同士の`requires_tools`。`library`辺はworkspace依存と一致）。`**/SKILL.md`・`repo-tools.yaml`・`tools/**`・`agent-compat/**`・`workflow/**`の`pyproject.toml`などがトリガー。影響範囲の列挙（`skill-tool-impact`）はlefthookに繋がない。直すかどうかは判断が要るため、スキル/登録済みツールを含むコミットでは[committing](../plugin/skills/committing/SKILL.md)がエージェントに叩かせる（[skill-tool-relations](./skill-tool-relations.md)）
 - `repo-tools.yaml`登録ツールの各フォルダに変更があれば、対応するマニフェスト（Pythonは`pyproject.toml`、Nodeは`package.json`）のpatchバージョンを自動で1つ上げて同じコミットに含める。対象はコミット元のリポジトリにあるツールだけ。index のversionが`HEAD`と違う（手動変更をステージ済み）なら追加バンプしない。マニフェストにステージしていない変更があるときと、パス指定コミット（`git commit -- <path>`）で版上げが要るときは、何も書かずに止まる（[repo-tools-config](./repo-tools-config.md)の消費側4参照）
 - ローカル設定ファイルの検査（`registry/local-configs.yaml`。実体が追跡されず gitignore されていること、example が追跡されていること、`deny_patterns` に一致する追跡ファイルが無いこと）。ステージ済みの差分ではなく全リポジトリの index を見るので、毎コミット走る（lefthook のジョブに `glob` を付けない）。CI（`umbrella-check.yml`）でも同じ検査を走らせる（[repo-layout](./repo-layout.md#ローカル設定ファイル)）
 - ステージ済みMarkdownのPrettier整形、ステージ済みPythonの`ruff format`整形、ステージ済みファイルのsecretlint
@@ -34,7 +34,7 @@ status: stable
 `maintenance/scripts`のタスクは、justが`--origin`で渡すコミット元のリポジトリ（アンブレラか、チェックアウト済みのサブモジュール）だけを読み書きする（[`repo_git.py`](../scripts/repo_git.py)）。ほかのリポジトリにステージ済みの変更があっても、版上げ・`SKILL.md`の補完・secretlint・バンプチェックの対象にならない。例外は`local-configs-check`で、全リポジトリの index の不変条件を見る。`--all`（CI・手動の再生成）は従来どおり全体を対象にする。
 
 - **サブモジュールのコミット**: アンブレラに書かない。アンブレラの集約生成物は、ポインタ更新のコミットで作る。例外として、ツールの版上げのあとに後段のジョブの`uv run`がワークスペースを再ロックし、アンブレラの`uv.lock`が作業ツリーで変わることがある（未解決。ポインタ更新のコミットに入れる）。
-- **アンブレラのコミット**: 集約生成は、読むサブモジュール（`skills`・`tools`・`agent-compat`）が、アンブレラの index の gitlink と同じ`HEAD`にあり、未コミットの変更と未追跡ファイルが無いときだけ走る。満たさなければ preflight で止まる。
+- **アンブレラのコミット**: 集約生成は、読むサブモジュール（`skills`・`tools`・`agent-compat`・`workflow`）が、アンブレラの index の gitlink と同じ`HEAD`にあり、未コミットの変更と未追跡ファイルが無いときだけ走る。満たさなければ preflight で止まる。
 - **`CATALOG.md`**: それを持つリポジトリのコミットで書き換わる。ステージはされないので、`skills`では skills plugin index の検査が止める。`CATALOG.md`をステージして再コミットする。
 
 ### 止まったときの対処
