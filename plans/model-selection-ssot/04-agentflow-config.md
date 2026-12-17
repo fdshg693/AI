@@ -13,7 +13,7 @@ Step1 で決めた推奨（Step1 本文の採用表）:
 
 - `models.default` を `haiku` → `sonnet`。カタログは `haiku`（simple）/ `sonnet`（daily）/ `opus`（complex）/ `fable`（role なし、明示指定用）
 - `sonnet[1m]`・`opus[1m]` は、現行の Claude がすべて 1M なので削除を検討する。実機で `--model sonnet` のコンテキスト上限を確かめてから決める
-- コア例: codex `gpt-6.1-terra`、copilot_cli `claude-haiku-5.5`（`claude-haiku-4.5` から）、copilot BYOK は `gpt-4.1` をやめて OpenAI の採用 ID に、cline `cline-pass/kimi-k3.1-pro`（daily）、agy `gemini-4-hydrogen`。cursor は ID 未確認のまま「未確認」と書く。未確認の ID は実 API で通るまで例のコメントに「未確認」と残す
+- コア例: codex `gpt-6.1-terra`、copilot_cli `claude-haiku-5.5`（`claude-haiku-4.5` から）、copilot BYOK は `gpt-4.1` をやめて OpenAI の採用 ID に、cline `cline-pass/kimi-k3.1-pro`（daily）、agy は simple `gemini-3.8-flash`・daily `gemini-4-hydrogen`・complex `gemini-4-neon`（例は daily の hydrogen を基本にし、他 2 つを併記）。cursor は ID 未確認のまま「未確認」と書く。未確認の ID は実 API で通るまで例のコメントに「未確認」と残す
 - ドッグフード: plan / split に `sonnet`、`allowed_models = ["haiku", "sonnet", "opus"]`
 - 実行時に `result.json` の `model` で、エイリアスが `claude-haiku-5-5` / `claude-sonnet-5-5` / `claude-opus-5-5` に解決されることを確かめ、SSOT の `verified_at` に反映する
 

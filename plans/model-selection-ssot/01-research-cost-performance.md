@@ -1,6 +1,6 @@
 ---
 type: Plan Step
-status: implementing-in-progress
+status: implementing-done
 ---
 
 # Step 1: 現時点のコストパフォーマンス評価とコアごとの利用可能 ID の調査
@@ -36,7 +36,7 @@ status: implementing-in-progress
 
 ## 調査結果
 
-2026-12-17 に実施。生データ・全候補・出典は [progress/01-research-results.md](progress/01-research-results.md)。**採用表はユーザーの合意待ち**（合意後に `implementing-done`）。
+2026-12-17 に実施。生データ・全候補・出典は [progress/01-research-results.md](progress/01-research-results.md)。採用表は 2026-12-17 にユーザーが確定した（Gemini 系の割り当てはユーザー指定で修正）。
 
 - 物差し: 入力単価軸の Pareto を主にする。Claude Code の実測（直近 200 セッション）でキャッシュ読みを含めた入力側が費用の約 3/4 を占めたため。出力単価軸は同点に近いときの補助
 - 役割の下限: simple ≥ 35、daily ≥ 45、complex ≥ 58。long-context は候補がほぼ全部 1M 級になったので独立の役割にしない（daily と同じ扱い）
@@ -52,7 +52,7 @@ status: implementing-in-progress
 | copilot / copilot_cli          | `claude-haiku-5.5`                  | `claude-sonnet-5.5`                   | `gemini-4-neon`                                      | プレミアムリクエスト倍率 | CLI の設定ドキュメントの列挙。実 API は未確認                                |
 | cursor                         | —                                   | —                                     | —                                                    | Cursor プラン            | 未確認（未ログイン）。スラッグが分かるまで推奨を出さない                     |
 | cline（ClinePass）             | `cline-pass/deepseek-v4.1-flash`    | `cline-pass/kimi-k3.1-pro`            | —                                                    | ClinePass 定額           | ドキュメントのみ。実 API 確認済みは `minimax-m3.1-flash`（29、下限未満）だけ |
-| agy                            | `gemini-4-hydrogen` + effort low    | `gemini-4-hydrogen`（54）             | `gemini-4-neon`（62）                                | Google ログイン          | hydrogen は確認済み、neon は未確認                                           |
+| agy                            | `gemini-3.8-flash`（31）            | `gemini-4-hydrogen`（54）             | `gemini-4-neon`（62）                                | Google ログイン          | hydrogen は確認済み、3.8-flash・neon は未確認                                |
 | OpenRouter（aim / pwq / pwdo） | `deepseek/deepseek-v4.1-flash-1214` | `moonshotai/kimi-k3.1-pro`            | `google/gemini-4-neon`                               | 従量                     | カタログに存在。pwq / pwdo の画像入力は Step6                                |
 | API 直（GitHub Actions 等）    | `claude-haiku-5-5`                  | `claude-sonnet-5-5`                   | `claude-opus-5-5`                                    | 従量                     | claude-api スキル                                                            |
 
@@ -60,6 +60,7 @@ agentflow の既定・ドッグフードの推奨（Step4 へ反映）: `models.
 
 ## 実行中に判明した変更
 
+- Gemini 系（agy・Google のモデルを選ぶ場面）はユーザー指定で simple `gemini-3.8-flash`・daily `gemini-4-hydrogen`・complex `gemini-4-neon` に固定する。`gemini-3.8-flash`（31）は simple の下限 35 未満だが、Gemini 系の最安として下限の例外にする（Step2 の SSOT に例外として理由付きで書く）
 - long-context の役割を独立させない（上記）。Step2 の `roles` は simple / daily / complex の 3 つにする
 - agentflow の実行記録が手元に無く、入出力比は Claude Code のセッションログで代用した
 

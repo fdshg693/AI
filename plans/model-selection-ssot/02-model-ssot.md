@@ -17,7 +17,7 @@ SSOT に持たせる情報（形は実装時に既存 registry の yaml に合�
 - `retired` — 退役 ID（またはパターン）と後継。検査でエラーにする
 - `allow` — 検査から外すパスのグロブと ID の組（テスト・日付付き検証記録など）。理由必須
 
-初期値は Step1 本文の採用表と [progress/01-research-results.md](progress/01-research-results.md) の数値（2026-12-17 取得）。「未確認」のコア（codex・cursor・cline の kimi / deepseek・agy の neon・copilot の実 API）は `surfaces` に `verified_at` を付けず（または `unverified` と明示し）、Step3 の検査で推奨扱いにしない。退役の初期値は `gpt-5.6-luna`・`claude-sonnet-5`・`claude-haiku-4.5`（`claude-haiku-4-5` 系も）・`google/gemini-2.5-flash`。`gpt-5.6-luna` は参照が 44 件と多いので、Step3 では最初は警告に留めるかを決める。
+初期値は Step1 本文の採用表と [progress/01-research-results.md](progress/01-research-results.md) の数値（2026-12-17 取得）。「未確認」のコア（codex・cursor・cline の kimi / deepseek・agy の neon・copilot の実 API）は `surfaces` に `verified_at` を付けず（または `unverified` と明示し）、Step3 の検査で推奨扱いにしない。Gemini 系はユーザー指定で simple `gemini-3.8-flash`（下限未満の例外）・daily `gemini-4-hydrogen`・complex `gemini-4-neon`。例外は SSOT に理由付きで書く（下限の検査で誤検知しないように）。退役の初期値は `gpt-5.6-luna`・`claude-sonnet-5`・`claude-haiku-4.5`（`claude-haiku-4-5` 系も）・`google/gemini-2.5-flash`。`gpt-5.6-luna` は参照が 44 件と多いので、Step3 では最初は警告に留めるかを決める。
 
 ## 読むべきファイル
 
