@@ -7,7 +7,7 @@ status: drafting
 
 ## 何がしたいか（ざっくり）
 
-`just models-check`（[model-selection-ssot](../../model-selection-ssot/00-overview.md) の Step3 で入れた検査）で見つかった古いモデル ID を、`registry/models.yaml` の採用モデルへ順次置き換えたい。一度に全部ではなく、サブモジュールや用途ごとに少しずつ進める。最後に pre-commit と CI で退役 ID を止められる状態にする。
+`just models-check`（完了済みのプラン model-selection-ssot で入れた検査。仕様は [model-selection](../../../maintenance/docs/model-selection.md)）で見つかった古いモデル ID を、`registry/models.yaml` の採用モデルへ順次置き換えたい。一度に全部ではなく、サブモジュールや用途ごとに少しずつ進める。最後に pre-commit と CI で退役 ID を止められる状態にする。
 
 ## 現状（2026-12-17 の `just models-check --warn-only`。`allow` は `plans/**` とテストだけ）
 
@@ -27,8 +27,9 @@ status: drafting
 
 ## 気になっている点・迷っている点
 
-- **model-selection-ssot の Step6 との関係（決定済み）。** Step6（リポジトリ全体のモデル参照を SSOT に揃える）は同じ範囲なので、model-selection-ssot からは外し、このプランに移した（2026-12-17。Step6 のファイルは削除し、初版は `../../model-selection-ssot/snapshot/` に残る）。Step4（agentflow の設定）・Step5（dogfood findings）は完了済み。詳細プランで `00-overview.md` を作ったら、model-selection-ssot（Step7 が残っていれば）と `depends_on`/`blocks` を張るか決める。
+- **model-selection-ssot の Step6 との関係（決定済み）。** Step6（リポジトリ全体のモデル参照を SSOT に揃える）は同じ範囲なので、model-selection-ssot からは外し、このプランに移した（2026-12-17）。model-selection-ssot は Step7 まで実装して 2026-12-17 にプランを削除した（初版のスナップショットもあわせて削除。必要な項目は下に写してある）。
 - **Step6 から引き継いだ項目。** 上の表に無いもの:
+  - model-selection-ssot の Step7 から持ち越した確認: `.github/workflows/model-refresh.yml` を main にマージした後に `workflow_dispatch` で 1 回動かし、ジョブのサマリーにレポートが出ること（2026-12-17 時点のデータなら issue は立たない）を確かめる
   - Step4 から持ち越した実機確認: ANTHROPIC_API_KEY（または Claude Code のログイン）がある端末で `agentflow minimal_agent`（既定の `sonnet`）を 1 回実行し、`result.json` の `model` でエイリアスの解決先（`claude-sonnet-5-5` など）を確かめて、`registry/models.yaml` の claude surface に `verified_at` を書く。`haiku`・`opus` も同様。あわせて `sonnet` が 1M コンテキストで動くこと（`[1m]` を消した前提）を確かめる
   - aim2 の example は接頭辞なしの ID（`gemini-2.5-flash`・`gpt-4o-mini`）。プロバイダ直か OpenRouter かを `tools/llm/aim2/README.md` で確かめてから置き換える
   - `workflow/issue-to-pr/`・`workflow/claude-docker/`・`workflow/automation/` の `config.example.*`、`templates/core/plans/guides/claude-code-execution.md` などスキル・ドキュメント本文のモデル例
