@@ -1,6 +1,6 @@
 ---
 type: Plan Step
-status: implementing-in-progress
+status: implementing-done
 ---
 
 # Step 8: 古い世代の退役登録と、pre-commit・CI での検査
@@ -61,3 +61,5 @@ Step3〜6 で置き換えた古い世代を `retired` に足し、退役 ID が 
 ## 実行中に判明した変更
 
 - Step1 の仕分け（[progress/01-research-results.md](progress/01-research-results.md)）を受けて「触るファイル」の置き換え先・対象を確定した。
+- 実行時には未登録 ID も 0 件だったので、候補一覧に加えて `gpt-4*`（`gpt-4.1`・`gpt-4-turbo` を含む）と `claude-opus-4*` も退役にした。残る出現はすべて `allow` の記録・テスト。詳細は [progress/08-enforce-results.md](progress/08-enforce-results.md)。
+- `Task.call="list"` に `args` を渡す形にした（新しい `call` 値は足さない）。

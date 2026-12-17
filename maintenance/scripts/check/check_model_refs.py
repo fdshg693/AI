@@ -19,7 +19,8 @@ up. Paths listed in ``allow`` (tests, dated records) are skipped; mirrors of
 upstream docs, lock files and compiled workflows are never scanned.
 
 ``--staged`` limits the scan to staged files and reports retired IDs only (for
-pre-commit). ``--warn-only`` always exits 0 (CI while retired IDs remain).
+pre-commit). ``--warn-only`` always exits 0 (to list what a new ``retired`` entry
+would hit before replacing the references).
 Run with ``just models-check``. See maintenance/docs/model-selection.md.
 """
 

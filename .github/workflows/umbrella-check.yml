@@ -49,10 +49,9 @@ jobs:
         working-directory: maintenance/scripts
         run: uv run python -m check.check_local_configs
 
-      # Warning only until the retired IDs are gone (plans/model-refs-replacement).
       - name: Model IDs match registry/models.yaml
         working-directory: maintenance/scripts
-        run: uv run python -m check.check_model_refs --warn-only
+        run: uv run python -m check.check_model_refs
 
       - name: Regenerate aggregate outputs
         working-directory: maintenance/scripts
