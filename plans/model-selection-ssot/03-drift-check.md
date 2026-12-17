@@ -1,6 +1,6 @@
 ---
 type: Plan Step
-status: planning-breakdown
+status: implementing-done
 ---
 
 # Step 3: SSOT と食い違うモデル参照の検査
@@ -42,3 +42,10 @@ status: planning-breakdown
 
 - **実行主体**: メイン。正規表現の誤検出の洗い出し（全走査の結果を分類するだけ）は Explore サブエージェントに委任してよい。
 - **TODO化**: 「検査スクリプト＋テスト」「just（ルート転送含む）・CI への組み込み」の 2 コミット。
+
+## 実行中に判明した変更
+
+- 実装（2026-12-17）: ID のパターンはスクリプト側に置いた（命名規則はモデルの採否と別に変わるため）。OpenRouter の `<author>/<model>` は model 部分に数字を含むものだけを拾う（`openai/codex-action`・`google/docs`・`openai/v1` の誤検出を避ける）。`:free` などの接尾辞は照合で外す
+- `--staged`（退役 ID だけ）と `--warn-only` を実装した。pre-commit への登録と CI のエラー化は Step6（[06-repo-wide-alignment.md](06-repo-wide-alignment.md) を更新済み）
+- 追加の警告: 役割の下限割れ（`exception` 無し）と、どのファイルにも当たらない `allow`
+- `allow[].ids` は省略可（省略時はそのパスの全 ID）。初期値に `plans/**` とテストのグロブを入れた。`lefthook-automation.md` は pre-commit 登録時（Step6）に更新する

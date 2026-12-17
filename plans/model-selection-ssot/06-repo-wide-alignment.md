@@ -30,9 +30,9 @@ Step3 の `just models-check` を全走査で実行し、退役 ID（エラー�
 
 - 変更 上記の example・workflow・スキル本文（検査結果で確定）
 - 変更 `registry/models.yaml` — `allow` の追加
-- 変更 `maintenance/scripts/precommit/__main__.py` — 退役 ID を潰し終えたら、staged ファイルの退役 ID をエラーにする `Task` を登録する
+- 変更 `maintenance/scripts/precommit/__main__.py` — 退役 ID を潰し終えたら、`check.check_model_refs` を `--staged`（Step3 で実装済み。コミット元の staged ファイルの退役 ID だけを見る）で呼ぶ `Task` を登録する
 - 変更 `maintenance/docs/lefthook-automation.md` — 上のジョブ
-- 変更 `.github/workflows/umbrella-check.yml` — 退役 ID をエラーに上げる。警告ゼロになったら未登録 ID もエラーに上げるか判断する
+- 変更 `.github/workflows/umbrella-check.yml` — `check_model_refs` の step から `--warn-only` を外して退役 ID をエラーに上げる。未登録 ID は今のスクリプトでは常に警告なので、エラーにするならオプションを足す
 
 ## 決定事項・注意点／落とし穴
 
@@ -55,3 +55,4 @@ Step3 の `just models-check` を全走査で実行し、退役 ID（エラー�
 ## 実行中に判明した変更
 
 - Step1 の棚卸しで対象一覧を具体化した（aim / aim2 / pwq / pwdo の実際の ID、`.pr_agent.toml`・playwright-app の追加）
+- Step3 完了時点（2026-12-17）の検査結果: 退役 113 件・未登録 ID 70 種前後。`allow` には `plans/**` とテスト（`**/tests/**`・`**/test_*.py`・`**/test-*.mjs`）を入れ済み。`--staged` は実装済みで、pre-commit への登録と CI のエラー化がこのステップに残る

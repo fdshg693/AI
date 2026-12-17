@@ -106,6 +106,12 @@ tool-env-loading-check:
 local-configs-check *args:
     uv run python -m check.check_local_configs {{ args }}
 
+# Compare model IDs in every repository's tracked files with registry/models.yaml:
+# retired IDs fail, unknown IDs and overdue reviews warn. Pass --warn-only to
+# always exit 0, --staged to check staged files for retired IDs only.
+models-check *args:
+    uv run python -m check.check_model_refs {{ args }}
+
 # Run pytest for every uv workspace member (one member at a time) and for
 # maintenance/scripts. Pass member paths to test only those. CI runs this on Ubuntu.
 workspace-test *paths:

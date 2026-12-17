@@ -43,11 +43,16 @@ jobs:
 
       - name: Test local config check
         working-directory: maintenance/scripts
-        run: uv run pytest -q tests/test_check_local_configs.py tests/test_repo_git.py
+        run: uv run pytest -q tests/test_check_local_configs.py tests/test_check_model_refs.py tests/test_repo_git.py
 
       - name: Local config files are untracked and only examples are committed
         working-directory: maintenance/scripts
         run: uv run python -m check.check_local_configs
+
+      # Warning only until the retired IDs are gone (plans/model-selection-ssot Step6).
+      - name: Model IDs match registry/models.yaml
+        working-directory: maintenance/scripts
+        run: uv run python -m check.check_model_refs --warn-only
 
       - name: Regenerate aggregate outputs
         working-directory: maintenance/scripts

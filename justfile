@@ -141,6 +141,11 @@ agent-compat-sync:
 analyze *args:
     just --justfile maintenance/scripts/justfile static-analysis {{args}}
 
+# Model IDs vs registry/models.yaml (retired = error, unknown / overdue = warning).
+# See maintenance/docs/model-selection.md.
+models-check *args:
+    just --justfile maintenance/scripts/justfile models-check {{args}}
+
 # Junctions declared in .links.yaml. Never delete a junction with rm -rf /
 # Remove-Item -Recurse; use links-clean. See maintenance/docs/repo-layout.md.
 links-sync *args:
