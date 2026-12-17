@@ -7,10 +7,11 @@ status: planning-breakdown
 
 ## やること
 
-model-selection-ssot から持ち越した 2 つの実機確認を行い、`registry/models.yaml` の該当 surface に `verified_at` を書く。
+model-selection-ssot から持ち越した 2 つの実機確認（1・2）を行い、`registry/models.yaml` の該当 surface に `verified_at` を書く。Step4 で既定が変わった pwdo の実測（3）も取り直す。
 
 1. Claude Code のエイリアス（`haiku`・`sonnet`・`opus`）の解決先を agentflow で確かめる。あわせて `sonnet` が 1M コンテキストで動くこと（`[1m]` を消した前提）を確かめる。
 2. `.github/workflows/model-refresh.yml` が main にマージされた後、`workflow_dispatch` で 1 回動かし、ジョブのサマリーにレポートが出ることを確かめる（2026-12-17 時点のデータなら issue は立たない）。
+3. pwdo の既定 `ds-flash` の中身が `deepseek/deepseek-v4.1-flash-1214` に変わった（Step4）ので、`tools/browser/pwdo/AGENTS.md`「既定値を動かすとき」に従い `docs/topics/browser-automation/delegation.md` の実測（4 シナリオ × 3 回）と 3 経路の比較を取り直し、pwdo README の表を更新する。あわせて `pwq` を 1 回動かして応答が返ることを確かめる。`OPENROUTER_API_KEY` が要る（Step4 の端末には無かった）。
 
 ## 読むべきファイル・実行推奨Grep
 
@@ -24,6 +25,7 @@ model-selection-ssot から持ち越した 2 つの実機確認を行い、`regi
 
 ### 変更
 
+- `tools/browser/pwdo/README.md`「モデル別の成功率と対価」・`docs/topics/browser-automation/delegation.md` — やること 3 の実測結果（tools サブモジュールとアンブレラ）
 - `registry/models.yaml` — `claude` surface の `haiku`・`sonnet`・`opus` に `verified_at` と、`how:` に解決先（例: `resolves to claude-sonnet-5-5`）
 
 ## 決定事項・注意点／落とし穴
@@ -44,4 +46,8 @@ model-selection-ssot から持ち越した 2 つの実機確認を行い、`regi
 ## 進め方
 
 - **実行主体**: メインエージェント（実行はユーザーの端末・認証に依存するため、鍵が無ければユーザーに実行を頼む）。
-- **TODO化**: 「エイリアス 3 件の確認と `verified_at`」「model-refresh の手動実行」の 2 TODO。前者は 1 コミット、後者はコミット無し（結果を progress に残す）。
+- **TODO化**: 「エイリアス 3 件の確認と `verified_at`」「model-refresh の手動実行」「pwdo の実測の取り直し」の 3 TODO。前者は 1 コミット、後者はコミット無し（結果を progress に残す）。
+
+## 実行中に判明した変更
+
+- Step4 で pwq/pwdo の既定の ID が変わったため、やること 3（pwdo の実測の取り直し）を足した。

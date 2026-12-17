@@ -8,7 +8,7 @@ status: implementing-in-progress
 - [x] [01-research-classification.md](01-research-classification.md) — 退役・未登録 ID の仕分けと、置き換え先が決まっていない ID の事前調査
 - [x] [02-ssot-groundwork.md](02-ssot-groundwork.md) — `registry/models.yaml` の整備（allow・直 API の surface・役割外の用途別モデル）
 - [x] [03-umbrella.md](03-umbrella.md) — アンブレラの GitHub Actions・設定・docs の置き換え
-- [ ] [04-tools.md](04-tools.md) — tools サブモジュール（my-agents・pwq/pwdo・aim2 ほか）の置き換え
+- [x] [04-tools.md](04-tools.md) — tools サブモジュール（my-agents・pwq/pwdo・aim2 ほか）の置き換え
 - [ ] [05-skills.md](05-skills.md) — skills サブモジュールのスキル本文の置き換え
 - [ ] [06-workflow-and-others.md](06-workflow-and-others.md) — workflow（playwright-app ほか）・templates・site の置き換え
 - [ ] [07-runtime-verification.md](07-runtime-verification.md) — model-selection-ssot から持ち越した実機確認（エイリアスの解決先・model-refresh の手動実行）

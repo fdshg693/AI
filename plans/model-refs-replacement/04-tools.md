@@ -1,6 +1,6 @@
 ---
 type: Plan Step
-status: planning-breakdown
+status: implementing-done
 ---
 
 # Step 4: tools サブモジュール
@@ -63,3 +63,4 @@ status: planning-breakdown
 
 - Step1 の仕分け（[progress/01-research-results.md](progress/01-research-results.md)）を受けて「触るファイル」の置き換え先・対象を確定した。
 - Step3 より後に回したアンブレラの docs 3 か所を「触るファイル」に足した。
+- 実行時の差分（詳細は [progress/04-tools-results.md](progress/04-tools-results.md)）: aim の略記変更に合わせて skills の `vscode-copilot-docs` を同じ回に直した（Step5 から前倒し）。`site-recon.md` は値を残して `allow` にした。aim-cli の SKILL.md は既にモデル表を持たず変更不要。pwdo の新しい `ds-flash` での実測は未取得で Step7 に足した。

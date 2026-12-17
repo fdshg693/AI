@@ -29,7 +29,7 @@ status: planning-breakdown
   - `codex-cli-use/SKILL.md`（`gpt-5.6-luna` 8 件・`gpt-5.6-sol`。frontmatter の `dependencies` も）→ `gpt-6.1-terra`（daily）／`gpt-6.2-sol`（complex）
   - `codex-sdk-use/SKILL.md` の選択表（279・280 行の `gpt-5.6-luna`・`gpt-5.6-sol`）。公式サンプルの `gpt-5.4` は Step2 で allow 済み、触らない
   - `cline-cli-use/SKILL.md`（`cline-pass/glm-5.2`・`cline-pass/minimax-m3`・`cline-pass/kimi-k3`）→ SSOT の `cline` surface。軽量は `cline-pass/deepseek-v4.1-flash`、通常・高度は `cline-pass/kimi-k3.1-pro`（3 段を 2 段にする。`cline-pass/minimax-m3` は 2026-12-16 に `model not found`）
-  - `vscode-copilot-docs/generate_copilot_excerpt.py`・`verify_agent_relevance.py` — argparse の `choices` に aim の略記（`gpt-120b` など）を固定している。Step4 の aim の新しい略記（`choices=["ds-flash", "kimi"]`、既定 `ds-flash`）に同じ回で揃える。`vscode-copilot-docs/README.md` の「デフォルトは `mini-m3`」も。あわせて `kilo-code-docs`・`cc-knowledge/.../writing-skill-web/scripts`・`topics/.../ccusage-docs` の `extract_doc_section.py` の docstring の `--model glm-5.2` も直す
+  - `vscode-copilot-docs` のスクリプト・README は Step4 で aim と同じ回に直した。残りは `kilo-code-docs`・`cc-knowledge/.../writing-skill-web/scripts`・`topics/.../ccusage-docs` の `extract_doc_section.py` の docstring の `--model glm-5.2` を aim の新しい略記（`ds-flash`）に直すこと
   - `cursor-cli-use/SKILL.md:56` の段階表（`grok-4.5-xhigh`）→ `grok-4.7-medium`。README の確認表・`memos/`・`eval-logs/` は日付付きの記録として Step2 で allow 済み、触らない
   - `CATALOG.md` — 生成物。本文の変更で追従
 - **cc-knowledge**:
@@ -61,3 +61,4 @@ status: planning-breakdown
 ## 実行中に判明した変更
 
 - Step1 の仕分け（[progress/01-research-results.md](progress/01-research-results.md)）を受けて「触るファイル」の置き換え先・対象を確定した。
+- Step4 で `vscode-copilot-docs` の aim 略記を前倒しで直した。残る aim 略記は `extract_doc_section.py` 3 本の docstring だけ。
