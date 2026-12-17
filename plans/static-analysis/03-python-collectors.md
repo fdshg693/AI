@@ -1,6 +1,6 @@
 ---
 type: Plan Step
-status: planning-breakdown
+status: implementing-done
 ---
 
 # Step 3: Python の追加 collector
@@ -70,3 +70,4 @@ Step1 で採用したツールを、Step2 の指摘形式を返す collector と
 
 - 2026-12-17（Step1）: 仮置きのツールを確定（lizard・vulture・jscpd・grimp）。関数単位の複雑度（lizard）と重複（jscpd）は TS/JS もこのステップで扱うことにし、触るファイル・決定事項を書き直した。
 - 2026-12-17（Step2）: collector の登録方法と、失敗を入口が記録することを決定事項に足した。
+- 2026-12-17（Step3 完了）: vulture の `ignore_names`・`ignore_decorators` に、フレームワーク・標準ライブラリが名前で呼ぶもの（pydantic の validator、`sqlite3` の属性、モジュールの `__getattr__` など）を足し、95 件 → 31 件にした。whitelist（`analysis/whitelist/`）は対象の除外パターンに足した。jscpd はカテゴリ `intentional-copy` を新設し、1 clone を両側の 2 件の指摘にした。grimp は名前空間パッケージ（memo）と `[build-system]` の無いメンバーの扱いを足した。lizard は全関数を `functions.json` に書く。詳細は [progress/03-implementation-notes.md](progress/03-implementation-notes.md)。

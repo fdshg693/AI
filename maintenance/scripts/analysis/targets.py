@@ -32,6 +32,8 @@ EXCLUDE_PATTERNS: tuple[str, ...] = (
     "plans/*/rough/*",
     # Installed copies of templates/core/*/references (the starter repositories).
     "templates/starter/*",
+    # vulture whitelists: bare names that only exist to be counted as used.
+    "maintenance/scripts/analysis/whitelist/*",
 )
 
 

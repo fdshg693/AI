@@ -22,6 +22,34 @@ def _ruff(root: Path, targets: Targets, out_dir: Path) -> list[Finding]:
     return ruff.run(root, targets.python)
 
 
+def _lizard(root: Path, targets: Targets, out_dir: Path) -> list[Finding]:
+    from analysis.collectors import lizard
+
+    return lizard.run(root, [*targets.python, *targets.ts], out_dir)
+
+
+def _vulture(root: Path, targets: Targets, out_dir: Path) -> list[Finding]:
+    from analysis.collectors import vulture
+
+    return vulture.run(root, targets.python)
+
+
+def _jscpd(root: Path, targets: Targets, out_dir: Path) -> list[Finding]:
+    from analysis.collectors import jscpd
+
+    return jscpd.run(root, [*targets.python, *targets.ts], out_dir)
+
+
+def _imports(root: Path, targets: Targets, out_dir: Path) -> list[Finding]:
+    from analysis.collectors import imports
+
+    return imports.run(root)
+
+
 COLLECTORS: dict[str, Collector] = {
+    "imports": _imports,
+    "jscpd": _jscpd,
+    "lizard": _lizard,
     "ruff": _ruff,
+    "vulture": _vulture,
 }

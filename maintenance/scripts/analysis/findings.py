@@ -18,6 +18,7 @@ CATEGORIES = (
     "complexity",  # function too complex / too long / too many branches or args
     "unused",  # dead code, unused imports/exports/files
     "duplication",  # copy-paste clones
+    "intentional-copy",  # clones between self-contained units (skills), likely on purpose
     "dependency",  # import cycles, layering problems
     "bug-risk",  # likely bugs (bugbear etc.)
     "simplification",  # code that can be written more simply
