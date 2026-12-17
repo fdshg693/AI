@@ -1,6 +1,6 @@
 ---
 type: Plan Step
-status: planning-research
+status: implementing-done
 ---
 
 # Step 1: 解析ツールの選定
@@ -46,7 +46,29 @@ status: planning-research
 
 ## 調査結果
 
-（実行時に記入。各観点について「採用ツール・設定方針・実測件数・参照 URL」を要約で残す）
+2026-12-17 に実測（Python 1,040 本・TS/JS 255 本、生成物除外後）。全ツール合わせて 30 秒以内で回る。
+
+| 観点                                | 採用                                                                          | 見送り                   | 要点                                                                                                                                           |
+| ----------------------------------- | ----------------------------------------------------------------------------- | ------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------- |
+| Python のルール指摘                 | ruff 0.16（`C90`・`PLR091x`・`B`・`SIM`・`PERF`、preview なし）               | —                        | 0.3 秒。C901 198 件。UP・ARG・FURB・preview ルールは雑音が多いので入れない                                                                     |
+| 関数単位の複雑度（Python・TS 共通） | lizard 1.26（`-Ecognitive --csv -f <一覧>`）                                  | complexipy・radon・biome | 全関数の CCN・NLOC・認知的複雑度を同じ CSV で出す。認知的複雑度は complexipy と 97.7% 一致。TS は約半数が `(anonymous)` なので行番号で特定する |
+| 未使用コード（Python）              | vulture 2.16（Python API、信頼度 60、ignore_names/decorators）                | deadcode・skylos         | 173 件 → 除外設定で 121 件。全ファイルを 1 回で渡す必要があるので Python API で呼ぶ（argv 長制限）                                             |
+| 重複（Python・TS 共通）             | jscpd 5.4（min-tokens 100、設定ファイルの `path` 配列で絶対パス）             | pylint duplicate-code    | 4 秒で 220 clones。pylint はファイルを特定できない。tests・plans・templates・スキル間の意図的コピー（約 100 件）は別枠                         |
+| import 依存（Python）               | grimp（ルートの `.venv` に入ったメンバーを import 名で）                      | import-linter・pydeps    | メンバー間依存は 3 本だけで循環は起きない。パッケージ内の循環を出す（skill_tools 1・memo 13）                                                  |
+| 型検査                              | 範囲外                                                                        | ty・pyright              | ty で 1,581 件、多くが注釈の未整備と `sys.path` 由来                                                                                           |
+| 未使用 export・依存（TS/JS）        | knip 6.56（外部設定 `-c`。ワークスペースはルートモード、`admin-web` は `-D`） | eslint                   | 調整後 exports 33・types 11・devDeps 2、ほぼ本物。ルーズなスクリプトは対象外                                                                   |
+| churn                               | アンブレラ＋各サブモジュールの `git log --numstat -M` をパスで合算            | code-maat・wily          | 履歴は全リポジトリとも 2026-11-10 の import から。一括コミットは `rank_skill_risk.is_bulk_commit` の基準で外す。最大 14 回                     |
+| 既存資産                            | `rank_skill_risk.py` の出力形（スコア＋根拠）                                 | codegraph                | codegraph はローカル索引で再現性が無い                                                                                                         |
+
+- Node 製（jscpd・knip）はルートの `package.json` の devDependencies で版を固定する（`pnpm dlx` は pnpm 11 が `pnpm-workspace.yaml` に書き込もうとすることがある）。Python 製（lizard・vulture・grimp）は `analysis` dependency group。
+- Windows のコマンドライン上限（約 32K 文字）を Python＋TS の一覧（82KB）が超えるので、一覧はファイルか API で渡す。
+- 参照: https://github.com/adamtornhill/code-maat 、https://github.com/jendrikseipp/vulture 、https://grimp.readthedocs.io/en/stable/usage.html 、https://docs.astral.sh/ruff/rules/complex-structure/
+
+> 上記は要約。ツールごとの件数・誤検知の例・見送った理由は [progress/01-research-results.md](progress/01-research-results.md)。Step2〜5 の本文は調査結果で更新済み。
+
+## 実行中に判明した変更
+
+- 2026-12-17: churn の前提（サブモジュール分離前の履歴がアンブレラにある）が誤りで、全履歴が 2026-11-10 から。Step5 の履歴合算・期間の記述を直した。関数単位の複雑度を lizard 1 本にし、重複（jscpd）を Step3 で TS ごと扱うよう Step3・4 の分担を変えた。
 
 ## 進め方
 

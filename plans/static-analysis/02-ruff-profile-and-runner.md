@@ -32,23 +32,24 @@ status: planning-breakdown
 - 読む: `agent-compat/hooks/agent-tooling/agent_tooling/hooks/generated/` — ツールごとに複製された追跡済みの `.py` 34 本・`kilo/*.ts` 5 本。必ず除外する
 - Grep: `.agent-compat-copy`、`registry/local-configs.yaml`、`.gitignore` の生成物 — 他に追跡されている生成物（`gaw-issue-triage.lock.yml` など）を除外リストに入れるか判断する
 - 判断: `templates/`（C901 が 25 件）・`plans/references/`・`templates/starter/` を除外するか、別カテゴリにするか
+- 除外に足す（Step1 で判明）: `.claude/workflows/*.js`（Workflow スクリプト。トップレベル `return` を含み、TS/JS のパーサが構文エラーにする）、`plans/*/rough/`（実験スクリプト。未使用コード検出が名前で呼ぶ関数を全部拾う）
 
 ## 触るファイル
 
 - 新規: `maintenance/scripts/analysis/ruff-analysis.toml` — `extend` で root `pyproject.toml` を読み、解析用ルールを足す
 - 新規: `maintenance/scripts/analysis/__init__.py`
 - 新規: `maintenance/scripts/analysis/__main__.py` — 入口（collector の選択、出力先）
-- 新規: `maintenance/scripts/analysis/targets.py` — `git ls-files -z --recurse-submodules` による対象の列挙と、接頭辞一覧による除外
+- 新規: `maintenance/scripts/analysis/targets.py` — `git ls-files -z --recurse-submodules` による対象の列挙と、接頭辞一覧による除外。Python と TS/JS（`.ts`・`.tsx`・`.js`・`.mjs`・`.cjs`・`.astro`）の一覧を分けて返し、外部ツールに渡す一覧ファイル（`temp/static-analysis/targets-*.txt`）も書く
 - 新規: `maintenance/scripts/analysis/findings.py` — 共通の指摘形式
 - 新規: `maintenance/scripts/analysis/collectors/ruff.py`
 - 新規: `maintenance/scripts/tests/test_analysis_targets.py`、`test_analysis_ruff.py`
-- 変更: `pyproject.toml` — `analysis` dependency group（Step1 で選んだ Python ツール）。`uv.lock` も同じコミットで更新
+- 変更: `pyproject.toml` — `analysis` dependency group（`lizard`・`vulture`・`grimp`。ruff は `dev` にある）。ここではまだ group を空にせず、Step3 で使う 3 本をまとめて入れてよい。`uv.lock` も同じコミットで更新
 - 変更: `maintenance/scripts/justfile`（`static-analysis`）、`justfile`（`analyze` → `just --justfile maintenance/scripts/justfile static-analysis`）
 - 変更: `maintenance/scripts/AGENTS.md` — フォルダ構成に `analysis/`
 
 ## 決定事項・注意点／落とし穴
 
-- 解析用ルールの初期案: `C90`、`PLR0911/0912/0913/0915`、`SIM`、`B`、`PERF`、`UP` の一部。`RUF001`〜`RUF003`（全角文字。日本語の文字列・コメントで約 5,500 件出る）は無効にする。最終的な選定は Step1 の結果で決める
+- 解析用ルール（Step1 で確定）: `extend-select = ["C90", "PLR0911", "PLR0912", "PLR0913", "PLR0915", "B", "SIM", "PERF"]`、`mccabe.max-complexity = 10`、preview は使わない。`UP`・`ARG`・`FURB`・`PLW`・`ERA` は件数のわりにリファクタの判断に効かないので入れない（UP017 210 件、ARG005 161 件など。[progress](progress/01-research-results.md)）。`RUF001`〜`RUF003` も入れない。C901 は生成物を除いて 198 件の見込み
 - ruff の設定解決（0.16.2 で確認済み）: `--config <file>` を渡すとその設定が全ファイルに使われ、近くの `pyproject.toml` は読まれない。`--config` と `--isolated` は併用できない。サブモジュールに ruff 設定は無い
 - `extend` は設定ファイルからの相対で解かれるが、`exclude` などの相対パスは CWD からの相対になる。ルールは `select` ではなく `extend-select` で足す（`select` は既存の選択を置き換える）
 - ファイル一覧を明示して渡すと、`force-exclude = true` が無い限り `exclude` は効かない。除外は `targets.py` の一覧で行い、ruff の `exclude` には頼らない
@@ -68,3 +69,7 @@ status: planning-breakdown
 
 - **実行主体**: メインエージェントが進める。
 - **TODO化**: (1) ruff 設定と件数の確認、(2) 対象列挙と指摘形式、(3) ruff collector と入口・just レシピ、の 3 項目。各項目でテストを足してからコミットする。
+
+## 実行中に判明した変更
+
+- 2026-12-17（Step1）: 解析用ルールを確定し、`analysis` group の中身（lizard・vulture・grimp）、除外の追加（`.claude/workflows/*.js`・`plans/*/rough/`）、TS/JS の一覧の書き出しを足した。

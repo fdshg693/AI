@@ -1,19 +1,20 @@
 ---
 type: Plan Step
-status: planning-research
+status: planning-breakdown
 ---
 
 # Step 3: Python の追加 collector
 
-> [00-overview.md](00-overview.md) の続き。採用ツールは [01-research-tools.md](01-research-tools.md) の結果で確定させる（下は仮置き）。
+> [00-overview.md](00-overview.md) の続き。採用ツールは [01-research-tools.md](01-research-tools.md) で確定済み。
 
 ## やること
 
-Step1 で採用した Python ツールを、Step2 の指摘形式を返す collector として足す。観点は次の 3 つ（型検査は Step1 で範囲に入れると決めた場合だけ）。
+Step1 で採用したツールを、Step2 の指摘形式を返す collector として足す。型検査は範囲外（Step1 で決定）。
 
-- 未使用コード（関数・クラス・import・到達不能コード）
-- 重複コード（ファイルをまたぐコピペ）
-- import 依存（ワークスペースのメンバー間の依存と循環）
+- 関数単位の複雑度: lizard（`-Ecognitive --csv -f <一覧>`）。Python と TS/JS の両方を 1 回で扱い、閾値超えを指摘に、全関数の値を Step5 のスコア入力にする
+- 未使用コード: vulture（Python API）
+- 重複コード: jscpd（Python と TS/JS を 1 回で扱う。Step4 では扱わない）
+- import 依存: grimp（パッケージ内の循環）
 
 ## 読むべきファイル・実行推奨Grep
 
@@ -31,19 +32,26 @@ Step1 で採用した Python ツールを、Step2 の指摘形式を返す colle
 
 ## 触るファイル
 
-- 新規: `maintenance/scripts/analysis/collectors/deadcode.py`（ツール名は Step1 で確定）
-- 新規: `maintenance/scripts/analysis/collectors/duplication.py`
-- 新規: `maintenance/scripts/analysis/collectors/imports.py`
-- 新規: `maintenance/scripts/analysis/whitelist/`（未使用コード検出の誤検知を抑える一覧。形式は採用ツールに合わせる）
+- 新規: `maintenance/scripts/analysis/collectors/lizard.py` — CSV（列: NLOC, CCN, token, PARAM, length, location, file, function, long_name, start, end, cognitive）を読む
+- 新規: `maintenance/scripts/analysis/collectors/vulture.py` — `vulture.Vulture(ignore_names=..., ignore_decorators=...).scavenge(paths)` を in-process で呼ぶ
+- 新規: `maintenance/scripts/analysis/collectors/jscpd.py` — `temp/static-analysis/` に絶対パスの `path` 配列を書いた設定を作り、`pnpm exec jscpd` に渡す
+- 新規: `maintenance/scripts/analysis/collectors/imports.py` — grimp
+- 新規: `maintenance/scripts/analysis/whitelist/`（vulture の whitelist。Python ファイルで、`ignore_names`・`ignore_decorators` で抑えきれないシンボルを列挙する）
 - 新規: `maintenance/scripts/tests/test_analysis_collectors_*.py`
-- 変更: `pyproject.toml`・`uv.lock` — Step2 で足りなかったツールがあれば `analysis` group に追加
+- 変更: `pyproject.toml`・`uv.lock` — Step2 で `analysis` group に入れていなければ lizard・vulture・grimp を追加
+- 変更: ルートの `package.json`・`pnpm-lock.yaml` — `jscpd` を devDependencies に版固定で追加（`pnpm dlx` は使わない）
 
 ## 決定事項・注意点／落とし穴
 
-- 未使用コードの検出は誤検知が多い前提で、信頼度の閾値を設けてレポートでは「要確認」として出す。自動削除はしない
+- 未使用コードの検出は誤検知が多い前提で、信頼度 60 以上をレポートで「要確認」として出す。自動削除はしない
+- vulture は全ファイルを 1 回で渡さないとファイルをまたいだ使用を数えられない。分割すると誤検知が増え、CLI に一覧を並べると Windows の argv 長制限に当たるので、Python API で呼ぶ（collector は `uv run --group analysis` の中で動く）
+- vulture の初期設定（Step1 で 173 件 → 121 件）: `ignore_names=["do_*", "handle_*", "log_message", "pytest_*", "visit_*"]`、`ignore_decorators=["@mcp.tool", "@*.tool", "@pytest.fixture", "@app.*", "@*.command"]`。pytest のフィクスチャ引数（`clean_hook_env` など、信頼度 100 で出る）は whitelist で抑える
 - whitelist はアンブレラ側に置き、サブモジュールの中にツール固有の設定ファイルを置かない（置くと 2 段階コミットが増え、サブモジュール単体の利用者に関係ない設定が混ざる）
-- 重複検出の最小トークン数・行数は Step1 の実測で決める。テストコード・プランのサンプル（`plans/references/`、`templates/starter/`）は意図的な重複が多いので、除外するか別カテゴリにする
-- import 依存は「メンバー間の循環」と「本来依存しないはずの方向（例: `tools/` → `workflow/`）」を指摘にする。後者の禁止方向は `maintenance/docs/repo-layout.md` の境界から起こし、確定しないものは入れない
+- 重複検出は jscpd の min-tokens 100（Step1 で 220 clones、4 秒）。50 だと 705 clones で tests の雑音が 189 件になる。テストコード・`plans/references/`・`templates/` は除外し、スキル間の意図的なコピー（`skills/plugins/*/skills/*` の `fetch_doc_page.py`・`download_*` など、約 100 件）は別カテゴリ「意図的な複製の可能性」に分ける
+- jscpd の設定ファイルの `path` は絶対パスで書く（相対パスは設定ファイルの場所から解かれてエラーになる）
+- lizard は TS の関数名の約半数が `(anonymous)` になる。指摘は `path:start` で特定し、シンボル名は参考扱いにする。閾値の初期値は認知的複雑度 15（Python 342 件・TS は Step4 で確認）
+- import 依存はパッケージ内の循環を指摘にする（Step1 で skill_tools 1 組・memo 13 組）。メンバー間の依存は 3 本（`issue-to-pr`→`claude-docker`、`my-agents`→`mslearn-cli`・`tav-cli`）しかなく循環は起きない。禁止方向（例: `tools/` → `workflow/`）は `maintenance/docs/repo-layout.md` の境界から起こし、確定しないものは入れない
+- grimp はルートの `.venv` に入ったメンバーを import 名で `grimp.build_graph(<name>, cache_dir=None)` する。import 名は各メンバーの `pyproject.toml` から取る。`TYPE_CHECKING` の import は外す（`exclude_type_checking_imports=True`）。メンバー外の Python（スキルのスクリプト、`maintenance/scripts`）は対象外
 - collector 1 つが失敗しても他を止めない。失敗はレポートに「実行できなかった collector」として残す
 - テストは、ツールの出力をフィクスチャで与えて解析部分だけを試す。CI は `analysis` group を入れないので、ツールの実物を呼ぶテストは置かない（置くならツールが無いとき skip する）
 - 重複検出は Step2 の除外一覧（`hooks/generated/` など）を必ず通す。通さないと結果が生成物の複製で埋まる
@@ -55,4 +63,8 @@ Step1 で採用した Python ツールを、Step2 の指摘形式を返す colle
 ## 進め方
 
 - **実行主体**: メインエージェントが進める。誤検知の洗い出し（どのシンボルが外から呼ばれているか）はサブエージェントに Grep を委任してよい。
-- **TODO化**: collector 1 つ = 1 項目（未使用コード、重複、import 依存）。
+- **TODO化**: collector 1 つ = 1 項目（複雑度、未使用コード、重複、import 依存）。
+
+## 実行中に判明した変更
+
+- 2026-12-17（Step1）: 仮置きのツールを確定（lizard・vulture・jscpd・grimp）。関数単位の複雑度（lizard）と重複（jscpd）は TS/JS もこのステップで扱うことにし、触るファイル・決定事項を書き直した。
