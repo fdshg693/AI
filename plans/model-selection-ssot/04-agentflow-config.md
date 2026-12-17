@@ -9,6 +9,14 @@ status: planning-breakdown
 
 `workflow/agentflow/config.example.toml` の `[models]` カタログ・`models.default`・各コアのコメント例（codex / cursor / cline / copilot / copilot_cli / agy の ID）を SSOT の採用モデルに更新する。「このままコピーすれば推奨構成で動く」状態にし、ワークフロー・コンポーネントごとの推奨（例: `todo_detail_runner` の plan / split は complex、execute は daily、`allowed_models` の推奨セット、ドッグフード用）を例として明示する。`limits.claude.max_budget_usd` などの上限も、採用モデルの単価に合わせて見直す。dogfood スキルの既定 `--model haiku` も SSOT の dogfood 用モデルに揃える。
 
+Step1 で決めた推奨（Step1 本文の採用表）:
+
+- `models.default` を `haiku` → `sonnet`。カタログは `haiku`（simple）/ `sonnet`（daily）/ `opus`（complex）/ `fable`（role なし、明示指定用）
+- `sonnet[1m]`・`opus[1m]` は、現行の Claude がすべて 1M なので削除を検討する。実機で `--model sonnet` のコンテキスト上限を確かめてから決める
+- コア例: codex `gpt-6.1-terra`、copilot_cli `claude-haiku-5.5`（`claude-haiku-4.5` から）、copilot BYOK は `gpt-4.1` をやめて OpenAI の採用 ID に、cline `cline-pass/kimi-k3.1-pro`（daily）、agy `gemini-4-hydrogen`。cursor は ID 未確認のまま「未確認」と書く。未確認の ID は実 API で通るまで例のコメントに「未確認」と残す
+- ドッグフード: plan / split に `sonnet`、`allowed_models = ["haiku", "sonnet", "opus"]`
+- 実行時に `result.json` の `model` で、エイリアスが `claude-haiku-5-5` / `claude-sonnet-5-5` / `claude-opus-5-5` に解決されることを確かめ、SSOT の `verified_at` に反映する
+
 ## 読むべきファイル
 
 - 優先（設定の意味と検証）: `workflow/agentflow/config.example.toml`、`workflow/agentflow/src/agentflow/common/config.py`（`models.default`・`resolve_component` の優先順・`normalize_model` のフォールバック）、`workflow/agentflow/AGENTS.md`（コアごとの節と実 API での確認記録）
@@ -40,3 +48,7 @@ status: planning-breakdown
 
 - **実行主体**: メイン。サンプル更新後に `minimal_agent` で推奨構成の 1 回実行（claude のみ）を確認する。
 - **TODO化**: 「config.example.toml と AGENTS.md」「dogfood スキル」の 2 コミット（workflow サブモジュール内）→ アンブレラでポインタ更新。
+
+## 実行中に判明した変更
+
+- Step1 の採用表を「やること」の後に反映した（既定を `sonnet` に、`[1m]` の扱い、コア例の ID）

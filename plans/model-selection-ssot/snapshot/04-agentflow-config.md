@@ -1,0 +1,42 @@
+---
+type: Plan Step
+status: planning-breakdown
+---
+
+# Step 4: agentflow の設定サンプル・既定値・推奨構成を SSOT に揃える
+
+## やること
+
+`workflow/agentflow/config.example.toml` の `[models]` カタログ・`models.default`・各コアのコメント例（codex / cursor / cline / copilot / copilot_cli / agy の ID）を SSOT の採用モデルに更新する。「このままコピーすれば推奨構成で動く」状態にし、ワークフロー・コンポーネントごとの推奨（例: `todo_detail_runner` の plan / split は complex、execute は daily、`allowed_models` の推奨セット、ドッグフード用）を例として明示する。`limits.claude.max_budget_usd` などの上限も、採用モデルの単価に合わせて見直す。dogfood スキルの既定 `--model haiku` も SSOT の dogfood 用モデルに揃える。
+
+## 読むべきファイル
+
+- 優先（設定の意味と検証）: `workflow/agentflow/config.example.toml`、`workflow/agentflow/src/agentflow/common/config.py`（`models.default`・`resolve_component` の優先順・`normalize_model` のフォールバック）、`workflow/agentflow/AGENTS.md`（コアごとの節と実 API での確認記録）
+- 既定値に依存するテスト: `workflow/agentflow/src/agentflow/common/test_config.py`、`cores/*/test_*_core.py`（サンプルを読み込むテストがあるかを確認）
+- ドッグフード: `workflow/.claude/skills/agentflow-dogfood/SKILL.md`・`references/{findings-template,task-ideas}.md`（`haiku` 既定・1 反復 $0.02〜0.05 の実測値）
+- 実行推奨 Grep: `rg -n "config.example" workflow/agentflow`（サンプルを直接読むコード・テスト）、`rg -n "haiku|sonnet|opus" workflow/agentflow/src -g '!*test*'`
+
+## 触るファイル
+
+- 変更 `workflow/agentflow/config.example.toml` — モデルカタログ・既定・推奨構成・コア例の ID・上限
+- 変更 `workflow/agentflow/AGENTS.md` — 推奨構成の所在、モデルは SSOT に従うこと（日付付きの実 API 確認記録は書き換えず、Step3 の `allow` に入れる）
+- 変更 `workflow/.claude/skills/agentflow-dogfood/SKILL.md`・`references/findings-template.md`・`references/task-ideas.md` — 既定モデル、findings に実 ID と SSOT の `reviewed_at` を書く欄、コストの目安（「1 実行 $0.5 まで」「1 反復 $0.02〜0.05」を採用モデルの単価に合わせて見直し、実測し直すまでは「要再測定」と書く。`max_budget_usd` と同じ値の根拠に揃える）
+- 変更（必要なら）`workflow/agentflow/.env.example` — 新しいプロバイダのキー名
+
+## 決定事項・注意点／落とし穴
+
+- `config.toml` は gitignore された各自の実体。サンプルを変えても既存の `config.toml` は変わらないので、変更点を `AGENTS.md` かコミット本文で知らせる（`config.toml` を勝手に書き換えない）。
+- テストのモデル名はダミーなので SSOT に合わせて書き換えない（`allow` 対象）。サンプルを読み込んで検証するテストがあれば、サンプル変更で壊れないことを `just` のテストで確認する。
+- claude コアはエイリアスのまま（概要の決定事項）。エイリアスの追加・削除（`fable` 等）は Step1 の採用表に従う。
+- コメントアウトされた他コアの例も「動く ID」にする。未確認のコアは「未確認」と明記し、古い確認日付の ID を推奨として残さない。
+- `todo_detail_runner` の planner は `note`・`role` を見てモデルを選ぶ。`note` は「用途」と「相対コスト」が planner に伝わる文にする。
+
+## ルール更新ポイント
+
+- `workflow/agentflow/AGENTS.md`: 設定サンプルのモデル ID は `registry/models.yaml` に従う（アンブレラから clone した場合）。推奨構成は `config.example.toml` が正
+- `agentflow-dogfood` スキル: findings に実 ID と SSOT の版を必ず書く（メタフィールドを変えたら `meta.version` を上げる）
+
+## 進め方
+
+- **実行主体**: メイン。サンプル更新後に `minimal_agent` で推奨構成の 1 回実行（claude のみ）を確認する。
+- **TODO化**: 「config.example.toml と AGENTS.md」「dogfood スキル」の 2 コミット（workflow サブモジュール内）→ アンブレラでポインタ更新。

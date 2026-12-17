@@ -1,6 +1,6 @@
 ---
 type: Plan
-status: planning-research
+status: implementing-started
 ---
 
 ## 実装ステータス

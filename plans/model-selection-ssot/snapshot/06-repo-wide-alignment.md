@@ -1,0 +1,51 @@
+---
+type: Plan Step
+status: planning-breakdown
+---
+
+# Step 6: リポジトリ全体のモデル参照を SSOT に揃える
+
+## やること
+
+Step3 の `just models-check` を全走査で実行し、退役 ID（エラー）と未登録 ID（警告）を 1 件ずつ「SSOT の採用モデルに置き換える」「`allow` に理由付きで足す」「SSOT に正式に足す」のいずれかで潰す。最終的に `models-check` をエラーも警告もない状態にし、CI の警告をエラーに上げるかを決める。
+
+プラン作成時点で分かっている対象（Step1 の棚卸しで確定させる）:
+
+- `tools/llm/aim/models.json.example`・`tools/llm/aim2/models.json.example`（`gpt-4o-mini`・`claude-3-7-sonnet`・`gemini-2.5-flash` など）
+- `tools/browser/pwq/models.json.example`・`tools/browser/pwdo/models.json.example`（`gemini-2.5-flash(-lite)`・`gpt-5-nano` など。README の単価記述も）
+- `.github/workflows/claude-issue-triage.yml`（`--model claude-sonnet-5`）、`codex-issue-triage.yml`、`gaw-issue-triage.md`（コンパイル後の `.lock.yml` は再生成）、`pr-agent.yml`
+- `workflow/issue-to-pr/`・`workflow/claude-docker/`・`workflow/automation/` の `config.example.*`
+- スキル・ドキュメント本文のモデル例（`skills/**/SKILL.md` などミラー以外。`templates/core/plans/guides/claude-code-execution.md` など）
+
+## 読むべきファイル
+
+- 優先: Step3 の検査結果、`registry/models.yaml`
+- 置き換え先ごとの指定方法: Step1 の調査結果（ツールごとの指定 ID）、`tools/llm/aim2/README.md`・`tools/browser/pwq/README.md`（モデル選びの説明）
+- GitHub Agentic Workflows の再コンパイル手順: `.github/workflows/justfile`（`compile`）
+- スキル本文を変えるとき: `maintenance/plugin/skills/changing-skills-and-tools/SKILL.md`（`meta.version` のバンプ）
+
+## 触るファイル
+
+- 変更 上記の example・workflow・スキル本文（検査結果で確定）
+- 変更 `registry/models.yaml` — `allow` の追加
+- 変更 `maintenance/scripts/precommit/__main__.py` — 退役 ID を潰し終えたら、staged ファイルの退役 ID をエラーにする `Task` を登録する
+- 変更 `maintenance/docs/lefthook-automation.md` — 上のジョブ
+- 変更 `.github/workflows/umbrella-check.yml` — 退役 ID をエラーに上げる。警告ゼロになったら未登録 ID もエラーに上げるか判断する
+
+## 決定事項・注意点／落とし穴
+
+- `models.json` など gitignore 済みの実体は書き換えない（example だけ。利用者への周知はコミット本文で）。
+- example の既定モデルの変更は、ツールのテストが example を読むなら壊れうる。各ツールのテストを回す（`maintenance/scripts/check/run_workspace_tests.py` か各ツールの just）。
+- 価格の記述（「$0.10/M 入力」など）は陳腐化の元。example や README には単価を書かず、SSOT と openrouter-site を指す。
+- スキル本文の変更は `meta.version` のバンプが要る。上流ミラー（`output/`）は直さない。
+- 変更がサブモジュールをまたぐので、サブモジュールごとにコミット → アンブレラでまとめてポインタ更新。
+- 件数が多ければ、サブモジュール単位でコミットを分ける（1 サブモジュール = 1 コミット）。
+
+## ルール更新ポイント
+
+- 各ツールの `AGENTS.md`/README でモデルを選ぶ説明がある場合: 「既定は `registry/models.yaml` の役割に従う」と 1 行で指す（単価は書かない）
+
+## 進め方
+
+- **実行主体**: 検査結果をサブモジュール単位に分け、置き換え作業は general-purpose サブエージェントにサブモジュールごとに並行委任してよい（書き込み先が重ならないため）。`allow` に入れるか置き換えるかの判断はメイン。
+- **TODO化**: サブモジュールごとに 1 TODO・1 コミット、最後にアンブレラのポインタ更新と CI の扱いで 1 TODO。

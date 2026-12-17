@@ -12,10 +12,12 @@ status: planning-breakdown
 SSOT に持たせる情報（形は実装時に既存 registry の yaml に合わせて決める）:
 
 - `reviewed_at`・`review_interval_days` — 見直しの日付と期限（期限切れは Step3 の検査で警告）
-- `roles` — 役割ごとの intelligence 下限と説明（simple / daily / complex / long-context）
+- `roles` — 役割ごとの intelligence 下限と説明。Step1 の結果で simple ≥ 35 / daily ≥ 45 / complex ≥ 58 の 3 つ（long-context は独立させない）
 - `models` — 採用モデル。`surfaces` の各 ID には確認日（`verified_at`）を持たせる（OpenRouter で追えない ID の陳腐化を Step3 の期限切れ警告で拾うため）。エイリアス名・役割・OpenRouter ID・評価時の単価（入力/出力 per M）と intelligence・Pareto に載るか・`surfaces`（コア／ツールごとの指定 ID。claude はエイリアスとフル ID の両方）・課金形態の `note`
 - `retired` — 退役 ID（またはパターン）と後継。検査でエラーにする
 - `allow` — 検査から外すパスのグロブと ID の組（テスト・日付付き検証記録など）。理由必須
+
+初期値は Step1 本文の採用表と [progress/01-research-results.md](progress/01-research-results.md) の数値（2026-12-17 取得）。「未確認」のコア（codex・cursor・cline の kimi / deepseek・agy の neon・copilot の実 API）は `surfaces` に `verified_at` を付けず（または `unverified` と明示し）、Step3 の検査で推奨扱いにしない。退役の初期値は `gpt-5.6-luna`・`claude-sonnet-5`・`claude-haiku-4.5`（`claude-haiku-4-5` 系も）・`google/gemini-2.5-flash`。`gpt-5.6-luna` は参照が 44 件と多いので、Step3 では最初は警告に留めるかを決める。
 
 ## 読むべきファイル
 
@@ -49,3 +51,7 @@ SSOT に持たせる情報（形は実装時に既存 registry の yaml に合�
 
 - **実行主体**: メイン単独（Step1 の判断をそのまま形にするため）。
 - **TODO化**: 「yaml」「docs と AGENTS.md」の 2 項目、まとめて 1 コミット。
+
+## 実行中に判明した変更
+
+- Step1 の結果を「やること」に反映した（役割を 3 つに、初期値と退役の初期値）

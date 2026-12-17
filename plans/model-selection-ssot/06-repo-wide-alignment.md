@@ -9,11 +9,13 @@ status: planning-breakdown
 
 Step3 の `just models-check` を全走査で実行し、退役 ID（エラー）と未登録 ID（警告）を 1 件ずつ「SSOT の採用モデルに置き換える」「`allow` に理由付きで足す」「SSOT に正式に足す」のいずれかで潰す。最終的に `models-check` をエラーも警告もない状態にし、CI の警告をエラーに上げるかを決める。
 
-プラン作成時点で分かっている対象（Step1 の棚卸しで確定させる）:
+対象（Step1 の棚卸しで確認済み。詳細は [progress/01-research-results.md](progress/01-research-results.md) の「リポジトリ内の現状」）:
 
-- `tools/llm/aim/models.json.example`・`tools/llm/aim2/models.json.example`（`gpt-4o-mini`・`claude-3-7-sonnet`・`gemini-2.5-flash` など）
-- `tools/browser/pwq/models.json.example`・`tools/browser/pwdo/models.json.example`（`gemini-2.5-flash(-lite)`・`gpt-5-nano` など。README の単価記述も）
-- `.github/workflows/claude-issue-triage.yml`（`--model claude-sonnet-5`）、`codex-issue-triage.yml`、`gaw-issue-triage.md`（コンパイル後の `.lock.yml` は再生成）、`pr-agent.yml`
+- `tools/llm/aim/models.json.example`（`z-ai/glm-5.3-flash`・`google/gemini-3.8-flash`）・`tools/llm/aim2/models.json.example`（`z-ai/glm-5.3-flash`・接頭辞なしの `gemini-2.5-flash`・`gpt-4o-mini`。プロバイダ直か OpenRouter かを README で確かめてから置き換える）
+- `tools/browser/pwq/models.json.example`・`tools/browser/pwdo/models.json.example`（`google/gemini-2.5-flash` は OpenRouter から削除済み。`-lite`・`gpt-5-nano|mini` も。ブラウザ操作なので置き換え先は画像入力に対応するものを選ぶ。README の単価記述も）
+- `.github/workflows/claude-issue-triage.yml`（`--model claude-sonnet-5` → `claude-sonnet-5-5`）、`codex-issue-triage.yml`、`gaw-issue-triage.md`（`gpt-5.6-luna`。コンパイル後の `.lock.yml` は再生成）、`pr-agent.yml` と `.pr_agent.toml`（`gpt-5.6-luna`）
+- `workflow/playwright-app/.env.example`（`gpt-5.6-luna`）
+- テストの fixture（tools/openrouter・tools/llm に多い）は `allow` 候補
 - `workflow/issue-to-pr/`・`workflow/claude-docker/`・`workflow/automation/` の `config.example.*`
 - スキル・ドキュメント本文のモデル例（`skills/**/SKILL.md` などミラー以外。`templates/core/plans/guides/claude-code-execution.md` など）
 
@@ -49,3 +51,7 @@ Step3 の `just models-check` を全走査で実行し、退役 ID（エラー�
 
 - **実行主体**: 検査結果をサブモジュール単位に分け、置き換え作業は general-purpose サブエージェントにサブモジュールごとに並行委任してよい（書き込み先が重ならないため）。`allow` に入れるか置き換えるかの判断はメイン。
 - **TODO化**: サブモジュールごとに 1 TODO・1 コミット、最後にアンブレラのポインタ更新と CI の扱いで 1 TODO。
+
+## 実行中に判明した変更
+
+- Step1 の棚卸しで対象一覧を具体化した（aim / aim2 / pwq / pwdo の実際の ID、`.pr_agent.toml`・playwright-app の追加）

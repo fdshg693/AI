@@ -1,6 +1,6 @@
 ---
 type: Plan Step
-status: planning-research
+status: implementing-in-progress
 ---
 
 # Step 1: 現時点のコストパフォーマンス評価とコアごとの利用可能 ID の調査
@@ -36,7 +36,32 @@ status: planning-research
 
 ## 調査結果
 
-（未実施。ここに「役割ごとの下限・採用モデル・コアごとの指定 ID・課金形態・参照 URL」を要約し、Step2 の `models.yaml` の初期値、Step4 の推奨構成、Step6 の対象一覧へ反映する）
+2026-12-17 に実施。生データ・全候補・出典は [progress/01-research-results.md](progress/01-research-results.md)。**採用表はユーザーの合意待ち**（合意後に `implementing-done`）。
+
+- 物差し: 入力単価軸の Pareto を主にする。Claude Code の実測（直近 200 セッション）でキャッシュ読みを含めた入力側が費用の約 3/4 を占めたため。出力単価軸は同点に近いときの補助
+- 役割の下限: simple ≥ 35、daily ≥ 45、complex ≥ 58。long-context は候補がほぼ全部 1M 級になったので独立の役割にしない（daily と同じ扱い）
+- OpenRouter 上の採用: simple `deepseek/deepseek-v4.1-flash-1214`（41）、daily `moonshotai/kimi-k3.1-pro`（47）、complex `google/gemini-4-neon`（62）
+- 退役候補: `gpt-5.6-luna`（`gpt-6-luna` に支配）、`claude-sonnet-5`・`claude-haiku-4.5`（同系の新世代が同額以下）、`google/gemini-2.5-flash`（OpenRouter から削除済み）
+
+コアごとの採用（「未確認」は実機・実 API で ID を確かめていないもの。Step4・6 で確かめてから推奨にする）:
+
+| コア／ツール                   | simple                              | daily                                 | complex                                              | 課金                     | 確認                                                                         |
+| ------------------------------ | ----------------------------------- | ------------------------------------- | ---------------------------------------------------- | ------------------------ | ---------------------------------------------------------------------------- |
+| claude                         | `haiku`（→ `claude-haiku-5-5`、37） | `sonnet`（→ `claude-sonnet-5-5`、55） | `opus`（→ `claude-opus-5-5`、59）                    | API 従量 or サブスク     | ID は claude-api スキル。エイリアスの解決先は Step4 のログで確認             |
+| codex                          | （daily と同じ）                    | `gpt-6.1-terra`（51）                 | `gpt-6.2-astra`（62。高いので complex は他コア優先） | ChatGPT サブスク         | 未確認（`codex debug models`）                                               |
+| copilot / copilot_cli          | `claude-haiku-5.5`                  | `claude-sonnet-5.5`                   | `gemini-4-neon`                                      | プレミアムリクエスト倍率 | CLI の設定ドキュメントの列挙。実 API は未確認                                |
+| cursor                         | —                                   | —                                     | —                                                    | Cursor プラン            | 未確認（未ログイン）。スラッグが分かるまで推奨を出さない                     |
+| cline（ClinePass）             | `cline-pass/deepseek-v4.1-flash`    | `cline-pass/kimi-k3.1-pro`            | —                                                    | ClinePass 定額           | ドキュメントのみ。実 API 確認済みは `minimax-m3.1-flash`（29、下限未満）だけ |
+| agy                            | `gemini-4-hydrogen` + effort low    | `gemini-4-hydrogen`（54）             | `gemini-4-neon`（62）                                | Google ログイン          | hydrogen は確認済み、neon は未確認                                           |
+| OpenRouter（aim / pwq / pwdo） | `deepseek/deepseek-v4.1-flash-1214` | `moonshotai/kimi-k3.1-pro`            | `google/gemini-4-neon`                               | 従量                     | カタログに存在。pwq / pwdo の画像入力は Step6                                |
+| API 直（GitHub Actions 等）    | `claude-haiku-5-5`                  | `claude-sonnet-5-5`                   | `claude-opus-5-5`                                    | 従量                     | claude-api スキル                                                            |
+
+agentflow の既定・ドッグフードの推奨（Step4 へ反映）: `models.default` を `haiku` から `sonnet`（daily）に上げる。既定は worker がコード修正に使うため daily の下限を満たすものにする。ドッグフードは plan / split に `sonnet`、execute はタスクの `model`（`allowed_models = ["haiku", "sonnet", "opus"]`）。
+
+## 実行中に判明した変更
+
+- long-context の役割を独立させない（上記）。Step2 の `roles` は simple / daily / complex の 3 つにする
+- agentflow の実行記録が手元に無く、入出力比は Claude Code のセッションログで代用した
 
 ## 進め方
 
