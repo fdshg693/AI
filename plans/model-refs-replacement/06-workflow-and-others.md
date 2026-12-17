@@ -1,6 +1,6 @@
 ---
 type: Plan Step
-status: planning-breakdown
+status: implementing-done
 ---
 
 # Step 6: workflow・templates・site
@@ -53,3 +53,4 @@ status: planning-breakdown
 ## 実行中に判明した変更
 
 - Step1 の仕分け（[progress/01-research-results.md](progress/01-research-results.md)）を受けて「触るファイル」の置き換え先・対象を確定した。
+- 実行時: `model_pricing.csv` の `gpt-6.1-terra` は OpenAI 公式 pricing の Standard・Short（入力 $1.00／出力 $5.00／キャッシュ入力 $0.05）。skills-site の `AGENTS.md`・`FEATURES.md` の minimax 記述も同時に置き換えた。詳細は [progress/06-workflow-and-others-results.md](progress/06-workflow-and-others-results.md)。
