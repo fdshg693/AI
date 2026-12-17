@@ -1,0 +1,59 @@
+---
+type: Plan Step
+status: planning-breakdown
+---
+
+# Step 4: tools サブモジュール
+
+## やること
+
+`tools/` の CLI の既定値・example・README と、付属スキル（`tools/_plugin/my-tools/skills/`）の退役・古い世代の ID を置き換える。ツールごとに 1 コミット（tools サブモジュールの中）にし、最後にアンブレラでポインタを更新する。
+
+## 読むべきファイル・実行推奨Grep
+
+**置き換え先を決めるため（優先度: 高）**
+
+- 読む: Step1 の「調査結果」 — OpenAI／Google 直 API の ID、pwq/pwdo の入力要件、aim2 の provider の扱い
+- 読む: `tools/llm/my-agents/my_agents/agent.py`・`config.py` — `base_url` 省略時は OpenAI 公式 API、鍵は `OPENAI_API_KEY`
+- 読む: `tools/browser/pwq/README.md`（「models.json」節）・`tools/browser/pwdo/README.md` — alias の役割（既定・一段上・最安）
+
+**影響範囲を確認するため（優先度: 中）**
+
+- Grep: `gpt-5.6-luna|gemini-2.5|gpt-4o|gpt-5-nano|gpt-5-mini|claude-3-7` を `tools/` 全体 — README・テストに既定値が書かれていないか
+- 読む: 各ツールの `tests/` — example の内容や既定値を固定しているテストがあれば合わせる
+- 読む: `tools/_plugin/my-tools/skills/aim-cli/SKILL.md` — aim の略記とエスカレーション方針（`gpt-luna` など）
+
+## 触るファイル
+
+### 変更
+
+- **my-agents**: `tools/llm/my-agents/agents/{mslearn,tavily,time}_agent.yaml`（`model:`）、`my_agents/cli.py`（`new-agent --model` の既定値）、`AGENTS.md`（モデル例。`gpt-5.6-terra` も）、`tools/_plugin/my-tools/skills/my-agents/SKILL.md`
+- **pwq/pwdo**: `tools/browser/pwq/models.json.example`・`README.md`、`tools/browser/pwdo/models.json.example`・`README.md`（`google/gemini-2.5-flash(-lite)`・`openai/gpt-5-nano`・`openai/gpt-5-mini`・`deepseek/deepseek-v4-flash-0731` → SSOT の simple／daily の OpenRouter ID）
+- **aim2**: `tools/llm/aim2/models.json.example`・`README.md`（`gemini-2.5-flash`・`gpt-4o-mini`・`claude-3-7-sonnet-*`）、`src/cli.ts`（`gpt-4o` の例・既定値があれば）
+- **aim**: `tools/llm/aim/README.md`（`openai/gpt-oss-120b:free`）、`aim_cli.py`（ヘルプ文の略記の例）、`docs/library.md`、`tools/_plugin/my-tools/skills/aim-cli/SKILL.md`（エスカレーション表）、`models.json.example`（既定や略記を変えると決めた場合）。略記を変えたら skills 側の `vscode-copilot-docs` のスクリプト（Step5）とアンブレラの `maintenance/docs/aim-automation.md`・`tool-companion-skills.md`（Step3）も同じ回に揃える
+- **openrouter**: `tools/openrouter/README.md`（`gpt-6` の例）
+- **imagegen**: Step1 で SSOT に載せると決めた場合は変更なし。`allow` の場合も変更なし（確認のみ）
+
+## 決定事項・注意点／落とし穴
+
+| 決定                                                                                                                                                      | 理由                                                                                            |
+| --------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------- |
+| my-agents の既定は OpenAI 直のまま、SSOT の `openai-api` surface の ID にする                                                                             | `base_url` 省略時は OpenAI 公式 API。既定を OpenRouter に変えると鍵が変わり、既存利用者が壊れる |
+| pwq/pwdo の alias 名（`flash-lite`・`flash`・`nano` など）はモデルに合わせて付け直してよいが、既定 alias の名前を変えるなら README の表とコマンド例も直す | alias はユーザーが `--model` で指定する名前                                                     |
+| example・README の単価（`$0.10/M` など）は消し、openrouter-site を指す                                                                                    | overview の決定事項                                                                             |
+| gitignore 済みの `models.json`・`.env` は書き換えない。example を変えたことはコミット本文に書く                                                           | 利用者の手元の設定                                                                              |
+
+- `cli.py` の既定値を変えると `tests/` で固定値を見ているテストが落ちる可能性がある。`uv run --package my-agents pytest` 相当（ツールの AGENTS.md の手順）を回す。
+- `tools/_plugin/my-tools/skills/` の SKILL.md を変えると `CATALOG.md` が再生成されるが、precommit-followups の Step3 が未完了の間はステージされず作業ツリーに残る。コミット後に `git status` で確かめ、残っていれば `git add` して追いのコミットにする（または生成スクリプトを先に流して一緒にステージする）。
+- aim2 は TypeScript。テストは `pnpm` 経由（ツールの README の手順に従う）。
+- pwq/pwdo の既定モデルを変えたら、実際に 1 回 `pwq` を動かして応答が返ることを確かめる（`OPENROUTER_API_KEY` がある場合のみ。無ければ progress に未確認と残す）。
+
+## ルール更新ポイント
+
+- `tools/llm/my-agents/AGENTS.md`・`tools/browser/pwq/README.md`・`tools/browser/pwdo/README.md`・`tools/llm/aim2/README.md`: モデルの選び方を説明している所に「既定は `registry/models.yaml` の役割に従う」の 1 行を足す。
+- `tools/_plugin/my-tools/skills/` の SKILL.md を変えたら `meta.version` をバンプする（`just --justfile maintenance/scripts/justfile skill-version-bump`）。
+
+## 進め方
+
+- **実行主体**: メインエージェント。ツールごとの Grep による残りの洗い出しは `Explore` に委任してよい。
+- **TODO化**: my-agents・pwq/pwdo（＋アンブレラの `docs/topics/browser-automation/`）・aim2・aim/openrouter の 4 TODO、各 1 コミット。最後にアンブレラで `git add tools` してポインタ更新を 1 コミット。
