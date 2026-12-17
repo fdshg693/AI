@@ -55,4 +55,4 @@ Step3 の `just models-check` を全走査で実行し、退役 ID（エラー�
 ## 実行中に判明した変更
 
 - Step1 の棚卸しで対象一覧を具体化した（aim / aim2 / pwq / pwdo の実際の ID、`.pr_agent.toml`・playwright-app の追加）
-- Step3 完了時点（2026-12-17）の検査結果: 退役 113 件・未登録 ID 70 種前後。`allow` には `plans/**` とテスト（`**/tests/**`・`**/test_*.py`・`**/test-*.mjs`）を入れ済み。`--staged` は実装済みで、pre-commit への登録と CI のエラー化がこのステップに残る
+- Step3 完了時点（2026-12-17）の検査結果（`allow` 適用後）: 退役 33 ファイル 52 件・未登録 ID 40 種ほど。`allow` には `plans/**` とテスト（`**/tests/**`・`**/test_*.py`・`**/test-*.mjs`）を入れ済み。`--staged` は実装済みで、pre-commit への登録と CI のエラー化がこのステップに残る
