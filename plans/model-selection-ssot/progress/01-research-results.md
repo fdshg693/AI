@@ -78,7 +78,11 @@ agentflow の実行記録が手元に無かった（`agentflow runs list --json`
 - claude: claude-api スキル（キャッシュ 2026-11-03）の現行表。`claude-haiku-5-5`（1M、$0.10/$0.50、100K 超は $0.50/$2.50）・`claude-sonnet-5-5`（$2/$10）・`claude-opus-5-5`（$4/$20）・`claude-fable-5-2`（$8/$40）。いずれも 1M コンテキストなので `[1m]` エイリアスは不要になった可能性が高い（Step4 で実機確認）。Claude Code の `--model` は `fable`/`opus`/`sonnet` のエイリアスで最新を指す（`claude-cli-docs/output/help_result.yaml`）。エイリアスの解決先そのものは未実測で、agentflow のログ（`result.json` の `model`）で Step4 の実行時に確認する
 - codex: 手元に `codex` が無く `codex debug models` で確かめられなかった。リポジトリ内の codex スキルは `gpt-5.6-luna` / `gpt-5.6-sol` のまま。Copilot と OpenRouter には `gpt-6-luna`・`gpt-6.1-terra`・`gpt-6.2-sol`・`gpt-6.2-astra` がある
 - copilot / copilot_cli: `copilot-cli-docs/output/topics/config.txt` の `model` の列挙。`claude-haiku-5.5`・`claude-sonnet-5.5`・`claude-opus-5.5`・`gemini-4-hydrogen`・`gemini-4-neon`・`gpt-6.1-terra` などドット区切り。課金はプレミアムリクエストの倍率で、トークン単価ではない
-- cursor: `agent --list-models` は未ログインで失敗。`cursor-docs/output/llms.txt` のモデル一覧に Claude Sonnet 5.5 / Opus 5.5・Gemini 4 Carbon・GPT-6.2 Sol/Astra・Composer 2.5 がある。CLI に渡すスラッグは未確認
+- cursor: ユーザーのログイン後に `agent --list-models` で確認（2026-12-17）。スラッグは effort の接尾辞付き（`<model>-<low|medium|high|xhigh|max>`、Claude は `-thinking-` の有無も、`-fast` 版もある）。ハイフン区切りで、Claude は `claude-sonnet-5-5-*`、DeepSeek は `deepseek-v41-flash-1017-*` のように OpenRouter と表記が違う
+  - 採用候補にあるもの: `claude-haiku-5-5-(thinking-)*`・`claude-sonnet-5-5-*`・`claude-opus-5-5-*`・`gemini-3.8-flash-*`・`gemini-4-hydrogen-*`・`gemini-4-neon-*`・`gpt-6.1-terra-*`・`gpt-6.2-sol-*`・`gpt-6.3-astra-*`・`gpt-6-luna-*`
+  - 無いもの: `kimi-k3.1-pro`（`kimi-k3-*` だけ）・DeepSeek V4.1 Flash 1214（1017 だけ、32）・`claude-fable-5-2`（`claude-fable-5-thinking-*` だけ）
+  - 採用: simple `claude-haiku-5-5-thinking-medium`（下限 35 以上で最安）、daily `gemini-4-hydrogen-medium`（45 以上で最安。sonnet-5.5 より安い）、complex `gemini-4-neon-medium`（58 以上で最安）。effort は既定で medium にし、必要なら上げる
+  - `composer-2.5`・`auto` は OpenRouter に無く同じ物差しで測れないので採用対象外
 - cline: `cline-docs/output/llms-full.txt` の ClinePass 表。`cline-pass/deepseek-v4.1-flash`・`cline-pass/deepseek-v4.1-flash-1017`・`cline-pass/kimi-k3.1-pro`・`cline-pass/minimax-m3.1-flash` など。`deepseek-v4.1-flash`（無印）が 1214 版を指すかは未確認。実 API で確認済みなのは `minimax-m3.1-flash`（2026-12-16）だけ
 - agy: 実 CLI で確認済みなのは `gemini-4-hydrogen(-low)`（2026-12-04）。`gemini-4-neon` は未確認
 - OpenRouter 経由（aim / pwq / pwdo）: OpenRouter の ID をそのまま渡す。aim2 の example は接頭辞なしの ID（`gemini-2.5-flash`・`gpt-4o-mini`）でプロバイダ直の可能性があり、Step6 で README を読んで判断する。pwq / pwdo はブラウザ操作なので画像入力の対応を Step6 で確かめる
