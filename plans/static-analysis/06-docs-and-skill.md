@@ -38,12 +38,18 @@ status: planning-breakdown
 - スキル本文に採用ツールの使い方を重複させない。ツールの設定・規約は `static-analysis.md` を正本にし、スキルは「いつ・どう流して、レポートのどこから読むか」だけにする
 - スキルの届け方: `maintenance/plugin` のスキルは、AGENTS.md からのパス参照か、サブモジュールの `.links.yaml` で `.claude/skills/` にリンクして届く。リファクタの主な対象は `agent-compat`・`tools` なので、サブモジュール単体で開いたときにも使えるようにするかをここで決める（`just analyze` 自体はアンブレラでしか動かないので、リンクしても案内だけになる点も考える）
 - `static-analysis.md` には、`git ls-files` ベースのため未追跡のファイルが対象外になることと、`uv sync` 後の初回実行が遅いことも書く
+- `static-analysis.md` とスキルに、Step5 で入ったレポートの使い方を書く: `just analyze` の引数（`--report-only` で collector を回さずにレポートだけ作り直す、`--since`、`--top`、`--category`、`--category-limit`）、`report.md` の構成（概要と「解析しなかったもの」→ ファイル・関数のホットスポット → カテゴリ別。`intentional-copy` は末尾、knip の「要確認」）、`report.json` に全指摘があること。スコア式（ファイルは正規化した変更回数×認知的複雑度の合計、関数は認知的複雑度×ファイルの変更回数、指摘は根拠の列でスコアに足さない）と、履歴が半年を超えたら既定の期間を直近 6 か月にする予定も書く
+- 変更回数はコード以外（`.md`・`.yaml` 等）も数えている（最大 81）。スコアは lizard が関数を返すファイル（Python・TS/JS）にしか付かないので順位には影響しない、と文書に書く
 - codegraph（`codegraph_explore`）との役割分担を書く: codegraph は「この箇所の呼び出し関係・影響範囲」、静的解析レポートは「どこを直すべきか」の一覧
 
 ## ルール更新ポイント
 
 - `maintenance/docs/static-analysis.md`（本ステップ、新規）
 - `AGENTS.md`（本ステップ、判断次第）: スキルのルーティングで足りない場合だけ 1 行足す
+
+## 実行中に判明した変更
+
+- 2026-12-17（Step5）: レポートの引数・構成・スコア式を文書に書く旨を決定事項に足した。
 
 ## 進め方
 

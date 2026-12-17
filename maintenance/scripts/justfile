@@ -137,7 +137,8 @@ skill-risk *args:
 
 # Run the static-analysis collectors over every tracked Python/TS file and write
 # findings to temp/static-analysis/. Read-only; not wired into lefthook or CI.
-# Pass --only NAME (repeatable) to run selected collectors, --out DIR to redirect.
+# Pass --only NAME (repeatable) to run selected collectors, --out DIR to redirect,
+# --report-only to rebuild report.md/report.json only, --since DATE / --top N for the ranking.
 static-analysis *args:
     uv run --frozen --group analysis python -m analysis {{ args }}
 

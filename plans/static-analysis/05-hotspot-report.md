@@ -1,6 +1,6 @@
 ---
 type: Plan Step
-status: planning-breakdown
+status: implementing-done
 ---
 
 # Step 5: ホットスポットの順位付けとレポート
@@ -61,3 +61,4 @@ status: planning-breakdown
 - 2026-12-17（Step2）: 入力が `collectors/*.json`（`findings.load_results`）と `targets.json` になったことを決定事項に足した。
 - 2026-12-17（Step3）: lizard の全関数の値（`functions.json`）と jscpd の指摘の形・`intentional-copy` の扱いを決定事項に足した。
 - 2026-12-17（Step4）: knip の指摘の形と、aim2 の providers の「要確認」の印を決定事項に足した。
+- 2026-12-17（Step5 完了）: 計画どおり実装。`__main__.py` に `--report-only`・`--since`・`--top`・`--category`・`--category-limit` を足し、一括コミットの判定は `rank_skill_risk.is_bulk_commit` を import して共有した。上位 20 件は目視で妥当だったのでスコア式は変えていない。詳細は [progress/05-implementation-notes.md](progress/05-implementation-notes.md)。
