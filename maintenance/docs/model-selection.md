@@ -102,6 +102,41 @@ allow:
 3. 置き換えた古い ID は `retired` に後継付きで足す
 4. `just models-check` で、リポジトリ内に残る古い参照を洗い出して直す
 
+## 定期更新
+
+SSOT は放っておくと陳腐化するので、月に 1 回見直す。
+
+### 誰が・いつ・何を見るか
+
+- **GitHub Actions**（[`model-refresh.yml`](../../.github/workflows/model-refresh.yml)。毎月 1 日と `workflow_dispatch`）が `maintenance/scripts/check/model_refresh_report.py` を動かし、`openrouter-models compare --json`（入力単価・出力単価の 2 軸）とカタログ一覧を取り直して SSOT と比べる。OpenRouter の Models API は認証不要なのでシークレットは使わない（リクエストは 3 件）
+- レポートはジョブのサマリーに毎回出す。次のどれかがあるときだけ、ラベル `model-refresh` の issue を立てる（open の issue があれば本文を差し替えてコメントする）
+  - 役割の下限を満たす入力単価軸の Pareto 上の最安が、その役割の採用モデルでない（入れ替え候補）
+  - 採用モデルの `openrouter` ID がカタログから消えた
+  - 採用している Anthropic のファミリー（opus / sonnet / haiku）に新しい世代が載った（Claude Code のエイリアスの解決先が変わった可能性）
+  - `reviewed_at` が `review_interval_days` より古い
+- 出力単価軸の最安・Pareto に載る軸の変化・単価や intelligence の変化（5% 未満の単価の揺れは出さない）・SSOT に無いモデルの Pareto 入り・`surfaces[].verified_at` の期限切れは、レポート本文にだけ載せる（値動きのノイズが多い、またはログインが要って Actions で確かめられないため）
+- Actions は SSOT を書き換えず、PR も作らない。採用は判断を伴うので、issue を見た人（またはエージェント）が下の手順で直す
+- 手元では `just models-refresh-report`（`openrouter-models` が PATH に要る）で同じレポートを出せる。保存した JSON から作るなら `--from-json <compare.json> <compare-completion.json> <list.json>`
+
+Pareto 外の採用モデル（`claude-opus-5-5` など）の現在の単価はレポートに出ない（`compare` は Pareto 上のモデルしか返さない）。必要なら openrouter-site で見る。
+
+### 更新手順
+
+1. レポートを読み、入れ替え候補・消えたモデル・新世代を確かめる
+2. [選定基準](#選定基準)と同じ手順で再判定する（`openrouter-models compare --json`、必要なら `--price completion`・`--domains engineering`）。下限そのものを変えるなら `roles` を直す
+3. `registry/models.yaml` を更新する。採用を変えたモデルは `evaluated` を写し直し、置き換えた ID は `retired` に後継付きで足す。変更が無くても `reviewed_at` を今日にする
+4. `just models-check` で、退役にした ID の残る参照を洗い出して直す
+5. issue を閉じる
+
+### 手元で確かめる ID
+
+ClinePass・Copilot・Cursor・agy の ID と Claude Code のエイリアスの解決先は、ログインやキーが要るので Actions では確かめない。`verified_at` が期限切れになったもの（レポートの「Overdue surface verification」）は手元で次のように確かめ、`verified_at` と `how` を更新する。
+
+- Claude Code のエイリアス: claude コアで `haiku` などを指す agentflow のモデルエイリアス（`config.toml` の `[models.*]`）で `agentflow minimal_agent --model <エイリアス>` を 1 回動かし、`result.json` の `model` に出る解決後の ID を見る
+- Codex: `codex debug models`
+- Cursor: `agent --list-models`
+- Copilot・ClinePass・agy: 各 CLI でそのモデルを指定して 1 回動かす（モデル一覧のコマンドが無いもの）。そのコアを指す agentflow のエイリアスで `minimal_agent` を動かしてもよい
+
 ## 関連
 
 - [repo-ssot-pattern](./repo-ssot-pattern.md) — SSOT の置き方。この SSOT は生成ではなく検査の入力

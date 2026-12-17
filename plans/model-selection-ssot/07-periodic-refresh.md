@@ -1,6 +1,6 @@
 ---
 type: Plan Step
-status: planning-breakdown
+status: implementing-in-progress
 ---
 
 # Step 7: SSOT を定期的に最新化する仕組み
@@ -39,3 +39,9 @@ status: planning-breakdown
 
 - **実行主体**: メイン単独。
 - **TODO化**: 「レポートスクリプト＋テスト＋just」「Actions と docs」の 2 コミット。Actions は `workflow_dispatch` で 1 回手動実行して確認する。
+
+## 実行中に判明した変更
+
+- 2026-12-17: スクリプト・テスト・just・Actions・docs を実装しコミットした。`compare` は Pareto 上のモデルしか返さないので、存在確認には `openrouter-models list --json --limit 1000`（カタログ全件、472 件）を足した（リクエストは計 3 件）。Pareto 外の採用モデルの単価の変化は追えず、レポートにも出ないことを `model-selection.md` に書いた
+- 出力単価軸の最安が採用モデルでない場合（現状 daily の `minimax/minimax-m4`）は issue の条件にせず本文だけに出す。入力単価軸を主にする選定基準に合わせた
+- **残り**: `workflow_dispatch` による手動実行は main にマージした後でないとできない。マージ後に 1 回動かし、サマリーにレポートが出ること（issue は立たない想定）を確かめてから、このステップと概要を `implementing-done` にして完了記録を書く
