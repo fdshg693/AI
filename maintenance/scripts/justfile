@@ -133,7 +133,7 @@ skill-tool-impact *targets:
 skill-risk *args:
     mise exec -- uv run python -m skill.query.rank_skill_risk {{ args }}
 
-# --- analysis: static analysis for refactoring candidates (plans/static-analysis) ---
+# --- analysis: static analysis for refactoring candidates (maintenance/docs/static-analysis.md) ---
 
 # Run the static-analysis collectors over every tracked Python/TS file and write
 # findings to temp/static-analysis/. Read-only; not wired into lefthook or CI.

@@ -6,7 +6,7 @@
 #
 # Targets come from analysis/targets.py (explicit file list); `exclude` is not
 # used because ruff ignores it for explicitly passed files.
-# Rule choice and counts: plans/static-analysis/progress/01-research-results.md
+# Rule choice and why there is no gate: maintenance/docs/static-analysis.md
 
 extend = "../../../pyproject.toml"
 

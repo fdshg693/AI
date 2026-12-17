@@ -1,6 +1,6 @@
 ---
 type: Plan Step
-status: planning-breakdown
+status: implementing-done
 ---
 
 # Step 6: 規約文書・メンテ用スキル・索引
@@ -49,6 +49,7 @@ status: planning-breakdown
 
 ## 実行中に判明した変更
 
+- 2026-12-17（Step6 完了）: スキル名を `finding-refactor-targets` に確定。`.links.yaml`・`AGENTS.md` は変えない判断をした。詳細は [progress/06-implementation-notes.md](progress/06-implementation-notes.md)。
 - 2026-12-17（Step5）: レポートの引数・構成・スコア式を文書に書く旨を決定事項に足した。
 
 ## 進め方

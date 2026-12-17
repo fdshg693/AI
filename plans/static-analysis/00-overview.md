@@ -1,6 +1,6 @@
 ---
 type: Plan
-status: implementing-in-progress
+status: implementing-done
 ---
 
 ## 実装ステータス
@@ -10,7 +10,7 @@ status: implementing-in-progress
 - [x] [03-python-collectors.md](03-python-collectors.md) — Python の追加解析（未使用コード・重複・import 依存）を collector として足す
 - [x] [04-ts-collectors.md](04-ts-collectors.md) — TS/JS パッケージの解析を collector として足す
 - [x] [05-hotspot-report.md](05-hotspot-report.md) — churn と合わせたホットスポット順位付けと Markdown レポート
-- [ ] [06-docs-and-skill.md](06-docs-and-skill.md) — 規約文書・メンテ用スキル・索引の更新
+- [x] [06-docs-and-skill.md](06-docs-and-skill.md) — 規約文書・メンテ用スキル・索引の更新
 
 # 静的解析によるリファクタ候補の可視化 実装プラン - 概要
 
@@ -85,6 +85,7 @@ Step3 と Step4 は互いに独立していて、どちらも Step2 の後に進
 
 ## 実行中に判明した変更
 
+- 2026-12-17（Step6 完了）: スキル名を `finding-refactor-targets` に確定。サブモジュールの `.links.yaml` と `AGENTS.md` は変えない（`meta` からのルーティングで足りる）。詳細は [progress/06-implementation-notes.md](progress/06-implementation-notes.md)。
 - 2026-12-17（Step5 完了）: churn 集計・スコアリング・レポート出力を足した（`analysis/churn.py`・`score.py`・`report.py`）。`just analyze` 1 回で collector からレポートまで約 28 秒。Step6 に CLI 引数とレポート構成を書く旨を反映した。詳細は [progress/05-implementation-notes.md](progress/05-implementation-notes.md)。
 - 2026-12-17（Step4 完了）: knip の collector を足した。knip は 6.56.0 に固定（最新版は pnpm の minimumReleaseAge に掛かる）。workspace 外のパッケージ用の設定 `ts-config/knip-package.json` を足した。詳細は [progress/04-implementation-notes.md](progress/04-implementation-notes.md)。
 - 2026-12-17（Step3 完了）: lizard・vulture・jscpd・grimp の collector を足した。スキル間の複製用にカテゴリ `intentional-copy` を `findings.CATEGORIES` に足し、全関数の値を `temp/static-analysis/functions.json` に書く形にして Step5 に反映した。詳細は [progress/03-implementation-notes.md](progress/03-implementation-notes.md)。
