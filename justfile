@@ -146,6 +146,10 @@ analyze *args:
 models-check *args:
     just --justfile maintenance/scripts/justfile models-check {{args}}
 
+# Report how the OpenRouter Pareto front differs from registry/models.yaml.
+models-refresh-report *args:
+    just --justfile maintenance/scripts/justfile models-refresh-report {{args}}
+
 # Junctions declared in .links.yaml. Never delete a junction with rm -rf /
 # Remove-Item -Recurse; use links-clean. See maintenance/docs/repo-layout.md.
 links-sync *args:

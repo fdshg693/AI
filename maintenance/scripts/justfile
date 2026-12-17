@@ -112,6 +112,13 @@ local-configs-check *args:
 models-check *args:
     uv run python -m check.check_model_refs {{ args }}
 
+# Compare the current OpenRouter Pareto front (openrouter-models compare) with
+# registry/models.yaml and print a Markdown report of what to re-evaluate. Needs
+# openrouter-models on PATH (or --cli "node ../../tools/openrouter/dist/cli.js").
+# The monthly run is .github/workflows/model-refresh.yml.
+models-refresh-report *args:
+    uv run python -m check.model_refresh_report {{ args }}
+
 # Run pytest for every uv workspace member (one member at a time) and for
 # maintenance/scripts. Pass member paths to test only those. CI runs this on Ubuntu.
 workspace-test *paths:
