@@ -53,6 +53,6 @@ Step1 で決めた推奨（Step1 本文の採用表）:
 
 - Step1 の採用表を「やること」の後に反映した（既定を `sonnet` に、`[1m]` の扱い、コア例の ID）
 - 推奨構成: plan / split も既定の `sonnet` のまま（Step1 の採用表どおり）とし、`opus` はコメントで「分割が難しいとき」に示した。`allowed_models` は `["haiku", "sonnet", "opus"]` を有効化（`fable` は候補から外したのでテストの `fable` を `opus` に変えた）
-- `sonnet[1m]`・`opus[1m]` は実機確認を待たずに削除した。実機確認（minimal_agent・解決先の `verified_at`）は API キーが無く実施できず、Step6 の「やること」に移した
+- `sonnet[1m]`・`opus[1m]` は実機確認を待たずに削除した。実機確認（minimal_agent・解決先の `verified_at`）は API キーが無く実施できず、[model-refs-replacement](../model-refs-replacement/rough/01-initial-idea.md) に移した（当初は Step6）
 - `max_budget_usd = 5.0` は据え置き（1 回の呼び出しの安全上限。根拠をコメントに書いた）。dogfood の目安は $0.5 → $1（要再測定）
 - 日付付き確認記録の ID は `registry/models.yaml` の `allow` に `ids` 付きで足した（`workflow/agentflow/AGENTS.md`・`config.example.toml`）。`.env.example` は変更不要だった

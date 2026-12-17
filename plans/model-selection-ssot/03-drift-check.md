@@ -7,7 +7,7 @@ status: implementing-done
 
 ## やること
 
-`maintenance/scripts/check/check_model_refs.py` を作り、アンブレラとサブモジュールの追跡ファイルからモデル ID 風の文字列を拾って `registry/models.yaml` と突き合わせる。退役 ID はエラー、未登録 ID は警告、SSOT の `reviewed_at` が期限切れなら警告。just レシピ（`models-check`）と CI（`umbrella-check.yml` で全走査）に組み込む。pre-commit（staged ファイルの退役 ID だけ）への登録は Step6 で退役 ID を潰した後に行う（Step6 の触るファイル）。
+`maintenance/scripts/check/check_model_refs.py` を作り、アンブレラとサブモジュールの追跡ファイルからモデル ID 風の文字列を拾って `registry/models.yaml` と突き合わせる。退役 ID はエラー、未登録 ID は警告、SSOT の `reviewed_at` が期限切れなら警告。just レシピ（`models-check`）と CI（`umbrella-check.yml` で全走査）に組み込む。pre-commit（staged ファイルの退役 ID だけ）への登録は退役 ID を潰した後に [model-refs-replacement](../model-refs-replacement/rough/01-initial-idea.md) で行う。
 
 ## 読むべきファイル
 
@@ -20,7 +20,7 @@ status: implementing-done
 - 新規 `maintenance/scripts/check/check_model_refs.py`・同テスト（`maintenance/scripts/tests/` か既存のテスト配置に合わせる）
 - 変更 `maintenance/scripts/justfile` — `models-check`（全走査）
 - 変更 ルートの `justfile` — `models-check` の転送レシピ（AGENTS.md に書く `just models-check` がルートで動くように）
-- 変更 `.github/workflows/umbrella-check.yml` — 全走査の step を足す。最初は警告を出すだけ（退役 ID もこの時点では警告。エラー化は Step6）。pytest の列挙（`tests/test_check_local_configs.py` などを名前で並べている行）に新テストを追記する
+- 変更 `.github/workflows/umbrella-check.yml` — 全走査の step を足す。最初は警告を出すだけ（退役 ID もこの時点では警告。エラー化は model-refs-replacement）。pytest の列挙（`tests/test_check_local_configs.py` などを名前で並べている行）に新テストを追記する
 - 変更 `maintenance/docs/model-selection.md` — 検査の節
 
 ## 決定事項・注意点／落とし穴
@@ -36,7 +36,7 @@ status: implementing-done
 ## ルール更新ポイント
 
 - `maintenance/docs/model-selection.md`: 検査の範囲・`allow` の書き方・エラーと警告の区別
-- `maintenance/docs/lefthook-automation.md`: pre-commit に足したジョブ（登録は Step6）
+- `maintenance/docs/lefthook-automation.md`: pre-commit に足したジョブ（登録は model-refs-replacement）
 
 ## 進め方
 
@@ -46,6 +46,6 @@ status: implementing-done
 ## 実行中に判明した変更
 
 - 実装（2026-12-17）: ID のパターンはスクリプト側に置いた（命名規則はモデルの採否と別に変わるため）。OpenRouter の `<author>/<model>` は model 部分に数字を含むものだけを拾う（`openai/codex-action`・`google/docs`・`openai/v1` の誤検出を避ける）。`:free` などの接尾辞は照合で外す
-- `--staged`（退役 ID だけ）と `--warn-only` を実装した。pre-commit への登録と CI のエラー化は Step6（[06-repo-wide-alignment.md](06-repo-wide-alignment.md) を更新済み）
+- `--staged`（退役 ID だけ）と `--warn-only` を実装した。pre-commit への登録と CI のエラー化は [model-refs-replacement](../model-refs-replacement/rough/01-initial-idea.md) に移した（当初は Step6）
 - 追加の警告: 役割の下限割れ（`exception` 無し）と、どのファイルにも当たらない `allow`
-- `allow[].ids` は省略可（省略時はそのパスの全 ID）。初期値に `plans/**` とテストのグロブを入れた。`lefthook-automation.md` は pre-commit 登録時（Step6）に更新する
+- `allow[].ids` は省略可（省略時はそのパスの全 ID）。初期値に `plans/**` とテストのグロブを入れた。`lefthook-automation.md` は pre-commit 登録時（model-refs-replacement）に更新する

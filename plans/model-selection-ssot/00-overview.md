@@ -10,7 +10,6 @@ status: implementing-in-progress
 - [x] [03-drift-check.md](03-drift-check.md) — SSOT と食い違うモデル参照を検出する検査（just・pre-commit・CI）
 - [x] [04-agentflow-config.md](04-agentflow-config.md) — agentflow の設定サンプル・既定値・ドッグフード用の推奨設定を SSOT に揃える
 - [x] [05-dogfood-cleanup.md](05-dogfood-cleanup.md) — 古いモデルで取った dogfood findings の選別と削除
-- [ ] [06-repo-wide-alignment.md](06-repo-wide-alignment.md) — 検査の結果に沿って、リポジトリ全体のモデル参照を潰す
 - [ ] [07-periodic-refresh.md](07-periodic-refresh.md) — SSOT を定期的に最新化する仕組み（月次の再評価レポート）
 
 # モデル選定基準の SSOT 化と agentflow 設定の刷新 - 概要
@@ -29,10 +28,10 @@ status: implementing-in-progress
 3. [03-drift-check.md](03-drift-check.md) — `maintenance/scripts/check/check_model_refs.py` と just レシピ・pre-commit（staged の退役 ID だけ）・CI（全走査）を足す
 4. [04-agentflow-config.md](04-agentflow-config.md) — agentflow の `config.example.toml`・テスト以外のドキュメント・dogfood スキルの既定モデルを SSOT に揃える
 5. [05-dogfood-cleanup.md](05-dogfood-cleanup.md) — findings を基準で選別して削除し、backlog のリンクを直す
-6. [06-repo-wide-alignment.md](06-repo-wide-alignment.md) — Step3 の検査結果を潰す（aim / aim2 / pwq / pwdo の example、GitHub Actions、workflow 配下の example、スキル本文）
+6. （欠番）リポジトリ全体のモデル参照の置き換えは別プラン [model-refs-replacement](../model-refs-replacement/rough/01-initial-idea.md) に移した
 7. [07-periodic-refresh.md](07-periodic-refresh.md) — 月次で Pareto を取り直して SSOT との差分を issue に出す GitHub Actions と、更新手順
 
-順序は Step1 → 2 → 3 → 4/5（4 と 5 は互いに独立。どちらも Step3 の `allow` と検査を前提にする）→ 6 → 7。Step3 では検査を just・CI（警告のみ）まで入れ、pre-commit への登録は Step6 で退役 ID を潰し終えてから行う（先に入れると退役 ID の残る AGENTS.md や findings のコミットが止まる）。
+順序は Step1 → 2 → 3 → 4/5（4 と 5 は互いに独立。どちらも Step3 の `allow` と検査を前提にする）→ 7。Step3 では検査を just・CI（警告のみ）まで入れ、pre-commit への登録と CI のエラー化は、退役 ID を潰し終えてから model-refs-replacement で行う（先に入れると退役 ID の残るファイルのコミットが止まる）。
 
 ## 主要な決定事項
 
@@ -67,7 +66,7 @@ status: implementing-in-progress
 - `AGENTS.md`（アンブレラ）
 - `workflow/agentflow/config.example.toml`・`workflow/agentflow/AGENTS.md`・`workflow/.claude/skills/agentflow-dogfood/`（SKILL.md・references）
 - `workflow/agentflow/dogfood/findings/*`（削除を含む）・`workflow/agentflow/dogfood/backlog.md`
-- Step6 で検出されたファイル群（`tools/llm/aim*/models.json.example`・`tools/browser/pw*/models.json.example`・`.github/workflows/*-issue-triage.*`・`workflow/{issue-to-pr,claude-docker,automation}` の example など）
+- （検査で検出されたファイル群の置き換えは model-refs-replacement に移した）
 
 ## ルール更新ポイント
 
@@ -81,3 +80,7 @@ status: implementing-in-progress
 
 - **TODO化**: ステップ一覧の各項目を 1 TODO にする。各ステップの実行主体・TODO 粒度は各ステップファイルの「進め方」節に書く。
 - サブモジュール（`workflow/`・`tools/`）の変更は、サブモジュールの中でコミットしてからアンブレラでポインタを更新する 2 段階で行う（`maintenance/plugin/skills/committing/SKILL.md`）。
+
+## 実行中に判明した変更
+
+- Step6（リポジトリ全体のモデル参照を SSOT に揃える）は、同じ範囲を詳しく扱うラフプラン [model-refs-replacement](../model-refs-replacement/rough/01-initial-idea.md) と重なり大作業になるため、このプランから外した（2026-12-17）。Step6 の対象一覧・Step4 から持ち越した実機確認・pre-commit 登録と CI のエラー化は、そちらのラフプランに移した。ステップ番号は振り直さず 6 を欠番にした。あちらに `00-overview.md` ができるまでは `depends_on`/`blocks` を張れないため、リンクだけで結ぶ

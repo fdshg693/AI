@@ -27,7 +27,15 @@ status: drafting
 
 ## 気になっている点・迷っている点
 
-- **model-selection-ssot の Step6 との関係。** Step6（[06-repo-wide-alignment.md](../../model-selection-ssot/06-repo-wide-alignment.md)）が同じ範囲を持っている。このプランを Step6 の詳細版として切り出し、Step6 は「このプランに移した」とするのが素直そう。Step4（agentflow の設定）・Step5（dogfood findings）の対象と重なる分は、あちらに任せて二重に触らない。依存関係（`depends_on`/`blocks`）をどう張るかは詳細プランで決める。
+- **model-selection-ssot の Step6 との関係（決定済み）。** Step6（リポジトリ全体のモデル参照を SSOT に揃える）は同じ範囲なので、model-selection-ssot からは外し、このプランに移した（2026-12-17。Step6 のファイルは削除し、初版は `../../model-selection-ssot/snapshot/` に残る）。Step4（agentflow の設定）・Step5（dogfood findings）は完了済み。詳細プランで `00-overview.md` を作ったら、model-selection-ssot（Step7 が残っていれば）と `depends_on`/`blocks` を張るか決める。
+- **Step6 から引き継いだ項目。** 上の表に無いもの:
+  - Step4 から持ち越した実機確認: ANTHROPIC_API_KEY（または Claude Code のログイン）がある端末で `agentflow minimal_agent`（既定の `sonnet`）を 1 回実行し、`result.json` の `model` でエイリアスの解決先（`claude-sonnet-5-5` など）を確かめて、`registry/models.yaml` の claude surface に `verified_at` を書く。`haiku`・`opus` も同様。あわせて `sonnet` が 1M コンテキストで動くこと（`[1m]` を消した前提）を確かめる
+  - aim2 の example は接頭辞なしの ID（`gemini-2.5-flash`・`gpt-4o-mini`）。プロバイダ直か OpenRouter かを `tools/llm/aim2/README.md` で確かめてから置き換える
+  - `workflow/issue-to-pr/`・`workflow/claude-docker/`・`workflow/automation/` の `config.example.*`、`templates/core/plans/guides/claude-code-execution.md` などスキル・ドキュメント本文のモデル例
+  - GitHub Agentic Workflows（`gaw-issue-triage.md`）を変えたら `.lock.yml` を再コンパイルする（`.github/workflows/justfile` の `compile`）
+  - pre-commit に `check.check_model_refs --staged` の `Task` を足すとき（`maintenance/scripts/precommit/__main__.py`）、`maintenance/docs/lefthook-automation.md` にもジョブを書く
+  - example や README には単価を書かず、SSOT と openrouter-site を指す。各ツールの `AGENTS.md`/README でモデルの選び方を説明している所は「既定は `registry/models.yaml` の役割に従う」と 1 行で指す
+  - gitignore 済みの実体（`models.json` など）は書き換えない（利用者への周知はコミット本文で）。example を読むテストがあれば各ツールのテストを回す
 - **置き換えか allow か。** 次はおそらく置き換えではなく `allow` に入れるもの。詳細プランで 1 件ずつ決める。
   - `copilot_cli/testdata/*.jsonl` は実際の出力の記録なので `allow`（`**/testdata/**` をテストのグロブに足すか）
   - `claude-code-debugging` の `claude-haiku-4-5-20251001` は Claude Code のログ出力の例。実際に今のログに出る ID に合わせるか、例として `allow` にするか
@@ -44,7 +52,7 @@ status: drafting
 
 ## 次にやること
 
-1. Step6 をこのプランに移すかを決め、決めたら model-selection-ssot の overview と Step6 を更新する
+1. ~~Step6 をこのプランに移すかを決める~~（移した。2026-12-17）
 2. 上の「置き換えか allow か」を 1 件ずつ仕分ける（Explore サブエージェントに分類を任せてよい）
 3. 未登録 ID のうち退役に入れるものと、SSOT に足すもの（埋め込み・画像生成など）を決める
 4. まとまり（上の表の行）ごとにステップを切って [plan-writing.md](../../guides/plan-writing.md) の形で詳細プランにする

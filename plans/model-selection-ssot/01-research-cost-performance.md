@@ -32,7 +32,7 @@ status: implementing-done
 
 ### リポジトリ内の現状（軽い棚卸し）
 
-- `git grep --recurse-submodules` で、`skills/**/output/**`・ロックファイル・`node_modules` を除いたモデル ID 風の文字列の出現箇所（プラン作成時点の粗い集計で、実設定は agentflow / aim / aim2 / pwq / pwdo の example、`.github/workflows/claude-issue-triage.yml` の `claude-sonnet-5`、GitHub Agentic Workflows、workflow 配下の example）。Step3 の正規表現と Step6 の対象一覧の素材にする
+- `git grep --recurse-submodules` で、`skills/**/output/**`・ロックファイル・`node_modules` を除いたモデル ID 風の文字列の出現箇所（プラン作成時点の粗い集計で、実設定は agentflow / aim / aim2 / pwq / pwdo の example、`.github/workflows/claude-issue-triage.yml` の `claude-sonnet-5`、GitHub Agentic Workflows、workflow 配下の example）。Step3 の正規表現と model-refs-replacement（当初は Step6）の対象一覧の素材にする
 
 ## 調査結果
 
@@ -53,7 +53,7 @@ status: implementing-done
 | cursor                         | `composer-2.5`                      | `composer-2.5` / `grok-4.7-medium`    | `claude-opus-5-5-high` / `gpt-6.2-sol-high`（または別の CLI を使う） | Cursor プラン（composer・grok は自社モデルの別料金） | スラッグは `agent --list-models` で確認（2026-12-17）。実行は未確認。Gemini 系は不具合報告があるので使わない |
 | cline（ClinePass）             | `cline-pass/deepseek-v4.1-flash`    | `cline-pass/kimi-k3.1-pro`            | —                                                                    | ClinePass 定額                                       | ドキュメントのみ。実 API 確認済みは `minimax-m3.1-flash`（29、下限未満）だけ                                 |
 | agy                            | `gemini-3.8-flash`（31）            | `gemini-4-hydrogen`（54）             | `gemini-4-neon`（62）                                                | Google ログイン                                      | hydrogen は確認済み、3.8-flash・neon は未確認                                                                |
-| OpenRouter（aim / pwq / pwdo） | `deepseek/deepseek-v4.1-flash-1214` | `moonshotai/kimi-k3.1-pro`            | `google/gemini-4-neon`                                               | 従量                                                 | カタログに存在。pwq / pwdo の画像入力は Step6                                                                |
+| OpenRouter（aim / pwq / pwdo） | `deepseek/deepseek-v4.1-flash-1214` | `moonshotai/kimi-k3.1-pro`            | `google/gemini-4-neon`                                               | 従量                                                 | カタログに存在。pwq / pwdo の画像入力は model-refs-replacement                                               |
 | API 直（GitHub Actions 等）    | `claude-haiku-5-5`                  | `claude-sonnet-5-5`                   | `claude-opus-5-5`                                                    | 従量                                                 | claude-api スキル                                                                                            |
 
 agentflow の既定・ドッグフードの推奨（Step4 へ反映）: `models.default` を `haiku` から `sonnet`（daily）に上げる。既定は worker がコード修正に使うため daily の下限を満たすものにする。ドッグフードは plan / split に `sonnet`、execute はタスクの `model`（`allowed_models = ["haiku", "sonnet", "opus"]`）。
