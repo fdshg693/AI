@@ -99,15 +99,15 @@ allow:
 実行の場所:
 
 - `just models-check` — 全走査。退役 ID があれば終了コード 1。`--warn-only` で常に 0
-- CI（`umbrella-check.yml`）— 全走査を `--warn-only` で実行する。退役 ID が残っている間は警告に留め、潰し終えたらエラーにする
-- pre-commit — `--staged`（コミット元のステージ済みファイルの退役 ID だけ）で動かす。退役 ID が残っている間は登録しない（無関係なコミットが止まるため）。未登録・期限切れの警告は pre-commit に出さない（期限が来た日に全コミットが止まらないように）
+- CI（`umbrella-check.yml`）— 全走査。退役 ID があれば失敗する（未登録・期限切れは警告だけ）
+- pre-commit — `precommit check` の `model-refs-check` が `--staged`（コミット元のステージ済みファイルの退役 ID だけ）で動き、退役 ID があればコミットを止める。サブモジュールのコミットでも走る。未登録・期限切れの警告は pre-commit に出さない（期限が来た日に全コミットが止まらないように）
 
 ## 新しいモデル・ツールを足すとき
 
 1. 役割を決め、`openrouter-models compare --json`（必要なら `--price completion`・`--domains engineering`）で下限を満たす最安を探す
 2. 使うコア／ツールで実際に指定できる ID を確かめ、`surfaces` に `verified_at` と `how` を付けて足す。確かめられないなら `verified_at` を付けずに理由を `how` に書く
-3. 置き換えた古い ID は `retired` に後継付きで足す
-4. `just models-check` で、リポジトリ内に残る古い参照を洗い出して直す
+3. 置き換える古い ID の参照を直す（全サブモジュール）。日付付きの記録・上流の引用は直さず `allow` に `ids` 付きで足す
+4. 古い ID を `retired` に後継付きで足し、`just models-check` が 0 で終わることを確かめてから同じ回でコミットする。先に `retired` に足すと、置き換えが済むまで CI と、その ID を含むファイルのコミットが止まる
 
 ## 定期更新
 
@@ -131,8 +131,8 @@ Pareto 外の採用モデル（`claude-opus-5-5` など）の現在の単価は�
 
 1. レポートを読み、入れ替え候補・消えたモデル・新世代を確かめる
 2. [選定基準](#選定基準)と同じ手順で再判定する（`openrouter-models compare --json`、必要なら `--price completion`・`--domains engineering`）。下限そのものを変えるなら `roles` を直す
-3. `registry/models.yaml` を更新する。採用を変えたモデルは `evaluated` を写し直し、置き換えた ID は `retired` に後継付きで足す。変更が無くても `reviewed_at` を今日にする
-4. `just models-check` で、退役にした ID の残る参照を洗い出して直す
+3. `registry/models.yaml` を更新する。採用を変えたモデルは `evaluated` を写し直す。変更が無くても `reviewed_at` を今日にする
+4. 置き換える古い ID の参照を直してから `retired` に後継付きで足し、`just models-check` が 0 で終わることを確かめる（[新しいモデル・ツールを足すとき](#新しいモデルツールを足すとき)の 3・4 と同じ順）
 5. issue を閉じる
 
 ### 手元で確かめる ID
