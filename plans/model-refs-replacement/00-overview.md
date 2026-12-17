@@ -1,11 +1,11 @@
 ---
 type: Plan
-status: planning-research
+status: implementing-in-progress
 ---
 
 ## 実装ステータス
 
-- [ ] [01-research-classification.md](01-research-classification.md) — 退役・未登録 ID の仕分けと、置き換え先が決まっていない ID の事前調査
+- [x] [01-research-classification.md](01-research-classification.md) — 退役・未登録 ID の仕分けと、置き換え先が決まっていない ID の事前調査
 - [ ] [02-ssot-groundwork.md](02-ssot-groundwork.md) — `registry/models.yaml` の整備（allow・直 API の surface・役割外の用途別モデル）
 - [ ] [03-umbrella.md](03-umbrella.md) — アンブレラの GitHub Actions・設定・docs の置き換え
 - [ ] [04-tools.md](04-tools.md) — tools サブモジュール（my-agents・pwq/pwdo・aim2 ほか）の置き換え

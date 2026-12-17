@@ -26,7 +26,7 @@ Step3〜6 で置き換えた古い世代を `retired` に足し、退役 ID が 
 
 ### 変更
 
-- `registry/models.yaml` — `retired` に古い世代（例: `gpt-4o*`・`gpt-4.1*`・`gpt-5-mini`・`gpt-5-nano`・`claude-sonnet-4-*`・`claude-haiku-4-*`・`gemini-2.5-*`。最終的な一覧は Step3〜6 で置き換え終えたものに限る）と後継・理由
+- `registry/models.yaml` — `retired` に古い世代（Step1 の仕分けから見た候補: `gpt-4o*`・`gpt-5-mini`・`gpt-5-nano`・`gpt-5.6-*`・`claude-3*`（Step2 で検出パターンを足した前提）・`claude-sonnet-4-*`・`claude-haiku-4-*`・`gemini-2.5-*`・`z-ai/glm-5.3-flash`・`cline-pass/glm-5.2`・`cline-pass/minimax-m3`・`cline-pass/kimi-k3`・`minimax/minimax-m3`。最終的な一覧は Step3〜6 で置き換え終えたものに限る）と後継・理由
 - `maintenance/scripts/precommit/__main__.py` — `check.check_model_refs --staged` の Task。`Task.call` に引数を渡す呼び方を足す（例: `call="args"` と `args=("--staged",)`）か、`check_model_refs` に `--staged` で呼ぶ入口関数を足す。グロブは `("**",)`。docstring のチェック Task 一覧も更新
 - `maintenance/docs/lefthook-automation.md` — 上のジョブの説明
 - `.github/workflows/umbrella-check.yml` — `--warn-only` を外し、このプランを指すコメント（52 行目付近）も消す
@@ -57,3 +57,7 @@ Step3〜6 で置き換えた古い世代を `retired` に足し、退役 ID が 
 
 - **実行主体**: メインエージェント。
 - **TODO化**: 依存確認（Step3〜6 が `implementing-done`）→「`retired` 追加」「pre-commit の Task とドキュメント」「CI の `--warn-only` 削除」の 3 TODO、各 1 コミット。
+
+## 実行中に判明した変更
+
+- Step1 の仕分け（[progress/01-research-results.md](progress/01-research-results.md)）を受けて「触るファイル」の置き換え先・対象を確定した。

@@ -26,18 +26,17 @@ status: planning-breakdown
 ### 変更
 
 - **ai-tools-knowledge**:
-  - `codex-cli-use/SKILL.md`（`gpt-5.6-luna` 8 件・`gpt-5.6-sol`）→ 文脈で `gpt-6.1-terra`（daily）か `gpt-6.2-sol`（complex）
-  - `codex-sdk-use/SKILL.md`（`gpt-5.6-luna`・`gpt-5.4`）
-  - `cline-cli-use/SKILL.md`（`cline-pass/glm-5.2`・`cline-pass/minimax-m3`・`cline-pass/kimi-k3`）→ SSOT の `cline` surface（`cline-pass/deepseek-v4.1-flash`・`cline-pass/kimi-k3.1-pro`）
-  - `kilo-agent-writer/modes.md`・`subagents.md`、`cline-plugin-writer/plugin-reference.md`、`cline-sdk-docs/sdk-reference.md` — Step1 で「上流の例として `allow`」にしなかったもの
-  - `vscode-copilot-docs/generate_copilot_excerpt.py`・`verify_agent_relevance.py` — argparse の `choices` に aim の略記（`gpt-120b` など）を固定している。Step4 で略記を変えた場合のみ、同じ回に揃える
-  - `cursor-cli-use/README.md`（`grok-4.5-*`・`claude-sonnet-5-high`）→ SSOT の `cursor` surface。`memos/`・`eval-logs/` は `allow`（Step2）
+  - `codex-cli-use/SKILL.md`（`gpt-5.6-luna` 8 件・`gpt-5.6-sol`。frontmatter の `dependencies` も）→ `gpt-6.1-terra`（daily）／`gpt-6.2-sol`（complex）
+  - `codex-sdk-use/SKILL.md` の選択表（279・280 行の `gpt-5.6-luna`・`gpt-5.6-sol`）。公式サンプルの `gpt-5.4` は Step2 で allow 済み、触らない
+  - `cline-cli-use/SKILL.md`（`cline-pass/glm-5.2`・`cline-pass/minimax-m3`・`cline-pass/kimi-k3`）→ SSOT の `cline` surface。軽量は `cline-pass/deepseek-v4.1-flash`、通常・高度は `cline-pass/kimi-k3.1-pro`（3 段を 2 段にする。`cline-pass/minimax-m3` は 2026-12-16 に `model not found`）
+  - `vscode-copilot-docs/generate_copilot_excerpt.py`・`verify_agent_relevance.py` — argparse の `choices` に aim の略記（`gpt-120b` など）を固定している。Step4 の aim の新しい略記（`choices=["ds-flash", "kimi"]`、既定 `ds-flash`）に同じ回で揃える。`vscode-copilot-docs/README.md` の「デフォルトは `mini-m3`」も。あわせて `kilo-code-docs`・`cc-knowledge/.../writing-skill-web/scripts`・`topics/.../ccusage-docs` の `extract_doc_section.py` の docstring の `--model glm-5.2` も直す
+  - `cursor-cli-use/SKILL.md:56` の段階表（`grok-4.5-xhigh`）→ `grok-4.7-medium`。README の確認表・`memos/`・`eval-logs/` は日付付きの記録として Step2 で allow 済み、触らない
   - `CATALOG.md` — 生成物。本文の変更で追従
 - **cc-knowledge**:
-  - `claude-code-debugging/hooks-logging.md`・`logs-and-settings.md`・`otel-reference.md`、`claude-settings/settings.md`（`claude-sonnet-5`・`claude-haiku-4-5*`）
-  - `claude-code-openai-gateway/gateway/README.md`・`config.yaml`・`setup.md`（`gpt-5-mini` 19 件・`gpt-4o`）
-  - `writing-hooks/hooks.md`（`claude-opus-5`）
-- **topics**: `openrouter-docs/references/*.md` — Step1 で置き換えにしたものだけ
+  - `claude-code-debugging/logs-and-settings.md:148,149,152`・`claude-settings/settings.md:101,102` の設定キー表の「例」列（`claude-sonnet-5` → `claude-sonnet-5-5`、`claude-haiku-4-5` → `claude-haiku-5-5`）。実地検証のコマンド（`hooks-logging.md:291`・`logs-and-settings.md:46`）と観測したテレメトリ（`otel-reference.md:149`）は記録として Step2 で allow 済み、触らない
+  - `claude-code-openai-gateway/gateway/README.md`・`config.yaml`・`setup.md`（`gpt-5-mini` 19 件 → `gpt-6.1-terra`、`openai/gpt-5-mini` → `openai/gpt-6.1-terra`、コメントの代替 `gpt-4o` → `gpt-6.2-sol`。`smoke-test.ps1`・`smoke-test.sh` も）
+  - `writing-hooks/hooks.md:142`（汎用の例 `claude-opus-5` → `claude-opus-5-5`）
+- **topics**: 変更なし（`openrouter-docs/references/*.md` は上流の例として Step2 で allow 済み）
 
 ## 決定事項・注意点／落とし穴
 
@@ -57,4 +56,8 @@ status: planning-breakdown
 ## 進め方
 
 - **実行主体**: メインエージェント。`claude-code-openai-gateway` の `gpt-5-mini` 19 件のような機械的な差し替えはサブエージェントへ委任してよい（置き換え先はメインが指定する）。
-- **TODO化**: ai-tools-knowledge・cc-knowledge・topics の 3 TODO、各 1 コミット（skills サブモジュールの中）。最後にアンブレラで `git add skills` してポインタ更新。
+- **TODO化**: ai-tools-knowledge・cc-knowledge（＋topics の `ccusage-docs` の docstring）の 2 TODO、各 1 コミット（skills サブモジュールの中）。最後にアンブレラで `git add skills` してポインタ更新。
+
+## 実行中に判明した変更
+
+- Step1 の仕分け（[progress/01-research-results.md](progress/01-research-results.md)）を受けて「触るファイル」の置き換え先・対象を確定した。

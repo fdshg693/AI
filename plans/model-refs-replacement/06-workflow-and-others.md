@@ -26,8 +26,9 @@ status: planning-breakdown
 
 ### 変更
 
-- `workflow/playwright-app/.env.example`・`scripts/vertical_slice/config.py`（`DEFAULT_MODEL`）・`scripts/internal/model_pricing.csv`（`gpt-5.6-luna` の行を置き換え先の行に）
-- `site/skills-site/` の `.env.example`・`AGENTS.md`・`FEATURES.md` — Step1 で「SSOT に載せる」以外（置き換え）と決めた場合のみ。`.github/workflows/skill-site.yml` もアンブレラ側で同じ回に揃える
+- `workflow/playwright-app/.env.example`・`scripts/vertical_slice/config.py`（`DEFAULT_MODEL`）・`scripts/internal/model_pricing.csv`（`gpt-5.6-luna` の行を置き換え先の行に）。置き換え先は `gpt-6.1-terra`（`openai-api` surface。playwright-app は `client.responses.create(..., tools=...)` なので terra の「ツール呼び出しは Responses API 必須」を満たす）
+- `site/skills-site/api/src/lib/suggest-core.js`（`DEFAULT_MODEL`）・`AGENTS.md`・`FEATURES.md`・`tests/ai-suggest.test.mjs:91` — レコメンドのチャット `minimax/minimax-m3` → `deepseek/deepseek-v4.1-flash-1214`。埋め込み `openai/text-embedding-3-small` は SSOT に載せた（Step2）ので変えない（索引の作り直しは不要、`.github/workflows/skill-site.yml` も変更なし）
+- `agent-compat/hooks/agent-tooling/.../adapters/claude/recommend_skills.py`（`DEFAULT_MODEL = "mini-m3"`）と生成物 `hooks/generated/claude/recommend_skills.py` — 今の aim に無い略記なので Step4 の既定 `ds-flash` に揃える（生成物は生成スクリプトで作り直す。手順は `maintenance/docs/hook-distribution.md`）
 - `templates/core/plans/guides/claude-code-execution.md` — エイリアス（`model: haiku`）のみで変更不要の見込み。確認だけ
 
 ## 決定事項・注意点／落とし穴
@@ -48,3 +49,7 @@ status: planning-breakdown
 
 - **実行主体**: メインエージェント。
 - **TODO化**: playwright-app・site（必要なら）・確認だけのもの（issue-to-pr/claude-docker/automation/templates）の 3 TODO。サブモジュールごとに 1 コミットし、アンブレラでポインタ更新。
+
+## 実行中に判明した変更
+
+- Step1 の仕分け（[progress/01-research-results.md](progress/01-research-results.md)）を受けて「触るファイル」の置き換え先・対象を確定した。

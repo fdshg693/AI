@@ -26,9 +26,12 @@ Step1 の結論を SSOT に入れる。置き換え作業（Step3〜6）で使�
 
 ### 変更
 
-- `registry/models.yaml` — `allow` の追加（testdata・日付付き記録・ログ例など Step1 で決めたもの）、`openai-api`／`google-api` の surface 追加（確認できたものだけ `verified_at` 付き）、役割外モデル（埋め込み・画像生成）を載せると決めた場合はその項目
-- `maintenance/docs/model-selection.md` — 新しい surface の core 名と、役割外モデルの扱いを追記
-- `maintenance/scripts/check/check_model_refs.py`・`test_check_model_refs.py` — Step1 で旧命名（`claude-3-7-sonnet-*` など）の検出を足すと決めた場合のみ
+- `registry/models.yaml`（項目ごとの出現箇所は [progress/01-research-results.md](progress/01-research-results.md) の仕分け表で「allow」「SSOT」のもの）
+  - `allow`: `**/testdata/**`（パス全体）。`ids` 限定で、`maintenance/docs/model-selection.md`（`o4-mini`・`claude-opus-4-8`）、`docs/topics/browser-automation/delegation.md`、`tools/browser/pwdo/README.md`（`deepseek/deepseek-v4-flash-0731`）、`tools/openrouter/README.md`（`gpt-6`）、`tools/llm/imagegen/**`（画像モデル 3 つ）、skills の cursor-cli-use（`README.md`・`memos/**`・`eval-logs/README.md`）、claude-code-debugging（`hooks-logging.md`・`logs-and-settings.md` の `claude-haiku-4-5-20251001`、`otel-reference.md` の `claude-haiku-4-5`）、上流の例（openrouter-docs の `references/**`、cline-sdk-docs・cline-plugin-writer・kilo-agent-writer・codex-sdk-use の `gpt-5.4`）。既存の `workflow/agentflow/AGENTS.md` の `ids` に `cline-pass/minimax-m3` を足す
+  - surface: `gpt-6.1-terra`・`gpt-6.2-sol` に `{ core: openai-api, verified_at: 2026-12-17, how: OpenAI model page }`、`gemini-3.8-flash`・`gemini-4-hydrogen` に `{ core: google-api, verified_at: 2026-12-17, how: Gemini API models page }`
+  - 役割外: `text-embedding-3-small`（`roles: []`・`exception`・`openrouter` は書かない・`surfaces: [{ core: openrouter, id: openai/text-embedding-3-small }]`）
+- `maintenance/docs/model-selection.md` — 新しい surface の core 名（`openai-api`・`google-api`）と、役割外モデルの扱い（埋め込みは `openrouter` を書かず surface にだけ書く、画像生成は allow）を追記
+- `maintenance/scripts/check/check_model_refs.py`・`test_check_model_refs.py` — 世代先頭の旧命名 `claude-<数字>-…`（`claude-3-7-sonnet-20250219` など）を拾うパターンを足す。増える出現は aim2（Step4 で置き換え）と openrouter-docs の上流例（`ids` で allow）だけの見込み
 
 ## 決定事項・注意点／落とし穴
 
@@ -49,3 +52,7 @@ Step1 の結論を SSOT に入れる。置き換え作業（Step3〜6）で使�
 
 - **実行主体**: メインエージェント。
 - **TODO化**: 「allow の追加」「surface の追加」「役割外モデル（必要なら）」「検出パターン（必要なら）」を各 1 TODO、まとめて 1 コミット（アンブレラ）。最後に `just models-check --warn-only` の件数を progress に残す。
+
+## 実行中に判明した変更
+
+- Step1 の仕分け（[progress/01-research-results.md](progress/01-research-results.md)）を受けて「触るファイル」の置き換え先・対象を確定した。

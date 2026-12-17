@@ -1,6 +1,6 @@
 ---
 type: Plan Step
-status: ready
+status: implementing-done
 ---
 
 # Step 1: 退役・未登録 ID の仕分けと事前調査
@@ -39,7 +39,21 @@ status: ready
 
 ## 調査結果
 
-（実行時に記入。仕分け表は progress/01-research-results.md に置き、ここには結論と後続ステップへの反映先だけを書く）
+仕分け表と根拠は [progress/01-research-results.md](progress/01-research-results.md)。結論と反映先:
+
+- **allow（Step2）**: `**/testdata/**`（パス全体）。ほかは `ids` 限定で、日付付きの記録（cursor-cli-use の README の確認表・memos・eval-logs、claude-code-debugging の実地検証コマンドとテレメトリ、`docs/topics/browser-automation/delegation.md` の評価結果、pwdo README のコスト出力、agentflow AGENTS.md の `cline-pass/minimax-m3`）、上流ドキュメントの例（openrouter-docs・cline-sdk-docs・cline-plugin-writer・kilo-agent-writer・codex-sdk-use の `gpt-5.4`）、`model-selection.md` 自身の例、`tools/openrouter/README.md` の `--id gpt-6`（部分一致フィルタ）、imagegen の画像モデル
+- **SSOT 追加（Step2）**: `openai-api` surface（`gpt-6.1-terra`・`gpt-6.2-sol`）と `google-api` surface（`gemini-3.8-flash`・`gemini-4-hydrogen`）を `verified_at: 2026-12-17` で。埋め込み `openai/text-embedding-3-small` は役割なし（`roles: []`・`exception`）で、`openrouter` は書かず `surfaces` に ID を書く（書くと model-refresh が毎月 issue を立てる）。画像生成は imagegen が自前の表を持つので SSOT に載せず allow
+- **検出パターン（Step2）**: 世代先頭の旧命名（`claude-3-7-sonnet` など）を拾うパターンを足す。Step8 で `claude-3*` を退役にするため
+- **OpenAI 直**: `gpt-6.1-terra`（既定）・`gpt-6.2-sol`（上位）。terra のツール呼び出しは Responses API 必須で、my-agents・playwright-app はどちらも Responses API なのでそのまま使える。pr-agent は接頭辞なしの ID、`fallback_models = []` を明示（既定の fallback は SSOT 外の `gpt-6-luna`）。gh-aw の codex は実在 ID をそのまま書ける
+- **aim の略記**: 既定を `z-ai/glm-5.3-flash` から SSOT の simple（`deepseek/deepseek-v4.1-flash-1214`、略記 `ds-flash`）に、エスカレーション先を daily の `moonshotai/kimi-k3.1-pro`（略記 `kimi`）にする。古い略記（`mini-m3`・`gpt-120b`・`glm-5.2`・`gpt-luna`）はドキュメント・スキル・スクリプト・agent-compat のコード既定から消す（Step3〜6）
+- **pwq/pwdo**: 入力はテキストだけ。alias を `ds-flash`（既定、simple）と `kimi`（一段上、daily）の 2 つにする。pwdo のドキュメントが既に `ds-flash` を既定と書いているのと揃う（Step4）
+- **aim2**: provider ごとの例は残し、ID を SSOT に揃える（openrouter `ds-flash`、google `gemini-3.8-flash`、openai `gpt-6.1-terra`、anthropic `claude-haiku-5-5`）。ollama は対象外（Step4）
+- **skills-site**: 埋め込みは変えない（SSOT に載せる）。レコメンドのチャット `minimax/minimax-m3` は simple の `deepseek/deepseek-v4.1-flash-1214` に置き換える（Step6）
+
+## 実行中に判明した変更
+
+- 計画になかった置き換え対象: agent-compat の `recommend_skills.py` の `DEFAULT_MODEL = "mini-m3"`（今の aim に無い略記で壊れている）を Step6 に、skills の `extract_doc_section.py` 3 本の docstring の `--model glm-5.2` を Step5 に足した。
+- pwdo の README・AGENTS.md と `models.json.example` の既定が食い違っていた（`ds-flash` と `flash-lite`）。Step4 で example 側を `ds-flash` に揃える。
 
 ## 進め方
 
