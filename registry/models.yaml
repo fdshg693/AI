@@ -18,8 +18,9 @@
 #   against the real CLI/API; a surface without it is unverified and must not be recommended
 #   until someone confirms it. Past review_interval_days the check warns.
 # - retired: IDs (fnmatch patterns) that must not be used any more, with the successor.
-# - allow: paths (PurePosixPath.full_match globs, umbrella-relative) where listed IDs are left
-#   alone (tests, dated verification records). Give the reason.
+# - allow: paths (PurePosixPath.full_match globs, umbrella-relative) where IDs are left alone
+#   (tests, dated verification records). `ids` limits the entry to those IDs; without it every
+#   ID in the matching files is skipped. Give the reason.
 version: 1
 reviewed_at: 2026-12-17
 review_interval_days: 31
@@ -158,4 +159,12 @@ retired:
     successor: deepseek/deepseek-v4.1-flash-1214
     reason: Removed from the OpenRouter catalog (checked 2026-12-17).
 
-allow: []
+allow:
+  - path: plans/**
+    reason: Plans record the IDs being compared and replaced; they are deleted when done.
+  - path: "**/tests/**"
+    reason: Test data uses fixed (often dummy or old) IDs on purpose.
+  - path: "**/test_*.py"
+    reason: Test data uses fixed (often dummy or old) IDs on purpose.
+  - path: "**/test-*.mjs"
+    reason: Test data uses fixed (often dummy or old) IDs on purpose.

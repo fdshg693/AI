@@ -11,7 +11,7 @@ status: draft
 
 リポジトリ内で使う AI モデルは、[`registry/models.yaml`](../../registry/models.yaml) を正とする。設定サンプル・GitHub Actions・agentflow の設定・スキル本文にモデル ID を書くときは、先にここを見て、役割に合ったモデルの、そのコア／ツール向けの ID（`surfaces`）を使う。
 
-この SSOT は生成の入力ではなく**検査の入力**（[repo-ssot-pattern](./repo-ssot-pattern.md) の `local-configs.yaml` と同じ扱い）。モデル ID は TOML・JSON・YAML・Markdown に散らばっていて、書式ごとに生成器を持つと保守が重い。代わりに、追跡ファイルに出てくる ID を SSOT と突き合わせて、退役 ID や未登録 ID を見つける（`just models-check`。検査の節は Step3 で足す）。
+この SSOT は生成の入力ではなく**検査の入力**（[repo-ssot-pattern](./repo-ssot-pattern.md) の `local-configs.yaml` と同じ扱い）。モデル ID は TOML・JSON・YAML・Markdown に散らばっていて、書式ごとに生成器を持つと保守が重い。代わりに、追跡ファイルに出てくる ID を SSOT と突き合わせて、退役 ID や未登録 ID を見つける（`just models-check`。[検査](#検査just-models-check)）。
 
 ## 選定基準
 
@@ -61,6 +61,39 @@ status: draft
 - **Claude Code**（agentflow の claude コア、`claude --model`）はエイリアス `haiku`・`sonnet`・`opus`・`fable` を使う。CLI が最新に解決するので陳腐化しにくい。解決後の実 ID は agentflow のログ（`result.json` の `model`）で確かめる
 - **API に直接渡す場所**（GitHub Actions・Agent SDK の設定など）はフル ID（`claude-sonnet-5-5` 等、`anthropic-api` の surface）を使う
 - **Copilot** はドット区切り（`claude-sonnet-5.5`）、**Cursor** は effort の接尾辞付きのハイフン区切り（`claude-opus-5-5-high`）、**ClinePass** は `cline-pass/` 接頭辞と、同じモデルでも表記がコアごとに違う。別のコアの表記を流用せず、そのコアの surface を写す
+
+## 検査（just models-check）
+
+`maintenance/scripts/check/check_model_refs.py` が、アンブレラと全サブモジュールの追跡ファイル（`git ls-files`。Junction は辿らない）からモデル ID らしい文字列を拾い、この SSOT と突き合わせる。
+
+| 種別       | 条件                                                                                                                                        |
+| ---------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
+| 退役       | `retired[].pattern` に当たる ID（`fnmatch` を ID 全体に。OpenRouter の ID は `author/` の後ろにも当て、`:free` などの接尾辞は外す）。エラー |
+| 未登録     | `models[].name`・`openrouter`・`surfaces[].id` のどれでもない ID。ID ごとに件数と出現箇所の例をまとめて警告                                 |
+| 期限切れ   | `reviewed_at`、または `surfaces[].verified_at` が `review_interval_days` より古い。警告                                                     |
+| 下限割れ   | `evaluated.intelligence` が役割の `min_intelligence` 未満で `exception` が無いモデル（`evaluated` 自体が無いものも）。警告                  |
+| 古い allow | どの追跡ファイルにも当たらない `allow[].path`。警告                                                                                         |
+
+拾う ID はプロバイダ別のパターンで決めている。Anthropic（`claude-sonnet-5-5`・Copilot の `claude-sonnet-5.5`）、OpenAI（`gpt-*`・`o4-mini` など）、Google（`gemini-*`）、ClinePass（`cline-pass/*`）、Cursor（`composer-*`・`grok-*`）、OpenRouter の `<author>/<model>`（author は tools/openrouter の `DEFAULT_PROVIDERS` に限り、model 部分に数字を含むものだけ。`openai/codex-action` や `google/docs` のようなパスを拾わないため）。エイリアス（`sonnet` などの単語）は誤検出が多すぎるので拾わない。パターンはスクリプト側に置き、SSOT には置かない（ID の書式はプロバイダの命名規則で、モデルの採否とは別に変わるため）。
+
+走査しないもの（スクリプトに固定）: 上流ドキュメントのミラー（`**/output/**`）・ロックファイル・`node_modules`・GitHub Agentic Workflows のコンパイル結果（`*.lock.yml`。元の `.md` を見る）・この SSOT 自身。
+
+それ以外で残してよい ID は `allow` に書く。テストのダミー ID、日付付きの検証記録、実装中のプラン（`plans/**`）が対象で、`reason` は必須。`ids` を付けるとその ID だけを、付けないとそのパスの ID をすべて外す。
+
+```yaml
+allow:
+  - path: "**/tests/**"
+    reason: Test data uses fixed (often dummy or old) IDs on purpose.
+  - path: skills/plugins/x/skills/y/memos/2026-06-eval.md
+    ids: [claude-opus-4-8]
+    reason: Dated evaluation record; rewriting the ID would make it wrong.
+```
+
+実行の場所:
+
+- `just models-check` — 全走査。退役 ID があれば終了コード 1。`--warn-only` で常に 0
+- CI（`umbrella-check.yml`）— 全走査を `--warn-only` で実行する。退役 ID が残っている間は警告に留め、潰し終えたらエラーにする
+- pre-commit — `--staged`（コミット元のステージ済みファイルの退役 ID だけ）で動かす。退役 ID が残っている間は登録しない（無関係なコミットが止まるため）。未登録・期限切れの警告は pre-commit に出さない（期限が来た日に全コミットが止まらないように）
 
 ## 新しいモデル・ツールを足すとき
 
