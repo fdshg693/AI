@@ -1,6 +1,6 @@
 ---
 type: Plan Step
-status: planning-breakdown
+status: implementing-done
 ---
 
 # Step 5: skills サブモジュールのスキル本文
@@ -62,3 +62,4 @@ status: planning-breakdown
 
 - Step1 の仕分け（[progress/01-research-results.md](progress/01-research-results.md)）を受けて「触るファイル」の置き換え先・対象を確定した。
 - Step4 で `vscode-copilot-docs` の aim 略記を前倒しで直した。残る aim 略記は `extract_doc_section.py` 3 本の docstring だけ。
+- precommit-followups Step3 が未完了のため、`CATALOG.md` の再ステージに加え、別プラグインの未ステージ変更があるだけでもプラグイン索引の検査が止まった。プラグインごとのコミットでは、他プラグインの変更をいったん退避してからコミットした。詳細は [progress/05-skills-results.md](progress/05-skills-results.md)。
