@@ -168,3 +168,9 @@ allow:
     reason: Test data uses fixed (often dummy or old) IDs on purpose.
   - path: "**/test-*.mjs"
     reason: Test data uses fixed (often dummy or old) IDs on purpose.
+  - path: workflow/agentflow/AGENTS.md
+    ids: [claude-haiku-4.5, cline-pass/minimax-m3.1-flash, gemini-4-hydrogen-low]
+    reason: Dated real-API verification records per core (2026-12-04 / 2026-12-16); they state what was run then.
+  - path: workflow/agentflow/config.example.toml
+    ids: [cline-pass/minimax-m3.1-flash, gemini-4-hydrogen-low]
+    reason: Comments cite the dated Cline bridge verification and an effort-suffixed agy slug as a syntax example, not as a recommendation.

@@ -18,6 +18,8 @@ Step3 の `just models-check` を全走査で実行し、退役 ID（エラー�
 - テストの fixture（tools/openrouter・tools/llm に多い）は `allow` 候補
 - `workflow/issue-to-pr/`・`workflow/claude-docker/`・`workflow/automation/` の `config.example.*`
 - スキル・ドキュメント本文のモデル例（`skills/**/SKILL.md` などミラー以外。`templates/core/plans/guides/claude-code-execution.md` など）
+- `workflow/agentflow/src/agentflow/cores/copilot_cli/testdata/*.jsonl`（`claude-haiku-4.5`。録画した CLI 出力なので `**/testdata/**` を `allow` に足す候補）
+- Step4 から持ち越し: ANTHROPIC_API_KEY のある端末で `agentflow minimal_agent`（既定の `sonnet`）を 1 回実行し、`result.json` の `model` でエイリアスの解決先（`claude-sonnet-5-5` など）を確かめて SSOT の claude surface に `verified_at` を書く。`haiku`・`opus` も同様。あわせて `sonnet` が 1M コンテキストで動くこと（`[1m]` を消した前提）を確かめる
 
 ## 読むべきファイル
 
@@ -56,3 +58,4 @@ Step3 の `just models-check` を全走査で実行し、退役 ID（エラー�
 
 - Step1 の棚卸しで対象一覧を具体化した（aim / aim2 / pwq / pwdo の実際の ID、`.pr_agent.toml`・playwright-app の追加）
 - Step3 完了時点（2026-12-17）の検査結果（`allow` 適用後）: 退役 33 ファイル 52 件・未登録 ID 40 種ほど。`allow` には `plans/**` とテスト（`**/tests/**`・`**/test_*.py`・`**/test-*.mjs`）を入れ済み。`--staged` は実装済みで、pre-commit への登録と CI のエラー化がこのステップに残る
+- Step4 で実機確認ができなかった（API キーが無い端末）ため、minimal_agent の実行確認と `verified_at` の記入を「やること」に移した。testdata の allow 候補も追加

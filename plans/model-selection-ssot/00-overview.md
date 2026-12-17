@@ -8,7 +8,7 @@ status: implementing-in-progress
 - [x] [01-research-cost-performance.md](01-research-cost-performance.md) — 現時点のコストパフォーマンス評価と、コアごとに使えるモデル ID の調査
 - [x] [02-model-ssot.md](02-model-ssot.md) — モデル選定基準の SSOT（`registry/models.yaml`）と規約ドキュメント
 - [x] [03-drift-check.md](03-drift-check.md) — SSOT と食い違うモデル参照を検出する検査（just・pre-commit・CI）
-- [ ] [04-agentflow-config.md](04-agentflow-config.md) — agentflow の設定サンプル・既定値・ドッグフード用の推奨設定を SSOT に揃える
+- [x] [04-agentflow-config.md](04-agentflow-config.md) — agentflow の設定サンプル・既定値・ドッグフード用の推奨設定を SSOT に揃える
 - [ ] [05-dogfood-cleanup.md](05-dogfood-cleanup.md) — 古いモデルで取った dogfood findings の選別と削除
 - [ ] [06-repo-wide-alignment.md](06-repo-wide-alignment.md) — 検査の結果に沿って、リポジトリ全体のモデル参照を潰す
 - [ ] [07-periodic-refresh.md](07-periodic-refresh.md) — SSOT を定期的に最新化する仕組み（月次の再評価レポート）
