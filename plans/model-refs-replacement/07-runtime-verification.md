@@ -1,6 +1,6 @@
 ---
 type: Plan Step
-status: implementing-in-progress
+status: implementing-done
 ---
 
 # Step 7: 持ち越しの実機確認
@@ -54,3 +54,4 @@ model-selection-ssot から持ち越した 2 つの実機確認（1・2）を行
 - 2026-12-17: やること 1 は完了（エイリアス 3 件とも SSOT の `name` に解決し、`verified_at` を付けた）。1M コンテキストは `minimal_agent` がプロンプトを argv で渡すため 128KB を超える入力を渡せず、`claude -p --model sonnet` に標準入力で渡して確かめた。費用は見積もり（約 $0.5）の約 4 倍の $2.09。詳細は [progress/07-runtime-verification-results.md](progress/07-runtime-verification-results.md)。
 - やること 2 は完了（2026-12-17、PR #15 のマージ後に手動実行。success、issue は立たず）。詳細は progress。
 - やること 3 は保留: この端末（WSL）に `OPENROUTER_API_KEY` が無く、`pwdo`/`pwq` も Windows 側の実行ファイルに解決される。鍵のある端末で行う。
+- やること 3 は完了（2026-12-17、WSL に `@playwright/cli` 0.1.26 を入れて実行）。v4.1-1214 は S3・S4・long で 1/9 と落ち、旧 v4-0731 は同じ環境で 7/9 だったので、ユーザーの判断で **pwdo の既定を v4-0731 に戻した**（`registry/models.yaml` に `pwdo` 専用の例外 `deepseek-v4-flash` を追加、`model-selection.md` に扱いを 1 行追加）。サブエージェント経路は `pwdo` のモデルに依存しないので測り直さなかった。詳細は progress。
