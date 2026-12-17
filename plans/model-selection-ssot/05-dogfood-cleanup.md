@@ -1,6 +1,6 @@
 ---
 type: Plan Step
-status: planning-breakdown
+status: implementing-done
 ---
 
 # Step 5: 古いモデルで取った dogfood findings の選別と削除
@@ -17,6 +17,11 @@ status: planning-breakdown
 | `20261202T143146Z-todo_runner-0acd.md` | haiku（claude-haiku-4-5-20251001） |
 | `20261203T120918Z-todo_runner-8472.md` | haiku（claude-haiku-5-5）          |
 | `20261203T121428Z-todo_runner-831f.md` | haiku（claude-haiku-5-5）          |
+
+## 実行中に判明した変更
+
+- ユーザー判断で 4 件とも削除した（既定が sonnet＝daily になり、haiku＝simple で取った結論は世代を問わず参考にならない）。backlog の「済」はコミット名に付け替え、モデル依存の観測（1 反復で複数 done、検証失敗が起きない、`--verify` の効果）は「sonnet での再測定待ち」にした
+- スキルの `references/task-ideas.md` にも 0acd へのリンクがあったので外した（SKILL.md の `meta.version` を 1.0.5 に）。workflow コミット a8e0043
 
 ## 読むべきファイル
 
