@@ -133,6 +133,14 @@ skill-tool-impact *targets:
 skill-risk *args:
     mise exec -- uv run python -m skill.query.rank_skill_risk {{ args }}
 
+# --- analysis: static analysis for refactoring candidates (plans/static-analysis) ---
+
+# Run the static-analysis collectors over every tracked Python/TS file and write
+# findings to temp/static-analysis/. Read-only; not wired into lefthook or CI.
+# Pass --only NAME (repeatable) to run selected collectors, --out DIR to redirect.
+static-analysis *args:
+    uv run --frozen --group analysis python -m analysis {{ args }}
+
 # --- release: manifest version bumps for repo-tools.yaml registered tools ---
 
 # Bump patch version in the package manifest for any repo-tools.yaml registered

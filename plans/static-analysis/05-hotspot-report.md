@@ -30,6 +30,7 @@ status: planning-breakdown
 
 ## 決定事項・注意点／落とし穴
 
+- 入力（Step2 で実装済み）: `findings.load_results(out_dir)` で `collectors/*.json` を全部読み、`targets.json` の `skipped_repos`（未 checkout のサブモジュール）と各結果の `error` を「解析しなかったもの」として出す。ruff の関数単位の指摘（C901・PLR09xx）は `symbol` と `line`（関数名の位置）を持つ
 - レポートの構成案: 概要（リポジトリ・collector ごとの件数、解析しなかったもの）→ ホットスポット上位 N 件（ファイル・関数、スコアと根拠の指摘）→ カテゴリ別（複雑度・未使用・重複・依存）の一覧
 - 履歴の合算: アンブレラも全サブモジュールも 2026-11-10 の「import existing working tree」から始まり、それ以前の履歴は無い。分離前（11-10〜12）のアンブレラのパスと今のサブモジュールのパスは同じなので、各リポジトリの `git -c core.quotePath=false log --no-merges --numstat -M` を、サブモジュール側に接頭辞を付けてパスで足すだけでよい（Step1 の試作で 3.7 秒、962 コミット）
 - アンブレラの log から gitlink の行（パスがサブモジュールのパスそのもの。Step1 で 387 行）を外す
@@ -54,3 +55,4 @@ status: planning-breakdown
 ## 実行中に判明した変更
 
 - 2026-12-17（Step1）: 「サブモジュール分離前の履歴がアンブレラにある」という前提が誤りだったので履歴の合算の記述を直し、期間・rename・一括コミット・スコア式を確定した。
+- 2026-12-17（Step2）: 入力が `collectors/*.json`（`findings.load_results`）と `targets.json` になったことを決定事項に足した。

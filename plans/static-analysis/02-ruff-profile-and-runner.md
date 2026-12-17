@@ -1,6 +1,6 @@
 ---
 type: Plan Step
-status: planning-breakdown
+status: implementing-done
 ---
 
 # Step 2: 解析用 ruff プロファイルと `analysis` パッケージの骨格
@@ -72,4 +72,5 @@ status: planning-breakdown
 
 ## 実行中に判明した変更
 
+- 2026-12-17（Step2 完了）: `templates/starter/` は `templates/core/*/references` の導入済みコピーなので除外し、`templates/core/` は残した（`plans/references/` に Python は無い）。出力は collector ごとの `collectors/<name>.json` と `targets.json` に分け、`--only` で一部だけ再実行しても他の結果が残るようにした。PLR09xx はメッセージに関数名が無いので、指摘位置の識別子を読んで `symbol` を埋めた。全体で Python 1,028・TS/JS 254 本、ruff 799 件（C901 192）、0.5 秒。詳細は [progress/02-implementation-notes.md](progress/02-implementation-notes.md)。
 - 2026-12-17（Step1）: 解析用ルールを確定し、`analysis` group の中身（lizard・vulture・grimp）、除外の追加（`.claude/workflows/*.js`・`plans/*/rough/`）、TS/JS の一覧の書き出しを足した。

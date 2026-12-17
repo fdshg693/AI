@@ -52,7 +52,8 @@ Step1 で採用したツールを、Step2 の指摘形式を返す collector と
 - lizard は TS の関数名の約半数が `(anonymous)` になる。指摘は `path:start` で特定し、シンボル名は参考扱いにする。閾値の初期値は認知的複雑度 15（Python 342 件・TS は Step4 で確認）
 - import 依存はパッケージ内の循環を指摘にする（Step1 で skill_tools 1 組・memo 13 組）。メンバー間の依存は 3 本（`issue-to-pr`→`claude-docker`、`my-agents`→`mslearn-cli`・`tav-cli`）しかなく循環は起きない。禁止方向（例: `tools/` → `workflow/`）は `maintenance/docs/repo-layout.md` の境界から起こし、確定しないものは入れない
 - grimp はルートの `.venv` に入ったメンバーを import 名で `grimp.build_graph(<name>, cache_dir=None)` する。import 名は各メンバーの `pyproject.toml` から取る。`TYPE_CHECKING` の import は外す（`exclude_type_checking_imports=True`）。メンバー外の Python（スキルのスクリプト、`maintenance/scripts`）は対象外
-- collector 1 つが失敗しても他を止めない。失敗はレポートに「実行できなかった collector」として残す
+- collector 1 つが失敗しても他を止めない。失敗はレポートに「実行できなかった collector」として残す（Step2 の入口が例外を捕まえて `collectors/<name>.json` の `error` に書くので、collector 側は失敗したら例外を投げるだけでよい）
+- collector の足し方（Step2 で実装済み）: `collectors/<tool>.py` に解析関数を書き、`collectors/__init__.py` の `COLLECTORS` に `(root, targets, out_dir) -> list[Finding]` を登録する。ツールの import は登録関数の中で遅延させる（`analysis` group が無くても他の collector とテストが動くように）。対象の一覧は `targets.python`／`targets.ts`（アンブレラからの相対パス）と、`out_dir/targets-python.txt`・`targets-ts.txt`（cwd をアンブレラのルートにして読む）。指摘の `category` は `findings.CATEGORIES` から選ぶ
 - テストは、ツールの出力をフィクスチャで与えて解析部分だけを試す。CI は `analysis` group を入れないので、ツールの実物を呼ぶテストは置かない（置くならツールが無いとき skip する）
 - 重複検出は Step2 の除外一覧（`hooks/generated/` など）を必ず通す。通さないと結果が生成物の複製で埋まる
 
@@ -68,3 +69,4 @@ Step1 で採用したツールを、Step2 の指摘形式を返す collector と
 ## 実行中に判明した変更
 
 - 2026-12-17（Step1）: 仮置きのツールを確定（lizard・vulture・jscpd・grimp）。関数単位の複雑度（lizard）と重複（jscpd）は TS/JS もこのステップで扱うことにし、触るファイル・決定事項を書き直した。
+- 2026-12-17（Step2）: collector の登録方法と、失敗を入口が記録することを決定事項に足した。

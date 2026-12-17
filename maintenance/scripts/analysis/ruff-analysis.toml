@@ -1,0 +1,27 @@
+# Ruff profile for `just analyze` (maintenance/scripts/analysis/collectors/ruff.py).
+#
+# Extends the root pyproject.toml so the everyday rules (E4/E7/E9/F) still apply,
+# and adds complexity / design-smell rules on top. It is passed with `--config`,
+# so it never affects `ruff check .`, `just py-lint` or the pre-commit hooks.
+#
+# Targets come from analysis/targets.py (explicit file list); `exclude` is not
+# used because ruff ignores it for explicitly passed files.
+# Rule choice and counts: plans/static-analysis/progress/01-research-results.md
+
+extend = "../../../pyproject.toml"
+
+[lint]
+# `extend-select`, not `select`: `select` would replace the base rules.
+extend-select = [
+    "C90",     # mccabe complexity
+    "PLR0911", # too many return statements
+    "PLR0912", # too many branches
+    "PLR0913", # too many arguments
+    "PLR0915", # too many statements
+    "B",       # flake8-bugbear
+    "SIM",     # flake8-simplify
+    "PERF",    # perflint
+]
+
+[lint.mccabe]
+max-complexity = 10

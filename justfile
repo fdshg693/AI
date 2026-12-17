@@ -137,6 +137,10 @@ hooks-installed:
 agent-compat-sync:
     uv run --directory maintenance/scripts python -m plugin_meta.generate.generate_workspace_copies
 
+# Static analysis for refactoring candidates -> temp/static-analysis/ (read-only, not a gate)
+analyze *args:
+    just --justfile maintenance/scripts/justfile static-analysis {{args}}
+
 # Junctions declared in .links.yaml. Never delete a junction with rm -rf /
 # Remove-Item -Recurse; use links-clean. See maintenance/docs/repo-layout.md.
 links-sync *args:
