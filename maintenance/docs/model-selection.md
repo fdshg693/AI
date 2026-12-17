@@ -54,7 +54,14 @@ status: draft
 
 `evaluated` の単価・intelligence は「なぜ選んだか」を diff に残すための評価時点の写しで、見直しのたびに上書きする。正確な現在値は openrouter-site か `openrouter-models compare` を見る。
 
-`surfaces` の `core` は agentflow のコア名（`claude`・`codex`・`copilot`・`cursor`・`cline`・`agy`）に加え、API に直接渡す場所の `anthropic-api` と、OpenRouter 経由のツール（aim / aim2 / pwq / pwdo）の `openrouter` を使う。
+`surfaces` の `core` は agentflow のコア名（`claude`・`codex`・`copilot`・`cursor`・`cline`・`agy`）に加え、ベンダーの API に直接渡す場所の `anthropic-api`・`openai-api`（my-agents・pr-agent・playwright-app など）・`google-api`、OpenRouter 経由のツール（aim / aim2 / pwq / pwdo）の `openrouter` を使う。
+
+### 役割の外のモデル
+
+`roles` の下限は文章生成の intelligence なので、埋め込みや画像生成には当てはまらない。
+
+- **埋め込み**（`text-embedding-3-small`。skills-site と skill-tools のスキル検索）は `roles: []` と `exception` で `models` に載せる。OpenRouter のモデルカタログ（`/api/v1/models`）には埋め込みが無く、`openrouter` キーに書くと月次レポートが「カタログから消えた」と誤報するので、ID は `surfaces`（`core: openrouter`）にだけ書く
+- **画像生成**（imagegen の組み込み表）は `models` に載せず、`allow` に `ids` 限定で書く。選定の物差しが無く、採用の判断をこの SSOT で持たないため
 
 ### エイリアスとフル ID
 
@@ -74,7 +81,7 @@ status: draft
 | 下限割れ   | `evaluated.intelligence` が役割の `min_intelligence` 未満で `exception` が無いモデル（`evaluated` 自体が無いものも）。警告                  |
 | 古い allow | どの追跡ファイルにも当たらない `allow[].path`。警告                                                                                         |
 
-拾う ID はプロバイダ別のパターンで決めている。Anthropic（`claude-sonnet-5-5`・Copilot の `claude-sonnet-5.5`）、OpenAI（`gpt-*`・`o4-mini` など）、Google（`gemini-*`）、ClinePass（`cline-pass/*`）、Cursor（`composer-*`・`grok-*`）、OpenRouter の `<author>/<model>`（author は tools/openrouter の `DEFAULT_PROVIDERS` に限り、model 部分に数字を含むものだけ。`openai/codex-action` や `google/docs` のようなパスを拾わないため）。エイリアス（`sonnet` などの単語）は誤検出が多すぎるので拾わない。パターンはスクリプト側に置き、SSOT には置かない（ID の書式はプロバイダの命名規則で、モデルの採否とは別に変わるため）。
+拾う ID はプロバイダ別のパターンで決めている。Anthropic（`claude-sonnet-5-5`・Copilot の `claude-sonnet-5.5`、世代が先に来る旧命名の `claude-<世代>-<ファミリー>`）、OpenAI（`gpt-*`・`o4-mini` など）、Google（`gemini-*`）、ClinePass（`cline-pass/*`）、Cursor（`composer-*`・`grok-*`）、OpenRouter の `<author>/<model>`（author は tools/openrouter の `DEFAULT_PROVIDERS` に限り、model 部分に数字を含むものだけ。`openai/codex-action` や `google/docs` のようなパスを拾わないため）。エイリアス（`sonnet` などの単語）は誤検出が多すぎるので拾わない。パターンはスクリプト側に置き、SSOT には置かない（ID の書式はプロバイダの命名規則で、モデルの採否とは別に変わるため）。
 
 走査しないもの（スクリプトに固定）: 上流ドキュメントのミラー（`**/output/**`）・ロックファイル・`node_modules`・GitHub Agentic Workflows のコンパイル結果（`*.lock.yml`。元の `.md` を見る）・この SSOT 自身。
 

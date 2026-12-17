@@ -46,16 +46,16 @@ aim 略記のついでに見つかったもの（検査では拾えない）: `k
 
 ### tools
 
-| 出現                                                                  | ID                                                                | 文脈                                     | 判定                                                           |
-| --------------------------------------------------------------------- | ----------------------------------------------------------------- | ---------------------------------------- | -------------------------------------------------------------- |
-| my-agents（`agents/*.yaml`・`cli.py:161`・`AGENTS.md`・SKILL.md）     | gpt-5.6-luna (R), gpt-5.6-terra                                   | 既定・例                                 | 置換 → `gpt-6.1-terra`（例の 2 つ目は `gpt-6.2-sol`）（Step4） |
-| pwq/pwdo `models.json.example`・README                                | gemini-2.5-flash(-lite), glm-5.3-flash, gpt-5-nano, gpt-5-mini    | example の alias                         | 置換（下の C-1。Step4）                                        |
-| `pwdo/README.md:346,445`                                              | deepseek/deepseek-v4-flash-0731                                   | 実行時のコスト出力の記録                 | allow（`ids` 限定）                                            |
-| aim（`models.json.example`・README・`aim_cli.py`・`docs/library.md`） | z-ai/glm-5.3-flash、略記、gpt-oss-120b:free、minimax-m3           | 既定・例                                 | 置換（下の A-1。Step4）                                        |
-| aim2（`models.json.example`・README・`src/cli.ts`）                   | glm-5.3-flash, gemini-2.5-flash, gpt-4o(-mini), claude-3-7-sonnet | example・ヘルプ                          | 置換（下の C-2。Step4）                                        |
-| `openrouter/README.md:50`                                             | gpt-6                                                             | `--id` の部分一致フィルタ（ID ではない） | allow（`ids` 限定）                                            |
-| `imagegen/imagegen_core/models.py:173,186`、`README.md:301`           | gemini-3.1-flash-image ほか                                       | 画像生成モデルの組み込み表               | allow（`ids` 限定。役割外）                                    |
-| `skill-tools/skill_tools/index/embedding.py:18`                       | openai/text-embedding-3-small                                     | 既定                                     | SSOT（埋め込み）。変更なし                                     |
+| 出現                                                                  | ID                                                                                                           | 文脈                                     | 判定                                                           |
+| --------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------ | ---------------------------------------- | -------------------------------------------------------------- |
+| my-agents（`agents/*.yaml`・`cli.py:161`・`AGENTS.md`・SKILL.md）     | gpt-5.6-luna (R), gpt-5.6-terra                                                                              | 既定・例                                 | 置換 → `gpt-6.1-terra`（例の 2 つ目は `gpt-6.2-sol`）（Step4） |
+| pwq/pwdo `models.json.example`・README                                | gemini-2.5-flash(-lite), glm-5.3-flash, gpt-5-nano, gpt-5-mini                                               | example の alias                         | 置換（下の C-1。Step4）                                        |
+| `pwdo/README.md:346,445`                                              | deepseek/deepseek-v4-flash-0731                                                                              | 実行時のコスト出力の記録                 | allow（`ids` 限定）                                            |
+| aim（`models.json.example`・README・`aim_cli.py`・`docs/library.md`） | z-ai/glm-5.3-flash、略記、gpt-oss-120b:free、minimax-m3                                                      | 既定・例                                 | 置換（下の A-1。Step4）                                        |
+| aim2（`models.json.example`・README・`src/cli.ts`）                   | glm-5.3-flash, gemini-2.5-flash, gpt-4o(-mini), claude-3-7-sonnet(-20250219)（Step2 の旧命名パターンで検出） | example・ヘルプ                          | 置換（下の C-2。Step4）                                        |
+| `openrouter/README.md:50`                                             | gpt-6                                                                                                        | `--id` の部分一致フィルタ（ID ではない） | allow（`ids` 限定）                                            |
+| `imagegen/imagegen_core/models.py:173,186`、`README.md:301`           | gemini-3.1-flash-image ほか                                                                                  | 画像生成モデルの組み込み表               | allow（`ids` 限定。役割外）                                    |
+| `skill-tools/skill_tools/index/embedding.py:18`                       | openai/text-embedding-3-small                                                                                | 既定                                     | SSOT（埋め込み）。変更なし                                     |
 
 ### workflow・site・agent-compat
 

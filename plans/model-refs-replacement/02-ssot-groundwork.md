@@ -1,6 +1,6 @@
 ---
 type: Plan Step
-status: planning-breakdown
+status: implementing-done
 ---
 
 # Step 2: `registry/models.yaml` の整備
@@ -56,3 +56,5 @@ Step1 の結論を SSOT に入れる。置き換え作業（Step3〜6）で使�
 ## 実行中に判明した変更
 
 - Step1 の仕分け（[progress/01-research-results.md](progress/01-research-results.md)）を受けて「触るファイル」の置き換え先・対象を確定した。
+- 実行結果: 退役 47 → 36 件、未登録 40 → 21 種（旧命名パターンで aim2 の 2 種が増えた分を含む）。残りはすべて Step3〜6 の置換対象。詳細は [progress/02-ssot-results.md](progress/02-ssot-results.md)。
+- 埋め込みの surface は `verified_at` を付けなかった（OpenRouter の embeddings 一覧で実際に確かめていないため。`how` に理由）。kilo-agent-writer の allow は `modes.md`・`subagents.md` の 2 ファイルを `kilo-agent-writer/*.md` の 1 項目にまとめた。

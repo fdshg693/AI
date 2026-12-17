@@ -17,6 +17,12 @@
 #   `surfaces` lists the ID each core/tool takes. `verified_at` is the date the ID was confirmed
 #   against the real CLI/API; a surface without it is unverified and must not be recommended
 #   until someone confirms it. Past review_interval_days the check warns.
+#   `core` is an agentflow core name, or anthropic-api / openai-api / google-api (IDs passed
+#   straight to the vendor API) or openrouter (tools that go through OpenRouter).
+#   Models outside the text-generation roles (embeddings) take `roles: []` with an
+#   `exception`; they have no `openrouter` key because OpenRouter's model catalog does not
+#   list them, so the ID lives in `surfaces` only. Image-generation models are not listed;
+#   their places are in `allow`.
 # - retired: IDs (fnmatch patterns) that must not be used any more, with the successor.
 # - allow: paths (PurePosixPath.full_match globs, umbrella-relative) where IDs are left alone
 #   (tests, dated verification records). `ids` limits the entry to those IDs; without it every
@@ -62,6 +68,7 @@ models:
     exception: Below the simple floor (35). Kept by user decision as the cheapest Gemini model for places that pick a Google model (agy).
     surfaces:
       - { core: agy, id: gemini-3.8-flash, how: not yet run through the agy CLI }
+      - { core: google-api, id: gemini-3.8-flash, verified_at: 2026-12-17, how: Gemini API models page }
     note: Google login for agy.
 
   # --- daily ----------------------------------------------------------------
@@ -88,6 +95,7 @@ models:
     evaluated: { at: 2026-12-17, intelligence: 54, input: 1.5, output: 7.5, pareto: [input, output] }
     surfaces:
       - { core: agy, id: gemini-4-hydrogen, verified_at: 2026-12-04, how: agy CLI run (also gemini-4-hydrogen-low) }
+      - { core: google-api, id: gemini-4-hydrogen, verified_at: 2026-12-17, how: Gemini API models page }
     note: Google login for agy.
   - name: gpt-6.1-terra
     roles: [simple, daily]
@@ -95,6 +103,7 @@ models:
     evaluated: { at: 2026-12-17, intelligence: 51, input: 2.0, output: 7.5, pareto: [] }
     surfaces:
       - { core: codex, id: gpt-6.1-terra, how: not confirmed with `codex debug models` }
+      - { core: openai-api, id: gpt-6.1-terra, verified_at: 2026-12-17, how: OpenAI model page; tool calling needs the Responses API }
     note: Codex uses one model for simple and daily. ChatGPT subscription.
   - name: composer-2.5
     roles: [simple, daily]
@@ -132,6 +141,7 @@ models:
     exception: Below the complex floor (58). Kept by user decision as the default complex model for Codex and Cursor; gpt-6.3-astra costs four times as much.
     surfaces:
       - { core: codex, id: gpt-6.2-sol, how: not confirmed with `codex debug models` }
+      - { core: openai-api, id: gpt-6.2-sol, verified_at: 2026-12-17, how: OpenAI model page; rejects reasoning.effort none }
       - { core: cursor, id: gpt-6.2-sol-high, how: listed by `agent --list-models` on 2026-12-17; not yet run }
     note: ChatGPT subscription for Codex.
   - name: gpt-6.3-astra
@@ -141,6 +151,13 @@ models:
     surfaces:
       - { core: codex, id: gpt-6.3-astra, how: not confirmed with `codex debug models` }
     note: Rarely used high-cost tier for Codex; not a default anywhere.
+
+  # --- outside the roles -----------------------------------------------------
+  - name: text-embedding-3-small
+    roles: []
+    exception: Embedding model (1536 dimensions) for skill search in skills-site and skill-tools; the intelligence floors do not apply. Changing it means rebuilding the indexes and the dimension checks.
+    surfaces:
+      - { core: openrouter, id: openai/text-embedding-3-small, how: OpenRouter embeddings endpoint (/api/v1/embeddings/models), not the model catalog }
 
 retired:
   - pattern: gpt-5.6-luna
@@ -168,9 +185,59 @@ allow:
     reason: Test data uses fixed (often dummy or old) IDs on purpose.
   - path: "**/test-*.mjs"
     reason: Test data uses fixed (often dummy or old) IDs on purpose.
+  - path: "**/testdata/**"
+    reason: Recorded real CLI output used as test fixtures; it states what the CLI returned then.
   - path: workflow/agentflow/AGENTS.md
-    ids: [claude-haiku-4.5, cline-pass/minimax-m3.1-flash, gemini-4-hydrogen-low]
+    ids: [claude-haiku-4.5, cline-pass/minimax-m3, cline-pass/minimax-m3.1-flash, gemini-4-hydrogen-low]
     reason: Dated real-API verification records per core (2026-12-04 / 2026-12-16); they state what was run then.
   - path: workflow/agentflow/config.example.toml
     ids: [cline-pass/minimax-m3.1-flash, gemini-4-hydrogen-low]
     reason: Comments cite the dated Cline bridge verification and an effort-suffixed agy slug as a syntax example, not as a recommendation.
+  - path: maintenance/docs/model-selection.md
+    ids: [o4-mini, claude-opus-4-8]
+    reason: Examples of the check's own patterns and allow syntax, not recommendations.
+  - path: docs/topics/browser-automation/delegation.md
+    ids: [deepseek/deepseek-v4-flash-0731, openai/gpt-5-nano]
+    reason: Dated evaluation results; they state which model was run then.
+  - path: tools/browser/pwdo/README.md
+    ids: [deepseek/deepseek-v4-flash-0731]
+    reason: Recorded cost output of a past run.
+  - path: tools/openrouter/README.md
+    ids: [gpt-6]
+    reason: A substring filter for --id, not a model ID.
+  - path: tools/llm/imagegen/**
+    ids: [gemini-3-pro-image, gemini-3.1-flash-image, gemini-3.1-flash-lite-image]
+    reason: Image-generation models (outside the roles) in imagegen's built-in table; called through Google's API directly.
+  - path: skills/plugins/ai-tools-knowledge/skills/cursor-cli-use/README.md
+    ids: [grok-4.5, grok-4.5-medium, grok-4.5-high, grok-4.5-xhigh, claude-sonnet-5-high]
+    reason: Dated table of real `agent` CLI checks.
+  - path: skills/plugins/ai-tools-knowledge/skills/cursor-cli-use/eval-logs/README.md
+    ids: [grok-4.5]
+    reason: Example of the eval-log format recording a past run.
+  - path: skills/plugins/ai-tools-knowledge/skills/cursor-cli-use/memos/**
+    ids: [gpt-5, claude-opus-4-8, claude-opus-4-8-fast]
+    reason: Dated quotes from Cursor's docs.
+  - path: skills/plugins/cc-knowledge/skills/claude-code-debugging/hooks-logging.md
+    ids: [claude-haiku-4-5-20251001]
+    reason: Record of a field-verification command and its output.
+  - path: skills/plugins/cc-knowledge/skills/claude-code-debugging/logs-and-settings.md
+    ids: [claude-haiku-4-5-20251001]
+    reason: Record of a field-verification command and its output (the settings example rows are replaced).
+  - path: skills/plugins/cc-knowledge/skills/claude-code-debugging/otel-reference.md
+    ids: [claude-haiku-4-5]
+    reason: Observed telemetry record.
+  - path: skills/plugins/topics/skills/openrouter-docs/references/**
+    ids: [google/gemini-2.5-pro-preview, openai/gpt-4o, openai/gpt-4-turbo, openai/gpt-5.2]
+    reason: Examples quoted from OpenRouter's docs.
+  - path: skills/plugins/ai-tools-knowledge/skills/cline-plugin-writer/plugin-reference.md
+    ids: [claude-sonnet-4-6]
+    reason: Example quoted from the upstream Cline SDK docs.
+  - path: skills/plugins/ai-tools-knowledge/skills/cline-sdk-docs/sdk-reference.md
+    ids: [claude-sonnet-4-6]
+    reason: Example quoted from the upstream Cline SDK docs.
+  - path: skills/plugins/ai-tools-knowledge/skills/kilo-agent-writer/*.md
+    ids: [anthropic/claude-sonnet-4-20250514, anthropic/claude-haiku-4-20250514, openai/gpt-4o]
+    reason: Examples quoted from kilo.ai's docs.
+  - path: skills/plugins/ai-tools-knowledge/skills/codex-sdk-use/SKILL.md
+    ids: [gpt-5.4]
+    reason: Excerpts of the official SDK samples; the skill says not to use this model.

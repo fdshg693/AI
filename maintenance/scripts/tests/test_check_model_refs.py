@@ -50,6 +50,11 @@ def ids(text: str) -> list[str]:
             ["gemini-4-neon", "grok-4.7-medium", "o4-mini"],
         ),
         ("z-ai/glm-5.3-flash", ["z-ai/glm-5.3-flash"]),
+        (
+            "claude-3-7-sonnet-20250219 or claude-3.5-sonnet",
+            ["claude-3-7-sonnet-20250219", "claude-3.5-sonnet"],
+        ),
+        ("anthropic/claude-3-5-sonnet", ["anthropic/claude-3-5-sonnet"]),
     ],
 )
 def test_find_ids(text: str, expected: list[str]) -> None:

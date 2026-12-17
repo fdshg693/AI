@@ -67,6 +67,8 @@ _PATTERNS = (
     rf"(?=[a-z0-9.-]*[0-9])(?!v[0-9]+\b)[a-z][a-z0-9]*(?:[.-][a-z0-9]+)*(?::[a-z]+)?",
     rf"cline-pass/{_SEG}",
     r"claude-(?:opus|sonnet|haiku|fable)-[0-9]" + rf"(?:[.-]{_SEG})?",
+    # Older generation-first naming: claude-<generation>-<family>[-<date>].
+    r"claude-[0-9]" + rf"(?:[.-]{_SEG})?",
     r"gpt-[0-9]" + rf"(?:[.-]?{_SEG})?",
     r"o[0-9]-(?:mini|pro)",
     r"gemini-[0-9]" + rf"(?:[.-]{_SEG})?",
