@@ -81,8 +81,8 @@ agentflow の実行記録が手元に無かった（`agentflow runs list --json`
 - cursor: ユーザーのログイン後に `agent --list-models` で確認（2026-12-17）。スラッグは effort の接尾辞付き（`<model>-<low|medium|high|xhigh|max>`、Claude は `-thinking-` の有無も、`-fast` 版もある）。ハイフン区切りで、Claude は `claude-sonnet-5-5-*`、DeepSeek は `deepseek-v41-flash-1017-*` のように OpenRouter と表記が違う
   - 採用候補にあるもの: `claude-haiku-5-5-(thinking-)*`・`claude-sonnet-5-5-*`・`claude-opus-5-5-*`・`gemini-3.8-flash-*`・`gemini-4-hydrogen-*`・`gemini-4-neon-*`・`gpt-6.1-terra-*`・`gpt-6.2-sol-*`・`gpt-6.3-astra-*`・`gpt-6-luna-*`
   - 無いもの: `kimi-k3.1-pro`（`kimi-k3-*` だけ）・DeepSeek V4.1 Flash 1214（1017 だけ、32）・`claude-fable-5-2`（`claude-fable-5-thinking-*` だけ）
-  - 採用: simple `claude-haiku-5-5-thinking-medium`（下限 35 以上で最安）、daily `gemini-4-hydrogen-medium`（45 以上で最安。sonnet-5.5 より安い）、complex `gemini-4-neon-medium`（58 以上で最安）。effort は既定で medium にし、必要なら上げる
-  - `composer-2.5`・`auto` は OpenRouter に無く同じ物差しで測れないので採用対象外
+  - 最初の案（下限を満たす最安: haiku-5.5 / gemini-4-hydrogen / gemini-4-neon）はユーザー指定で取り消した。Cursor の Gemini 系に不具合報告があり、Claude / GPT 以外では自社モデルの composer と grok が別料金枠で使えるため
+  - 確定: simple `composer-2.5`、daily `composer-2.5` か `grok-4.7-medium`、complex `claude-opus-5-5-high` か `gpt-6.2-sol-high`（または別の CLI）。composer・grok は OpenRouter で測れないので下限の対象外。`auto` は使わない
 - cline: `cline-docs/output/llms-full.txt` の ClinePass 表。`cline-pass/deepseek-v4.1-flash`・`cline-pass/deepseek-v4.1-flash-1017`・`cline-pass/kimi-k3.1-pro`・`cline-pass/minimax-m3.1-flash` など。`deepseek-v4.1-flash`（無印）が 1214 版を指すかは未確認。実 API で確認済みなのは `minimax-m3.1-flash`（2026-12-16）だけ
 - agy: 実 CLI で確認済みなのは `gemini-4-hydrogen(-low)`（2026-12-04）。`gemini-4-neon` は未確認
 - OpenRouter 経由（aim / pwq / pwdo）: OpenRouter の ID をそのまま渡す。aim2 の example は接頭辞なしの ID（`gemini-2.5-flash`・`gpt-4o-mini`）でプロバイダ直の可能性があり、Step6 で README を読んで判断する。pwq / pwdo はブラウザ操作なので画像入力の対応を Step6 で確かめる

@@ -45,16 +45,16 @@ status: implementing-done
 
 コアごとの採用（「未確認」は実機・実 API で ID を確かめていないもの。Step4・6 で確かめてから推奨にする）:
 
-| コア／ツール                   | simple                                   | daily                                 | complex                                                 | 課金                     | 確認                                                                         |
-| ------------------------------ | ---------------------------------------- | ------------------------------------- | ------------------------------------------------------- | ------------------------ | ---------------------------------------------------------------------------- |
-| claude                         | `haiku`（→ `claude-haiku-5-5`、37）      | `sonnet`（→ `claude-sonnet-5-5`、55） | `opus`（→ `claude-opus-5-5`、59）                       | API 従量 or サブスク     | ID は claude-api スキル。エイリアスの解決先は Step4 のログで確認             |
-| codex                          | （daily と同じ）                         | `gpt-6.1-terra`（51）                 | `gpt-6.2-sol`（57）。まれに `gpt-6.3-astra`（64、高額） | ChatGPT サブスク         | 未確認（`codex debug models`）                                               |
-| copilot / copilot_cli          | `claude-haiku-5.5`                       | `claude-sonnet-5.5`                   | `gemini-4-neon`                                         | プレミアムリクエスト倍率 | CLI の設定ドキュメントの列挙。実 API は未確認                                |
-| cursor                         | `claude-haiku-5-5-thinking-medium`（37） | `gemini-4-hydrogen-medium`（54）      | `gemini-4-neon-medium`（62）                            | Cursor プラン            | スラッグは `agent --list-models` で確認（2026-12-17）。実行は未確認          |
-| cline（ClinePass）             | `cline-pass/deepseek-v4.1-flash`         | `cline-pass/kimi-k3.1-pro`            | —                                                       | ClinePass 定額           | ドキュメントのみ。実 API 確認済みは `minimax-m3.1-flash`（29、下限未満）だけ |
-| agy                            | `gemini-3.8-flash`（31）                 | `gemini-4-hydrogen`（54）             | `gemini-4-neon`（62）                                   | Google ログイン          | hydrogen は確認済み、3.8-flash・neon は未確認                                |
-| OpenRouter（aim / pwq / pwdo） | `deepseek/deepseek-v4.1-flash-1214`      | `moonshotai/kimi-k3.1-pro`            | `google/gemini-4-neon`                                  | 従量                     | カタログに存在。pwq / pwdo の画像入力は Step6                                |
-| API 直（GitHub Actions 等）    | `claude-haiku-5-5`                       | `claude-sonnet-5-5`                   | `claude-opus-5-5`                                       | 従量                     | claude-api スキル                                                            |
+| コア／ツール                   | simple                              | daily                                 | complex                                                              | 課金                                                 | 確認                                                                                                         |
+| ------------------------------ | ----------------------------------- | ------------------------------------- | -------------------------------------------------------------------- | ---------------------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
+| claude                         | `haiku`（→ `claude-haiku-5-5`、37） | `sonnet`（→ `claude-sonnet-5-5`、55） | `opus`（→ `claude-opus-5-5`、59）                                    | API 従量 or サブスク                                 | ID は claude-api スキル。エイリアスの解決先は Step4 のログで確認                                             |
+| codex                          | （daily と同じ）                    | `gpt-6.1-terra`（51）                 | `gpt-6.2-sol`（57）。まれに `gpt-6.3-astra`（64、高額）              | ChatGPT サブスク                                     | 未確認（`codex debug models`）                                                                               |
+| copilot / copilot_cli          | `claude-haiku-5.5`                  | `claude-sonnet-5.5`                   | `gemini-4-neon`                                                      | プレミアムリクエスト倍率                             | CLI の設定ドキュメントの列挙。実 API は未確認                                                                |
+| cursor                         | `composer-2.5`                      | `composer-2.5` / `grok-4.7-medium`    | `claude-opus-5-5-high` / `gpt-6.2-sol-high`（または別の CLI を使う） | Cursor プラン（composer・grok は自社モデルの別料金） | スラッグは `agent --list-models` で確認（2026-12-17）。実行は未確認。Gemini 系は不具合報告があるので使わない |
+| cline（ClinePass）             | `cline-pass/deepseek-v4.1-flash`    | `cline-pass/kimi-k3.1-pro`            | —                                                                    | ClinePass 定額                                       | ドキュメントのみ。実 API 確認済みは `minimax-m3.1-flash`（29、下限未満）だけ                                 |
+| agy                            | `gemini-3.8-flash`（31）            | `gemini-4-hydrogen`（54）             | `gemini-4-neon`（62）                                                | Google ログイン                                      | hydrogen は確認済み、3.8-flash・neon は未確認                                                                |
+| OpenRouter（aim / pwq / pwdo） | `deepseek/deepseek-v4.1-flash-1214` | `moonshotai/kimi-k3.1-pro`            | `google/gemini-4-neon`                                               | 従量                                                 | カタログに存在。pwq / pwdo の画像入力は Step6                                                                |
+| API 直（GitHub Actions 等）    | `claude-haiku-5-5`                  | `claude-sonnet-5-5`                   | `claude-opus-5-5`                                                    | 従量                                                 | claude-api スキル                                                                                            |
 
 agentflow の既定・ドッグフードの推奨（Step4 へ反映）: `models.default` を `haiku` から `sonnet`（daily）に上げる。既定は worker がコード修正に使うため daily の下限を満たすものにする。ドッグフードは plan / split に `sonnet`、execute はタスクの `model`（`allowed_models = ["haiku", "sonnet", "opus"]`）。
 
@@ -62,7 +62,7 @@ agentflow の既定・ドッグフードの推奨（Step4 へ反映）: `models.
 
 - Gemini 系（agy・Google のモデルを選ぶ場面）はユーザー指定で simple `gemini-3.8-flash`・daily `gemini-4-hydrogen`・complex `gemini-4-neon` に固定する。`gemini-3.8-flash`（31）は simple の下限 35 未満だが、Gemini 系の最安として下限の例外にする（Step2 の SSOT に例外として理由付きで書く）
 - Codex の complex はユーザー指定で `gpt-6.2-sol`（57、complex の下限 58 未満の例外）を基本にし、`gpt-6.3-astra`（64）はまれに使う高額枠にする。astra は単価が sol の 4 倍のため
-- Cursor はログイン後に `agent --list-models` でスラッグを確かめて採用を埋めた。スラッグは effort 接尾辞付きで、kimi-k3.1-pro・DeepSeek 1214 が無いため、daily・complex は Gemini 系になった
+- Cursor はユーザー指定で特殊扱いにする。軽量・基本は自社モデルの別料金枠（`composer-2.5`・`grok-4.7-*`）、精度が要るときだけ Claude / GPT のハイエンド（`claude-opus-5-5-high`・`gpt-6.2-sol-high`）か、そもそも別の CLI を使う。Cursor の Gemini 系は不具合が報告されているので採用しない。composer・grok は OpenRouter の物差しの外なので、役割の下限は Cursor には当てはめない
 - long-context の役割を独立させない（上記）。Step2 の `roles` は simple / daily / complex の 3 つにする
 - agentflow の実行記録が手元に無く、入出力比は Claude Code のセッションログで代用した
 
