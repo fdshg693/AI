@@ -1,0 +1,81 @@
+---
+type: Plan
+status: planning-research
+---
+
+## 実装ステータス
+
+- [ ] [01-research-tools.md](01-research-tools.md) — 解析ツールの選定（Python・TS/JS・churn）と、このリポジトリでの実測
+- [ ] [02-ruff-profile-and-runner.md](02-ruff-profile-and-runner.md) — 解析用 ruff プロファイルと `analysis` パッケージの骨格（対象列挙・共通の指摘形式）
+- [ ] [03-python-collectors.md](03-python-collectors.md) — Python の追加解析（未使用コード・重複・import 依存）を collector として足す
+- [ ] [04-ts-collectors.md](04-ts-collectors.md) — TS/JS パッケージの解析を collector として足す
+- [ ] [05-hotspot-report.md](05-hotspot-report.md) — churn と合わせたホットスポット順位付けと Markdown レポート
+- [ ] [06-docs-and-skill.md](06-docs-and-skill.md) — 規約文書・メンテ用スキル・索引の更新
+
+# 静的解析によるリファクタ候補の可視化 実装プラン - 概要
+
+## 要件
+
+- アンブレラとサブモジュール全体（Python 主体、TS/JS 一部）に静的解析をかけ、リファクタすべき箇所（複雑すぎる関数、未使用コード、重複、依存の絡まり）を一覧にできるようにする。
+- 結果は「よく変更される × 複雑」なホットスポットの順に並べ、どこから手を付けるかを決められる形の Markdown レポートにする。
+- コマンド 1 つ（`just analyze`）で手元から再実行でき、エージェントもレポートを読んでリファクタに着手できる。
+- 既存のコミット・CI の流れ（lefthook、`umbrella-check.yml`）は止めない。最初はレポートを出すだけで、ゲートにはしない。
+
+## 実装ステップ
+
+1. [01-research-tools.md](01-research-tools.md) — 候補ツールを比較し、採用ツールと設定方針を決める。Web 調査と実測
+2. [02-ruff-profile-and-runner.md](02-ruff-profile-and-runner.md) — 解析専用の ruff 設定、対象ファイルの列挙、collector 共通の指摘形式、`just analyze` の入口
+3. [03-python-collectors.md](03-python-collectors.md) — Step1 で選んだ Python ツール（未使用コード・重複・import 依存）の collector
+4. [04-ts-collectors.md](04-ts-collectors.md) — TS/JS パッケージ向けの collector
+5. [05-hotspot-report.md](05-hotspot-report.md) — リポジトリごとの git churn と指摘を合わせたスコアリングとレポート出力
+6. [06-docs-and-skill.md](06-docs-and-skill.md) — `maintenance/docs/` の概念ドキュメント、`maintenance/plugin` のスキル、索引の更新
+
+Step3 と Step4 は互いに独立していて、どちらも Step2 の後に進められる。Step5 は Step3・4 の collector がそろってから着手する（collector が欠けていても動くように作るので、Step4 を後回しにして Step5 を先に進めてもよい）。
+
+## 主要な決定事項
+
+| 決定                                                                                                                                       | 理由                                                                                                                                                                                                       |
+| ------------------------------------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 最初はレポート専用にし、lefthook・CI のゲートにしない                                                                                      | 既存コードで数百件規模の指摘が出る（C901 だけで 241 件）。いきなりゲートにするとコミットが止まる。ゲート化（ratchet）は結果を見てから別プランで決める                                                      |
+| 普段の `[tool.ruff.lint]`（フォーマッタ寄りの緩いルール）は変えず、解析用の ruff 設定を別ファイルにして `extend` する                      | pre-commit と `just py-lint` の結果を変えないため                                                                                                                                                          |
+| 実装は `maintenance/scripts/analysis/` に置く                                                                                              | このリポジトリの保守にしか意味がない処理なので、[repo-layout](../../maintenance/docs/repo-layout.md) の判定で「リポジトリ都合」に当たる。`skill/query/rank_skill_risk.py` と同じ「書き換えない照会」の扱い |
+| 対象ファイルはファイルシステムを走査せず、`git ls-files --recurse-submodules` で列挙する                                                   | Junction（`.links.yaml`）、`node_modules`、gitignore 済みの生成コピー（`.cline/skills/` 等）を自然に外せる。リポジトリを走査するコードは Junction を辿らないという規約に合う                               |
+| 出力は gitignore 済みの `temp/static-analysis/` に書き、コミットしない                                                                     | 実行のたびに変わる生成物で、レビュー対象ではない                                                                                                                                                           |
+| 解析用の Python ツールは root `pyproject.toml` の専用 dependency group（`analysis`）に入れる                                               | 普段の `uv sync`（`dev` だけ）を重くしない。版を `uv.lock` で固定できる                                                                                                                                    |
+| 各 collector は共通の指摘形式（ツール・ルール・パス・行・シンボル・数値・カテゴリ）を返す                                                  | Step5 で複数ツールの結果を 1 つの順位にまとめるため                                                                                                                                                        |
+| 追跡されている生成物・意図的な複製は、パスの接頭辞一覧で除外する（`agent-compat/hooks/agent-tooling/agent_tooling/hooks/generated/` など） | 生成された複製が C901 の 241 件中 43 件を占め、重複検出も埋めてしまう                                                                                                                                      |
+| collector のテストは、ツールの出力をフィクスチャで与えて解析部分だけを試す                                                                 | CI（`umbrella-check.yml` の workspace-tests）は `dev` group しか入れないので、`analysis` group のツールを前提にしたテストは落ちる                                                                          |
+
+## 変更/新規ファイル一覧
+
+（各ファイルの役割・読むべき既存ファイルは各ステップを参照）
+
+### 新規
+
+- `maintenance/scripts/analysis/`（`__init__.py`、`__main__.py`、対象列挙、指摘形式、collector 群、スコアリング、レポート）
+- `maintenance/scripts/analysis/whitelist/`（未使用コード検出の誤検知の抑制）、`maintenance/scripts/analysis/ts-config/`（必要な場合）
+- `maintenance/scripts/analysis/ruff-analysis.toml`
+- `maintenance/scripts/tests/test_analysis_*.py`
+- `maintenance/docs/static-analysis.md`
+- `maintenance/plugin/skills/finding-refactor-targets/SKILL.md`（名前は Step6 で確定）
+
+### 変更
+
+- `pyproject.toml`（`analysis` dependency group）、`uv.lock`
+- `package.json`・`pnpm-lock.yaml`（Step1 で Node 製ツールを採用した場合）
+- `justfile`（`analyze`）、`maintenance/scripts/justfile`（`static-analysis`）
+- `maintenance/scripts/AGENTS.md`（フォルダ構成に `analysis/` を追記）
+- `maintenance/docs/index.md`（生成。`okf_docs` が再生成する）
+- `maintenance/plugin/skills/exploring-this-repo/SKILL.md`、`maintenance/plugin/skills/meta/SKILL.md`（ルーティング）、`maintenance/plugin/README.md`
+- （Step6 の判断次第）各サブモジュールの `.links.yaml`
+
+## ルール更新ポイント
+
+- `maintenance/scripts/AGENTS.md`（Step2）: `analysis/` の責務（書き換えない照会、just レシピのみ、lefthook には繋がない）
+- `maintenance/docs/static-analysis.md`（Step6, 新規・OKF frontmatter 付き）: 採用ツールと役割分担、スコアの意味、除外の決め方、ゲートにしていない理由
+- `AGENTS.md`（Step6）: 「テクニック」節に、リファクタ対象を探すときは `just analyze` のレポートから始める旨を 1 行（入れるかは Step6 で判断。入れすぎを避けるため、スキルへのルーティングで足りるなら入れない）
+
+## 進め方
+
+- **TODO化**: ステップ一覧の各項目をそのまま 1 つの TODO にする。各ステップの実行主体・TODO 粒度は各ステップファイルの「進め方」節に書く。
+- 着手前に [precommit-followups](../precommit-followups/00-overview.md) の Step2（`uv.lock` の扱い）の状態を確認する。両プランとも `pyproject.toml`・`uv.lock`・`maintenance/scripts/justfile`・`maintenance/scripts/AGENTS.md` を触る。`depends_on` は宣言しない（どちらが先でも成り立ち、着手条件ではないため。衝突を避けたいだけ）。followups の Step2 が先に入っていれば、ルートの `pyproject.toml` をステージしたコミットで `uv-lock` ジョブとサブモジュールの鮮度検査が走る前提で Step2 をコミットする。
