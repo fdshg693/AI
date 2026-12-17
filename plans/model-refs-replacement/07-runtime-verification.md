@@ -52,5 +52,5 @@ model-selection-ssot から持ち越した 2 つの実機確認（1・2）を行
 
 - Step4 で pwq/pwdo の既定の ID が変わったため、やること 3（pwdo の実測の取り直し）を足した。
 - 2026-12-17: やること 1 は完了（エイリアス 3 件とも SSOT の `name` に解決し、`verified_at` を付けた）。1M コンテキストは `minimal_agent` がプロンプトを argv で渡すため 128KB を超える入力を渡せず、`claude -p --model sonnet` に標準入力で渡して確かめた。費用は見積もり（約 $0.5）の約 4 倍の $2.09。詳細は [progress/07-runtime-verification-results.md](progress/07-runtime-verification-results.md)。
-- やること 2 は保留: `model-refresh.yml` がまだ origin/main に無い（`wsl` の main へのマージ待ち）。
+- やること 2 は完了（2026-12-17、PR #15 のマージ後に手動実行。success、issue は立たず）。詳細は progress。
 - やること 3 は保留: この端末（WSL）に `OPENROUTER_API_KEY` が無く、`pwdo`/`pwq` も Windows 側の実行ファイルに解決される。鍵のある端末で行う。

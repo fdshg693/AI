@@ -19,7 +19,12 @@
 - 結果: 正答（22807）。`usage.cache_creation_input_tokens` 463,943、`modelUsage.claude-sonnet-5-5.contextWindow` 1,000,000。200K を超えて成功したので確認済みとした。
 - 費用: `total_cost_usd` 2.09（sonnet 1.86 + Claude Code が内部で呼んだ haiku 0.23）。事前の見積もり約 $0.5 は、1 文字あたりのトークン数を少なく見積もり、1 時間キャッシュの書き込みの割増を数えていなかった。次に取り直すなら、行数を半分（約 230K トークン）にすれば十分。
 
-## 2・3. 保留
+## 2. model-refresh の手動実行（2026-12-17）
 
-- model-refresh: `git ls-tree origin/main .github/workflows/model-refresh.yml` が空（`wsl` が main より 32 コミット先行）。
+- PR #15 のマージで `model-refresh.yml` が main に入ったので、`gh workflow run model-refresh.yml --ref main` で 1 回動かした（[run 50040951066](https://github.com/fdshg693/AI/actions/runs/50040951066)）。
+- 結果: success。`Write the report` の出力は `needs_issue=False (0 reasons)` で、`Open or update the issue` は skipped（想定どおり issue は立たない）。
+- レポート本文はファイル経由でジョブのサマリーに書かれログには出ないので、同じコマンドを手元で動かして中身を確かめた。「Needs a re-evaluation: Nothing」。参考扱いの節に `daily` の出力単価最安 `minimax/minimax-m4`（不採用）と、パレート前線の新顔 5 件（`anthropic/claude-fable-5.2` ほか）が出た。いずれも issue の条件ではない。
+
+## 3. 保留
+
 - pwdo の実測: `OPENROUTER_API_KEY` が環境に無く、`command -v pwdo` が `/mnt/c/...` を指す。
