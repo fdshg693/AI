@@ -1,6 +1,6 @@
 ---
 type: Plan Step
-status: ready
+status: implementing-done
 ---
 
 # Step 1: AWS 収集 API の構成とコストの事前調査
@@ -28,7 +28,21 @@ status: ready
 
 ## 調査結果
 
-（未着手。要約 + 参照 URL をここに書き、確定した構成を 03 の「決定事項」へ反映する）
+2026-12-19 に確認。単価の表・費用の計算・不採用案の理由は [progress/01-research-results.md](progress/01-research-results.md)。
+
+**確定した構成**: Lambda Function URL（`NONE` 認証）+ Lambda（Python 3.14・arm64・128 MB・予約同時実行 2）+ DynamoDB オンデマンド。API Gateway・独自ドメインは使わない。
+
+- **入口**: Function URL は追加料金が無い。予約同時実行の 10 倍が最大 RPS になり、超過分は 429（[Function URL の設定](https://docs.aws.amazon.com/lambda/latest/dg/urls-configuration.html)）。HTTP API は 1.29 USD/100 万件が上乗せされ、スロットリングは[ベストエフォート](https://docs.aws.amazon.com/apigateway/latest/developerguide/http-api-throttling.html)。
+- **同時実行**: このアカウントの上限は 1,001（未予約 985）なので予約できる。未予約は 100 を残す必要がある。予約 0 で関数は止まる（[予約同時実行](https://docs.aws.amazon.com/lambda/latest/dg/configuration-concurrency.html)）。
+- **費用**: 通常利用は月 0.01 USD 程度。上限まで叩かれ続けた場合は約 19 USD/月（[Lambda の料金](https://aws.amazon.com/lambda/pricing/)）。
+- **ログ**: 既定では呼び出しごとにシステムログが出る。JSON 形式 + システムログ `WARN` なら成功時の `start`・`report` は出ない（[ログレベル](https://docs.aws.amazon.com/lambda/latest/dg/monitoring-cloudwatchlogs-log-level.html)）。
+- **DynamoDB**: 書き込みは 1 KB 単位で 0.715 USD/100 万。[条件付き put は失敗しても書き込み単位を消費する](https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/WorkingWithItems.html)。[TTL の削除は無料](https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/TTL.html)で、期限から数日以内に消える。
+- **自動停止**: [Budget Actions](https://docs.aws.amazon.com/cost-management/latest/userguide/budgets-controls.html) は IAM・SCP・EC2・RDS だけが対象なので、SNS → 停止用 Lambda にする。[Budget の更新は 1 日最大 3 回](https://docs.aws.amazon.com/cost-management/latest/userguide/bcm-lite-use-budget.html)。[実績の通知は予算期間に 1 回だけ](https://docs.aws.amazon.com/cost-management/latest/userguide/budgets-best-practices.html)。
+- **独自ドメイン**: 使わない。Function URL に付けるには [CloudFront](https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/DownloadDistS3AndCustomOrigins.html) が要る。
+- **既存スタックとの共存**: 通知だけの予算は無料で、既存 4 個と取り合わない。Lambda・DynamoDB・ログの無料枠はアカウントで共有なので、費用の見積もりでは当てにしない。
+- **Terraform**: `hashicorp/aws` は 6.75.0、`hashicorp/archive` は 2.8.1 が最新。[`aws_lambda_function_url`](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/lambda_function_url) は `NONE` のとき公開に要る 2 つの権限を自動で付ける。URL を作り直すと別の URL になる。
+- **認証情報**: 手元の `default` プロファイルで認証できる（IAM ユーザー、リージョン ap-northeast-1）。
+- **未確認**: Lambda が 429 で拒否した分が課金されないことを明記した公式の文は見つからなかった（料金ページの「requests served」からの解釈）。
 
 ## 進め方
 

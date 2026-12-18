@@ -1,11 +1,11 @@
 ---
 type: Plan
-status: planning-breakdown
+status: implementing-in-progress
 ---
 
 ## 実装ステータス
 
-- [ ] [01-research-aws-ingest.md](01-research-aws-ingest.md) — AWS 収集 API の構成とコストの事前調査
+- [x] [01-research-aws-ingest.md](01-research-aws-ingest.md) — AWS 収集 API の構成とコストの事前調査
 - [ ] [03-aws-ingest-infra.md](03-aws-ingest-infra.md) — 収集 API（Lambda + DynamoDB）の Terraform と Lambda 本体
 - [ ] [04-telemetry-client.md](04-telemetry-client.md) — skill-tools 側の送信（設定・ペイロード・outbox・イベント／FB への組み込み・docs）
 - [ ] [05-skill-guidance.md](05-skill-guidance.md) — スキル本文・ルールに「不具合はすぐ FB」「書く前に `feedback list` で重複確認」を書く
@@ -24,7 +24,7 @@ status: planning-breakdown
 
 ## 実装ステップ
 
-1. [01-research-aws-ingest.md](01-research-aws-ingest.md) — Function URL / HTTP API / DynamoDB / Budgets の料金・制限の確認（Web 調査。コードは書かない）
+1. [01-research-aws-ingest.md](01-research-aws-ingest.md) — Function URL / HTTP API / DynamoDB / Budgets の料金・制限の確認（完了。入口は Function URL、独自ドメインは使わない）
 2. （欠番）ローカル FB の frontmatter と `feedback list` は先行プラン skill-tools-fb-and-fixes の Step2 へ移し、完了した（[skill-tools 0.16.0 で入った FB の frontmatter](../../maintenance/docs/tool-companion-skills.md#使い方フィードバックskill-tools-feedback)）
 3. [03-aws-ingest-infra.md](03-aws-ingest-infra.md) — 01 の結果を前提に `infra/skill-tools-telemetry/` を作り、デプロイしてエンドポイントを確定
 4. [04-telemetry-client.md](04-telemetry-client.md) — 先行プランの frontmatter・03 のエンドポイントを前提に送信を実装
@@ -40,8 +40,8 @@ status: planning-breakdown
 | 送るのは「イベント」（`events.jsonl` と同じ操作単位）と「FB」の 2 種だけ。`index search`・`skills list` 等の利用回数は送らない。スキルは canonical ID と `meta.version`、プロジェクトは `install_id` で塩をかけたルートのハッシュ（短縮）だけ                                                           | 既存の events のプライバシー方針（絶対パスを外に出さない）を保つ。ハッシュで「何プロジェクトに入っているか」は数えられる                                                                                                                    |
 | 送信はコマンド終了時に同期・短いタイムアウト（2 秒程度）で 1 回のバッチ POST。失敗分はローカルの outbox（状態ディレクトリの `telemetry/outbox.jsonl`）に残し次回再送。送信済みは `telemetry/sent.jsonl` に追記                                                                                          | 失敗がコマンドの成否・終了コードに影響しない（台帳・イベントと同じ方針）。サブプロセス常駐は Windows で扱いが重い。送った内容を利用者がローカルで確認できる＝「ローカル収集」                                                               |
 | 各レコードに UUID を付け、時刻 `at` はキューに積んだ時点で確定（再送で変えない）。サーバー側は条件付き put で冪等にする。outbox は 1 レコード 1 ファイル（`telemetry/outbox/<id>.json`）にし、送れたら削除する                                                                                          | 再送で重複させない。複数プロセスが同時に flush しても、書き直し型の jsonl と違ってレコードが消えない（ロック不要）                                                                                                                          |
-| AWS は Lambda Function URL（または HTTP API。01 で確定）+ Lambda（Python, arm64）+ DynamoDB オンデマンド + CloudWatch Logs 短期保持 + AWS Budgets 通知。リージョン ap-northeast-1                                                                                                                       | 常時稼働リソースを持たず、低トラフィックならほぼ無料枠に収まる。API Gateway REST・VPC・NAT は使わない                                                                                                                                       |
-| 認証はクライアント埋め込みの ingest キー（ヘッダ）＋サーバー側の検証（スキーマ・サイズ・件数上限）。キーは秘密扱いしない。コストは「止める」仕組みで上限を持たせる: 1 日の書き込み件数上限（DynamoDB のカウンタ）と、Budget 超過時に Lambda の予約同時実行を 0 にする自動停止                           | 埋め込みキーは実質公開。Budgets 通知・同時実行上限だけでは総量が止まらない（FB は TTL なしで積み上がる）                                                                                                                                    |
+| AWS は Lambda Function URL + Lambda（Python 3.14, arm64）+ DynamoDB オンデマンド + CloudWatch Logs 短期保持 + AWS Budgets 通知。リージョン ap-northeast-1。API Gateway と独自ドメインは使わない                                                                                                         | 常時稼働リソースを持たず、通常利用なら月 0.01 USD 程度。予約同時実行で費用の上限を計算できる。URL は関数を作り直さない限り変わらないので、`prevent_destroy` で守る                                                                          |
+| 認証はクライアント埋め込みの ingest キー（ヘッダ）＋サーバー側の検証（スキーマ・サイズ・件数上限）。キーは秘密扱いしない。費用は 3 段で抑える: 予約同時実行 2（最大 20 RPS）、1 日の書き込み単位の上限（DynamoDB のカウンタ）、Budget 超過時に SNS → 停止用 Lambda で予約同時実行を 0 にする自動停止    | 埋め込みキーは実質公開。上限まで叩かれ続けた場合の試算は約 19 USD/月（約 0.63 USD/日）。Budget の更新は 1 日最大 3 回なので、即時の上限は前の 2 段が受け持つ                                                                                |
 | インフラは `infra/skill-tools-telemetry/`（infra サブモジュール）に Terraform で置き、書き方はアカウント共通の AWS 規約（`temp/aws-conventions/`、次節）と雛形に従う。既存の `site/openrouter-site/infra/` は規約より前の形なので、タグ・backend の前例にしない（Budgets の通知の書き方だけ参考にする） | 同じ AWS アカウントの費用を `RepoPath` で分けて見るため。openrouter-site は別のラフプランで規約に合わせる                                                                                                                                   |
 | タグは `Repo = "AI-infra"`、`RepoPath = "AI-infra/skill-tools-telemetry"`（文字列リテラル）                                                                                                                                                                                                             | 規約の `Repo` は GitHub のリポジトリ名。コードを持つのはアンブレラ `AI` ではなくサブモジュール `AI-infra`。後から変えると費用の行が分かれるので、最初の apply 前に確定する                                                                  |
 | state はアカウントの共有 state バケットに `key = AI-infra/skill-tools-telemetry/prod/terraform.tfstate` で置く（環境は `prod` の 1 つ）。state バケット・ロックテーブル・bootstrap ルートは作らない                                                                                                     | 規約の推奨。ローカル state と違い、複数の端末から扱え、端末の故障で失わない。bucket 名はアカウント ID を含むので、リポジトリに書かず `init` 時に組み立てる                                                                                  |
@@ -56,7 +56,7 @@ aws-study と同じ AWS アカウントを使うので、aws-study の `external
 | ------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
 | タグ（`tagging.md`。必須）                  | provider の `default_tags` に `Repo`・`RepoPath` を付ける。Lambda（収集用・自動停止用）のロググループは保持期間付きで先に作る（Step3） |
 | state（`state_backend.md`。推奨）           | 採用する。共有 state バケット + `backend/prod.hcl`（Step3）                                                                            |
-| 独自ドメイン（`domain.md`。使う場合は必須） | 使うかは Step1 で決める。使うなら `ai-infra-skill-tools-telemetry.seiwan.com`                                                          |
+| 独自ドメイン（`domain.md`。使う場合は必須） | 使わない（Step1 で決定。Function URL に付けるには CloudFront が要る）                                                                  |
 | 接続と認証（`access.md`。推奨）             | 管理用の接続は無い。収集 API は CLI からの無人送信なので IdP 認証を付けず、例外として理由を README に書く（Step3）                     |
 | 機密情報（必須）                            | アカウント ID・ホストゾーン ID・ARN・IP・秘密値を、コード・tfvars・文書・コミットメッセージに書かない                                  |
 
@@ -68,7 +68,7 @@ aws-study と同じ AWS アカウントを使うので、aws-study の `external
 
 ### 新規
 
-- `infra/skill-tools-telemetry/`（`README.md`・`.gitignore`・`justfile`・`terraform/*.tf`・`terraform/backend/prod.hcl`・`terraform/terraform.tfvars.example`・`lambda/handler.py`・`tests/`）
+- `infra/skill-tools-telemetry/`（`README.md`・`.gitignore`・`justfile`・`terraform/*.tf`・`terraform/backend/prod.hcl`・`terraform/terraform.tfvars.example`・`lambda/handler.py`・`lambda/stopper.py`・`tests/`）
 - `tools/skill-tools/skill_tools/telemetry/`（設定解決・ペイロード・outbox・送信）
 - `tools/skill-tools/docs/telemetry.md`
 - `tools/skill-tools/tests/test_telemetry.py`
@@ -88,6 +88,10 @@ aws-study と同じ AWS アカウントを使うので、aws-study の `external
 - `tools/_plugin/my-tools/skills/CATALOG.md`（description を変えた場合の再生成）
 - `registry/local-configs.yaml`（tfvars の宣言）
 - `infra/README.md`・`infra/AGENTS.md`
+
+## 計画との差分
+
+- Step1（2026-12-19）: 入口を Lambda Function URL に確定し、独自ドメインと HTTP API を不採用にした。1 日の上限を件数から書き込み単位（1 KB）に変え、Budget Actions の案を外した（Lambda を止められないため）。更新箇所: 本書の決定事項と「AWS の共通規約」、Step3、Step4。根拠は [progress/01-research-results.md](progress/01-research-results.md)。
 
 ## ルール更新ポイント
 
