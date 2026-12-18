@@ -6,7 +6,7 @@ status: implementing-in-progress
 ## 実装ステータス
 
 - [x] [01-dogfood-multi-repo.md](01-dogfood-multi-repo.md) — dogfood.py を全リポジトリ対応にし、Codex コアを使えるようにする
-- [ ] [08-claude-model-resolution.md](08-claude-model-resolution.md) — Claude コアが claude-sonnet-5-5 で動くようにし（SDK 更新・ID 明示）、確かめる
+- [x] [08-claude-model-resolution.md](08-claude-model-resolution.md) — Claude コアが claude-sonnet-5-5 で動くようにし（SDK 更新・ID 明示）、確かめる
 - [ ] [02-pilot-ab.md](02-pilot-ab.md) — 同じチャンクを Claude と Codex で 1 回ずつ流し、目標文の型と 1 実行の大きさを決める
 - [ ] [03-ruff-mechanical.md](03-ruff-mechanical.md) — ruff の bug-risk・simplification・performance・lint を一掃する
 - [ ] [04-unused.md](04-unused.md) — vulture・knip・ruff F401/F841 の未使用を消す（誤検知は whitelist）

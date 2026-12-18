@@ -1,6 +1,6 @@
 ---
 type: Plan Step
-status: ready
+status: implementing-done
 ---
 
 # Step 08: Claude コアが claude-sonnet-5-5 で動くようにし、確かめる
@@ -51,3 +51,9 @@ Step 1 の動作確認で、claude コアのエイリアス `sonnet` が退役�
 
 - **実行主体**: メインのエージェント。SDK の更新と設定は agentflow を使わずに行い、確認の 1 回だけ dogfood.py で流す。
 - **TODO化**: 「SDK の更新とテスト」「config.toml の ID」「確認の実行と findings・cleanup」「models.yaml とコミット（workflow → アンブレラの 2 段階）」の 4 項目。
+
+## 実行中に判明した変更
+
+- SDK 0.2.199（同梱の Claude Code 2.1.352）でテスト 546 件が通った。claude コアの変更は不要。
+- `haiku`・`sonnet`・`opus` を `config.toml`・`config.example.toml` とも完全な ID にした（`fable` は models.yaml に無いのでエイリアスのまま）。確認は sonnet を todo_runner（[findings](../../workflow/agentflow/dogfood/findings/20261218T052806Z-todo_runner-ced6.md)、2 反復・$0.10）、haiku・opus を minimal_agent で行い、3 つとも `init_model` が完全な ID のまま。`registry/models.yaml` の claude surface は 3 つとも完全な ID・`verified_at: 2026-12-18` にした。
+- 退役 ID を本文に書くと `just models-check` が落ちるので、AGENTS.md・config.example.toml では「退役した Sonnet 5 の旧 ID」と書いた。
