@@ -1,6 +1,6 @@
 ---
 type: Plan Step
-status: ready
+status: implementing-in-progress
 ---
 
 # Step 3: 古い state バケットと `bootstrap/` を消す
@@ -60,6 +60,17 @@ status: ready
 - 本体の plan が「No changes」で、公開 URL と `/data/models.json` が 200 を返す。
 - `main` へのマージ後（PR とマージはユーザーの承認を取ってから）、`openrouter-site.yml` のデプロイが成功する。
 - apply から 24 時間以上たった後に、Cost Explorer の `RepoPath` 別の表示に `AI-site/openrouter-site` が出る。費用がほぼ 0 なので、出なくても失敗とはせず、Budget の絞り込みの値が正しいことを見て完了にする。
+
+## 実行状況
+
+「やること」の 1〜5 は 2026-12-19 に完了した。古いバケット・`bootstrap/`・ローカルの `backend.hcl`・退避した state は、どれももう無い。削除後の本体の plan は「No changes」、公開 URL と `/data/models.json` は 200、IAM ロール 3 つにも `RepoPath` が付いている。
+
+残り（すべて済んだら完了記録を書き、`implementing-done` にする）:
+
+- [ ] Resource Explorer の付け忘れの問い合わせをやり直す。削除直後は、索引の遅れで消した古いバケット 1 件だけが出た
+- [ ] ユーザーの承認を取って `main` へマージし、`openrouter-site.yml` のデプロイの成功を確かめる
+- [ ] Step 1 の apply から 24 時間以上たった後に、Cost Explorer の `RepoPath` 別の表示を見る
+- [ ] aws-study の管理者（ユーザー）への連絡（「やること」の 7）が伝わったことを確かめる
 
 ## ルール更新ポイント
 
