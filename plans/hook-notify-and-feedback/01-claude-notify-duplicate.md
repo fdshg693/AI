@@ -1,6 +1,6 @@
 ---
 type: Plan Step
-status: ready
+status: implementing-done
 ---
 
 # Step 1: Claude の notify フックの二重投稿を止める
@@ -78,3 +78,12 @@ AskUserQuestion 1 回で `PreToolUse` と `PermissionRequest`（matcher なし�
 
 - **実行主体**: メインエージェント。通知が見えたかの確認はユーザーに頼む。
 - **TODO化**: (1) アダプタ・テスト・生成物・ルール、(2) 配置の更新・実機確認、(3) コミット・アンブレラのポインタ更新・FB の対応済み化、の 3 項目。実機で直ると確かめてからコミットする。
+
+## 実行結果
+
+agent-compat の `8f47707` で修正した。計画との差分なし。`test`（566 passed、2 skipped）と `generate-check` は成功。
+
+- 確認済み（macOS の実機、2026-12-19）: AskUserQuestion の「❓ 質問」と ExitPlanMode の「📋 プラン承認待ち」が 1 件ずつ表示され、応答すると消える
+- 「🔐 許可待ち」は、Bash の `PermissionRequest` のペイロードを配置済みのフックへ直接渡して表示を確認した。本物の許可ダイアログからは出していない（許可を省くモードで作業したため。登録は変えていない）
+- 未確認: ExitPlanMode を却下したときに通知が残るか
+- 未確認: Codex の `request_user_input` で二重発火するか。Codex アダプタは変えていない
