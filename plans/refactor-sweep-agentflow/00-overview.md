@@ -1,11 +1,12 @@
 ---
 type: Plan
-status: implementing-started
+status: implementing-in-progress
 ---
 
 ## 実装ステータス
 
-- [ ] [01-dogfood-multi-repo.md](01-dogfood-multi-repo.md) — dogfood.py を全リポジトリ対応にし、Codex コアを使えるようにする
+- [x] [01-dogfood-multi-repo.md](01-dogfood-multi-repo.md) — dogfood.py を全リポジトリ対応にし、Codex コアを使えるようにする
+- [ ] [08-claude-model-resolution.md](08-claude-model-resolution.md) — Claude コアが claude-sonnet-5-5 で動くようにし（SDK 更新・ID 明示）、確かめる
 - [ ] [02-pilot-ab.md](02-pilot-ab.md) — 同じチャンクを Claude と Codex で 1 回ずつ流し、目標文の型と 1 実行の大きさを決める
 - [ ] [03-ruff-mechanical.md](03-ruff-mechanical.md) — ruff の bug-risk・simplification・performance・lint を一掃する
 - [ ] [04-unused.md](04-unused.md) — vulture・knip・ruff F401/F841 の未使用を消す（誤検知は whitelist）
@@ -33,6 +34,7 @@ status: implementing-started
 6. [06-import-cycles.md](06-import-cycles.md) — dependency（mcps/memo の 13 件）。解き方はメインのエージェントが決める
 7. [07-complexity-hotspots.md](07-complexity-hotspots.md) — ホットスポット（関数）の上位から、テストのあるものを選んで分割する
 8. 実行中に足した STEP（`08-*.md` 以降。下の「STEP の追加」）
+   - [08-claude-model-resolution.md](08-claude-model-resolution.md) — Step 1 で `sonnet` が退役した旧 ID に解決された。SDK を上げ、ID を明示し、確認の実行をする（Step 2 の前）
 9. [99-wrap-up.md](99-wrap-up.md) — 比較のまとめ、finding-refactor-targets・agentflow-dogfood スキルと backlog への反映、後片付け
 
 ## 主要な決定事項

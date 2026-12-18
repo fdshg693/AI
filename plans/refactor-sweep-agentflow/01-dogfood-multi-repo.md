@@ -1,6 +1,6 @@
 ---
 type: Plan Step
-status: implementing-in-progress
+status: implementing-done
 ---
 
 # Step 1: dogfood.py を全リポジトリ対応にし、Codex コアを使えるようにする
@@ -29,7 +29,7 @@ status: implementing-in-progress
 - 追加: `--test-path`（`mcps/dynamic_prompt` はテストが `server/tests` にあり import 元の外）と `--deselect`、解消数を数える `count` サブコマンド（`report.json` を `--repo`・`--tool`・`--rule` で絞る）。`cleanup` は `--repo` を省くと `dogfood/<slug>` を持つリポジトリを探す。
 - Codex: `@openai/codex` 0.178.0 を pnpm グローバルに入れた（agentflow が使うのは SDK 同梱の 0.172.0）。`codex_home` は `mkdir -p` が先に要る（無いと login が止まる。SKILL.md・agentflow AGENTS.md に追記）。`codex debug models` で `gpt-6.1-terra`・`gpt-6.2-sol`・`gpt-6.3-astra` を確認し `verified_at: 2026-12-18`。`config.toml` には minimal_agent にも `limits.codex` が要った（無いと設定エラー）。
 - 動作確認: `--repo tools --runner main` で sonnet（pyinspect B904、$0.18、1 反復）・terra（azspeech SIM108、119,677 トークン、1 反復）とも成功・検証 pass。捨てて cleanup 済み。findings は `workflow/agentflow/dogfood/findings/20261218T0455{04Z-…-f36b,11Z-…-e56f}.md`。
-- **未解決**: claude コアの `sonnet` が SDK 同梱の Claude Code 2.1.226 で退役した `claude-sonnet-5` に解決された。Step 2 の前に、比べる Claude のモデルを `claude-sonnet-5-5` にそろえる。
+- claude コアの `sonnet` が SDK 同梱の Claude Code 2.1.226 で退役した旧 ID に解決された。対処は [08-claude-model-resolution.md](08-claude-model-resolution.md)（Step 2 の前に処理）。
 
 ## 読むべきファイル・実行推奨Grep
 
