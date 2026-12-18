@@ -1,6 +1,6 @@
 ---
 type: Plan Step
-status: ready
+status: implementing-done
 ---
 
 # Step 99: 比較のまとめ・スキルへの反映・後片付け
@@ -75,3 +75,7 @@ status: ready
 
 - **実行主体**: メインのエージェント。
 - **TODO化**: 「比較のまとめ」「スキル 2 つへの反映」「backlog」「完了記録と cleanup の確認」の 4 項目。
+
+## 実行中に判明した変更
+
+- 持ち越しのうち、`test_quiz_gate.py` の不安定なテストと knip collector の `DYNAMIC_EXPORTS` は、この STEP で直した。残りの行き先は [progress/99-completion.md](progress/99-completion.md)。

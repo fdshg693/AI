@@ -1,6 +1,6 @@
 ---
 type: Plan
-status: implementing-in-progress
+status: implementing-done
 ---
 
 ## 実装ステータス
@@ -13,7 +13,7 @@ status: implementing-in-progress
 - [x] [05-duplication.md](05-duplication.md) — jscpd の duplication を共通化する
 - [x] [06-import-cycles.md](06-import-cycles.md) — mcps/memo の import 循環を解く
 - [x] [07-complexity-hotspots.md](07-complexity-hotspots.md) — ホットスポット上位の関数を分割する
-- [ ] [99-wrap-up.md](99-wrap-up.md) — Claude と Codex の比較のまとめ・スキルと backlog への反映・後片付け
+- [x] [99-wrap-up.md](99-wrap-up.md) — Claude と Codex の比較のまとめ・スキルと backlog への反映・後片付け
 
 # finding-refactor-targets の指摘を agentflow で一掃する - 概要
 
