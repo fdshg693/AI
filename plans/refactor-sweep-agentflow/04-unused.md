@@ -1,6 +1,6 @@
 ---
 type: Plan Step
-status: ready
+status: implementing-done
 ---
 
 # Step 4: 未使用のコードを消す
@@ -11,15 +11,16 @@ status: ready
 - 「消してよいか」の確認（動的呼び出し・エントリポイント・テスト・他リポジトリからの import）はメインのエージェントが開始時に codegraph と Grep で行い、**消してよいと決めたものだけ**を目標文に列挙する。agentflow には削除と、それに伴う import の整理だけをさせる。
 - TS（`tools/browser/pwdo`・`pwq` の knip 44 件）は検証の準備（worktree での `pnpm install`）が要る。準備できなければ TS は持ち越す。
 
-## 割り当て（初版。開始時に更新する）
+## 割り当て（実績。開始時の `just analyze` は 133 件）
 
-| 実行（slug）    | `--repo`                                      | 対象                                        |                          件数の目安 | モデル |
-| --------------- | --------------------------------------------- | ------------------------------------------- | ----------------------------------: | ------ |
-| unused-browser  | tools                                         | `browser/pwdo`・`browser/pwq`（TS）         |                               約 44 | terra  |
-| unused-tools-py | tools                                         | `llm/`・`web-research/` ほか（Python）      |                               約 30 | sonnet |
-| unused-workflow | workflow                                      | `agentflow/` ほか                           |                               約 20 | terra  |
-| unused-mcps     | mcps                                          | `dynamic_prompt/`（admin-web の TS を含む） |                               約 14 | sonnet |
-| unused-rest     | agent-compat / site（TS）/ templates / skills | 各 3〜7 件                                  | 各リポジトリ 1 実行、または直接直す | 交互   |
+| 実行（slug）    | `--repo`                                 | 対象                                                                | 件数 / ファイル / タスク | モデル |
+| --------------- | ---------------------------------------- | ------------------------------------------------------------------- | -----------------------: | ------ |
+| unused-browser  | tools                                    | `browser/pwdo`・`browser/pwq`（TS）                                 |              42 / 17 / 7 | terra  |
+| unused-mcps     | mcps                                     | `dynamic_prompt/`（admin-web の TS と server の Python）            |               13 / 9 / 4 | sonnet |
+| unused-tools    | tools                                    | `llm/aim2`・`linear-cli`・`openrouter`（TS/JS）と Python 3 ファイル |              24 / 15 / 5 | sonnet |
+| unused-workflow | workflow                                 | `agentflow/`（cline ブリッジの JS と Python）                       |               15 / 4 / 3 | terra  |
+| （手で直した）  | agent-compat / skills / templates / site | 各 2〜7 件と、`tsx` の未使用の依存 2 件                             |                        — | —      |
+| （誤検知）      | アンブレラ                               | vulture の whitelist と無視の一覧                                   |                        — | —      |
 
 ## 読むべきファイル・実行推奨Grep
 
@@ -63,3 +64,10 @@ status: ready
 
 - **実行主体**: 確認・選定・whitelist はメインのエージェント（codegraph の調査は Explore サブエージェントに委任してよい。採否はメイン）。削除は agentflow。
 - **TODO化**: 「確認と whitelist」1 TODO、割り当て表の 1 行 = 1 TODO、「トリアージ」1 TODO。
+
+## 実行中に判明した変更
+
+- 133 件すべてが片付いた。内訳・実行の比較・検証は [progress/04-unused.md](progress/04-unused.md)。
+- knip の指摘の大半は「同じファイルの中だけで使う」ものだったので、消さずに `export` だけを外した。判断の基準は `maintenance/docs/static-analysis.md`「誤検知の扱い」に足した。
+- `terra` を 2 実行・`sonnet` を 2 実行にした。agent-compat・skills・templates・site は件数が少ないので直接直した。
+- TS/JS の検証プリセットは dogfood.py に足さず、`--verify` に一時コピーで流すスクリプトを渡した（プリセット化は backlog）。

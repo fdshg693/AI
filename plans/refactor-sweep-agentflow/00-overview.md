@@ -9,7 +9,7 @@ status: implementing-in-progress
 - [x] [08-claude-model-resolution.md](08-claude-model-resolution.md) — Claude コアが claude-sonnet-5-5 で動くようにし（SDK 更新・ID 明示）、確かめる
 - [x] [02-pilot-ab.md](02-pilot-ab.md) — 同じチャンクを Claude と Codex で 1 回ずつ流し、目標文の型と 1 実行の大きさを決める
 - [x] [03-ruff-mechanical.md](03-ruff-mechanical.md) — ruff の bug-risk・simplification・performance・lint を一掃する
-- [ ] [04-unused.md](04-unused.md) — vulture・knip・ruff F401/F841 の未使用を消す（誤検知は whitelist）
+- [x] [04-unused.md](04-unused.md) — vulture・knip・ruff F401/F841 の未使用を消す（誤検知は whitelist）
 - [ ] [05-duplication.md](05-duplication.md) — jscpd の duplication を共通化する
 - [ ] [06-import-cycles.md](06-import-cycles.md) — mcps/memo の import 循環を解く
 - [ ] [07-complexity-hotspots.md](07-complexity-hotspots.md) — ホットスポット上位の関数を分割する
