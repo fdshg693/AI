@@ -16,12 +16,15 @@ status: ready
 
 （各 STEP のトリアージで、後回しにしたものをここに足す）
 
-- Step 3: SIM115 6 件（`workflow/automation` の一時ファイル 2、ロックファイル 4）は誤検知として残した。ロックの 3 つの `output.py` は Step 5 で共通化の対象になるかを見る
+- Step 3: SIM115 6 件（`workflow/automation` の一時ファイル 2、ロックファイル 4）は誤検知として残した。ロックの 3 つの `output.py` は別パッケージなので Step 5 で共通化しなかった
 - Step 3: B023 7 件（`tools/skill-tools/skill_tools/workflows/__init__.py` の `add_skill`）は誤検知として残した。Step 7 でこの関数を分割するなら一緒に消える
 - Step 3: agentflow-dogfood スキルに「複数パッケージを検証するときは `none` + `--verify`」「静的解析の実行は取り込み時に解析用の設定で流し直す」を足すかを決める
 - Step 4: `mcps/dynamic_prompt/server/tests/test_quiz_gate.py` の `test_lock_tiers_and_a_second_connection_sees_the_deadline` は、ランダムな scrypt の base64 に `pw` が入ると落ちる不安定なテスト。平文のパスワードを、base64 に現れない文字を含むものに変えて直す
 - Step 4: `tools/llm/aim2` の `typecheck` は前から落ちる（`@ai-sdk/provider` の版が 2 つ入り、`src/providers/openrouter.ts` が TS2322）。依存の版をそろえるかを決める
 - Step 4: knip collector の `DYNAMIC_EXPORTS`（`tools/llm/aim2/src/providers/*`）は、default export を消したので対象が無くなった。外すなら `test_analysis_collectors_knip.py` も直す
+- Step 5: パッケージをまたぐ重複（`web-research` の CLI 間の `output.py`・CLI の共通部分、pwdo と pwq の `config.ts` など）を共通パッケージにまとめるかは、依存を足す判断なのでユーザーに確認する。今は `intentional-copy` に分類
+- Step 5: todo_runner と todo_detail_runner の `run()` の引数（重複 4 件）を dataclass にまとめるかは、次に引数を足すときに決める
+- Step 5: テストの無いスクリプトは「変更前後の出力を比べるスクリプトを `--verify` に渡す」形を task-ideas.md に足す
 - 比較では、Codex のトークンの約 9 割がキャッシュの読み取りであることを踏まえ、`result.json` の `usage` からキャッシュを分けて数える
 
 ## 読むべきファイル・実行推奨Grep

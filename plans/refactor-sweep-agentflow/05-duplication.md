@@ -1,6 +1,6 @@
 ---
 type: Plan Step
-status: ready
+status: implementing-done
 ---
 
 # Step 5: 重複を共通化する
@@ -11,16 +11,18 @@ status: ready
 - 重複のまとまりごとに、メインのエージェントが**共通関数の形（名前・引数・置き場所）と置き換える箇所の表**を決めて目標文に書く。agentflow には置き換えだけをさせる。
 - 共通化すると配布の単位（ツールの単体インストール・スキルの単体配布）を壊すものは直さず、`intentional-copy` 相当として扱う（collector の分類に足すかは static-analysis の方針に従う）。
 
-## 割り当て（初版。開始時に更新する）
+## 割り当て（実績。開始時の `just analyze` は 100 件）
 
-| 実行（slug）      | `--repo`     | 対象                                                                        | 件数の目安 | モデル |
-| ----------------- | ------------ | --------------------------------------------------------------------------- | ---------: | ------ |
-| dup-agent-tooling | agent-compat | `hooks/agent-tooling/`                                                      |      約 20 | sonnet |
-| dup-web-research  | tools        | `web-research/*`（CLI 間で共通の HTTP・出力処理）                           |      約 32 | terra  |
-| dup-agentflow     | workflow     | `agentflow/src/agentflow/cores/*`                                           |       約 7 | terra  |
-| dup-browser       | tools        | `browser/pwdo`・`pwq`                                                       |      約 12 | sonnet |
-| dup-tools-rest    | tools        | `skill-tools`・`azspeech`・`llm/*`・`vscode-profiles`・`pyinspect`          |      約 14 | terra  |
-| dup-skills        | skills       | `plugins/cc-knowledge`・`plugins/coding`（intentional-copy でないものだけ） |       約 8 | sonnet |
+| 実行（slug）     | `--repo`     | 対象                                                                       | 件数 / タスク | モデル |
+| ---------------- | ------------ | -------------------------------------------------------------------------- | ------------: | ------ |
+| dup-agent-a      | agent-compat | agent-tooling の `core/`・scoped_rules、agent-logs                         |         8 / 3 | sonnet |
+| dup-agentflow    | workflow     | `agentflow/` の 2 つの todo ワークフローの `main()`                        |         6 / 1 | sonnet |
+| dup-tools-b      | tools        | `llm/aim`・`web-research/tav-cli`                                          |         4 / 2 | sonnet |
+| dup-tools-a      | tools        | `skill-tools`・`vscode-profiles`                                           |         6 / 3 | terra  |
+| dup-agent-b      | agent-compat | agent-tooling の notify・stop_alert                                        |         8 / 3 | terra  |
+| dup-mcps         | mcps         | `dynamic_prompt` の SQLite・Firestore                                      |         2 / 1 | terra  |
+| dup-skills       | skills       | `claude-code-debugging`・`review`                                          |         6 / 2 | terra  |
+| （分類を変えた） | アンブレラ   | 配布の単位が違うもの同士（web-research の CLI 間、pwdo と pwq など） 58 件 |             — | —      |
 
 ## 読むべきファイル・実行推奨Grep
 
@@ -67,3 +69,8 @@ status: ready
 ## 前の STEP からの引継ぎ
 
 - TS/JS を対象にするときは、worktree に `node_modules` が無い。パッケージを一時フォルダに写し、メインのチェックアウトの `node_modules` をリンクして `tsc` と `node --test` を流すスクリプトを `--verify` に渡す（Step 4）。pwdo・pwq はテストが無く型検査だけなので、共通化の差分は人が読んで確かめる。
+
+## 実行中に判明した変更
+
+- 100 件のうち 58 件はパッケージやスキルをまたぐ重複だった。共通パッケージは足さず、jscpd の collector が `intentional-copy` に分けるようにした（基準は `maintenance/docs/static-analysis.md`「誤検知の扱い」）。web-research・browser の実行は無くなり、割り当てを組み直した。
+- 残りの 42 件のうち 36 件を解消し、6 件は意図して残した。内訳・実行の比較・検証は [progress/05-duplication.md](progress/05-duplication.md)。
