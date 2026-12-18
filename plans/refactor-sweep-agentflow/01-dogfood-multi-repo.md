@@ -1,6 +1,6 @@
 ---
 type: Plan Step
-status: ready
+status: implementing-in-progress
 ---
 
 # Step 1: dogfood.py を全リポジトリ対応にし、Codex コアを使えるようにする
@@ -22,6 +22,12 @@ status: ready
   - `CODEX_HOME=workflow/agentflow/logs/codex_home` で `codex login` する。dogfood.py の `LOG_DIR` がこの場所だから。AGENTS.md の例の `.agentflow/logs/codex_home` ではない。
   - `codex debug models` で ID を確かめる。確かめられたら `registry/models.yaml` の surface に `verified_at` を付ける。確かめられなければ一覧にある daily 相当の ID を使い、`config.toml` の note に「未確認」と書いて、ユーザーに伝えてから先に進む。
 - 動作確認: 使い捨ての worktree（`--repo tools`、`--runner main`）で、1 ファイルの小さい書き換えを `todo_runner --commit` で `sonnet`・`terra` それぞれ 1 回流す。`minimal_agent` は読み取り専用で、Codex の `workspace_write`（WSL2 上で git worktree の中に書く経路）を試せないので、これに代えて todo_runner で確かめる。確認後は cleanup する（findings は書く）。
+
+## 実行中に判明した変更
+
+- 済: snapshot、`--repo`・`--runner`・`--goal-file`、`python-package`/`ruff-only`、`config.toml`（`terra`・`limits.codex` = `max_items 120`/`max_total_tokens 400000`・`max_budget_usd 1.0`）、SKILL.md（1.0.6）、概要の共通手順 5。サブモジュール（`tools`）とアンブレラ（`.`）で `git worktree add` → `list` → `cleanup` が動くことを手で確かめた。
+- 追加: `--test-path`（`mcps/dynamic_prompt` はテストが `server/tests` にあり import 元の外）と `--deselect`、解消数を数える `count` サブコマンド（`report.json` を `--repo`・`--tool`・`--rule` で絞る）。`cleanup` は `--repo` を省くと `dogfood/<slug>` を持つリポジトリを探す。
+- 残り: `codex` CLI が WSL に未インストール。インストール・`CODEX_HOME=workflow/agentflow/logs/codex_home codex login`（ユーザー）→ `codex debug models` で ID 確認 → `registry/models.yaml` の `verified_at` → 両モデルでの todo_runner の動作確認。
 
 ## 読むべきファイル・実行推奨Grep
 

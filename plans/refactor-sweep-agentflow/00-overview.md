@@ -1,6 +1,6 @@
 ---
 type: Plan
-status: ready
+status: implementing-started
 ---
 
 ## 実装ステータス
@@ -92,7 +92,7 @@ status: ready
 2. **選定**: `report.json` の `findings` をカテゴリ・リポジトリで絞り、実行ごとの対象表（`path:line rule`）を作る。STEP ファイルの「割り当て」表に実行・リポジトリ・モデル・件数を書く。
 3. **目標文**: Step 2 で決めたテンプレートに対象表・禁止事項・終わりの条件を入れ、`temp/refactor-sweep/<slug>.md` に置いて `--goal-file` で渡す。
 4. **起動**: `python workflow/.claude/skills/agentflow-dogfood/scripts/dogfood.py start --repo <repo> --runner main --slug <slug> --goal-file <file> --model <sonnet|terra> --verify-preset <preset> ...`。同じリポジトリの実行は直列（前の実行を取り込んでから次を start）。別リポジトリなら 2 本まで同時に走らせてよい。
-5. **記録とレビュー**: `runs show`・差分を読む。解消数は Step 1 で決めた方法で数える（既定案: 取り込みの `merge --squash` の後・コミットの前に、メインのチェックアウトで `just analyze --only <tool>`）。findings を書く。
+5. **記録とレビュー**: `runs show`・差分を読む。解消数は、起動前に `dogfood.py count --repo <repo> --tool <tool> [--rule <rule>]...` で件数を控え、取り込みの `merge --squash` の後・コミットの前にアンブレラで `just analyze --only <tool>` を流して同じ `count` を取り直して比べる。捨てる実行は、worktree に `uv run ruff check --config maintenance/scripts/analysis/ruff-analysis.toml --statistics <worktree>/<dir>` を流して起動前と比べる（agentflow-dogfood スキル「5. 取り込むか捨てる」）。findings を書く。
 6. **取り込み**: ユーザーに差分の要約を見せ、了承を得て squash → 対象リポジトリでコミット（本文に `Dogfood-Run: <run_id>`）→ サブモジュールならアンブレラでポインタ更新。捨てる場合も findings は残す。
 7. **片付け**: `dogfood.py cleanup --repo <repo> --slug <slug>`。
 8. **トリアージ**: 残った指摘・誤検知・目標文の不備・agentflow の欠陥を分ける。agentflow の欠陥は `backlog.md`、次の STEP の目標文の改善は次の STEP ファイルへ直接反映、まとまった追加作業は「STEP の追加」へ。比較の数値は `progress/` に書く。
