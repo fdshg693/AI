@@ -1,6 +1,6 @@
 ---
 type: Plan Step
-status: planning-breakdown
+status: implementing-done
 ---
 
 # Step 4: skill-tools 側の送信
@@ -92,6 +92,8 @@ status: planning-breakdown
 - Step1 の結果（2026-12-19）: 収集 API が 429 を返す条件が確定したので、ステータスコードごとの outbox の扱いを「決定事項」に足した。
 - Step3 の実装（2026-12-19）: 応答形式（`rejected`）とフィールドの制約が決まったので、「レコード形式」と「決定事項」に反映した。
 - Step3 のデプロイ（2026-12-19）: 「接続先」を足し、1 回の送信を実測に基づいて 10 件までにした（[progress/03-deploy-results.md](progress/03-deploy-results.md)）。
+
+- 実装（2026-12-19）: skill-tools 0.20.0。全体の時間の上限は、短いソケットタイムアウトではなくデーモンスレッドの待ち合わせ（2 秒）で守る。`skill-tools-cli` の SKILL.md の「外へは送られない」は誤りになるので、Step5 を待たずに直した。詳細は [progress/04-client-notes.md](progress/04-client-notes.md)。
 
 ## ルール更新ポイント
 

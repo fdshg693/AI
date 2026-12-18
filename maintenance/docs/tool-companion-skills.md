@@ -49,7 +49,7 @@ meta:
 
 ### 取得
 
-`feedback add`は書き込み専用の入口で、API呼び出しは走らせない。各フラグの正本は`skill-tools feedback add --help`。
+`feedback add`はファイルに保存し、同じ内容（本文を含む）を収集APIへも送る（既定で有効。スキルの実行や埋め込みなど、ほかのAPIは呼ばない）。送信に失敗しても保存の結果は変わらない。送る内容と止め方は`tools/skill-tools/docs/telemetry.md`。各フラグの正本は`skill-tools feedback add --help`。
 
 ```bash
 skill-tools feedback add <name> [--kind skill|tool|workflow|hook] [--title "<1行>"] [--text "<本文>"]

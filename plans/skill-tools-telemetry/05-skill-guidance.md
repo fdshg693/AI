@@ -48,6 +48,10 @@ status: planning-breakdown
 - 「その場でスキルを自動改稿しない」既存の指示とは矛盾しない（記載は即時、改稿は別作業）ことを文面で明確にする。
 - frontmatter（description 等）を変えたら `meta.version` を上げないと pre-commit の version bump チェックで落ちる。
 
+## 計画との差分
+
+- Step4 の実装（2026-12-19）: 送信の止め方（`telemetry: {enabled: false}`・`SKILL_TOOLS_TELEMETRY_DISABLE=1`）は、SKILL.md の `projects` 節に記載済み（`meta.version` 1.3.2）。`feedback` 節には、本文が送られることと書いてはいけないものだけを足す。
+
 ## ルール更新ポイント
 
 - `tools/_plugin/my-tools/skills/skill-tools-cli/SKILL.md`（このステップ）: 上記の運用
