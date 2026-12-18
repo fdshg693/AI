@@ -11,7 +11,7 @@ status: implementing-in-progress
 - [x] [03-ruff-mechanical.md](03-ruff-mechanical.md) — ruff の bug-risk・simplification・performance・lint を一掃する
 - [x] [04-unused.md](04-unused.md) — vulture・knip・ruff F401/F841 の未使用を消す（誤検知は whitelist）
 - [x] [05-duplication.md](05-duplication.md) — jscpd の duplication を共通化する
-- [ ] [06-import-cycles.md](06-import-cycles.md) — mcps/memo の import 循環を解く
+- [x] [06-import-cycles.md](06-import-cycles.md) — mcps/memo の import 循環を解く
 - [ ] [07-complexity-hotspots.md](07-complexity-hotspots.md) — ホットスポット上位の関数を分割する
 - [ ] [99-wrap-up.md](99-wrap-up.md) — Claude と Codex の比較のまとめ・スキルと backlog への反映・後片付け
 
@@ -69,7 +69,7 @@ status: implementing-in-progress
 - `workflow/agentflow/config.toml`（gitignore。Codex のモデルと `limits.codex` を足し、`max_budget_usd` を下げる。Step 1）
 - `registry/models.yaml`（Step 1。`gpt-6.1-terra` の codex surface に `verified_at`）
 - `maintenance/docs/static-analysis.md`（Step 4・5、必要なら）
-- `mcps/memo/src/memo/AGENTS.md`（Step 6、依存の向きを変えた場合）
+- `mcps/memo/src/memo/AGENTS.md`・`infra/`・`migrations/`・`server/mcp/` の `AGENTS.md`、`mcps/memo/docs/`（Step 6）
 - `workflow/agentflow/dogfood/README.md`・`workflow/.claude/skills/agentflow-dogfood/references/task-ideas.md`（Step 99）
 - `workflow/agentflow/dogfood/backlog.md`（各 STEP・99）
 - `maintenance/plugin/skills/finding-refactor-targets/SKILL.md`（Step 99）

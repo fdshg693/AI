@@ -1,6 +1,6 @@
 ---
 type: Plan Step
-status: ready
+status: implementing-done
 ---
 
 # Step 6: mcps/memo の import 循環を解く
@@ -9,6 +9,12 @@ status: ready
 
 - カテゴリ `dependency`（grimp import-cycle 13 件。すべて `mcps/memo`。例: `memo.infra.database → memo.migrations → … → memo.infra.database`）を解く。
 - 循環の根（どのモジュールがどちらに依存すべきか）はメインのエージェントが決め、移す関数・変える import の表を目標文に書く。agentflow 1 実行（Codex と Claude のうち、それまでの実行数が少ないほう）。
+
+## 割り当て（実績。開始時は 13 件）
+
+| 実行（slug） | `--repo` | 対象                                                               | 件数 / タスク | モデル |
+| ------------ | -------- | ------------------------------------------------------------------ | ------------: | ------ |
+| cycles-memo  | mcps     | `infra.database` ↔ `migrations`（6）、`mcp.app` ↔ `mcp.tools`（7） |        13 / 2 | sonnet |
 
 ## 読むべきファイル・実行推奨Grep
 
@@ -50,3 +56,9 @@ status: ready
 - 新しい関数を作らせる目標文には「docstring 1 行」を書く。書かないと、どちらのモデルでも付いたり付かなかったりする（Step 5）。
 - 作る関数のシグネチャ・呼び出し側に残すもの・変えないファイルまで書けば、1 組 = 1 タスクで途中の検証も落ちなかった（Step 5）。
 - 実行数は、パイロット以降 sonnet 9・terra 10（Step 3〜5）。sonnet が少ない。1 組だけなら agentflow を使わず直接直すほうが早い。
+
+## 実行中に判明した変更
+
+- 13 件は 1 つの根ではなく 2 つの根だった。`mcp.app` ↔ `mcp.tools` は、`mcp` インスタンスを新規 `server/mcp/instance.py` に分けて `app → tools → instance` にした。
+- `init_db()` は `infra/database.py` から新規 `migrations/bootstrap.py` に移し、`migrations → infra` の一方向にした。`memo.infra.database.init_db` は残していない（使うのはパッケージ内とテストの準備だけ）。
+- `mcps/memo/docs/FOLDER_STRUCTURE.md`・`SCHEMA.md` と各層の `AGENTS.md` も直した。結果と検証は [progress/06-import-cycles.md](progress/06-import-cycles.md)。
