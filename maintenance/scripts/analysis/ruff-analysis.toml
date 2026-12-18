@@ -25,3 +25,7 @@ extend-select = [
 
 [lint.mccabe]
 max-complexity = 10
+
+[lint.flake8-bugbear]
+# typer declares CLI options as call defaults; B008 on them is a false positive.
+extend-immutable-calls = ["typer.Argument", "typer.Option"]

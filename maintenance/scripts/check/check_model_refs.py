@@ -284,9 +284,11 @@ def ssot_warnings(config: Config, today: dt.date, tracked: Iterable[str]) -> lis
             )
     warnings.extend(f"{SSOT_REL}: {w}" for w in config.floor_warnings)
     tracked_paths = [PurePosixPath(p) for p in tracked]
-    for entry in config.allow:
-        if not any(p.full_match(entry.path) for p in tracked_paths):
-            warnings.append(f"{SSOT_REL}: allow {entry.path} matches no tracked file (remove it)")
+    warnings.extend(
+        f"{SSOT_REL}: allow {entry.path} matches no tracked file (remove it)"
+        for entry in config.allow
+        if not any(p.full_match(entry.path) for p in tracked_paths)
+    )
     return warnings
 
 

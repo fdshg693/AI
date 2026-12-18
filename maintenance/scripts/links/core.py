@@ -118,10 +118,7 @@ def exclude_file(repo: Path) -> Path:
 
 def submodule_paths(repo: Path) -> list[str]:
     out = _git(repo, "ls-files", "--stage", "-z")
-    paths = []
-    for record in out.split("\0"):
-        if record.startswith("160000 "):
-            paths.append(record.split("\t", 1)[1])
+    paths = [record.split("\t", 1)[1] for record in out.split("\0") if record.startswith("160000 ")]
     return paths
 
 
@@ -237,25 +234,26 @@ def validate_static(links: list[Link], repos: list[Path]) -> None:
         if is_within(link.abs_target, link.abs_path):
             problems.append(f"{label}: target `{link.target}` lies inside the link")
         # The path must belong to the declaring repository, not a nested one.
-        for other in repos:
-            if other != link.repo and is_within(other, link.repo):
-                if is_within(link.abs_path, other) or is_within(other, link.abs_path):
-                    problems.append(
-                        f"{label}: path crosses into another repository"
-                        f" ({other.relative_to(umbrella).as_posix()})"
-                    )
+        problems.extend(
+            f"{label}: path crosses into another repository"
+            f" ({other.relative_to(umbrella).as_posix()})"
+            for other in repos
+            if other != link.repo
+            and is_within(other, link.repo)
+            and (is_within(link.abs_path, other) or is_within(other, link.abs_path))
+        )
     for i, a in enumerate(links):
-        for b in links[i + 1 :]:
-            if is_within(a.abs_path, b.abs_path) or is_within(b.abs_path, a.abs_path):
-                problems.append(
-                    f"{_label(a, umbrella)} and {_label(b, umbrella)}: declarations overlap"
-                )
-        for b in links:
-            if a is not b and is_within(a.abs_target, b.abs_path):
-                problems.append(
-                    f"{_label(a, umbrella)}: target `{a.target}` points inside the link"
-                    f" {_label(b, umbrella)} (no junction chains)"
-                )
+        problems.extend(
+            f"{_label(a, umbrella)} and {_label(b, umbrella)}: declarations overlap"
+            for b in links[i + 1 :]
+            if is_within(a.abs_path, b.abs_path) or is_within(b.abs_path, a.abs_path)
+        )
+        problems.extend(
+            f"{_label(a, umbrella)}: target `{a.target}` points inside the link"
+            f" {_label(b, umbrella)} (no junction chains)"
+            for b in links
+            if a is not b and is_within(a.abs_target, b.abs_path)
+        )
     if problems:
         raise LinksError("invalid link declarations:\n  " + "\n  ".join(problems))
 
@@ -449,12 +447,13 @@ def check(umbrella: Path) -> Report:
                 f"{label}: junction points to {link_target(link.abs_path)}, not {link.target}"
                 " (umbrella moved or copied?); run `just links-sync`"
             )
-        if state in {"ok", "wrong"}:
-            if exclude_pattern(link) not in read_block(exclude_file(link.repo)):
-                report.error(
-                    f"{label}: not registered in info/exclude; git would stage the"
-                    " target's files and `git clean` may delete them. run `just links-sync`"
-                )
+        if state in {"ok", "wrong"} and exclude_pattern(link) not in read_block(
+            exclude_file(link.repo)
+        ):
+            report.error(
+                f"{label}: not registered in info/exclude; git would stage the"
+                " target's files and `git clean` may delete them. run `just links-sync`"
+            )
     for junction in find_junctions(umbrella):
         if os.path.normcase(str(junction)) in declared:
             continue

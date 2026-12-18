@@ -145,4 +145,4 @@ if __name__ == "__main__":
         raise SystemExit(main())
     except subprocess.TimeoutExpired:
         print(f"codegraph が {CODEGRAPH_TIMEOUT_SEC}s 以内に終わりませんでした。", file=sys.stderr)
-        raise SystemExit(1)
+        raise SystemExit(1) from None

@@ -291,9 +291,12 @@ def resolve_volatility(skill_id: str, config: dict[str, Any]) -> tuple[str, str]
     best: tuple[int, str] | None = None
     for rule in config.get("rules") or []:
         prefix = rule.get("prefix") if isinstance(rule, dict) else None
-        if isinstance(prefix, str) and skill_id.startswith(prefix):
-            if best is None or len(prefix) > best[0]:
-                best = (len(prefix), str(rule.get("level")))
+        if (
+            isinstance(prefix, str)
+            and skill_id.startswith(prefix)
+            and (best is None or len(prefix) > best[0])
+        ):
+            best = (len(prefix), str(rule.get("level")))
     if best is not None:
         return best[1], "rule"
     return str(config.get("default", "medium")), "no rule"
@@ -476,9 +479,11 @@ def rank(
         notes.append(f"git history unreadable for: {shown} (affected skills shown as unknown)")
 
     existing_ids = {p.relative_to(root).as_posix() for p in paths}
-    for key in sorted(ledger):
-        if key not in existing_ids and not (root / key).is_file():
-            notes.append(f"orphan ledger entry (SKILL.md missing, moved or renamed?): {key}")
+    notes.extend(
+        f"orphan ledger entry (SKILL.md missing, moved or renamed?): {key}"
+        for key in sorted(ledger)
+        if key not in existing_ids and not (root / key).is_file()
+    )
 
     statuses: dict[str, str] = {}
     for path in paths:
@@ -554,9 +559,11 @@ def rank(
     if no_rule:
         notes.append(f"no volatility rule ({len(no_rule)}; default used): " + ", ".join(no_rule))
     for r in results:
-        for d in r.dependencies:
-            if d.state in ("unresolved", "ambiguous"):
-                notes.append(f"{d.state} dependency {d.kind}:{d.token} in {r.id}")
+        notes.extend(
+            f"{d.state} dependency {d.kind}:{d.token} in {r.id}"
+            for d in r.dependencies
+            if d.state in ("unresolved", "ambiguous")
+        )
 
     results.sort(key=lambda r: (-r.score, r.id))
     return results, notes
@@ -590,8 +597,7 @@ def format_table(results: list[SkillRisk], notes: list[str], total: int) -> str:
         lines.append(f"{'':>12}why: {r.reason}")
     lines.append("")
     lines.append(f"shown {len(results)} of {total} skills (c30 = substantive commits in 30 days)")
-    for note in notes:
-        lines.append(f"note: {note}")
+    lines.extend(f"note: {note}" for note in notes)
     return "\n".join(lines)
 
 

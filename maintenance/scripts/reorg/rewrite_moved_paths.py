@@ -218,12 +218,15 @@ def main(argv: list[str] | None = None) -> int:
         if args.report_relative:
             for old, _ in moves:
                 for line_no, line in enumerate(updated.splitlines(), 1):
-                    for sep in ("/", "\\"):
-                        if re.search(rf"\.\.[/\\]{re.escape(old.replace('/', sep))}", line) or (
+                    leftovers.extend(
+                        f"{rel}:{line_no}: {line.strip()[:160]}"
+                        for sep in ("/", "\\")
+                        if re.search(rf"\.\.[/\\]{re.escape(old.replace('/', sep))}", line)
+                        or (
                             re.search(rf"[/\\]{re.escape(old.replace('/', sep))}\b", line)
                             and "../" in line
-                        ):
-                            leftovers.append(f"{rel}:{line_no}: {line.strip()[:160]}")
+                        )
+                    )
         if path.name == "SKILL.md" and updated != text:
             # check_skill_version_bump rejects any content change without a bump.
             new_fm, new_body = split_frontmatter(updated)
