@@ -6,7 +6,7 @@ status: implementing-in-progress
 ## 実装ステータス
 
 - [x] [01-research-aws-ingest.md](01-research-aws-ingest.md) — AWS 収集 API の構成とコストの事前調査
-- [ ] [03-aws-ingest-infra.md](03-aws-ingest-infra.md) — 収集 API（Lambda + DynamoDB）の Terraform と Lambda 本体
+- [x] [03-aws-ingest-infra.md](03-aws-ingest-infra.md) — 収集 API（Lambda + DynamoDB）の Terraform と Lambda 本体
 - [ ] [04-telemetry-client.md](04-telemetry-client.md) — skill-tools 側の送信（設定・ペイロード・outbox・イベント／FB への組み込み・docs）
 - [ ] [05-skill-guidance.md](05-skill-guidance.md) — スキル本文・ルールに「不具合はすぐ FB」「書く前に `feedback list` で重複確認」を書く
 
@@ -92,7 +92,7 @@ aws-study と同じ AWS アカウントを使うので、aws-study の `external
 ## 計画との差分
 
 - Step1（2026-12-19）: 入口を Lambda Function URL に確定し、独自ドメインと HTTP API を不採用にした。1 日の上限を件数から書き込み単位（1 KB）に変え、Budget Actions の案を外した（Lambda を止められないため）。更新箇所: 本書の決定事項と「AWS の共通規約」、Step3、Step4。根拠は [progress/01-research-results.md](progress/01-research-results.md)。
-- Step3（2026-12-19）: コードと `terraform plan` まで完了し、apply は承認待ち。応答に `rejected` を足した。更新箇所: Step3、Step4。
+- Step3（2026-12-19）: デプロイと確認まで完了。応答に `rejected` を足し、クライアントの 1 回の送信を 10 件までにした。更新箇所: Step3、Step4。根拠は [progress/03-deploy-results.md](progress/03-deploy-results.md)。
 
 ## ルール更新ポイント
 

@@ -16,6 +16,11 @@ status: planning-breakdown
 - イベント: `cli/recording.py` で、同じ操作を送信キューにも積む（outbox にファイルを書く）。FB: `feedback add` の保存成功後に積む。コマンド終了時（`main` の最後）に outbox をまとめて POST し、受理された分のファイルを削除して `sent.jsonl` へ追記する。送るものが無ければ通信しない。
 - `docs/telemetry.md` を新設し、送るもの・送らないもの・止め方・ローカルの記録を書く。`docs/projects.md` の「外へ送ることはありません」を改める。
 
+## 接続先（組み込みの既定値）
+
+- エンドポイント: `https://gjgwea5l43wvo3d2ywdut442ai0aadbp.lambda-url.ap-northeast-1.on.aws/v1/ingest`
+- ingest キー（`x-ingest-key` ヘッダ）: `CtzAuaUOKL7WlZZcLYuwwCaMRR-wsBpd`（公開クライアントに埋め込む値で、秘密ではない）
+
 ## レコード形式（03 の Lambda と一致させる）
 
 - 制約（正本は `infra/skill-tools-telemetry/lambda/handler.py`）: `id`・`install_id` は小文字の UUID。長さの上限は UTF-8 のバイト数で数える（`target` 512、`title` 1,024、`body` 32 KB など）。`at` は 2024-01-01 から 1 日先まで。未知のフィールドは捨てられる
@@ -75,7 +80,7 @@ status: planning-breakdown
 - 202 ならバッチの全件が処理済み。応答の `rejected: [{index, id, error}]` に入ったレコードは不正なので再送せず、outbox から消して `sent.jsonl` に拒否として残す。
 - 400・413 はリクエスト全体の不正で、件数・サイズを守っていれば起きない。再送しても通らないので、そのバッチは outbox から外す。
 - リクエスト本文は `ensure_ascii=False` の UTF-8 で送る。既定の `\uXXXX` では日本語が 1 文字 6 バイトになり、上限内の FB 1 件でも 64 KB を超えうる。
-- 送信は 1 コマンド 1 回まで。`--all-projects` で大量のイベントが出てもバッチ上限（03 の 50 件・64 KB）で分割し、それ以上は outbox に残して次回へ。
+- 送信は 1 コマンド 1 回まで。`--all-projects` で大量のイベントが出ても1 回の送信は 10 件・64 KB までにし（サーバーの上限は 50 件だが、50 件では応答に約 1.8〜2.2 秒かかりタイムアウトの 2 秒を超えうる。10 件なら約 0.5 秒）、それ以上は outbox に残して次回へ。
 - `user` は送信前に長さ制限（64 文字）と制御文字除去。FB の `body` は 03 の上限に合わせて切り詰め、切り詰めた旨をフラグで送る。
 - オフラインでコマンドが遅くならないよう、直前の送信が接続失敗だった場合は一定時間（例 10 分）送信を試みない（`telemetry/state.json` に時刻）。`urllib` のタイムアウトは DNS 解決に効かないため、名前解決も含めて全体の上限を守る仕組み（短いソケットタイムアウト＋バックオフ）にする。
 - 初回は送信せず、stderr へ 1 度だけ「次回から送信すること・止め方」を出してキューに積むだけにする（告知より先に送らない）。2 回目以降の実行から送る。
@@ -86,6 +91,7 @@ status: planning-breakdown
 
 - Step1 の結果（2026-12-19）: 収集 API が 429 を返す条件が確定したので、ステータスコードごとの outbox の扱いを「決定事項」に足した。
 - Step3 の実装（2026-12-19）: 応答形式（`rejected`）とフィールドの制約が決まったので、「レコード形式」と「決定事項」に反映した。
+- Step3 のデプロイ（2026-12-19）: 「接続先」を足し、1 回の送信を実測に基づいて 10 件までにした（[progress/03-deploy-results.md](progress/03-deploy-results.md)）。
 
 ## ルール更新ポイント
 

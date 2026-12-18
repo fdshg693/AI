@@ -1,6 +1,6 @@
 ---
 type: Plan Step
-status: implementing-in-progress
+status: implementing-done
 ---
 
 # Step 3: 収集 API（Lambda + DynamoDB）の Terraform と Lambda 本体
@@ -9,16 +9,8 @@ status: implementing-in-progress
 
 - [x] Lambda 本体 + テスト
 - [x] Terraform + justfile + README + local-configs（`just plan` は 15 add / 0 change / 0 destroy）
-- [ ] ユーザーの承認 → `just plan` → `just apply`（`infra/skill-tools-telemetry/` で実行）
-- [ ] apply 後の確認:
-  - `just info` の URL へ 1 件送って 202、同じ `id` の再送で `duplicate: 1`、キー違いで 403
-  - コールドスタートの応答時間。Step4 のクライアントのタイムアウト（2 秒）に収まるか
-  - 収集 Lambda の予約同時実行が 2 のまま（Budgets の作成時に通知が飛ぶと、停止用 Lambda が 0 にする）
-  - 規約の「完了の確認」（タグの問い合わせ）
-  - 試験で書いたレコードの削除
-- [ ] URL と ingest キー（手元の `terraform.tfvars`）を [04-telemetry-client.md](04-telemetry-client.md) の既定値として書き、`Repo`・`RepoPath` の値を aws-study の管理者（ユーザー）に伝える
-
-> [00-overview.md](00-overview.md) の続き。[01-research-aws-ingest.md](01-research-aws-ingest.md) の調査結果を前提にする（入口は Function URL、独自ドメインは使わない）。AWS の書き方はアカウント共通の規約 `temp/aws-conventions/` に従う（[概要の「AWS の共通規約」](00-overview.md#aws-の共通規約)）。
+- [x] apply（2026-12-19）と動作確認・自動停止と再開・タグの確認。結果は [progress/03-deploy-results.md](progress/03-deploy-results.md)
+- [x] URL と ingest キーを [04-telemetry-client.md](04-telemetry-client.md) に反映
 
 ## やること
 
