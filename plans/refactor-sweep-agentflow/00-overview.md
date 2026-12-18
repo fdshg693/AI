@@ -7,7 +7,7 @@ status: implementing-in-progress
 
 - [x] [01-dogfood-multi-repo.md](01-dogfood-multi-repo.md) — dogfood.py を全リポジトリ対応にし、Codex コアを使えるようにする
 - [x] [08-claude-model-resolution.md](08-claude-model-resolution.md) — Claude コアが claude-sonnet-5-5 で動くようにし（SDK 更新・ID 明示）、確かめる
-- [ ] [02-pilot-ab.md](02-pilot-ab.md) — 同じチャンクを Claude と Codex で 1 回ずつ流し、目標文の型と 1 実行の大きさを決める
+- [x] [02-pilot-ab.md](02-pilot-ab.md) — 同じチャンクを Claude と Codex で 1 回ずつ流し、目標文の型と 1 実行の大きさを決める
 - [ ] [03-ruff-mechanical.md](03-ruff-mechanical.md) — ruff の bug-risk・simplification・performance・lint を一掃する
 - [ ] [04-unused.md](04-unused.md) — vulture・knip・ruff F401/F841 の未使用を消す（誤検知は whitelist）
 - [ ] [05-duplication.md](05-duplication.md) — jscpd の duplication を共通化する
@@ -39,17 +39,17 @@ status: implementing-in-progress
 
 ## 主要な決定事項
 
-| 決定                                                                                                                                                           | 理由                                                                                                                                                                                      |
-| -------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 起動は dogfood.py を拡張して使う（`--repo <アンブレラからの相対パス>`）。agentflow CLI を手で起動しない                                                        | worktree・`dogfood/<slug>` ブランチ・`--commit`・findings の確認・cleanup の仕組みをそのまま全リポジトリで使え、道具自体のドッグフードにもなる（ユーザーの選択）                          |
-| agentflow は全実行でメインのチェックアウトのコードで動かす（dogfood.py の `--runner main`）                                                                    | Step 3〜7 は agentflow 自身も直す。直される側のコードでワークフローを動かすと、欠陥と変更の影響が混ざる                                                                                   |
-| 1 実行 = 1 リポジトリ・1 カテゴリ・指摘 30 件・ファイル 10 個程度まで。`--max-iterations 8` から始め、Step 2 の結果で見直す                                    | dogfood.py は worktree を 1 リポジトリにしか作れない。スキルの既定の粒度（1〜3 ファイル）より大きいのは「ある程度のチャンク」を試すため。大きすぎれば Step 2 で縮める                     |
-| 対象の選定・目標文・取り込みの判断はメインのエージェントが行い、エージェントには目標文に書き切った書き換えだけをさせる                                         | finding-refactor-targets の「ランキング上位を順に機械的に書き換えない」を守る。agentflow のエージェントは会話を知らず、判断の余地が大きいほど結果がぶれる（agentflow-cli スキル「向く」） |
-| Claude は `sonnet`、Codex は `gpt-6.1-terra`（どちらも `registry/models.yaml` の daily）。complex（opus・gpt-6.2-sol）は使わない                               | 同じ役割どうしで比べる。terra の実 ID は未確認なので Step 1 で `codex debug models` で確かめる                                                                                            |
-| モデルの割り当ては、同じ STEP の中でリポジトリ（実行）ごとに交互にし、STEP をまたいで同じリポジトリの担当モデルを入れ替える。各 STEP の割り当て表に記録する    | カテゴリをそろえて比べられる。リポジトリの難しさの差がモデルの差に混ざるのを減らす。Step 2 だけは同じチャンクを両方で流す                                                                 |
-| 比べる指標は、指摘の解消率（`just analyze --only <tool>` の前後）・検証の最終結果・取り込み時の手直し量・反復数・トークン（Codex は USD が取れない）・所要時間 | Codex コアは `cost_usd` が常に null。USD だけでは比べられない                                                                                                                             |
-| `# noqa`・`EXCLUDE_PATTERNS` への追加・`intentional-copy` の書き換え・SKILL.md の編集は目標文で禁止する                                                        | finding-refactor-targets の「やらないこと」と static-analysis の「誤検知の扱い」                                                                                                          |
-| 取り込みは squash して対象リポジトリの作業ブランチ（`wsl`）にコミットし、サブモジュールならアンブレラでポインタを更新する（2 段階）                            | dogfood スキルの取り込み手順と repo-layout の「サブモジュール」                                                                                                                           |
+| 決定                                                                                                                                                                                           | 理由                                                                                                                                                                                      |
+| ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 起動は dogfood.py を拡張して使う（`--repo <アンブレラからの相対パス>`）。agentflow CLI を手で起動しない                                                                                        | worktree・`dogfood/<slug>` ブランチ・`--commit`・findings の確認・cleanup の仕組みをそのまま全リポジトリで使え、道具自体のドッグフードにもなる（ユーザーの選択）                          |
+| agentflow は全実行でメインのチェックアウトのコードで動かす（dogfood.py の `--runner main`）                                                                                                    | Step 3〜7 は agentflow 自身も直す。直される側のコードでワークフローを動かすと、欠陥と変更の影響が混ざる                                                                                   |
+| 1 実行 = 1 リポジトリ・1 カテゴリ・指摘 30 件・ファイル 10 個程度まで。`--max-iterations` はファイル数 + 2（Step 2 で決めた。[02-pilot-ab.md](02-pilot-ab.md) の「決めたテンプレートと上限」） | dogfood.py は worktree を 1 リポジトリにしか作れない。スキルの既定の粒度（1〜3 ファイル）より大きいのは「ある程度のチャンク」を試すため。大きすぎれば Step 2 で縮める                     |
+| 対象の選定・目標文・取り込みの判断はメインのエージェントが行い、エージェントには目標文に書き切った書き換えだけをさせる                                                                         | finding-refactor-targets の「ランキング上位を順に機械的に書き換えない」を守る。agentflow のエージェントは会話を知らず、判断の余地が大きいほど結果がぶれる（agentflow-cli スキル「向く」） |
+| Claude は `sonnet`、Codex は `gpt-6.1-terra`（どちらも `registry/models.yaml` の daily）。complex（opus・gpt-6.2-sol）は使わない                                                               | 同じ役割どうしで比べる。terra の実 ID は未確認なので Step 1 で `codex debug models` で確かめる                                                                                            |
+| モデルの割り当ては、同じ STEP の中でリポジトリ（実行）ごとに交互にし、STEP をまたいで同じリポジトリの担当モデルを入れ替える。各 STEP の割り当て表に記録する                                    | カテゴリをそろえて比べられる。リポジトリの難しさの差がモデルの差に混ざるのを減らす。Step 2 だけは同じチャンクを両方で流す                                                                 |
+| 比べる指標は、指摘の解消率（`just analyze --only <tool>` の前後）・検証の最終結果・取り込み時の手直し量・反復数・トークン（Codex は USD が取れない）・所要時間                                 | Codex コアは `cost_usd` が常に null。USD だけでは比べられない                                                                                                                             |
+| `# noqa`・`EXCLUDE_PATTERNS` への追加・`intentional-copy` の書き換え・SKILL.md の編集は目標文で禁止する                                                                                        | finding-refactor-targets の「やらないこと」と static-analysis の「誤検知の扱い」                                                                                                          |
+| 取り込みは squash して対象リポジトリの作業ブランチ（`wsl`）にコミットし、サブモジュールならアンブレラでポインタを更新する（2 段階）                                                            | dogfood スキルの取り込み手順と repo-layout の「サブモジュール」                                                                                                                           |
 
 ## 変更/新規ファイル一覧
 
