@@ -27,7 +27,9 @@ status: implementing-in-progress
 
 - 済: snapshot、`--repo`・`--runner`・`--goal-file`、`python-package`/`ruff-only`、`config.toml`（`terra`・`limits.codex` = `max_items 120`/`max_total_tokens 400000`・`max_budget_usd 1.0`）、SKILL.md（1.0.6）、概要の共通手順 5。サブモジュール（`tools`）とアンブレラ（`.`）で `git worktree add` → `list` → `cleanup` が動くことを手で確かめた。
 - 追加: `--test-path`（`mcps/dynamic_prompt` はテストが `server/tests` にあり import 元の外）と `--deselect`、解消数を数える `count` サブコマンド（`report.json` を `--repo`・`--tool`・`--rule` で絞る）。`cleanup` は `--repo` を省くと `dogfood/<slug>` を持つリポジトリを探す。
-- 残り: `codex` CLI が WSL に未インストール。インストール・`CODEX_HOME=workflow/agentflow/logs/codex_home codex login`（ユーザー）→ `codex debug models` で ID 確認 → `registry/models.yaml` の `verified_at` → 両モデルでの todo_runner の動作確認。
+- Codex: `@openai/codex` 0.178.0 を pnpm グローバルに入れた（agentflow が使うのは SDK 同梱の 0.172.0）。`codex_home` は `mkdir -p` が先に要る（無いと login が止まる。SKILL.md・agentflow AGENTS.md に追記）。`codex debug models` で `gpt-6.1-terra`・`gpt-6.2-sol`・`gpt-6.3-astra` を確認し `verified_at: 2026-12-18`。`config.toml` には minimal_agent にも `limits.codex` が要った（無いと設定エラー）。
+- 動作確認: `--repo tools --runner main` で sonnet（pyinspect B904、$0.18、1 反復）・terra（azspeech SIM108、119,677 トークン、1 反復）とも成功・検証 pass。捨てて cleanup 済み。findings は `workflow/agentflow/dogfood/findings/20261218T0455{04Z-…-f36b,11Z-…-e56f}.md`。
+- **未解決**: claude コアの `sonnet` が SDK 同梱の Claude Code 2.1.226 で退役した `claude-sonnet-5` に解決された。Step 2 の前に、比べる Claude のモデルを `claude-sonnet-5-5` にそろえる。
 
 ## 読むべきファイル・実行推奨Grep
 

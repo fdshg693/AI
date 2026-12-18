@@ -102,7 +102,7 @@ models:
     openrouter: openai/gpt-6.1-terra
     evaluated: { at: 2026-12-17, intelligence: 51, input: 2.0, output: 7.5, pareto: [] }
     surfaces:
-      - { core: codex, id: gpt-6.1-terra, how: not confirmed with `codex debug models` }
+      - { core: codex, id: gpt-6.1-terra, verified_at: 2026-12-18, how: listed by `codex debug models` (codex-cli 0.178.0) }
       - { core: openai-api, id: gpt-6.1-terra, verified_at: 2026-12-17, how: OpenAI model page; tool calling needs the Responses API }
     note: Codex uses one model for simple and daily. ChatGPT subscription.
   - name: composer-2.5
@@ -140,7 +140,7 @@ models:
     evaluated: { at: 2026-12-17, intelligence: 57, input: 4.0, output: 15, pareto: [] }
     exception: Below the complex floor (58). Kept by user decision as the default complex model for Codex and Cursor; gpt-6.3-astra costs four times as much.
     surfaces:
-      - { core: codex, id: gpt-6.2-sol, how: not confirmed with `codex debug models` }
+      - { core: codex, id: gpt-6.2-sol, verified_at: 2026-12-18, how: listed by `codex debug models` (codex-cli 0.178.0) }
       - { core: openai-api, id: gpt-6.2-sol, verified_at: 2026-12-17, how: OpenAI model page; rejects reasoning.effort none }
       - { core: cursor, id: gpt-6.2-sol-high, how: listed by `agent --list-models` on 2026-12-17; not yet run }
     note: ChatGPT subscription for Codex.
@@ -149,7 +149,7 @@ models:
     openrouter: openai/gpt-6.3-astra
     evaluated: { at: 2026-12-17, intelligence: 64, input: 16, output: 60, pareto: [] }
     surfaces:
-      - { core: codex, id: gpt-6.3-astra, how: not confirmed with `codex debug models` }
+      - { core: codex, id: gpt-6.3-astra, verified_at: 2026-12-18, how: listed by `codex debug models` (codex-cli 0.178.0) }
     note: Rarely used high-cost tier for Codex; not a default anywhere.
 
   # --- outside the roles -----------------------------------------------------
@@ -243,6 +243,8 @@ allow:
     reason: Test data uses fixed (often dummy or old) IDs on purpose.
   - path: "**/testdata/**"
     reason: Recorded real CLI output used as test fixtures; it states what the CLI returned then.
+  - path: workflow/agentflow/dogfood/findings/**
+    reason: Dated per-run records; they state the model ID the run actually resolved to.
   - path: workflow/agentflow/AGENTS.md
     ids: [claude-haiku-4.5, cline-pass/minimax-m3, cline-pass/minimax-m3.1-flash, gemini-4-hydrogen-low]
     reason: Dated real-API verification records per core (2026-12-04 / 2026-12-16); they state what was run then.
