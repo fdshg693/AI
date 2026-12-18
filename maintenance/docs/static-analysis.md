@@ -47,8 +47,13 @@ just analyze --report-only --top 50   # collector を回さず、レポートだ
   - どちらに書くか: 名前だけで「フレームワーク・標準ライブラリが呼ぶ」と分かるものは無視の一覧。このリポジトリの中の事情を知らないと判断できないものは whitelist で、理由ごとにファイルを分ける（`signatures.py` = 上書き・コールバックで決まっている引数、`declared_names.py` = データの形を表すフィールド・ライブラリの公開 API・テストデータの名前）。どちらも名前だけで照合し、全リポジトリの同名のものが消えるので、ありふれた名前は足す前に他で使っていないか確かめる。
 - knip の unused-export の多くは「同じファイルの中だけで使っている」もので、定義は消さずに `export` だけを外す。定義ごと消すのは、ファイルの中でも使っていないときだけ。
 - ruff の F401 が `if TYPE_CHECKING:` の中の再 export（`__getattr__` で公開する名前）に出たら、消さずに `from x import Y as Y` と書いて再 export だと示す。
-- vulture と knip の指摘は「消してよい」ではなく「要確認」。動的な呼び出し・エントリポイント・テストからの使用を確かめてから消す。knip の「check before removing」付きの指摘はレポートで **要確認** が付く。
+- vulture と knip の指摘は「消してよい」ではなく「要確認」。動的な呼び出し・エントリポイント・テストからの使用を確かめてから消す。
 - `intentional-copy` は単体で配布できるようにするための複製で、直す対象ではない。配布の単位は、スキル 1 つ、自分の `pyproject.toml`／`package.json` を持つパッケージ 1 つ（ルートのものは数えない）、Kilo のプラグインの `.ts` 1 ファイル。単位が違うファイル同士と、スキルとその外のファイルの重複をこれに分ける（判定は [collectors/jscpd.py](../scripts/analysis/collectors/jscpd.py) の `is_intentional_copy`）。パッケージをまたぐ重複を共通パッケージにまとめるかは、依存を足して単体インストールを変える判断なので、件数ではなく必要になったときにユーザーと決める。レポートの末尾に置き、ホットスポットの根拠にも数えない。
+- 次の指摘は、調べたうえで残している。レポートに出続けるが直さない。
+  - ruff の B023（`tools/skill-tools/skill_tools/workflows/__init__.py` の `add_skill`）: 誤検知。定義した反復の中でしか呼ばない再帰関数。
+  - ruff の SIM115（`workflow/automation` の `NamedTemporaryFile(delete=False)`）: `with` に変えると、書き込みに失敗したとき一時ファイルを消す `finally` との順序が変わる。
+  - ruff の SIM115（`pyinspect` の `cache.py`、`awsdocs`・`gdevdocs`・`mslearn` の `output.py` のロックファイル）: `finally` でロックを外してから閉じる作りで、`with` にしても得が無い。
+  - jscpd の duplication（todo_runner と todo_detail_runner の `run()` の引数、tav-cli の `main()` の出だし）: 前者は公開の引数の並びで、消すには引数のまとめ方を変える必要がある。後者は短すぎて共通化の得が無い。
 
 ## スコアとレポート
 

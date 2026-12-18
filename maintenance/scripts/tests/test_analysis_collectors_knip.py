@@ -44,14 +44,6 @@ def test_parse_prefixes_standalone_paths_and_drops_install_issues() -> None:
     assert len(knip.parse(report, "mcps/app", installed=True)) == 2
 
 
-def test_dynamic_exports_are_marked() -> None:
-    report = {
-        "issues": [issue("tools/llm/aim2/src/providers/openai.ts", exports=[{"name": "default"}])]
-    }
-    (finding,) = knip.parse(report)
-    assert "check before removing" in finding.message
-
-
 def test_workspace_packages(tmp_path: Path) -> None:
     (tmp_path / "pnpm-workspace.yaml").write_text(
         'packages:\n  - "site/a"\n  - tools/b  # comment\nallowBuilds:\n  esbuild: true\n',

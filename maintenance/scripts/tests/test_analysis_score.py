@@ -30,7 +30,7 @@ FINDINGS = [
     Finding("ruff", "C901", "a.py", 1, "complexity", "too complex", symbol="busy"),
     Finding("vulture", "unused-function", "a.py", 35, "unused", "unused", symbol="calm"),
     Finding("jscpd", "clone", "a.py", 5, "intentional-copy", "copy of skill"),
-    Finding("knip", "exports", "b.py", None, "unused", "x; check before removing"),
+    Finding("knip", "exports", "b.py", None, "unused", "exports: x"),
 ]
 
 
@@ -80,7 +80,6 @@ def test_report_from_output_directory(tmp_path: Path) -> None:
     assert "collector `imports` failed: RuntimeError: boom" in md
     assert "| 1 | 0.300 | 10 | 12 | 2 | complexity 1, unused 1 | `a.py` |" in md
     assert "`a.py:1` busy" in md
-    assert "**要確認**" in md
     # intentional-copy is listed last.
     assert md.index("### unused") < md.index("### intentional-copy")
 

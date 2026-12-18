@@ -10,8 +10,7 @@ Layout of the Markdown:
 2. Hotspots: top files and functions by score, each with ``path:line`` and the
    findings inside it as evidence.
 3. Findings per category, files with the highest hotspot score first.
-   ``intentional-copy`` comes last; findings whose message ends with
-   "check before removing" (knip) are marked "要確認".
+   ``intentional-copy`` comes last.
 """
 
 from __future__ import annotations
@@ -30,7 +29,6 @@ from analysis.score import FileHotspot, FunctionHotspot, rank_files, rank_functi
 
 REPORT_MD = "report.md"
 REPORT_JSON = "report.json"
-CHECK_MARK = "check before removing"
 # Category lists: findings shown per category in the Markdown (all are in the JSON).
 DEFAULT_CATEGORY_LIMIT = 40
 
@@ -105,8 +103,7 @@ def _evidence_label(findings: list[Finding], limit: int = 4) -> str:
 def _finding_line(finding: Finding) -> str:
     where = f"{finding.path}:{finding.line}" if finding.line else finding.path
     symbol = f" `{finding.symbol}`" if finding.symbol else ""
-    check = " **要確認**" if CHECK_MARK in finding.message else ""
-    return f"- `{where}`{symbol} — {finding.tool}:{finding.rule} {_cell(finding.message)}{check}"
+    return f"- `{where}`{symbol} — {finding.tool}:{finding.rule} {_cell(finding.message)}"
 
 
 def _overview(report: Report) -> list[str]:
