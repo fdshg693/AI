@@ -81,7 +81,7 @@ dev = [{ name = "pyyaml", specifier = ">=6.0" }]
 
 [[package]]
 name = "agentflow"
-version = "0.2.20"
+version = "0.2.22"
 source = { editable = "workflow/agentflow" }
 dependencies = [
     { name = "anyio" },
@@ -147,7 +147,7 @@ requires-dist = [
 
 [[package]]
 name = "aim-cli"
-version = "0.1.17"
+version = "0.1.18"
 source = { editable = "tools/llm/aim" }
 dependencies = [
     { name = "openrouter" },
@@ -2445,7 +2445,7 @@ wheels = [
 
 [[package]]
 name = "pyinspect-cli"
-version = "0.1.3"
+version = "0.1.4"
 source = { editable = "tools/pyinspect" }
 dependencies = [
     { name = "packaging" },

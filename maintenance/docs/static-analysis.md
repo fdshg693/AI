@@ -44,6 +44,9 @@ just analyze --report-only --top 50   # collector を回さず、レポートだ
 ## 誤検知の扱い
 
 - vulture: フレームワーク・標準ライブラリが名前で呼ぶもの（`do_*`・`visit_*`・pytest の hook など）は [collectors/vulture.py](../scripts/analysis/collectors/vulture.py) の名前・デコレータの一覧で無視する。個別の誤検知は [whitelist/](../scripts/analysis/whitelist/) に名前を書く（出どころのパスをコメントに残す）。コードに `# noqa` を足して黙らせない。
+  - どちらに書くか: 名前だけで「フレームワーク・標準ライブラリが呼ぶ」と分かるものは無視の一覧。このリポジトリの中の事情を知らないと判断できないものは whitelist で、理由ごとにファイルを分ける（`signatures.py` = 上書き・コールバックで決まっている引数、`declared_names.py` = データの形を表すフィールド・ライブラリの公開 API・テストデータの名前）。どちらも名前だけで照合し、全リポジトリの同名のものが消えるので、ありふれた名前は足す前に他で使っていないか確かめる。
+- knip の unused-export の多くは「同じファイルの中だけで使っている」もので、定義は消さずに `export` だけを外す。定義ごと消すのは、ファイルの中でも使っていないときだけ。
+- ruff の F401 が `if TYPE_CHECKING:` の中の再 export（`__getattr__` で公開する名前）に出たら、消さずに `from x import Y as Y` と書いて再 export だと示す。
 - vulture と knip の指摘は「消してよい」ではなく「要確認」。動的な呼び出し・エントリポイント・テストからの使用を確かめてから消す。knip の「check before removing」付きの指摘はレポートで **要確認** が付く。
 - `intentional-copy` はスキルが単体で配布できるようにするための複製で、直す対象ではない。レポートの末尾に置き、ホットスポットの根拠にも数えない。
 
