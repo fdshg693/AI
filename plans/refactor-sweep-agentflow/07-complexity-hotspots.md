@@ -1,6 +1,6 @@
 ---
 type: Plan Step
-status: ready
+status: implementing-done
 ---
 
 # Step 7: ホットスポット上位の関数を分割する
@@ -57,3 +57,19 @@ status: ready
 - 実行数はパイロット以降 sonnet 10・terra 10（Step 3〜6）で同数。どちらから始めてもよい。
 - 変更前後の出力を同じスクリプトで比べる（Step 6 は DB のダンプとツールの定義）と、テストに無い振る舞いも確かめられた。出力形式を持つ関数（`runs.py` など）で使う。
 - 開始時の complexity は 920 件（Step 6 の後の `just analyze`）。
+
+## 割り当て
+
+| 実行         | リポジトリ | モデル | 関数                                              | 件数 |
+| ------------ | ---------- | ------ | ------------------------------------------------- | ---: |
+| cx-config    | tools      | terra  | `_command_config_show`・`_command_config_explain` |    7 |
+| cx-manifest  | tools      | sonnet | `_validate_entry`・`validate_manifest`            |    6 |
+| cx-show      | workflow   | sonnet | `cmd_show`                                        |    4 |
+| cx-iteration | workflow   | terra  | `show_iteration`                                  |    4 |
+
+## 実行中に判明した変更
+
+- 6 関数の指摘 21 件をすべて解消した（complexity 920 → 899）。数値と検証は [progress/07-complexity.md](progress/07-complexity.md)。
+- 候補はこのファイルの例から選び、ユーザーへの事前の確認は挟まずに進めた（「Step 7 を行ってコミット」という依頼だったため）。
+- 同じリポジトリの実行は直列という共通手順を外し、触る場所が重ならない 2 本ずつを同じ base から並行で流した。合わせた後のコードで検査を流し直した。
+- 変更前後の比較の検査に欠陥が 3 つ見つかった。作り方の注意は [99-wrap-up.md](99-wrap-up.md) の持ち越しに書いた。
