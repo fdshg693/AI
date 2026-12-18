@@ -98,6 +98,8 @@ echo "<本文>" | skill-tools feedback add <name>
 
 版はskill-toolsが記録するので、書き手は本文に書き写さない。入っていたコピーはsourceより古いことがあるので、「直る前の版へのFBか」は`installed_version`で判断する。
 
+不具合に気づいたら、作業の区切りを待たずその場で残す。書く前に`feedback list <name>`で同じ指摘が`open`で残っていないか確かめ、あれば書かない。題名と本文は収集APIにも送られるので、秘密・絶対パス・顧客情報を書かない。この運用の指示は`skill-tools-cli`だけに置く。
+
 確認と対応済みの付け方:
 
 ```bash

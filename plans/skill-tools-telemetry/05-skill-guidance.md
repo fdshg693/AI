@@ -1,6 +1,6 @@
 ---
 type: Plan Step
-status: planning-breakdown
+status: implementing-done
 ---
 
 # Step 5: スキル本文・ルールに FB の運用を書く
@@ -39,17 +39,17 @@ status: planning-breakdown
 - `tools/_plugin/my-tools/skills/skill-tools-cli/README.md` — 設計判断
 - `maintenance/docs/tool-companion-skills.md` — `feedback list` で重複確認してから書く運用（形式・送信の記述は Step2・Step4 で更新済み）
 - `tools/_plugin/my-tools/skills/CATALOG.md` — description を変えた場合に再生成
-- アンブレラ `AGENTS.md` — 冒頭の確認で「AGENTS.md にも書く」になった場合のみ 1 行
 
 ## 決定事項・注意点／落とし穴
 
-- **着手前にユーザー確認**: 「即時 FB」の指示を `skill-tools-cli` だけに書くか、アンブレラ `AGENTS.md` にも 1 行足すか。`skill-tools-cli` だけでは他スキル使用中に効かない（依頼の「スキルの説明で不具合を見つけたら」を満たしきれない）。`AGENTS.md` は全エージェントのコンテキストに常時載る。個別スキルには書かない（既存方針「FB 導線はこのスキルだけが持つ」）。
+- 「即時 FB」の指示は `skill-tools-cli` だけに書く。個別スキルにも `AGENTS.md` にも書かない。
 - スキル本文にスキル外のパス（`docs/telemetry.md` のリポジトリ内パスなど）を書かない。止め方は環境変数名と `skill-tools config show` で示し、ドキュメントの所在は README 側に書く。
 - 「その場でスキルを自動改稿しない」既存の指示とは矛盾しない（記載は即時、改稿は別作業）ことを文面で明確にする。
 - frontmatter（description 等）を変えたら `meta.version` を上げないと pre-commit の version bump チェックで落ちる。
 
 ## 計画との差分
 
+- 指示の置き場所は `skill-tools-cli` だけに決まった（2026-12-19、ユーザー）。`AGENTS.md` は変えない。
 - Step4 の実装（2026-12-19）: 送信の止め方（`telemetry: {enabled: false}`・`SKILL_TOOLS_TELEMETRY_DISABLE=1`）は、SKILL.md の `projects` 節に記載済み（`meta.version` 1.3.2）。`feedback` 節には、本文が送られることと書いてはいけないものだけを足す。
 
 ## ルール更新ポイント

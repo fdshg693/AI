@@ -1,6 +1,6 @@
 ---
 type: Plan
-status: implementing-in-progress
+status: implementing-done
 ---
 
 ## 実装ステータス
@@ -8,7 +8,7 @@ status: implementing-in-progress
 - [x] [01-research-aws-ingest.md](01-research-aws-ingest.md) — AWS 収集 API の構成とコストの事前調査
 - [x] [03-aws-ingest-infra.md](03-aws-ingest-infra.md) — 収集 API（Lambda + DynamoDB）の Terraform と Lambda 本体
 - [x] [04-telemetry-client.md](04-telemetry-client.md) — skill-tools 側の送信（設定・ペイロード・outbox・イベント／FB への組み込み・docs）
-- [ ] [05-skill-guidance.md](05-skill-guidance.md) — スキル本文・ルールに「不具合はすぐ FB」「書く前に `feedback list` で重複確認」を書く
+- [x] [05-skill-guidance.md](05-skill-guidance.md) — スキル本文・ルールに「不具合はすぐ FB」「書く前に `feedback list` で重複確認」を書く
 
 # skill-tools のテレメトリ（インストール履歴・FB の API 収集）実装プラン - 概要
 
@@ -46,7 +46,7 @@ status: implementing-in-progress
 | タグは `Repo = "AI-infra"`、`RepoPath = "AI-infra/skill-tools-telemetry"`（文字列リテラル）                                                                                                                                                                                                             | 規約の `Repo` は GitHub のリポジトリ名。コードを持つのはアンブレラ `AI` ではなくサブモジュール `AI-infra`。後から変えると費用の行が分かれるので、最初の apply 前に確定する                                                                  |
 | state はアカウントの共有 state バケットに `key = AI-infra/skill-tools-telemetry/prod/terraform.tfstate` で置く（環境は `prod` の 1 つ）。state バケット・ロックテーブル・bootstrap ルートは作らない                                                                                                     | 規約の推奨。ローカル state と違い、複数の端末から扱え、端末の故障で失わない。bucket 名はアカウント ID を含むので、リポジトリに書かず `init` 時に組み立てる                                                                                  |
 | `aws_ce_cost_allocation_tag` は作らない。Budget は有効化済みの `RepoPath` タグで絞る                                                                                                                                                                                                                    | `RepoPath` のコスト配分タグは aws-study が管理する。二重管理すると、こちらの destroy でアカウント全体の集計が壊れる                                                                                                                         |
-| 「その場で FB」の指示の置き場所は **要確認**（`skill-tools-cli` だけ／アンブレラ `AGENTS.md` にも 1 行）                                                                                                                                                                                                | `skill-tools-cli` だけだと、他スキルの使用中は読み込まれず効かない。`AGENTS.md` は全エージェントのコンテキストに常時載る。Step5 着手前にユーザーが決める                                                                                    |
+| 「その場で FB」の指示は `skill-tools-cli` だけに書く（2026-12-19 にユーザーが決定）                                                                                                                                                                                                                     | アンブレラ `AGENTS.md` は全エージェントのコンテキストに常時載る。他のスキルの使用中は効かないことを受け入れる                                                                                                                               |
 
 ## AWS の共通規約
 
