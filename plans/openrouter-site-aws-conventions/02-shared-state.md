@@ -1,6 +1,6 @@
 ---
 type: Plan Step
-status: ready
+status: implementing-done
 ---
 
 # Step 2: state を共有 state バケットへ移す
@@ -71,13 +71,18 @@ status: ready
 ### 移行の判定
 
 - 新しい接続先での plan が「No changes」。
-- `state pull` の `lineage` と `resources` が、退避した state と一致する。
+- `state pull` の `resources` と `outputs` が、退避した state と一致する（`lineage` と `serial` は変わってよい）。
 - 共有バケットの `AI-site/openrouter-site/prod/` に `terraform.tfstate` がある。
 
 ### レシピの確認
 
 - `just openrouter-site-plan` が「No changes」、`just openrouter-site-url` が公開 URL を返す。
 - `just --justfile maintenance/scripts/justfile local-configs-check` が、`site` の変更をステージした後で通る。
+
+## 実行中に判明した変更
+
+- 移行の判定から `lineage` の一致を外した。移行先が空だと、Terraform 1.15.8 は `lineage` を採番し直し、`serial` を 1 にする（`internal/states/remote/state.go` の `PersistState`）。実際の差もこの 2 つだけだった。
+- 退避した state は `~/tfstate-backup/AI-site_openrouter-site-prod.tfstate`（この Mac）。Step 3 の完了後に消す。
 
 ## ルール更新ポイント
 

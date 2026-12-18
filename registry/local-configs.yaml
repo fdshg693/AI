@@ -99,9 +99,6 @@ local_configs:
   - path: site/openrouter-site/infra/terraform.tfvars
     example: site/openrouter-site/infra/terraform.tfvars.example
     reason: Budget notification email and optional overrides for the openrouter-site AWS stack.
-  - path: site/openrouter-site/infra/backend.hcl
-    example: site/openrouter-site/infra/backend.hcl.example
-    reason: S3 backend bucket name (contains the AWS account ID) for the openrouter-site Terraform state.
   - path: infra/agent-log-archive/.env
     example: infra/agent-log-archive/.env.example
     reason: Azure Blob connection string for the private agent-log archive.

@@ -6,7 +6,7 @@ status: implementing-in-progress
 ## 実装ステータス
 
 - [x] [01-tags-and-budget.md](01-tags-and-budget.md) — タグを足し、Budget の絞り込みを `RepoPath` に変え、コスト配分タグを管理から外す
-- [ ] [02-shared-state.md](02-shared-state.md) — state を共有 state バケットへ移す
+- [x] [02-shared-state.md](02-shared-state.md) — state を共有 state バケットへ移す
 - [ ] [03-remove-old-state-bucket.md](03-remove-old-state-bucket.md) — 古い state バケットと `bootstrap/` を消し、完了を確認する
 
 # openrouter-site の AWS 構成を共通規約に合わせる 実装プラン - 概要
