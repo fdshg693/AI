@@ -1,6 +1,6 @@
 ---
 type: Rough Plan
-status: drafting
+status: promoted
 ---
 
 # openrouter-site の AWS 構成を共通規約に合わせる ラフプラン
