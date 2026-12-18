@@ -20,14 +20,14 @@ just analyze --report-only --top 50   # collector を回さず、レポートだ
 
 ## 何を使って何を見るか
 
-| collector | ツール                        | 見るもの                                                                          | カテゴリ                                                        |
-| --------- | ----------------------------- | --------------------------------------------------------------------------------- | --------------------------------------------------------------- |
-| `ruff`    | ruff（解析用プロファイル）    | 分岐・文・引数の多すぎ（C901・PLR09xx）、bugbear・simplify・perflint              | complexity・bug-risk・simplification・performance・unused・lint |
-| `lizard`  | lizard                        | Python・TS/JS の関数ごとの認知的複雑度・CCN・NLOC。認知的複雑度 15 超を指摘にする | complexity                                                      |
-| `vulture` | vulture（Python API で 1 回） | 未使用の関数・変数・import（確信度 60 以上）                                      | unused                                                          |
-| `jscpd`   | jscpd                         | 100 トークン以上のコピペ。別々のスキル同士の重複は `intentional-copy` に分ける    | duplication・intentional-copy                                   |
-| `imports` | grimp                         | uv workspace メンバーのパッケージ内の import 循環                                 | dependency                                                      |
-| `knip`    | knip                          | TS/JS パッケージの未使用ファイル・export・依存                                    | unused                                                          |
+| collector | ツール                        | 見るもの                                                                                   | カテゴリ                                                        |
+| --------- | ----------------------------- | ------------------------------------------------------------------------------------------ | --------------------------------------------------------------- |
+| `ruff`    | ruff（解析用プロファイル）    | 分岐・文・引数の多すぎ（C901・PLR09xx）、bugbear・simplify・perflint                       | complexity・bug-risk・simplification・performance・unused・lint |
+| `lizard`  | lizard                        | Python・TS/JS の関数ごとの認知的複雑度・CCN・NLOC。認知的複雑度 15 超を指摘にする          | complexity                                                      |
+| `vulture` | vulture（Python API で 1 回） | 未使用の関数・変数・import（確信度 60 以上）                                               | unused                                                          |
+| `jscpd`   | jscpd                         | 100 トークン以上のコピペ。配布の単位が違うファイル同士の重複は `intentional-copy` に分ける | duplication・intentional-copy                                   |
+| `imports` | grimp                         | uv workspace メンバーのパッケージ内の import 循環                                          | dependency                                                      |
+| `knip`    | knip                          | TS/JS パッケージの未使用ファイル・export・依存                                             | unused                                                          |
 
 - 型検査（ty・mypy・pyright）は入れていない。注釈がそろっていないので、件数の多さが型注釈の不足しか示さないため。
 - ruff の解析用プロファイルは [ruff-analysis.toml](../scripts/analysis/ruff-analysis.toml)。ルートの `pyproject.toml` を `extend` して `--config` で渡すので、普段の `ruff check`・`just py-lint`・pre-commit の結果は変わらない。
@@ -48,7 +48,7 @@ just analyze --report-only --top 50   # collector を回さず、レポートだ
 - knip の unused-export の多くは「同じファイルの中だけで使っている」もので、定義は消さずに `export` だけを外す。定義ごと消すのは、ファイルの中でも使っていないときだけ。
 - ruff の F401 が `if TYPE_CHECKING:` の中の再 export（`__getattr__` で公開する名前）に出たら、消さずに `from x import Y as Y` と書いて再 export だと示す。
 - vulture と knip の指摘は「消してよい」ではなく「要確認」。動的な呼び出し・エントリポイント・テストからの使用を確かめてから消す。knip の「check before removing」付きの指摘はレポートで **要確認** が付く。
-- `intentional-copy` はスキルが単体で配布できるようにするための複製で、直す対象ではない。レポートの末尾に置き、ホットスポットの根拠にも数えない。
+- `intentional-copy` は単体で配布できるようにするための複製で、直す対象ではない。配布の単位は、スキル 1 つ、自分の `pyproject.toml`／`package.json` を持つパッケージ 1 つ（ルートのものは数えない）、Kilo のプラグインの `.ts` 1 ファイル。単位が違うファイル同士と、スキルとその外のファイルの重複をこれに分ける（判定は [collectors/jscpd.py](../scripts/analysis/collectors/jscpd.py) の `is_intentional_copy`）。パッケージをまたぐ重複を共通パッケージにまとめるかは、依存を足して単体インストールを変える判断なので、件数ではなく必要になったときにユーザーと決める。レポートの末尾に置き、ホットスポットの根拠にも数えない。
 
 ## スコアとレポート
 
