@@ -11,7 +11,7 @@ status: drafting
 
 ## 対象
 
-AWS のリソースを持つのは `site/openrouter-site/infra/`（本体と `bootstrap/` の 2 ルート）だけだった。git 管理の `*.tf`・CDK / SAM の定義・`aws` CLI の呼び出し・workflow を調べた結果で、他の Terraform は Azure・GCP・さくらのクラウド。これから作る `infra/skill-tools-telemetry/` は [skill-tools-telemetry](../../skill-tools-telemetry/00-overview.md) で最初から規約に合わせるので、ここでは扱わない。
+AWS のリソースを持つのは `site/openrouter-site/infra/`（本体と `bootstrap/` の 2 ルート）だけだった。git 管理の `*.tf`・CDK / SAM の定義・`aws` CLI の呼び出し・workflow を調べた結果で、他の Terraform は Azure・GCP・さくらのクラウド。`infra/skill-tools-telemetry/` は最初から規約に合わせて作ったので（[README](../../../infra/skill-tools-telemetry/README.md)）、ここでは扱わない。
 
 規約は `temp/aws-conventions/`（aws-study の `external/` へのシンボリックリンク。gitignore 済みなので、無い端末では `ln -s <aws-study のパス>/external temp/aws-conventions` で張る）。入口は `temp/aws-conventions/README.md`。
 
