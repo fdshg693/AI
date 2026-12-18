@@ -18,9 +18,10 @@ status: planning-breakdown
 
 ## レコード形式（03 の Lambda と一致させる）
 
+- 制約（正本は `infra/skill-tools-telemetry/lambda/handler.py`）: `id`・`install_id` は小文字の UUID。長さの上限は UTF-8 のバイト数で数える（`target` 512、`title` 1,024、`body` 32 KB など）。`at` は 2024-01-01 から 1 日先まで。未知のフィールドは捨てられる
 - 共通: `schema`（1）、`id`（UUID）、`type`（`event` / `fb`）、`at`（UNIX 秒）、`user`（`telemetry.user` または null）、`install_id`、`cli_version`、`os`（`platform.system()`）、`python`（メジャー.マイナー）、`source`（`local` / `owner/repository`）
 - `event`: `kind`（skill / hook）、`operation`、`target`（canonical ID / フック ID）、`version`（スキルの `meta.version`。無ければ null）、`scope`、`mode`、`agent`、`project`（`sha256(install_id + root)` の先頭 16 桁。project スコープのみ）
-- `fb`: `kind`（skill / tool / workflow / hook）、`target`（スキルは canonical ID、ツールは登録キー、workflow は id、フックは ID）、`folder`（ローカルの保存先フォルダ名）、`version`、`installed_version`、`title`、`body`
+- `fb`: `kind`（skill / tool / workflow / hook）、`target`（スキルは canonical ID、ツールは登録キー、workflow は id、フックは ID）、`folder`（ローカルの保存先フォルダ名）、`version`、`installed_version`、`title`、`body`、`body_truncated`（切り詰めたら true）
 
 ## 読むべきファイル
 
@@ -71,8 +72,10 @@ status: planning-breakdown
 - `at` はキューに積んだ時点で確定し、再送で変えない（サーバーの `sk` が時刻を含むため、変えると冪等にならない）。
 - outbox は上限（例 1000 ファイル）を超えたら古い順に削除する。flush は複数プロセスが同時に走っても、ファイルの削除が `FileNotFoundError` になるだけで壊れない（重複送信はサーバーの冪等 put で吸収）。`sent.jsonl` もサイズでローテーション（runlog と同じ閾値の考え方）。
 - サーバーの 429（予約同時実行の超過、または 1 日の上限到達）は正常な動作として扱う。outbox に残し、接続失敗と同じバックオフに入る。429 の本文は Lambda 基盤が返す場合と収集 API が返す場合で形が違うので、ステータスコードだけで判定する。403・5xx も残す。
-- 400・413 は再送しても通らない。outbox に残すと以後の送信が詰まるので、該当レコードの扱い（拒否されたレコードの ID を返すか、クライアントが外すか）を Step3 の応答形式と合わせて決める。
-- 送信は 1 コマンド 1 回まで。`--all-projects` で大量のイベントが出てもバッチ上限（03 の 50 件）で分割し、それ以上は outbox に残して次回へ。
+- 202 ならバッチの全件が処理済み。応答の `rejected: [{index, id, error}]` に入ったレコードは不正なので再送せず、outbox から消して `sent.jsonl` に拒否として残す。
+- 400・413 はリクエスト全体の不正で、件数・サイズを守っていれば起きない。再送しても通らないので、そのバッチは outbox から外す。
+- リクエスト本文は `ensure_ascii=False` の UTF-8 で送る。既定の `\uXXXX` では日本語が 1 文字 6 バイトになり、上限内の FB 1 件でも 64 KB を超えうる。
+- 送信は 1 コマンド 1 回まで。`--all-projects` で大量のイベントが出てもバッチ上限（03 の 50 件・64 KB）で分割し、それ以上は outbox に残して次回へ。
 - `user` は送信前に長さ制限（64 文字）と制御文字除去。FB の `body` は 03 の上限に合わせて切り詰め、切り詰めた旨をフラグで送る。
 - オフラインでコマンドが遅くならないよう、直前の送信が接続失敗だった場合は一定時間（例 10 分）送信を試みない（`telemetry/state.json` に時刻）。`urllib` のタイムアウトは DNS 解決に効かないため、名前解決も含めて全体の上限を守る仕組み（短いソケットタイムアウト＋バックオフ）にする。
 - 初回は送信せず、stderr へ 1 度だけ「次回から送信すること・止め方」を出してキューに積むだけにする（告知より先に送らない）。2 回目以降の実行から送る。
@@ -82,6 +85,7 @@ status: planning-breakdown
 ## 計画との差分
 
 - Step1 の結果（2026-12-19）: 収集 API が 429 を返す条件が確定したので、ステータスコードごとの outbox の扱いを「決定事項」に足した。
+- Step3 の実装（2026-12-19）: 応答形式（`rejected`）とフィールドの制約が決まったので、「レコード形式」と「決定事項」に反映した。
 
 ## ルール更新ポイント
 

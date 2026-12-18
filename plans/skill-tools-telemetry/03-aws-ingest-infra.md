@@ -1,9 +1,22 @@
 ---
 type: Plan Step
-status: planning-breakdown
+status: implementing-in-progress
 ---
 
 # Step 3: 収集 API（Lambda + DynamoDB）の Terraform と Lambda 本体
+
+## 進捗
+
+- [x] Lambda 本体 + テスト
+- [x] Terraform + justfile + README + local-configs（`just plan` は 15 add / 0 change / 0 destroy）
+- [ ] ユーザーの承認 → `just plan` → `just apply`（`infra/skill-tools-telemetry/` で実行）
+- [ ] apply 後の確認:
+  - `just info` の URL へ 1 件送って 202、同じ `id` の再送で `duplicate: 1`、キー違いで 403
+  - コールドスタートの応答時間。Step4 のクライアントのタイムアウト（2 秒）に収まるか
+  - 収集 Lambda の予約同時実行が 2 のまま（Budgets の作成時に通知が飛ぶと、停止用 Lambda が 0 にする）
+  - 規約の「完了の確認」（タグの問い合わせ）
+  - 試験で書いたレコードの削除
+- [ ] URL と ingest キー（手元の `terraform.tfvars`）を [04-telemetry-client.md](04-telemetry-client.md) の既定値として書き、`Repo`・`RepoPath` の値を aws-study の管理者（ユーザー）に伝える
 
 > [00-overview.md](00-overview.md) の続き。[01-research-aws-ingest.md](01-research-aws-ingest.md) の調査結果を前提にする（入口は Function URL、独自ドメインは使わない）。AWS の書き方はアカウント共通の規約 `temp/aws-conventions/` に従う（[概要の「AWS の共通規約」](00-overview.md#aws-の共通規約)）。
 
@@ -11,7 +24,7 @@ status: planning-breakdown
 
 - `infra/skill-tools-telemetry/` を新設し、Terraform で次を作る: 収集 Lambda（`python3.14`・arm64・128MB・タイムアウト 5 秒・予約同時実行 2）、Function URL（`authorization_type = "NONE"`）、DynamoDB テーブル（オンデマンド・TTL 有効）、CloudWatch Logs のロググループ（7 日保持）、IAM ロール（テーブルへの PutItem と、カウンタ用の UpdateItem のみ）、AWS Budgets（`RepoPath` タグで絞った月額 1 USD）、SNS トピックと停止用 Lambda（自動停止）。
 - タグと state を規約どおりに設定する: provider の `default_tags` に `Repo`・`RepoPath`、backend は共有 state バケット。
-- Lambda 本体 `POST /v1/ingest`: ヘッダの ingest キーを照合し、JSON `{ "records": [...] }` を検証（件数・サイズ上限、スキーマバージョン、必須フィールド、未知フィールドの拒否または破棄）、1 日の上限カウンタを加算してから各レコードを条件付き put で書き、`202 {accepted, duplicate}` を返す。
+- Lambda 本体 `POST /v1/ingest`: ヘッダの ingest キーを照合し、JSON `{ "records": [...] }` を検証（件数・サイズ上限、スキーマバージョン、必須フィールド、未知フィールドの拒否または破棄）、1 日の上限カウンタを加算してから各レコードを条件付き put で書き、`202 {accepted, duplicate, rejected}` を返す。不正なレコードは `rejected` に入れ、残りは書く。
 - `justfile` に `init`（アカウント ID から共有 state バケット名を組み立てて渡す）/ `plan` / `apply` / `destroy` / `export`（テーブルを JSONL に書き出す閲覧用）を置く。
 - デプロイ後、エンドポイント URL と ingest キーを Step4 の組み込み既定値として確定する。
 - apply 後、`temp/aws-conventions/README.md` の「完了の確認」を行い、`Repo`・`RepoPath` の値を aws-study の管理者（ユーザー）に伝える。
@@ -42,12 +55,12 @@ status: planning-breakdown
 
 - `infra/skill-tools-telemetry/README.md` — 構成・コストの目安・初回手順・閲覧方法・削除方法
 - `infra/skill-tools-telemetry/.gitignore` — tfstate・`.terraform/`・tfvars・tfplan・ビルドした zip
-- `infra/skill-tools-telemetry/justfile`
-- `infra/skill-tools-telemetry/terraform/provider.tf`・`backend.tf`・`main.tf`・`variables.tf`・`outputs.tf`・`terraform.tfvars.example`
+- `infra/skill-tools-telemetry/justfile`・`scripts/manage.py` — `init`・`plan`・`apply`・`export` の本体は OS に依らないよう Python に置く
+- `infra/skill-tools-telemetry/terraform/provider.tf`・`backend.tf`・`main.tf`・`budget.tf`・`variables.tf`・`outputs.tf`・`terraform.tfvars.example`
 - `infra/skill-tools-telemetry/terraform/backend/prod.hcl` — `key`・`region`・`encrypt`・`use_lockfile` の 4 つだけを書き、コミットする
 - `infra/skill-tools-telemetry/lambda/handler.py` — 標準ライブラリ + boto3（ランタイム同梱）だけで書く
 - `infra/skill-tools-telemetry/lambda/stopper.py` — SNS の通知を受け、収集 Lambda の予約同時実行を 0 にする
-- `infra/skill-tools-telemetry/tests/test_handler.py`・`test_stopper.py` — 検証・上限・停止の単体テスト（AWS はスタブ）
+- `infra/skill-tools-telemetry/tests/test_handler.py`・`test_stopper.py`・`test_manage.py` — 検証・上限・停止の単体テスト（AWS はスタブ）
 
 ### 変更
 
@@ -67,7 +80,7 @@ status: planning-breakdown
   2. 1 日の書き込み上限（初期値 5,000 単位。1 単位 = 1 KB）。DynamoDB の書き込みは 1 KB 単位の課金なので、件数ではなく各レコードのサイズを 1 KB 単位で切り上げた合計で数える。日付（UTC）キーの項目を put の前に条件付き UpdateItem で加算し、超えるなら何も書かずに 429 を返す。カウンタの項目にも TTL を付ける。
   3. Budget 超過時の自動停止。実績（`ACTUAL`）100% の通知を SNS で停止用 Lambda に渡し、収集 Lambda の予約同時実行を 0 にする。同じ通知をメールにも送る。予測（`FORECASTED`）では止めない。
 - **拒否を安くする**: ingest キー・サイズ（64KB）・件数（50）・スキーマの検証は DynamoDB に触る前に行う。条件付き書き込みは失敗しても課金されるので、上限に達したらその日付をメモリに覚え、同じ実行環境ではカウンタを更新せずに 429 を返す。
-- **自動停止の注意**: Budget の更新は 1 日最大 3 回で、止まるまで数日分の費用は出うる。実績の通知は予算期間に 1 回だけなので、月の途中で再開するとその月はもう自動では止まらない。再開は `just apply`（予約同時実行が 2 に戻る）。停止中に別の変更を apply しても再開してしまう。いずれも README に書く。
+- **自動停止の注意**: Budget の更新は 1 日最大 3 回で、止まるまで数日分の費用は出うる。実績の通知は予算期間に 1 回だけなので、月の途中で再開するとその月はもう自動では止まらない。再開は `just plan` → `just apply`（予約同時実行が 2 に戻る）。停止中に別の変更を apply しても再開してしまう。いずれも README に書く。
 - SNS トピックのポリシーで `budgets.amazonaws.com` に `SNS:Publish` を許可し、`aws:SourceAccount` で絞る（アカウント ID は data source で取る）。トピックは暗号化しない（KMS キーの費用と権限が増えるだけで、通知に秘密は無い）。停止用 Lambda の権限は、収集 Lambda への `lambda:PutFunctionConcurrency` とログだけ。
 - Function URL は、関数か URL 設定を作り直すと変わり、元には戻せない。配布済みクライアントの組み込み既定値が無効になるので、`aws_lambda_function`（収集用）と `aws_lambda_function_url` に `prevent_destroy` を付け、再作成を伴う変更（名前変更など）を避ける旨を README に書く。
 - **Function URL の権限**: 公開には `lambda:InvokeFunctionUrl` と `lambda:InvokeFunction`（`InvokedViaFunctionUrl` 条件付き）の両方が要る。`aws_lambda_function_url` が作成時に自動で付けるので、`aws_lambda_permission` を重ねて書かない。
@@ -77,12 +90,13 @@ status: planning-breakdown
 - CloudWatch Logs にリクエスト本文（FB 本文）を出さない。ログは件数・ステータス・エラー種別だけ。キー不一致・検証エラー・上限超過など、外部から大量に起こせる拒否は 1 件ごとにログを出さない。
 - DynamoDB テーブルには `prevent_destroy` を付け、`destroy` レシピは明示的に外してから実行する手順を README に書く（FB を失わないため）。
 - `terraform apply` はユーザーの承認を得てから実行する（課金リソースの作成）。保存した plan で destroy が 0 のときだけ適用する（agent-log-archive と同じ）。
-- **state**: 共有 state バケットに `key = AI-infra/skill-tools-telemetry/prod/terraform.tfstate` で置く（当初案のローカル state は取りやめ）。state バケット・DynamoDB のロックテーブルを作らない。bucket 名・アカウント ID はどのファイルにも書かず、`justfile` の `init` が `aws sts get-caller-identity` から組み立てて `-backend-config` で渡す。`plan`・`apply`・`destroy`・`output` を使うレシピは `init` を前提に置く。共有バケットに届かないときは、新しいバケットを作らずに止めてユーザーに確認する。
+- **state**: 共有 state バケットに `key = AI-infra/skill-tools-telemetry/prod/terraform.tfstate` で置く（当初案のローカル state は取りやめ）。state バケット・DynamoDB のロックテーブルを作らない。bucket 名・アカウント ID はどのファイルにも書かず、`scripts/manage.py` の `init` が `aws sts get-caller-identity` から組み立てて `-backend-config` で渡す。`plan`・`apply`・`destroy`・`output` を使うレシピは `init` を前提に置く。共有バケットに届かないときは、新しいバケットを作らずに止めてユーザーに確認する。
 - `.gitignore` の tfstate は、退避した state などを誤ってコミットしないために残す。`backend/prod.hcl` は除外しない。
 
 ## 計画との差分
 
 - Step1 の結果（2026-12-19）: 入口・ランタイム・予約同時実行・予算額を確定し、HTTP API・独自ドメイン・Budget Actions の分岐を削除した。1 日の上限を件数から書き込み単位に変え、停止用 Lambda、ログレベル、Function URL の権限と `prevent_destroy` を足した。
+- 実装（2026-12-19）: 応答に `rejected` を足し、202 ならバッチ全件が処理済みになる形にした（不正な 1 件が以後の送信を詰まらせないため）。`apply` は保存済みの plan だけを適用する（承認した内容と適用する内容を一致させるため）。FB 本文の上限を 32 KB、`at` の範囲を 2024-01-01 から 1 日先までにした。Step4 の「レコード形式」と「決定事項」に反映済み。
 
 ## ルール更新ポイント
 

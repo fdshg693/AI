@@ -108,6 +108,9 @@ local_configs:
   - path: infra/agent-log-archive/terraform/terraform.tfvars
     example: infra/agent-log-archive/terraform/terraform.tfvars.example
     reason: Azure subscription ID and storage account name for the agent-log archive.
+  - path: infra/skill-tools-telemetry/terraform/terraform.tfvars
+    example: infra/skill-tools-telemetry/terraform/terraform.tfvars.example
+    reason: Budget notification email and the client ingest key for the skill-tools telemetry AWS stack.
 
 deny_patterns:
   - "**/.env"

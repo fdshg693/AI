@@ -68,7 +68,7 @@ aws-study と同じ AWS アカウントを使うので、aws-study の `external
 
 ### 新規
 
-- `infra/skill-tools-telemetry/`（`README.md`・`.gitignore`・`justfile`・`terraform/*.tf`・`terraform/backend/prod.hcl`・`terraform/terraform.tfvars.example`・`lambda/handler.py`・`lambda/stopper.py`・`tests/`）
+- `infra/skill-tools-telemetry/`（`README.md`・`.gitignore`・`justfile`・`scripts/manage.py`・`terraform/*.tf`・`terraform/backend/prod.hcl`・`terraform/terraform.tfvars.example`・`lambda/handler.py`・`lambda/stopper.py`・`tests/`）
 - `tools/skill-tools/skill_tools/telemetry/`（設定解決・ペイロード・outbox・送信）
 - `tools/skill-tools/docs/telemetry.md`
 - `tools/skill-tools/tests/test_telemetry.py`
@@ -92,6 +92,7 @@ aws-study と同じ AWS アカウントを使うので、aws-study の `external
 ## 計画との差分
 
 - Step1（2026-12-19）: 入口を Lambda Function URL に確定し、独自ドメインと HTTP API を不採用にした。1 日の上限を件数から書き込み単位（1 KB）に変え、Budget Actions の案を外した（Lambda を止められないため）。更新箇所: 本書の決定事項と「AWS の共通規約」、Step3、Step4。根拠は [progress/01-research-results.md](progress/01-research-results.md)。
+- Step3（2026-12-19）: コードと `terraform plan` まで完了し、apply は承認待ち。応答に `rejected` を足した。更新箇所: Step3、Step4。
 
 ## ルール更新ポイント
 
