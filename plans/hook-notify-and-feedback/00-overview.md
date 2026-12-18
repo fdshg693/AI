@@ -1,12 +1,12 @@
 ---
 type: Plan
-status: implementing-in-progress
+status: implementing-done
 ---
 
 ## 実装ステータス
 
 - [x] [01-claude-notify-duplicate.md](01-claude-notify-duplicate.md) — Claude の `notify` フックが質問・プラン承認で二重に投稿し、macOS で通知が消える不具合を直す
-- [ ] [02-feedback-hook-kind.md](02-feedback-hook-kind.md) — `skill-tools feedback` の宛先にフックを加える
+- [x] [02-feedback-hook-kind.md](02-feedback-hook-kind.md) — `skill-tools feedback` の宛先にフックを加える
 
 # notify フックの二重通知と、フック宛ての FB 実装プラン - 概要
 

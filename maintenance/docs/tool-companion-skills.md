@@ -1,7 +1,7 @@
 ---
 type: Design Decision
 title: ツールへの使い方スキル併設
-description: Explains the repository's pattern of pairing a CLI (under tools/, agent-compat/, or a registered one under workflow/) with a SKILL.md that documents just its non-obvious usage decisions (e.g. tools/_plugin/my-tools/skills/aim-cli for the `aim` CLI), so a human or agent isn't left guessing which flag/model/enum value to pick, and how usage feedback is stored with `skill-tools feedback add` (one file per note under a configured fb root, gitignored) instead of a per-tool feedback flag. Use when adding a new tool and deciding whether it needs a companion skill, when writing one, or when recording usage feedback about a skill, tool, or workflow.
+description: Explains the repository's pattern of pairing a CLI (under tools/, agent-compat/, or a registered one under workflow/) with a SKILL.md that documents just its non-obvious usage decisions (e.g. tools/_plugin/my-tools/skills/aim-cli for the `aim` CLI), so a human or agent isn't left guessing which flag/model/enum value to pick, and how usage feedback is stored with `skill-tools feedback add` (one file per note under a configured fb root, gitignored) instead of a per-tool feedback flag. Use when adding a new tool and deciding whether it needs a companion skill, when writing one, or when recording usage feedback about a skill, tool, workflow, or hook.
 tags: [tools, repo-wide]
 generated: { by: reference_agent/cursor-grok-4.7, at: 2026-10-13T04:10:00Z }
 status: stable
@@ -52,19 +52,19 @@ meta:
 `feedback add`は書き込み専用の入口で、API呼び出しは走らせない。各フラグの正本は`skill-tools feedback add --help`。
 
 ```bash
-skill-tools feedback add <name> [--kind skill|tool|workflow] [--title "<1行>"] [--text "<本文>"]
+skill-tools feedback add <name> [--kind skill|tool|workflow|hook] [--title "<1行>"] [--text "<本文>"]
 echo "<本文>" | skill-tools feedback add <name>
 ```
 
-- `<name>`はスキル名（またはcanonical ID）、ツール名（`repo-tools.yaml`の登録キーまたはリポジトリ相対path）、workflowの`id`
-- `--kind`は省略できる。省略時はskill / tool / workflowの3種すべてから探す。複数種別・複数件で一致したら保存せず終了コード`2`で、候補を`kind: id`として出す。`--kind`を付けて指定し直す
+- `<name>`はスキル名（またはcanonical ID）、ツール名（`repo-tools.yaml`の登録キーまたはリポジトリ相対path）、workflowの`id`、フックのID（`skill-tools hooks list --all`に出るもの）
+- `--kind`は省略できる。省略時はskill / tool / workflow / hookの4種すべてから探す。複数種別・複数件で一致したら保存せず終了コード`2`で、候補を`kind: id`として出す。`--kind`を付けて指定し直す
 - 0件も終了コード`2`。本文が空なら終了コード`1`で保存しない
 - 本文は`--text`、または`--text`を省略したときの標準入力
 - 成功時は保存したファイルの絶対パスだけを標準出力に出す。本文は再表示しない
 
-解決対象はsourceのカタログ。skillは`ai-tools.yaml`登録スキル、toolは`repo-tools.yaml`、workflowは`repo-workflows.yaml`の`id`（`title`では一致させない）。`ai-tools.yaml`未登録のスキル（`maintenance/plugin/skills/**`など）は対象外。
+解決対象はsourceのカタログ。skillは`ai-tools.yaml`登録スキル、toolは`repo-tools.yaml`、workflowは`repo-workflows.yaml`の`id`（`title`では一致させない）、hookは`repo-hooks.yaml`が指すフックカタログの`id`（完全一致。`distributable: false`のフックも含む）。`ai-tools.yaml`未登録のスキル（`maintenance/plugin/skills/**`など）は対象外。
 
-ツールを使って出た不満は、スキルではなくツール名宛てにする。スキルとツールのどちらを直すか迷ったら、直す対象のほうに残す。
+ツールを使って出た不満は、スキルではなくツール名宛てにする。スキルとツールのどちらを直すか迷ったら、直す対象のほうに残す。配布されたフックの不具合は、`skill-tools`ではなくフックのID宛てにする。
 
 ### 保存先
 
@@ -76,6 +76,7 @@ echo "<本文>" | skill-tools feedback add <name>
 <fbルート>/skills/<skill-name>/<id>-fb.md
 <fbルート>/tools/<tool-name>/<id>-fb.md
 <fbルート>/workflows/<workflow-id>/<id>-fb.md
+<fbルート>/hooks/<hook-id>/<id>-fb.md
 ```
 
 `id`はUTCの`YYYYMMDD-HHMMSS`。同一秒の衝突は`-2`、`-3`…を`id`側に付ける（`…-2-fb.md`）。ファイル名とフォルダ構成は`skill-dogfooding`の`record_dogfood.py`と`rank_skill_risk.py`が依存しているので変えない。作成は排他的で、既存ファイルは開かない。
@@ -84,16 +85,16 @@ echo "<本文>" | skill-tools feedback add <name>
 
 ファイルはYAML frontmatterの後に、受け取った本文をそのまま置く（skill-tools 0.16.0から。それより前のファイルは本文だけで、`feedback list`はパス・ファイル名・先頭行から補って読む）。
 
-| キー                                            | 中身                                                                                     |
-| ----------------------------------------------- | ---------------------------------------------------------------------------------------- |
-| `id`                                            | UUID                                                                                     |
-| `status`                                        | `open`。対応したら`resolved`                                                             |
-| `kind`・`target`                                | `skill`/`tool`/`workflow`と、canonical ID・登録キー・workflow id                         |
-| `version`                                       | 書いた時点のsourceの版（スキルは`meta.version`、ツールはmanifestの版、workflowは`null`） |
-| `installed_version`                             | 実際に入っていた版。複数の配置先で違えば全部。分からなければ`null`                       |
-| `cli_version`                                   | skill-tools自身の版                                                                      |
-| `created`・`title`                              | UTCの時刻と、`--title`（省略時は本文の最初の行）                                         |
-| `resolution`・`fixed_in`・`note`・`resolved_at` | `feedback resolve`が書く                                                                 |
+| キー                                            | 中身                                                                                           |
+| ----------------------------------------------- | ---------------------------------------------------------------------------------------------- |
+| `id`                                            | UUID                                                                                           |
+| `status`                                        | `open`。対応したら`resolved`                                                                   |
+| `kind`・`target`                                | `skill`/`tool`/`workflow`/`hook`と、canonical ID・登録キー・workflow id・フックのID            |
+| `version`                                       | 書いた時点のsourceの版（スキルは`meta.version`、ツールはmanifestの版、workflowとhookは`null`） |
+| `installed_version`                             | 実際に入っていた版。複数の配置先で違えば全部。分からなければ`null`                             |
+| `cli_version`                                   | skill-tools自身の版                                                                            |
+| `created`・`title`                              | UTCの時刻と、`--title`（省略時は本文の最初の行）                                               |
+| `resolution`・`fixed_in`・`note`・`resolved_at` | `feedback resolve`が書く                                                                       |
 
 版はskill-toolsが記録するので、書き手は本文に書き写さない。入っていたコピーはsourceより古いことがあるので、「直る前の版へのFBか」は`installed_version`で判断する。
 
@@ -101,12 +102,12 @@ echo "<本文>" | skill-tools feedback add <name>
 
 ```bash
 skill-tools feedback list [<name>] [--kind K] [--since YYYY-MM-DD] [--all] [--json]
-skill-tools feedback resolve <path>... --as fixed --fixed-in <版> [--note "..."]
+skill-tools feedback resolve <path>... --as fixed --fixed-in <版またはコミット> [--note "..."]
 skill-tools feedback resolve <path>... --as wontfix|invalid|duplicate --note "<理由>"
 ```
 
 - `feedback list`は既定で`open`だけを新しい順に出し、記録した版と**今のsourceの版**を並べる。違えば今の版に` *`が付く（その後に変更があった印）
-- FBに対応するコミットをした後に、そのFBを`feedback resolve`する。`fixed`では`--fixed-in`（直した版）が必須。変更履歴を持たない対象でも、どの版で直ったかがFBファイルに残る
+- FBに対応するコミットをした後に、そのFBを`feedback resolve`する。`fixed`では`--fixed-in`（直した版）が必須。フックには版が無いので、直したagent-compatのコミットを書く。変更履歴を持たない対象でも、どの版で直ったかがFBファイルに残る
 - FBファイルは消さない。対応済みは`status: resolved`で見分ける
 
 `rank_skill_risk.py`の「open fb」は「最後のdogfoodより新しいFBファイルの数」で、ここの`status`とは別物。

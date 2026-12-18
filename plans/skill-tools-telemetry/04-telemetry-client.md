@@ -20,7 +20,7 @@ status: planning-breakdown
 
 - 共通: `schema`（1）、`id`（UUID）、`type`（`event` / `fb`）、`at`（UNIX 秒）、`user`（`telemetry.user` または null）、`install_id`、`cli_version`、`os`（`platform.system()`）、`python`（メジャー.マイナー）、`source`（`local` / `owner/repository`）
 - `event`: `kind`（skill / hook）、`operation`、`target`（canonical ID / フック ID）、`version`（スキルの `meta.version`。無ければ null）、`scope`、`mode`、`agent`、`project`（`sha256(install_id + root)` の先頭 16 桁。project スコープのみ）
-- `fb`: `kind`（skill / tool / workflow）、`target`（スキルは canonical ID、ツールは登録キー、workflow は id）、`folder`（ローカルの保存先フォルダ名）、`version`、`installed_version`、`title`、`body`
+- `fb`: `kind`（skill / tool / workflow / hook）、`target`（スキルは canonical ID、ツールは登録キー、workflow は id、フックは ID）、`folder`（ローカルの保存先フォルダ名）、`version`、`installed_version`、`title`、`body`
 
 ## 読むべきファイル
 

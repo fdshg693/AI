@@ -1,6 +1,6 @@
 ---
 type: Plan Step
-status: ready
+status: implementing-done
 ---
 
 # Step 2: `skill-tools feedback` の宛先にフックを加える
@@ -96,3 +96,7 @@ status: ready
 
 - **実行主体**: メインエージェント。
 - **TODO化**: (1) 実装・テスト・ヘルプ・版・CHANGELOG と、スキルの更新（tools のコミット）、(2) アンブレラの docs・テレメトリのプラン・ポインタ更新、の 2 項目。
+
+## 実行結果
+
+tools の `decd1fd` で実装した（skill-tools 0.19.0）。計画との差分は 1 点だけ: `_plugin/my-tools/skills/CATALOG.md` を同じコミットに入れ忘れ、直後の生成物同期コミット `4601735` に入れた。詳細は [progress/99-completion.md](progress/99-completion.md)。
