@@ -1,6 +1,6 @@
 ---
 type: Plan Step
-status: ready
+status: implementing-done
 ---
 
 # Step 1: タグと Budget を規約に合わせる
@@ -77,3 +77,7 @@ status: ready
 
 - **実行主体**: メインのエージェント。apply の前で止まってユーザーの確認を待つ。
 - **TODO化**: 「コードと文書の変更＋plan」「確認と apply」「apply 後の確認とコミット」の 3 項目。コミットは apply が成功してから 1 つにまとめる。
+
+## 計画との差分
+
+差分なし。apply の結果は 0 added, 8 changed, 0 destroyed（plan の 12 件のうちポリシー 4 件は、計算し直した中身が同じで更新されなかった）。apply 後の plan は「No changes」で、「apply 後の確認」もすべて通った。
