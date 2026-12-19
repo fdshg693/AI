@@ -1,6 +1,6 @@
 ---
 type: Plan Step
-status: implementing-in-progress
+status: implementing-done
 ---
 
 # Step 5: デプロイと通し確認
@@ -56,9 +56,9 @@ status: implementing-in-progress
 ## 実行状況
 
 - [x] デプロイ（2026-12-20）: plan の差分は Lambda の更新 1 件だけ。`just apply`・`just web-deploy` とも成功。
-- [x] `mac` の更新: スキル 1.1.0 と、フック（Claude・Codex・Kilo）。Codex は `/hooks` での再信頼が残る。
+- [x] `mac` の更新: スキル 1.1.0 と、フック（Claude・Codex・Kilo）。Codex の `/hooks` での再信頼は、ユーザーが済ませた。
 - [x] 通し確認（2026-12-20）: 全場面が期待どおり。CLI とフックの場面は架空のリポジトリ宛の依頼で、Web UI の場面（補足・時刻の編集・削除・人間宛の完了）はユーザーの操作で確かめた。フックは、入れたスクリプトにセッション開始の入力を渡して確かめた。テスト用の依頼は閉じた。
-- [ ] ほかの端末の更新: 導入済みなら、各端末のセッションで行う。
+- [x] ほかの端末の更新: ユーザーが済ませた。
 
 ## 実行中に判明した変更
 

@@ -1,6 +1,6 @@
 ---
 type: Plan
-status: implementing-in-progress
+status: implementing-done
 ---
 
 ## 実装ステータス
@@ -9,7 +9,7 @@ status: implementing-in-progress
 - [x] [02-web-ui.md](02-web-ui.md) — Web UI: 同じ項目の入力と表示、人間宛の依頼の完了
 - [x] [03-cli-and-skill.md](03-cli-and-skill.md) — CLI のオプションと、使い方スキル（リマインド・複数環境のやり取り）
 - [x] [04-hook.md](04-hook.md) — 受信フックの文面
-- [ ] [05-rollout.md](05-rollout.md) — デプロイと通し確認
+- [x] [05-rollout.md](05-rollout.md) — デプロイと通し確認
 
 # agent-mailbox の宛先と受信時刻の拡張 実装プラン - 概要
 
