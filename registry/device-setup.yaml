@@ -28,7 +28,7 @@ items:
             OTEL_LOGS_EXPORTER: { equals: otlp }
             OTEL_EXPORTER_OTLP_PROTOCOL: { equals: http/protobuf }
             OTEL_EXPORTER_OTLP_ENDPOINT: { url: { scheme: https, port: 4318 } }
-    fix: "`infra/ai-logs` で `.env` に送信先とトークンを入れ、`just env-install`"
+    fix: "`infra/ai-logs` で `.env` に送信先とトークンを入れ、`just env-install`（`settings.json` を同期する端末は `just env-install managed`）"
     by_user: true
     doc: infra/ai-logs/docs/client-setup.md
     covers:
@@ -58,9 +58,9 @@ items:
             otel.exporter.otlp-http.protocol: { equals: binary }
             otel.exporter.otlp-http.endpoint:
               { url: { scheme: https, port: 4318, path: /v1/logs } }
-    fix: "`~/.codex/config.toml` の `[otel]` に送信先とトークンを入れる"
+    fix: "`infra/ai-logs` で `.env` に送信先とトークンを入れ、`just codex-install`"
     by_user: true
-    doc: infra/ai-logs/README.md#codex-cli
+    doc: infra/ai-logs/docs/client-setup.md#3-codex-cli-に入れるjust-codex-install
     covers:
       infra: [ai-logs]
 
@@ -88,7 +88,7 @@ items:
           within_days: 7
     fix: "`infra/agent-log-archive` の `.env` に接続文字列を入れ、`just upload` を 1 回実行し、定期実行を登録する"
     by_user: true
-    doc: infra/agent-log-archive/README.md
+    doc: infra/agent-log-archive/README.md#端末側の設定
     covers:
       infra: [agent-log-archive]
       local_configs: [infra/agent-log-archive/.env]

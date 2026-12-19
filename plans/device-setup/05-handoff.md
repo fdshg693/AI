@@ -13,13 +13,14 @@ status: ready
 
 ### 実際に届いていることの確認
 
-| 対象              | 確かめること                                                       |
-| ----------------- | ------------------------------------------------------------------ |
-| ai-logs           | 新しい Claude Code のセッションのログが Grafana に出る             |
-| ai-logs（Codex）  | Codex の対話セッションのログが Grafana に出る                      |
-| agent-log-archive | 定期実行が 1 回以上成功し、`just search` で `mac` の会話が見つかる |
-| agent-mailbox     | `agent-mailbox inbox` が成功し、Codex でも受信フックが動く         |
-| doctor            | 送信設定を 1 つ消すと `missing` になり、戻すと `ok` になる         |
+| 対象              | 確かめること                                                                                      |
+| ----------------- | ------------------------------------------------------------------------------------------------- |
+| ai-logs（送信）   | `mac` で `just verify-client` が通る（鍵が無い端末では Claude Code 自身の送信結果だけで判定する） |
+| ai-logs           | 新しい Claude Code のセッションのログが Grafana に出る                                            |
+| ai-logs（Codex）  | Codex の対話セッションのログが Grafana に出る                                                     |
+| agent-log-archive | 定期実行が 1 回以上成功し、`just search` で `mac` の会話が見つかる                                |
+| agent-mailbox     | `agent-mailbox inbox` が成功し、Codex でも受信フックが動く                                        |
+| doctor            | 送信設定を 1 つ消すと `missing` になり、戻すと `ok` になる                                        |
 
 ### 依頼文（案）
 
@@ -30,7 +31,7 @@ status: ready
 > 3. `missing` を直す。「本人が行う」と付いた項目は、手順を示してユーザーに頼む。
 > 4. その端末で使わないものは、`hosts/<端末>/skill-tools/skill-tools.yaml` の `doctor.skip` に理由つきで書く。
 > 5. `skill-tools/apply.py --apply` の最後に `skill-tools doctor --exit-code` を実行し、不足があれば失敗として終わらせる。
-> 6. `settings.json` を同期する端末（`lenovo-windows`・`gmktec-wsl`）では、ai-logs の送信設定を AI リポジトリの手順で Claude Code の管理者設定に入れ、`~/.claude/settings.json` からは消す（管理者権限が要るので本人が行う）。CLI と VS Code 拡張の両方からログが届くこと、`SYNC` の後も残ること、`--pull` でトークンがリポジトリに入らないことを確かめる。`lenovo-wsl` の `claude` の pair を有効にするときも、先に同じことをする。
+> 6. `settings.json` を同期する端末（`lenovo-windows`・`gmktec-wsl`）では、ai-logs の送信設定を AI リポジトリの手順で Claude Code の管理者設定に入れ、`~/.claude/settings.json` からは消す（管理者権限が要るので本人が行う）。CLI と VS Code 拡張の両方からログが届くこと、`SYNC` の後も残ること、`--pull` でトークンがリポジトリに入らないことを確かめる。コマンドは `just env-install managed` で、Windows と WSL はそれぞれの中で実行する。残った `settings.json.ai-logs.bak` は消す。`lenovo-wsl` の `claude` の pair を有効にするときも、先に同じことをする。
 > 7. `hosts/lenovo-windows/env.yaml` に残っている古い `OTEL_*`・`CLAUDE_CODE_ENABLE_TELEMETRY` の定義を消す（今は `settings.json` に入れる方式）。
 >
 > 完了の条件: 全端末で `skill-tools doctor --exit-code` が 0 で終わり、「`owner` でないので調べなかった」項目が 0 件。
@@ -73,6 +74,12 @@ status: ready
 ## 実行中に判明した変更
 
 - Step 1 の結果で、Codex の確認、管理者設定への移行（依頼文の 6）、`mac` の Codex のフックの信頼を足した。
+
+- Step 3 の結果で、次を足した。
+  - Codex 0.166.0 の送信は手元の平文の受け口でだけ確かめた。TLS の受け口へは、ユーザーの了承を得てここで初めて送る。
+  - `mac` には VM への SSH 鍵も Terraform の状態も無い（2026-12-19）。`just logs`・`tunnel`（Grafana）は使えないので、届いたことは鍵のある端末で見る。
+  - 管理者設定の書き込みは Linux（コンテナ）でだけ確かめた。Windows は `icacls` の権限付けも含めて未検証なので、最初の 1 台で `/status` まで見る。`infra/ai-logs/docs/client-setup.md` の「未検証」の記述も、結果に合わせて直す。
+  - Windows での `just env-install`（既定の Windows＋WSL）も書き直し後は未実行。最初に通して確かめる。
 
 ## ルール更新ポイント
 
