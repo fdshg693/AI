@@ -27,7 +27,7 @@ status: ready
 
 ### 変更
 
-- `maintenance/scripts/repo_git.py` — `.gitmodules` にあって checkout されていないサブモジュールのパスを返す関数を足す（`submodule_urls()` のキーから `submodule_paths()` を引く）。パスがそれらの配下かを判定する関数も
+- `maintenance/scripts/repo_git.py` — `.gitmodules` にあって checkout されていないサブモジュールのパスは、既にある `missing_submodules()` で取れる（device-setup の Step 2 で追加）。パスがそれらの配下かの判定は、`check/check_device_setup.py` の `_under()` をここへ移して共用する
 - `maintenance/scripts/check/check_local_configs.py` — `check()` で、未 checkout のサブモジュール配下の `local_configs`・`allow_tracked` の項目を除いた `Config` で `find_violations()` を呼ぶ。除いた件数を標準エラーに 1 行出す
 - `maintenance/scripts/tests/test_check_local_configs.py` — deinit したサブモジュールの配下の項目で違反が出ないこと、checkout し直すと従来どおり検査されることのテスト
 - `maintenance/scripts/tests/test_repo_git.py` — 足した関数のテスト

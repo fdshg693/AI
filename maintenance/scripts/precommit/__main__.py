@@ -12,8 +12,8 @@ in-process instead, in a fixed dependency order:
                 maintenance/docs/index.md list (all write files; lefthook
                 re-stages them)
     check     — read-only checks (SKILL.md version bump, repo-tools consistency,
-                local config files tracked/ignored, skill-tools CLI reference
-                version)
+                local config files tracked/ignored, device-setup.yaml
+                coverage, skill-tools CLI reference version)
 
 Inside a hook, ``--origin`` names the repository being committed (just passes
 its invocation directory). Tasks read only that repository's staged files and
@@ -116,6 +116,12 @@ FIX_TASKS = (
         umbrella_only=True,
     ),
     Task(
+        # Reads only registry/device-setup.yaml, so no submodule freshness check.
+        "device-setup-doc",
+        "plugin_meta.generate.generate_device_setup_doc",
+        ("registry/device-setup.yaml", "docs/integrations/device-setup.md"),
+    ),
+    Task(
         "skills-plugin-index",
         "plugin_meta.generate.generate_skills_plugin_index",
         (),  # Explicit generation or CI --all; hooks validate without writing across repositories.
@@ -198,6 +204,21 @@ CHECK_TASKS = (
         "local-configs-check",
         "check.check_local_configs",
         ("**",),
+        call="list",
+    ),
+    Task(
+        # Everything that may need a device setting is listed in device-setup.yaml.
+        "device-setup-check",
+        "check.check_device_setup",
+        (
+            "registry/*.yaml",
+            "docs/integrations/device-setup.md",
+            "**/SKILL.md",
+            "infra/**",
+            "agent-compat/**/generated/catalog.json",
+            *GITLINKS,
+            "infra",
+        ),
         call="list",
     ),
     Task(

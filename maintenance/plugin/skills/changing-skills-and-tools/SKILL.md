@@ -16,7 +16,7 @@ meta:
   requires_skills: none
   status: experimental
   description: スキルまたは登録済み CLI 変更時の影響範囲列挙と設計正本への誘導
-  version: 1.0.10
+  version: 1.0.11
 ---
 
 # スキルまたは登録済み CLI を変えるとき
@@ -48,7 +48,8 @@ just --justfile maintenance/scripts/justfile skill-tool-impact --help
 
 3. **設計正本の該当節に従って直す** — [skill-tool-relations](../../../docs/skill-tool-relations.md)の「変更時に見る場所」。スキル変更なら「スキルを変える」、ツール変更なら「ツールを変える」。
 4. **辺そのものを変えたら検査に任せる** — `requires_tools` や workspace 依存の整合は lefthook の check 段（`maintenance/scripts precommit check`）が見る。同じ検査コマンドを手で先に叩かない。
-5. **下流が別のリポジトリにあればコミットを分ける** — `skills/` のスキル、`tools/`・`agent-compat/`・`workflow/` の CLI と付属スキル、`registry/` の登録は、それぞれ別のリポジトリ（サブモジュールとアンブレラ）に属する。直した下流はそのリポジトリごとにコミットし、最後にアンブレラでポインタを更新する（[committing](../committing/SKILL.md) の「サブモジュールの中を変えたとき」）。
+5. **端末側の設定が変わるなら一覧も直す** — API キー・設定ファイル・前提 CLI が増減するときは `registry/device-setup.yaml` を直す（[device-setup](../../../docs/device-setup.md)）。書き漏れは検査が止めるが、既にある項目の内容が古くなったことは検出しない。
+6. **下流が別のリポジトリにあればコミットを分ける** — `skills/` のスキル、`tools/`・`agent-compat/`・`workflow/` の CLI と付属スキル、`registry/` の登録は、それぞれ別のリポジトリ（サブモジュールとアンブレラ）に属する。直した下流はそのリポジトリごとにコミットし、最後にアンブレラでポインタを更新する（[committing](../committing/SKILL.md) の「サブモジュールの中を変えたとき」）。
 
 ## やらないこと
 

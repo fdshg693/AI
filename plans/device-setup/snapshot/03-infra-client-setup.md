@@ -1,0 +1,66 @@
+---
+type: Plan Step
+status: ready
+---
+
+# Step 3: infra の端末側の手順をそろえる
+
+## やること
+
+一覧から指す手順を、`mac`・Windows・WSL のどれでもそのまま実行できる状態にする。
+
+1. **ai-logs**: `just env-install` を、実行した OS に合わせて動くようにする。macOS・Linux（WSL の中を含む）では、その端末の `~/.claude/settings.json` に入れる。Step 1 の 4 で決めた置き方を反映する。
+2. **agent-log-archive**: README の「初回」を、基盤を作る手順（全体で 1 回）と端末ごとの手順に分ける。2 台目以降は Terraform を使わず、接続文字列を受け取って `.env` に入れ、1 回アップロードしてから定期実行を登録する。
+3. **各 infra の README** に「端末側の設定」節を置き、要る・要らないを書く。
+
+## 読むべきファイル・実行推奨Grep
+
+**ai-logs の送信設定を変えるため（優先度: 高）**
+
+- 読む: `infra/ai-logs/scripts/client_env.py` — 対象の選び方、バックアップ、値を出さない規則
+- 読む: `infra/ai-logs/docs/client-setup.md`、`infra/ai-logs/justfile` の `env-*`・`verify-client`
+
+**端末ごとの手順を分けるため（優先度: 中）**
+
+- 読む: `infra/agent-log-archive/README.md` の「初回」「毎日」、`schedule/job.example.yaml`
+- 読む: `workflow/automation/README.md` — OS ごとの登録と、`sync` が YAML に無いジョブを消す動き
+- 読む: `infra/agent-mailbox/README.md` の「端末」、`tools/agent-mailbox/README.md` の「セットアップ」
+
+## 触るファイル
+
+### 変更
+
+- `infra/ai-logs/scripts/client_env.py`・`infra/ai-logs/justfile` — 実行した端末を対象にする指定を足し、既定を OS で決める
+- `infra/ai-logs/scripts/verify_client.sh` — `mktemp --suffix` と素の `python` が macOS で動かないので直す
+- `infra/ai-logs/docs/client-setup.md`・`infra/ai-logs/README.md` — macOS の手順。Codex の扱いは Step 1 の結論に合わせる
+- `infra/agent-log-archive/README.md` — 手順の分割
+- `infra/agent-mailbox/README.md`・`infra/azure-speech/README.md`・`infra/skill-tools-telemetry/README.md` — 「端末側の設定」節
+- `infra/AGENTS.md` — 節を置く規則
+
+## 決定事項・注意点／落とし穴
+
+| 決定                                                | 理由                                                   |
+| --------------------------------------------------- | ------------------------------------------------------ |
+| Windows での既定（Windows と WSL の両方）は変えない | 今の手順と使い方を壊さない                             |
+| 2 台目以降の端末に Terraform の状態を持ち込まない   | 状態には秘密が平文で入る。端末に要るのは接続文字列だけ |
+| 秘密は利用者が自分の端末で写す                      | AI の会話とログに残さない                              |
+
+注意点:
+
+- レシピは素の `python` を呼ぶが、`mac` の `bash -c` では見つからない（alias だけ）。`uv run` に替える。
+- 今の `windows` の指定は、実際には「実行したユーザーのホーム」に書く。名前と動作をそろえ、書き込む前に対象がすべて使えるかを確かめて、途中まで書いて失敗する状態を無くす。
+- `settings.json` の書き込みは直接の上書きで、実行中の Claude Code と競合しうる。一時ファイルからの置き換えにし、読んだ後に変わっていたら中止する。新規作成時の権限は 600 にする。
+- `mac` では `make env` も `~/.claude/settings.json` の `env` を書く。`make env` は自分が入れたキーだけを消すので共存できるが、同じ `OTEL_*` を両方で定義しない。
+- 書き込みのバックアップ `settings.json.ai-logs.bak` にはトークンが残りうる。権限を元のファイルと同じに保つ。
+- 定期実行の `sync` は、渡した YAML に無いジョブを登録解除する。端末に既存の `timer.yaml` があれば、1 ジョブを書き足す手順にする。
+- `mac` の定期実行は GUI ログイン中だけ動く。doctor の許容日数は、数日使わない端末でも騒がない長さにする。
+
+## ルール更新ポイント
+
+- `infra/AGENTS.md` — 「各基盤の README に『端末側の設定』節を置く（要らないならそう書く）。変えたらアンブレラの `registry/device-setup.yaml` も直す」
+
+## 進め方
+
+- **実行主体**: メインのエージェントか、`infra/` を担当するサブエージェント 1 つ。
+- **TODO化**: 「ai-logs の macOS・Linux 対応」「agent-log-archive の手順の分割」「各 README の節」の 3 コミット（`infra/` の中）。
+- 確認: 一時的なホームを使い、既存キーが残ること・2 回実行しても同じ結果になること・値が出力に出ないことを見る。実機の `~/.claude/settings.json` への書き込みと送信の確認は、Step 5 でユーザーの了承を得て行う。
