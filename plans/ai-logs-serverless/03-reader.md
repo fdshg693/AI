@@ -1,6 +1,6 @@
 ---
 type: Plan Step
-status: ready
+status: implementing-done
 ---
 
 # Step 3: 手元で検索・閲覧するスクリプト
@@ -42,8 +42,8 @@ Step 1 で、VM と同じ版・同じ設定の Collector と Loki に通して�
 - **`labels`**: リソース・イベント・scope の属性を 1 つにまとめる。同じ名前が重なったときは scope の値が残る
 - **属性名**: 英数字以外を `_` に変え、数字で始まる名前には `key_` を付ける。入れ子（`kvlistValue`）は `親_子` に展開する
 - **値**: すべて文字列。真偽値は `true`・`false`、小数は `2.0` → `2`、`0.0000123` → `0.0000123`（指数にしない）、`1.5e21` → `1.5e+21`。配列は JSON 文字列で、`<` は `\u003c` になる。値の無い属性は空文字
-- **足すラベル**: `scope_name`・`scope_version`（空なら付けない）、`observed_timestamp`・`severity_number`・`severity_text`（値があるときだけ）
-- **`detected_level`**: `severityText` があればその値（Codex は `INFO` など）、無ければ `severityNumber` から決め（17 → `error`）、どちらも無ければ `unknown`
+- **足すラベル**: `scope_name`・`scope_version`（空なら付けない）、`observed_timestamp`・`severity_number`・`severity_text`（値があるときだけ）。`observed_timestamp` は、時刻に `observedTimeUnixNano` を使った行には付けない
+- **`detected_level`**: `severityText` があればその値（Codex は `INFO` など）、無ければ `severityNumber` から決め（17 → `error`）、どちらも無ければ、本文に `error` を含むとき `error`（`claude_code.api_error` など）、それ以外は `unknown`
 
 ## 決定事項・注意点／落とし穴
 
@@ -69,6 +69,9 @@ Step 1 で、VM と同じ版・同じ設定の Collector と Loki に通して�
 
 - Step 1（2026-12-20）: 「変換規則」を追加。VM のアーカイブとの照合を、テストデータとの照合に変更。
 - Step 2（2026-12-20）: バケット名の output は `logs_bucket`。S3 には `just verify-ingest` の合成ログ（`service.name=ai-logs-verify`）も入っている。
+- Step 3（2026-12-20）: 「変換規則」の `observed_timestamp` と `detected_level` を直した。後者はテストデータに例が無く、VM 時代のアーカイブ（severity の無い 106,646 行）で確かめた。
+- Step 3（2026-12-20）: `--grep` は、本文が空の行ではイベント名を見る（Codex を正規表現で引けるように）。受信日と 2 日以上ずれたイベントは表示されないので、警告を出す。
+- Step 3（2026-12-20）: 確認済み: テストデータ 3 組との一致、`--jst --date`、実バケットの 2 件、VM 時代の 117,107 行の読み取り（2.6 秒、304 MB）。S3 の `archive/` はまだ空なので、実バケットでの読み取りは Step 5 で確かめる。
 
 ## ルール更新ポイント
 
