@@ -13,7 +13,8 @@ in-process instead, in a fixed dependency order:
                 re-stages them)
     check     — read-only checks (SKILL.md version bump, repo-tools consistency,
                 local config files tracked/ignored, retired model IDs in staged
-                files, skill-tools CLI reference version)
+                files, device-setup.yaml coverage, skill-tools CLI reference
+                version)
 
 Inside a hook, ``--origin`` names the repository being committed (just passes
 its invocation directory). Tasks read only that repository's staged files and
@@ -118,6 +119,12 @@ FIX_TASKS = (
         umbrella_only=True,
     ),
     Task(
+        # Reads only registry/device-setup.yaml, so no submodule freshness check.
+        "device-setup-doc",
+        "plugin_meta.generate.generate_device_setup_doc",
+        ("registry/device-setup.yaml", "docs/integrations/device-setup.md"),
+    ),
+    Task(
         "skills-plugin-index",
         "plugin_meta.generate.generate_skills_plugin_index",
         (),  # Explicit generation or CI --all; hooks validate without writing across repositories.
@@ -210,6 +217,21 @@ CHECK_TASKS = (
         ("**",),
         call="list",
         args=("--staged",),
+    ),
+    Task(
+        # Everything that may need a device setting is listed in device-setup.yaml.
+        "device-setup-check",
+        "check.check_device_setup",
+        (
+            "registry/*.yaml",
+            "docs/integrations/device-setup.md",
+            "**/SKILL.md",
+            "infra/**",
+            "agent-compat/**/generated/catalog.json",
+            *GITLINKS,
+            "infra",
+        ),
+        call="list",
     ),
     Task(
         # The version in the staged page's header matches the staged pyproject.toml.

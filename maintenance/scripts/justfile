@@ -54,6 +54,10 @@ skills-catalog-md:
 readme-tools-section:
     uv run python -m plugin_meta.generate.generate_readme_tools_section
 
+# Regenerate the tables in docs/integrations/device-setup.md
+device-setup-doc:
+    uv run python -m plugin_meta.generate.generate_device_setup_doc
+
 # Regenerate the skills submodule's plugin index
 skills-plugin-index:
     uv run python -m plugin_meta.generate.generate_skills_plugin_index
@@ -65,7 +69,7 @@ registry-compat:
 # Regenerate all generated marketplace and skill catalog files.
 # AGENTS.md -> Cline/Copilot/Antigravity rules are not generated here; run the
 # tools/coding-agent/agents-rules CLI (`uv run agents-rules`) explicitly when needed.
-generate: marketplace codex-marketplace copilot-marketplace workspace-copies skill-catalog skills-catalog-md readme-tools-section skills-plugin-index registry-compat
+generate: marketplace codex-marketplace copilot-marketplace workspace-copies skill-catalog skills-catalog-md readme-tools-section device-setup-doc skills-plugin-index registry-compat
 
 # --- skill/set, skill/check, skill/query: SKILL.md frontmatter and relation graph ---
 
@@ -105,6 +109,11 @@ tool-env-loading-check:
 # gitignored, or its example is missing. Checks the index of every repository.
 local-configs-check *args:
     uv run python -m check.check_local_configs {{ args }}
+
+# Fail if registry/device-setup.yaml is malformed, or an infra folder, CLI, hook,
+# requires_env variable or local config file is missing from it.
+device-setup-check *args:
+    uv run python -m check.check_device_setup {{ args }}
 
 # Compare model IDs in every repository's tracked files with registry/models.yaml:
 # retired IDs fail, unknown IDs and overdue reviews warn. Pass --warn-only to

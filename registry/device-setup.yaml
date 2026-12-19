@@ -1,0 +1,730 @@
+# Settings a device needs before this repository's skills, CLIs, hooks and infra work.
+#
+# Generated from this file: the tables in docs/integrations/device-setup.md
+#   (maintenance/scripts/plugin_meta/generate/generate_device_setup_doc.py, pre-commit).
+# Checked by: maintenance/scripts/check/check_device_setup.py (pre-commit and CI).
+#   Every infra/ folder, registered CLI (repo-tools.yaml), distributable hook,
+#   variable in a registered skill's meta.requires_env and entry of
+#   local-configs.yaml must be in some item's `covers` or in `no_setup`.
+# How to write an item, and what is required vs optional: maintenance/docs/device-setup.md.
+#
+# This repository is public: no IP addresses, host names, account names or secrets.
+# Paths are repo-relative or start with ~/. Never rename an `id`: devices refer to it.
+version: 1
+
+items:
+  # --- required, the author's own infrastructure (profile: owner) ---
+  - id: ai-logs-claude
+    title: Claude Code のログを ai-logs へ送る設定
+    why: ログがどこにも送られない。エラーも表示も出ない
+    level: required
+    scope: device
+    profile: owner
+    checks:
+      - claude_env:
+          present: [OTEL_EXPORTER_OTLP_HEADERS]
+          expect:
+            CLAUDE_CODE_ENABLE_TELEMETRY: { equals: "1" }
+            OTEL_LOGS_EXPORTER: { equals: otlp }
+            OTEL_EXPORTER_OTLP_PROTOCOL: { equals: http/protobuf }
+            OTEL_EXPORTER_OTLP_ENDPOINT: { url: { scheme: https, port: 4318 } }
+    fix: "`infra/ai-logs` で `.env` に送信先とトークンを入れ、`just env-install`（`settings.json` を同期する端末は `just env-install managed`）"
+    by_user: true
+    doc: infra/ai-logs/docs/client-setup.md
+    covers:
+      infra: [ai-logs]
+      env:
+        - CLAUDE_CODE_ENABLE_TELEMETRY
+        - OTEL_LOGS_EXPORTER
+        - OTEL_EXPORTER_OTLP_ENDPOINT
+        - OTEL_EXPORTER_OTLP_PROTOCOL
+
+  - id: ai-logs-codex
+    title: Codex のログを ai-logs へ送る設定
+    why: ログがどこにも送られない。エラーも表示も出ない
+    level: required
+    scope: device
+    profile: owner
+    when:
+      any:
+        - command: codex
+    checks:
+      - config_key:
+          file: ~/.codex/config.toml
+          keys: [otel.exporter.otlp-http.headers.Authorization]
+      - config_match:
+          file: ~/.codex/config.toml
+          expect:
+            otel.exporter.otlp-http.protocol: { equals: binary }
+            otel.exporter.otlp-http.endpoint:
+              { url: { scheme: https, port: 4318, path: /v1/logs } }
+    fix: "`infra/ai-logs` で `.env` に送信先とトークンを入れ、`just codex-install`"
+    by_user: true
+    doc: infra/ai-logs/docs/client-setup.md#3-codex-cli-に入れるjust-codex-install
+    covers:
+      infra: [ai-logs]
+
+  - id: agent-log-archive
+    title: 会話ログの保管（Azure Blob への定期アップロード）
+    why: 古いセッションが端末から消えた後、会話ログが戻らない
+    level: required
+    scope: device
+    profile: owner
+    checks:
+      - config_key:
+          file: infra/agent-log-archive/.env
+          keys: [AZURE_STORAGE_CONNECTION_STRING]
+      # A tool without any log still succeeds, so every tool can be required.
+      - recent:
+          file: infra/agent-log-archive/temp/state.json
+          keys:
+            - tools.claude.succeeded_at
+            - tools.cursor.succeeded_at
+            - tools.cline.succeeded_at
+            - tools.kilo.succeeded_at
+            - tools.antigravity.succeeded_at
+            - tools.codex.succeeded_at
+          mode: all
+          within_days: 7
+    fix: "`infra/agent-log-archive` の `.env` に接続文字列を入れ、`just upload` を 1 回実行し、定期実行を登録する"
+    by_user: true
+    doc: infra/agent-log-archive/README.md#端末側の設定
+    covers:
+      infra: [agent-log-archive]
+      local_configs: [infra/agent-log-archive/.env]
+
+  - id: agent-mailbox
+    title: agent-mailbox の端末登録
+    why: 他の端末から届いた依頼と返信に気づけない。フックは何も表示しない
+    level: required
+    scope: device
+    profile: owner
+    when:
+      any:
+        - command: agent-mailbox
+        - hook: agent_mailbox
+    checks:
+      # url and token must come from the same place, so the alternatives are whole sets.
+      - any_of:
+          - config_key:
+              file: ~/.config/agent-mailbox/config.toml
+              keys: [device, url, token]
+          - all_of:
+              - env: AGENT_MAILBOX_DEVICE
+              - env: AGENT_MAILBOX_URL
+              - env: AGENT_MAILBOX_TOKEN
+    fix: 端末をサーバーに登録し、`agent-mailbox init` を実行する
+    by_user: true
+    doc: tools/agent-mailbox/README.md#セットアップ
+    covers:
+      infra: [agent-mailbox]
+      tools: [agent-mailbox]
+      hooks: [agent_mailbox]
+
+  # --- required, anyone ---
+  - id: skill-tools-config
+    title: skill-tools のグローバル設定
+    why: 手元の clone ではなく既定の GitHub からスキルとフックを入れてしまう
+    level: required
+    scope: device
+    checks:
+      - any_of:
+          - config_key:
+              file: ~/.config/skill-tools/skill-tools.yaml
+              keys: [source.type]
+          # Windows
+          - config_key:
+              file: ~/AppData/Roaming/skill-tools/skill-tools.yaml
+              keys: [source.type]
+    fix: "`skill-tools config init`"
+    doc: tools/skill-tools/docs/configuration.md
+    covers:
+      tools: [skill-tools]
+
+  - id: hook-runtime
+    title: フックを動かす Python（3.11 以上）
+    why: 起動に失敗するか、一部のフックが何もしないまま終わる
+    level: required
+    scope: device
+    when:
+      any:
+        - hook: "*"
+    checks:
+      - command:
+          name: { windows: python, default: python3 }
+          min_version: "3.11"
+    fix: 3.11 以上の Python を、PATH で先に見つかる場所に入れる
+    doc: maintenance/docs/hook-distribution.md
+
+  - id: codex-hook-trust
+    title: Codex に入れたフックの信頼
+    why: 信頼していないフックを Codex が実行しない
+    level: required
+    scope: device
+    when:
+      any:
+        - hook: "*"
+          agent: codex
+    checks:
+      - codex_trust: true
+    fix: Codex の `/hooks` で、入れたフックを信頼する
+    by_user: true
+    doc: maintenance/docs/hook-distribution.md
+
+  - id: hook-aim-key
+    title: aim を呼ぶフックの前提（`aim` と OpenRouter のキー）
+    why: 要約や翻訳をしないまま素通りする
+    level: required
+    scope: device
+    when:
+      any:
+        - hook: summarize_read
+        - hook: summarize_webfetch
+        - hook: translate_prompt
+    checks:
+      - command: { name: aim }
+      - any_of:
+          - env: OPENROUTER_API_KEY
+          - config_key:
+              file: tools/llm/aim/.env
+              keys: [OPENROUTER_API_KEY]
+    fix: "`aim` を入れ、`OPENROUTER_API_KEY` を設定する"
+    by_user: true
+    doc: tools/llm/aim/README.md
+    covers:
+      tools: [aim]
+      hooks: [summarize_read, summarize_webfetch, translate_prompt]
+      env: [OPENROUTER_API_KEY]
+
+  # --- optional, device ---
+  - id: web-lookup-keys
+    title: web-lookup の API キー
+    why: Tavily と Context7 の系統が `unavailable` になる。他の系統は動く
+    level: optional
+    scope: device
+    when:
+      any:
+        - skill: web-lookup
+    checks:
+      - any_of:
+          - env: TAVILY_API_KEY
+          - config_key:
+              file: ~/.claude/skills/web-lookup/.env
+              keys: [TAVILY_API_KEY]
+      - any_of:
+          - env: CONTEXT7_API_KEY
+          - config_key:
+              file: ~/.claude/skills/web-lookup/.env
+              keys: [CONTEXT7_API_KEY]
+    fix: "`TAVILY_API_KEY`・`CONTEXT7_API_KEY` を、環境変数か入れたスキルの `.env` に設定する"
+    by_user: true
+    doc: skills/plugins/web-lookup/skills/web-lookup/README.md
+    covers:
+      env: [TAVILY_API_KEY, CONTEXT7_API_KEY]
+
+  - id: openrouter-key
+    title: OpenRouter の API キー
+    why: "`aim`・`aim2`・`pwdo` と `pwq` の LLM 機能、`skill-tools index` がエラーになるか、その機能だけ使えない"
+    level: optional
+    scope: device
+    when:
+      any:
+        - command: aim
+        - command: aim2
+        - command: pwq
+        - command: pwdo
+    checks:
+      # Each CLI also reads its own .env; the variable is the one place all of them share.
+      - env: OPENROUTER_API_KEY
+    fix: 環境変数 `OPENROUTER_API_KEY` を設定する
+    by_user: true
+    doc: tools/llm/aim/README.md
+    covers:
+      tools: [aim, aim2, pwq, pwdo]
+      env: [OPENROUTER_API_KEY]
+
+  - id: tav-key
+    title: "`tav` の API キー"
+    why: "`tav` がエラーになる"
+    level: optional
+    scope: device
+    when:
+      any:
+        - command: tav
+    checks:
+      - any_of:
+          - env: TAVILY_API_KEY
+          - config_key: { file: ~/.config/tav/config.toml, keys: [api_key] }
+    fix: "`~/.config/tav/config.toml` の `api_key` か、環境変数 `TAVILY_API_KEY` を設定する"
+    by_user: true
+    doc: tools/web-research/tav-cli/README.md
+    covers:
+      tools: [tav]
+      env: [TAVILY_API_KEY]
+
+  - id: gdevdocs-key
+    title: "`gdevdocs` の API キー"
+    why: "`gdevdocs` がエラーになる"
+    level: optional
+    scope: device
+    when:
+      any:
+        - command: gdevdocs
+    checks:
+      - any_of:
+          - env: GDEVDOCS_API_KEY
+          - config_key: { file: ~/.config/gdevdocs/config.toml, keys: [api_key] }
+    fix: "`~/.config/gdevdocs/config.toml` の `api_key` か、環境変数 `GDEVDOCS_API_KEY` を設定する"
+    by_user: true
+    doc: tools/web-research/gdevdocs/README.md#設定
+    covers:
+      tools: [gdevdocs]
+      env: [GDEVDOCS_API_KEY]
+
+  - id: azspeech-key
+    title: "`azspeech` のキーとリージョン"
+    why: "`azspeech` がエラーになる"
+    level: optional
+    scope: device
+    when:
+      any:
+        - command: azspeech
+    checks:
+      - any_of:
+          - env: AZURE_SPEECH_KEY
+          - config_key: { file: ~/.config/azspeech/config.toml, keys: [key] }
+      - any_of:
+          - env: AZURE_SPEECH_REGION
+          - config_key: { file: ~/.config/azspeech/config.toml, keys: [region] }
+    fix: "`~/.config/azspeech/config.toml` に `key` と `region` を書く"
+    by_user: true
+    doc: tools/azspeech/README.md#セットアップキーとリージョン
+    covers:
+      infra: [azure-speech]
+      tools: [azspeech]
+      env: [AZURE_SPEECH_KEY, AZURE_SPEECH_REGION]
+
+  - id: imagegen-key
+    title: "`imagegen` の API キー（OpenAI か Gemini）"
+    why: "`imagegen` がエラーになる"
+    level: optional
+    scope: device
+    when:
+      any:
+        - command: imagegen
+    checks:
+      - any_of:
+          - env: OPENAI_API_KEY
+          - env: GEMINI_API_KEY
+          - config_key: { file: ~/.config/imagegen/config.toml, keys: [openai_api_key] }
+          - config_key: { file: ~/.config/imagegen/config.toml, keys: [gemini_api_key] }
+    fix: "`~/.config/imagegen/config.toml` に、使うプロバイダのキーを書く"
+    by_user: true
+    doc: tools/llm/imagegen/README.md#セットアップキー
+    covers:
+      tools: [imagegen]
+      env: [OPENAI_API_KEY, GEMINI_API_KEY]
+
+  - id: linear-key
+    title: "`linear-cli` の API キー"
+    why: "`linear-cli` がエラーになる"
+    level: optional
+    scope: device
+    when:
+      any:
+        - command: linear-cli
+    checks:
+      - env: LINEAR_API_KEY
+    fix: 環境変数 `LINEAR_API_KEY` を設定する
+    by_user: true
+    doc: tools/linear-cli/README.md
+    covers:
+      tools: [linear-cli]
+      env: [LINEAR_API_KEY]
+
+  - id: my-agents-key
+    title: "`my-agents` の API キー"
+    why: "`my-agents` がエラーになる"
+    level: optional
+    scope: device
+    when:
+      any:
+        - command: my-agents
+    checks:
+      - env: OPENAI_API_KEY
+    fix: 環境変数 `OPENAI_API_KEY` を設定する
+    by_user: true
+    doc: tools/llm/my-agents/AGENTS.md
+    covers:
+      tools: [my-agents]
+      env: [OPENAI_API_KEY]
+
+  - id: notify-helper
+    title: macOS の通知ヘルパー
+    why: 通知は出るが、応答しても消えずに残る
+    level: optional
+    scope: device
+    when:
+      os: [macos]
+      any:
+        - hook: notify
+    checks:
+      # One app per agent. This only tells whether any was built.
+      - any_of:
+          - file: ~/Library/Application Support/agent-tooling/notify/ClaudeNotify.app
+          - file: ~/Library/Application Support/agent-tooling/notify/CodexNotify.app
+          - file: ~/Library/Application Support/agent-tooling/notify/KiloNotify.app
+          - file: ~/Library/Application Support/agent-tooling/notify/AntigravityNotify.app
+          - file: ~/Library/Application Support/agent-tooling/notify/CopilotNotify.app
+    fix: エージェントごとに `just --justfile agent-compat/hooks/agent-tooling/justfile notify-helper-mac <agent>` を実行し、通知を許可する
+    by_user: true
+    doc: maintenance/docs/hook-distribution.md
+    covers:
+      hooks: [notify]
+
+  # --- optional, clones used to develop this repository ---
+  - id: checkout-git-hooks
+    title: Git hooks
+    why: 生成物の更新と検査がコミット時に走らず、CI で初めて落ちる
+    level: optional
+    scope: checkout
+    checks:
+      - manual: アンブレラと各サブモジュールで `lefthook check-install` が 0 で終わる
+    fix: "`lefthook install && just sub-hooks-install`"
+    doc: README.md
+
+  - id: checkout-links
+    title: Junction・シンボリックリンク
+    why: サブモジュールから `plans/` や `registry/` を辿れない
+    level: optional
+    scope: checkout
+    checks:
+      - manual: "`just links-check` が 0 で終わる"
+    fix: "`just links-sync`"
+    doc: maintenance/docs/repo-layout.md
+
+  - id: checkout-work-branch
+    title: 端末の作業ブランチ名
+    why: "`just branch-switch` などで毎回ブランチ名を書くことになる"
+    level: optional
+    scope: checkout
+    checks:
+      - manual: "`just branch-work` がブランチ名を表示する"
+    fix: "`just branch-work <名前>`"
+    doc: maintenance/docs/branch-and-pr-workflow.md#作業ブランチ名を設定する
+
+  - id: checkout-agent-hooks
+    title: このリポジトリで使うエージェントフックの選択
+    why: フックが入らず、ネストした `AGENTS.md` などが AI に渡らない
+    level: optional
+    scope: checkout
+    checks:
+      - file: .claude/skill-tools.hooks.yaml
+    fix: 見本の `.claude/skill-tools.hooks.example.yaml` をコピーし、`just hooks-install`
+    doc: maintenance/docs/hook-distribution.md
+    covers:
+      local_configs: [experiments/.claude/skill-tools.hooks.yaml]
+
+  - id: checkout-project-skills
+    title: このリポジトリの作業で使うスキル
+    why: コミット手順などのスキルを、名前で呼び出せない
+    level: optional
+    scope: checkout
+    checks:
+      - file: skill-tools.yaml
+    fix: "`cp skill-tools.example.yaml skill-tools.yaml && skill-tools skills sync`"
+    doc: README.md
+    covers:
+      local_configs: [skill-tools.yaml]
+
+  - id: checkout-codegraph
+    title: CodeGraph の索引と MCP 設定
+    why: "`AGENTS.md` が求める `codegraph_explore` を AI が使えない"
+    level: optional
+    scope: checkout
+    checks:
+      - command: { name: codegraph }
+      - file: .codegraph
+      - file: .mcp.json
+    fix: CLI を入れて `codegraph init` を実行し、`.mcp.json.example` を `.mcp.json` にコピーする
+    doc: skills/plugins/topics/skills/codegraph-docs/SKILL.md
+    covers:
+      local_configs: [.mcp.json]
+
+  - id: checkout-models-aim
+    title: "`aim` のモデル一覧"
+    why: 起動時にエラーになる
+    level: optional
+    scope: checkout
+    when:
+      any:
+        - command: aim
+    checks:
+      - file: tools/llm/aim/models.json
+    fix: "`tools/llm/aim/models.json.example` を `models.json` にコピーする"
+    doc: tools/llm/aim/README.md
+    covers:
+      local_configs: [tools/llm/aim/models.json]
+
+  - id: checkout-models-aim2
+    title: "`aim2` のモデル一覧"
+    why: 起動時にエラーになる
+    level: optional
+    scope: checkout
+    when:
+      any:
+        - command: aim2
+    checks:
+      - file: tools/llm/aim2/models.json
+    fix: "`tools/llm/aim2/models.json.example` を `models.json` にコピーする"
+    doc: tools/llm/aim2/README.md
+    covers:
+      local_configs: [tools/llm/aim2/models.json]
+
+  - id: checkout-models-pwq
+    title: "`pwq` のモデル一覧"
+    why: 見本のモデル一覧で動き、この端末で選んだモデルにならない
+    level: optional
+    scope: checkout
+    when:
+      any:
+        - command: pwq
+    checks:
+      - file: tools/browser/pwq/models.json
+    fix: "`tools/browser/pwq/models.json.example` を `models.json` にコピーする"
+    doc: tools/browser/pwq/README.md
+    covers:
+      local_configs: [tools/browser/pwq/models.json]
+
+  - id: checkout-models-pwdo
+    title: "`pwdo` のモデル一覧"
+    why: 見本のモデル一覧で動き、この端末で選んだモデルにならない
+    level: optional
+    scope: checkout
+    when:
+      any:
+        - command: pwdo
+    checks:
+      - file: tools/browser/pwdo/models.json
+    fix: "`tools/browser/pwdo/models.json.example` を `models.json` にコピーする"
+    doc: tools/browser/pwdo/README.md
+    covers:
+      local_configs: [tools/browser/pwdo/models.json]
+
+  # --- optional, clones that run one of the workflows or MCP servers ---
+  - id: workflow-claude-docker
+    title: claude-docker の設定
+    why: 起動時にエラーになる
+    level: optional
+    scope: checkout
+    when:
+      note: "`claude-docker` を使う"
+    checks:
+      - file: workflow/claude-docker/config.toml
+      - any_of:
+          - env: ANTHROPIC_API_KEY
+          - config_key: { file: workflow/claude-docker/.env, keys: [ANTHROPIC_API_KEY] }
+    fix: 見本から `config.toml` と `.env` を作り、`ANTHROPIC_API_KEY` を入れる
+    by_user: true
+    doc: workflow/claude-docker/README.md#セットアップ
+    covers:
+      local_configs: [workflow/claude-docker/config.toml, workflow/claude-docker/.env]
+
+  - id: workflow-issue-to-pr
+    title: issue-to-pr の設定
+    why: 起動時にエラーになる
+    level: optional
+    scope: checkout
+    when:
+      note: "`issue-to-pr` を使う"
+    checks:
+      - file: workflow/issue-to-pr/config.toml
+      - any_of:
+          - env: ANTHROPIC_API_KEY
+          - config_key: { file: workflow/issue-to-pr/.env, keys: [ANTHROPIC_API_KEY] }
+          - config_key: { file: workflow/claude-docker/.env, keys: [ANTHROPIC_API_KEY] }
+    fix: 見本から `config.toml` と `.env` を作り、`ANTHROPIC_API_KEY` を入れる
+    by_user: true
+    doc: workflow/issue-to-pr/README.md#セットアップ
+    covers:
+      local_configs: [workflow/issue-to-pr/config.toml, workflow/issue-to-pr/.env]
+
+  - id: workflow-agentflow
+    title: agentflow の設定
+    why: 起動時にエラーになる
+    level: optional
+    scope: checkout
+    when:
+      any:
+        - command: agentflow
+    checks:
+      # .env is needed only for the cores that use an API key.
+      - file: workflow/agentflow/config.toml
+    fix: 見本から `config.toml` を作る。API キーを使うコアだけ `.env` も作る
+    by_user: true
+    doc: workflow/agentflow/AGENTS.md
+    covers:
+      tools: [agentflow]
+      local_configs: [workflow/agentflow/config.toml, workflow/agentflow/.env]
+
+  - id: workflow-automation-timer
+    title: automation の定期実行
+    why: 登録するジョブが無く、定期実行されない
+    level: optional
+    scope: checkout
+    when:
+      note: "`automation timer` を使う"
+    checks:
+      - file: workflow/automation/config/timer.yaml
+    fix: 見本から `timer.yaml` を作り、`automation timer sync` で登録する
+    by_user: true
+    doc: workflow/automation/README.md
+    covers:
+      local_configs: [workflow/automation/config/timer.yaml]
+
+  - id: workflow-automation-issue
+    title: automation の ISSUE トリガー
+    why: 起動時にエラーになる
+    level: optional
+    scope: checkout
+    when:
+      note: "`automation issue` を使う"
+    checks:
+      - file: workflow/automation/config/github-issue.yaml
+    fix: 見本から `github-issue.yaml` を作る
+    by_user: true
+    doc: workflow/automation/README.md#issue-トリガー
+    covers:
+      local_configs: [workflow/automation/config/github-issue.yaml]
+
+  - id: workflow-playwright-app
+    title: playwright-app の API キー
+    why: AI を使う機能がエラーになる
+    level: optional
+    scope: checkout
+    when:
+      note: "`playwright-app` を使う"
+    checks:
+      - any_of:
+          - env: OPENAI_API_KEY
+          - config_key: { file: workflow/playwright-app/.env, keys: [OPENAI_API_KEY] }
+    fix: 見本から `.env` を作り、`OPENAI_API_KEY` を入れる
+    by_user: true
+    doc: workflow/playwright-app/README.md
+    covers:
+      local_configs: [workflow/playwright-app/.env]
+
+  - id: mcps-memo
+    title: memo の設定
+    why: 意味検索が使えない
+    level: optional
+    scope: checkout
+    when:
+      note: MCP サーバー `memo` を手元で動かす
+    checks:
+      - any_of:
+          - env: OPENAI_API_KEY
+          - config_key: { file: mcps/memo/.env, keys: [OPENAI_API_KEY] }
+    fix: 見本から `.env` を作り、`OPENAI_API_KEY` を入れる
+    by_user: true
+    doc: mcps/memo/README.md
+    covers:
+      local_configs: [mcps/memo/.env]
+
+  - id: mcps-dynamic-prompt
+    title: dynamic_prompt の設定（HTTP で動かすとき）
+    why: HTTP での起動と認証の設定が入らない。stdio なら無くても動く
+    level: optional
+    scope: checkout
+    when:
+      note: MCP サーバー `dynamic_prompt` を手元で HTTP で動かす
+    checks:
+      - file: mcps/dynamic_prompt/.env
+    fix: 見本から `.env` を作る
+    by_user: true
+    doc: mcps/dynamic_prompt/README.md
+    covers:
+      local_configs: [mcps/dynamic_prompt/.env]
+
+  - id: mcps-dynamic-prompt-admin
+    title: dynamic_prompt の管理画面の設定
+    why: 管理画面にログインできない
+    level: optional
+    scope: checkout
+    when:
+      note: "`dynamic_prompt` の管理画面を手元で動かす"
+    checks:
+      - file: mcps/dynamic_prompt/admin-web/.env
+    fix: 見本から `.env` を作る
+    by_user: true
+    doc: mcps/dynamic_prompt/admin-web/README.md
+    covers:
+      local_configs: [mcps/dynamic_prompt/admin-web/.env]
+
+# Looked at, and nothing has to be set on a device. `reason` says why.
+no_setup:
+  - kind: infra
+    names: [skill-tools-telemetry]
+    reason: skill-tools は既定で送る。止めたいときだけ設定する
+  - kind: tools
+    names: [grepapp, mslearn, awsdocs, textgraph, vscode-profiles, agents-rules, pyinspect, icw, openrouter-models, agent-logs]
+    reason: 入れるだけで動く
+  - kind: tools
+    names: [ctx7]
+    reason: API キーが無くても動く
+  - kind: hooks
+    names: [agent_sessions, block_large_read, long_run_collector, long_run_statement_collector, nested_agents_md, scoped_rules, stop_alert, task_tracker_session]
+    reason: 入れるだけで動く（Python の版は hook-runtime が受け持つ）
+  - kind: hooks
+    names: [inject_env_vars]
+    reason: 注入したい変数があるときだけ、配置先の設定ファイルに書く
+  - kind: env
+    names:
+      - AWSDOCS_MCP_OUTPUT_DIR
+      - AWSDOCS_MCP_ENDPOINT
+      - AZSPEECH_OUTPUT_DIR
+      - BROWSER_PROFILES_ROOT
+      - BROWSER_PROFILES_META
+      - GDEVDOCS_MCP_OUTPUT_DIR
+      - GDEVDOCS_MCP_ENDPOINT
+      - GREPAPP_MCP_OUTPUT_DIR
+      - MSLEARN_MCP_OUTPUT_DIR
+      - TAVILY_API_BASE_URL
+      - TAVILY_OUTPUT_DIR
+      - TAVILY_LOG_DIR
+      - TAVILY_WRITE_LOG
+      - TAVILY_SHOW_LOG_PATH
+      - WEB_LOOKUP_OUTPUT_DIR
+    reason: 出力先・接続先・動作の上書き。既定値で動く
+  - kind: env
+    names:
+      - ANTHROPIC_BASE_URL
+      - CLAUDE_CODE_DISABLE_WORKFLOWS
+      - CLAUDE_CODE_SUBAGENT_MODEL
+      - CLAUDE_CONFIG_DIR
+      - CODEX_HOME
+      - NO_OPEN_BROWSER
+    reason: 各ツール本体の変数。既定から変えたいときだけ
+  - kind: env
+    names: [ANTHROPIC_API_KEY, ANTHROPIC_AUTH_TOKEN, CODEX_API_KEY, CURSOR_API_KEY]
+    reason: 解説スキルが例に挙げる変数。自分のコードで SDK や CLI を使うときだけ
+  - kind: env
+    names: [OTEL_METRICS_EXPORTER]
+    reason: ai-logs はメトリクスを受け取らない
+  - kind: local_configs
+    names: [.codex/config.toml, .vscode/settings.json]
+    reason: 好みの設定。無くても動く
+  - kind: local_configs
+    names: [skills/plugins/browser/skills/sharing-browser-with-user/.env]
+    reason: 既定のパスで動く
+  - kind: local_configs
+    names:
+      - infra/agent-log-archive/terraform/terraform.tfvars
+      - infra/agent-mailbox/terraform/terraform.tfvars
+      - infra/ai-logs/terraform/terraform.tfvars
+      - infra/ai-logs/terraform/archive/terraform.tfvars
+      - infra/azure-speech/terraform/terraform.tfvars
+      - infra/skill-tools-telemetry/terraform/terraform.tfvars
+      - mcps/dynamic_prompt/infra/terraform/terraform.tfvars
+      - site/openrouter-site/infra/terraform.tfvars
+    reason: 基盤を作る・変える人だけが使う

@@ -38,17 +38,17 @@ status: draft
 
 ## サブモジュール
 
-| パス            | リポジトリ                                                              | 中身                                                                                                       |
-| --------------- | ----------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
-| `skills/`       | [fdshg693/AI-skills](https://github.com/fdshg693/AI-skills)             | 汎用スキルのプラグイン（`plugins/<plugin>/`）                                                              |
-| `tools/`        | [fdshg693/AI-tools](https://github.com/fdshg693/AI-tools)               | CLI 群（`<name>/` か `<category>/<name>/`）と `_plugin/my-tools`                                           |
-| `agent-compat/` | [fdshg693/AI-agent-compat](https://github.com/fdshg693/AI-agent-compat) | `hooks/agent-tooling/`・`logs/agent-logs/`・`_plugin/agent-compat-tools`・`formats/`・`docs/differences/`  |
-| `site/`         | [fdshg693/AI-site](https://github.com/fdshg693/AI-site)                 | `skills-site/`・`tools-site/`                                                                              |
-| `workflow/`     | [fdshg693/AI-workflow](https://github.com/fdshg693/AI-workflow)         | `agentflow/`・`claude-docker/`・`automation/`・`issue-to-pr/`・`playwright-app/`・`_plugin/workflow-tools` |
-| `infra/`        | [fdshg693/AI-infra](https://github.com/fdshg693/AI-infra)               | `ai-logs/`（インフラ定義と運用スクリプト）、`agent-log-archive/`（ローカルログの Blob アーカイブ）         |
-| `templates/`    | [fdshg693/AI-templates](https://github.com/fdshg693/AI-templates)       | `core/<name>/`（テンプレート本体）・`starter/`（適用例）                                                   |
-| `mcps/`         | [fdshg693/AI-mcps](https://github.com/fdshg693/AI-mcps)                 | `<name>/`（MCP サーバー。各々が uv workspace のメンバー）                                                  |
-| `experiments/`  | [fdshg693/AI-experiments](https://github.com/fdshg693/AI-experiments)   | 長期の実利用ケースと成果物（運用手順は [experiments/README.md](../../experiments/README.md)）              |
+| パス            | リポジトリ                                                              | 中身                                                                                                                                                                                       |
+| --------------- | ----------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `skills/`       | [fdshg693/AI-skills](https://github.com/fdshg693/AI-skills)             | 汎用スキルのプラグイン（`plugins/<plugin>/`）                                                                                                                                              |
+| `tools/`        | [fdshg693/AI-tools](https://github.com/fdshg693/AI-tools)               | CLI 群（`<name>/` か `<category>/<name>/`）と `_plugin/my-tools`                                                                                                                           |
+| `agent-compat/` | [fdshg693/AI-agent-compat](https://github.com/fdshg693/AI-agent-compat) | `hooks/agent-tooling/`・`logs/agent-logs/`・`_plugin/agent-compat-tools`・`formats/`・`docs/differences/`                                                                                  |
+| `site/`         | [fdshg693/AI-site](https://github.com/fdshg693/AI-site)                 | `skills-site/`・`tools-site/`                                                                                                                                                              |
+| `workflow/`     | [fdshg693/AI-workflow](https://github.com/fdshg693/AI-workflow)         | `agentflow/`・`claude-docker/`・`automation/`・`issue-to-pr/`・`playwright-app/`・`_plugin/workflow-tools`                                                                                 |
+| `infra/`        | [fdshg693/AI-infra](https://github.com/fdshg693/AI-infra)               | `ai-logs/`（インフラ定義と運用スクリプト）、`agent-log-archive/`（ローカルログの Blob アーカイブ）、`skill-tools-telemetry/`（skill-tools の収集 API）、`agent-mailbox/`（作業依頼の API） |
+| `templates/`    | [fdshg693/AI-templates](https://github.com/fdshg693/AI-templates)       | `core/<name>/`（テンプレート本体）・`starter/`（適用例）                                                                                                                                   |
+| `mcps/`         | [fdshg693/AI-mcps](https://github.com/fdshg693/AI-mcps)                 | `<name>/`（MCP サーバー。各々が uv workspace のメンバー）                                                                                                                                  |
+| `experiments/`  | [fdshg693/AI-experiments](https://github.com/fdshg693/AI-experiments)   | 長期の実利用ケースと成果物（運用手順は [experiments/README.md](../../experiments/README.md)）                                                                                              |
 
 `workflow/` の「ワークフロー」は、`registry/repo-workflows.yaml`（skill-tools の目的別スキル手順カタログ）・`.github/workflows/`（GitHub Actions）・Claude Code の Workflow ツールとは別物。
 

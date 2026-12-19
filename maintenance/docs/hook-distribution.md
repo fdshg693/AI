@@ -73,6 +73,7 @@ uv run --project tools/skill-tools skill-tools hooks installed --global
 - Codex は `hooks.json` を変えたら `/hooks` で再信頼する
 - macOS の通知ヘルパーはエージェントごとに `just --justfile agent-compat/hooks/agent-tooling/justfile notify-helper-mac <claude|codex|kilo|antigravity|copilot>` でビルドし、初回だけ表示される `authorize` コマンドで通知を許可する
 - `notify` は macOS の端末にだけ入れる。ほかの OS では通知を出さないのに、Antigravity は全フックが同期なので、モデル呼び出しやツール呼び出しのたびに 1 本 0.1〜0.3 秒待たされる。Antigravity では許可待ちを通知できない（許可を求めるイベントが無い）
+- `agent_mailbox`（セッション開始時の依頼・返信のお知らせ）は端末ごとの設定が要る。入れただけでは何もせず、その端末で `agent-mailbox init` を実行して `~/.config/agent-mailbox/config.toml` を作ると動く（[tools/agent-mailbox](../../tools/agent-mailbox/README.md#セットアップ)）。設定はトークンを含むので、ほかの端末と同期しない
 - グローバル設定を別の仕組み（例: dotfiles をミラーする同期スクリプト）でも管理しているなら、skill-tools で入れたあとに配置物と登録ファイルをそちらへ書き戻す。書き戻さないと、次の同期で消える
 
 ## フックを足す・変えるとき
