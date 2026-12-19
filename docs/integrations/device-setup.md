@@ -36,9 +36,9 @@ status: stable
 
 | 項目 | 要る端末 | 無いとどうなるか | 直し方 | 手順 |
 | --- | --- | --- | --- | --- |
-| `ai-logs-claude`<br>Claude Code のログを ai-logs へ送る設定 | すべて | ログがどこにも送られない。エラーも表示も出ない | `infra/ai-logs` で `.env` に送信先とトークンを入れ、`just env-install`（**本人が行う**） | [手順](../../infra/ai-logs/docs/client-setup.md) |
-| `ai-logs-codex`<br>Codex のログを ai-logs へ送る設定 | `codex` を入れた | ログがどこにも送られない。エラーも表示も出ない | `~/.codex/config.toml` の `[otel]` に送信先とトークンを入れる（**本人が行う**） | [手順](../../infra/ai-logs/README.md#codex-cli) |
-| `agent-log-archive`<br>会話ログの保管（Azure Blob への定期アップロード） | すべて | 古いセッションが端末から消えた後、会話ログが戻らない | `infra/agent-log-archive` の `.env` に接続文字列を入れ、`just upload` を 1 回実行し、定期実行を登録する（**本人が行う**） | [手順](../../infra/agent-log-archive/README.md) |
+| `ai-logs-claude`<br>Claude Code のログを ai-logs へ送る設定 | すべて | ログがどこにも送られない。エラーも表示も出ない | `infra/ai-logs` で `.env` に送信先とトークンを入れ、`just env-install`（`settings.json` を同期する端末は `just env-install managed`）（**本人が行う**） | [手順](../../infra/ai-logs/docs/client-setup.md) |
+| `ai-logs-codex`<br>Codex のログを ai-logs へ送る設定 | `codex` を入れた | ログがどこにも送られない。エラーも表示も出ない | `infra/ai-logs` で `.env` に送信先とトークンを入れ、`just codex-install`（**本人が行う**） | [手順](../../infra/ai-logs/docs/client-setup.md#3-codex-cli-に入れるjust-codex-install) |
+| `agent-log-archive`<br>会話ログの保管（Azure Blob への定期アップロード） | すべて | 古いセッションが端末から消えた後、会話ログが戻らない | `infra/agent-log-archive` の `.env` に接続文字列を入れ、`just upload` を 1 回実行し、定期実行を登録する（**本人が行う**） | [手順](../../infra/agent-log-archive/README.md#端末側の設定) |
 | `agent-mailbox`<br>agent-mailbox の端末登録 | `agent-mailbox` を入れた、または フック `agent_mailbox` を入れた | 他の端末から届いた依頼と返信に気づけない。フックは何も表示しない | 端末をサーバーに登録し、`agent-mailbox init` を実行する（**本人が行う**） | [手順](../../tools/agent-mailbox/README.md#セットアップ) |
 
 ### 必須
