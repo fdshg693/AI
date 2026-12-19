@@ -1,11 +1,11 @@
 ---
 type: Plan
-status: ready
+status: implementing-in-progress
 ---
 
 ## 実装ステータス
 
-- [ ] [01-research-otlp-json.md](01-research-otlp-json.md) — 各クライアントが送る JSON の実物、Loki の行との対応、料金の事前調査
+- [x] [01-research-otlp-json.md](01-research-otlp-json.md) — 各クライアントが送る JSON の実物、Loki の行との対応、料金の事前調査
 - [ ] [02-ingest.md](02-ingest.md) — 受信 Lambda と S3 バケット（Terraform）
 - [ ] [03-reader.md](03-reader.md) — S3 のログを手元で検索・閲覧するスクリプト
 - [ ] [04-client-switch.md](04-client-switch.md) — 送信設定の切り替えと、最初の 1 台での確認
@@ -34,16 +34,18 @@ Claude Code・Codex CLI の OpenTelemetry ログの受け口を、さくらの�
                                      手元: just logs / search / pull / list（temp/ にキャッシュ）
 ```
 
-## 今わかっていること（2026-12-19 に確認）
+## 今わかっていること（2026-12-20 に更新）
 
-| 事実                                                                                                                                                                                                   | 出どころ                                            |
-| ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | --------------------------------------------------- |
-| ログは 1 日 437 件、Loki は 14 日分で 816 KB。1 件ずつ届いても月約 1.3 万リクエスト                                                                                                                    | `infra/ai-logs/docs/telemetry-data.md`・`README.md` |
-| Claude Code は `http/json` に対応。ログは 5 秒ごとにまとめて送り、終了時の待ちは既定 2 秒（`CLAUDE_CODE_OTEL_SHUTDOWN_TIMEOUT_MS`）                                                                    | Claude Code 公式ドキュメント                        |
-| Codex の `otlp-http` は `protocol = "binary" \| "json"`                                                                                                                                                | Codex 公式ドキュメント                              |
-| Function URL のリクエストは 6 MB まで。同時実行 1 につき最大 10 リクエスト/秒                                                                                                                          | AWS 公式ドキュメント                                |
-| `mac` には VM・Azure アーカイブの `terraform.tfvars` と `terraform.tfstate` と、VM の SSH 鍵が無い。`.env` の 4 つの値と、`~/.claude/settings.json` の送信設定は入っている（管理者設定は使っていない） | `infra/ai-logs/` の実ファイル                       |
-| `skill-tools doctor` は送信先のポートを 4318 と照合している                                                                                                                                            | `registry/device-setup.yaml`                        |
+| 事実                                                                                                                                                                                                   | 出どころ                                         |
+| ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------ |
+| 直近 30 日で約 6 万イベント・約 1.4 万リクエスト。多い日は約 8,000 イベント・約 2,000 リクエストで、5 秒間に最大 44 セッションが重なる。費用は月 0.1 USD 前後                                          | [Step 1 の結果](progress/01-research-results.md) |
+| Claude Code は 429・503・接続不可のとき同じ本文を再送する。**Codex は再送せず、その分のログが失われる**                                                                                                | 同上                                             |
+| Codex の `tool_result` には、コマンドの引数と出力の本文が載る                                                                                                                                          | 同上                                             |
+| Claude Code は `http/json` に対応。ログは 5 秒ごとにまとめて送り、終了時の待ちは既定 2 秒（`CLAUDE_CODE_OTEL_SHUTDOWN_TIMEOUT_MS`）                                                                    | Claude Code 公式ドキュメント                     |
+| Codex の `otlp-http` は `protocol = "binary" \| "json"`                                                                                                                                                | Codex 公式ドキュメント                           |
+| Function URL のリクエストは 6 MB まで。同時実行 1 につき最大 10 リクエスト/秒                                                                                                                          | AWS 公式ドキュメント                             |
+| `mac` には VM・Azure アーカイブの `terraform.tfvars` と `terraform.tfstate` と、VM の SSH 鍵が無い。`.env` の 4 つの値と、`~/.claude/settings.json` の送信設定は入っている（管理者設定は使っていない） | `infra/ai-logs/` の実ファイル                    |
+| `skill-tools doctor` は送信先のポートを 4318 と照合している                                                                                                                                            | `registry/device-setup.yaml`                     |
 
 ## 実装ステップ
 
@@ -75,7 +77,7 @@ Claude Code・Codex CLI の OpenTelemetry ログの受け口を、さくらの�
 - `lambda/handler.py`、`lambda/stopper.py`
 - `terraform/ingest/`（`backend.tf`・`backend/prod.hcl`・`provider.tf`・`main.tf`・`budget.tf`・`variables.tf`・`outputs.tf`・`terraform.tfvars.example`・`.terraform.lock.hcl`）
 - `scripts/manage.py`、`scripts/logs.py`、`scripts/import_archive.py`（移設の 1 回だけ使い、終わったら消す）
-- `tests/test_handler.py`、`tests/test_stopper.py`、`tests/test_manage.py`、`tests/test_logs.py`、`tests/conftest.py`、`tests/fixtures/`
+- `tests/test_handler.py`、`tests/test_stopper.py`、`tests/test_manage.py`、`tests/test_logs.py`、`tests/conftest.py`（`tests/fixtures/` は Step 1 で作成済み）
 
 ### 変更
 

@@ -1,6 +1,6 @@
 ---
 type: Plan Step
-status: ready
+status: implementing-done
 ---
 
 # Step 1: 送られてくる JSON と料金の事前調査
@@ -34,7 +34,20 @@ Claude Code と Codex CLI が実際に送る OTLP/JSON を採り、Lambda の受
 
 ## 調査結果
 
-（実行時に、要約と参照 URL をここへ書く。確定した内容は Step 2〜5 の本文へ直接反映する）
+2026-12-20 に実施。詳細と参照 URL は [progress/01-research-results.md](progress/01-research-results.md)。
+
+- **JSON で送れる**: 両クライアントとも `application/json`・圧縮なしで `/v1/logs` に送る。本文は最大 54 KB だった。プランの前提は変わらない。
+- **再送**: Claude Code は 429・503・接続不可のとき、同じ本文で送り直す。Codex は再送せず、その分が失われる。→ Step 2 の予約同時実行を 2 から 5 に増やした。
+- **終了時**: 応答を 3 秒まで遅らせても、両方とも最後のイベントまで届いた。本物のコールドスタートでは Step 4 で確かめる。
+- **Loki との対応**: 変換規則が確定した。→ Step 3 の「変換規則」と `infra/ai-logs/tests/fixtures/`。
+- **料金**: 月 1.4 万リクエストで約 0.07 USD。予算 1 USD のままでよい。
+- **同時実行**: 東京のアカウント上限は 1,001、予約なしの枠は 983。5 を予約しても 100 以上残る。
+- **本文の中身**: Codex の `tool_result` は、コマンドの引数と出力を送る。VM 時代の過去ログにも入っている。→ Step 4 に確認事項を足した。
+- **VM を消すのに要る状態の所在**: 未確定。`lenovo-windows` に `agent-mailbox` で問い合わせ済み（ID `407e7ee7-b0af-4999-a2f0-fc127f56105d`、2026-12-20 時点で未着手）。→ Step 5 の着手前に返信を確かめる。
+
+## 計画との差分
+
+- Loki との対応は、VM に試験送信して翌日のアーカイブと比べる代わりに、同じ版・同じ設定の Collector と Loki を手元の Docker に立てて採った。VM に試験データを残さず、その場で結果が出るため。VM には何も送っていない。
 
 ## 進め方
 
