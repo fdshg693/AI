@@ -36,7 +36,7 @@ status: ready
 注意点:
 
 - 囲みの外に出すのは、1 行にした送信元・宛先と時刻だけ。
-- CLI の `render.target` と同じ言葉を使い、両方のテストに同じ期待値を置く。
+- CLI の `render.target`・`render.addressed` と同じ言葉を使い、両方のテストに同じ期待値を置く（`tools/agent-mailbox/tests/test_render.py` の `test_target_with_an_audience`・`test_addressed`）。宛先が `null` か項目が無ければ、その行を出さない。
 
 ## ルール更新ポイント
 
