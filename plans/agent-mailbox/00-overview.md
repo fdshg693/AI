@@ -7,7 +7,7 @@ status: implementing-in-progress
 
 - [x] [01-research-hooks-and-aws.md](01-research-hooks-and-aws.md) — 各ツールのセッション開始時の注入・ヘッドレス判定・AWS の料金と制約の事前調査
 - [x] [02-api.md](02-api.md) — AWS の API（DynamoDB・Lambda・HTTP API・CloudFront・Cognito）と端末トークン
-- [ ] [03-cli-and-skill.md](03-cli-and-skill.md) — `agent-mailbox` CLI と使い方スキル
+- [x] [03-cli-and-skill.md](03-cli-and-skill.md) — `agent-mailbox` CLI と使い方スキル
 - [ ] [04-web-ui.md](04-web-ui.md) — 人間用の Web UI（依頼の CRUD と端末の管理）
 - [ ] [05-hook.md](05-hook.md) — セッション開始時の受信フック（Claude Code・Codex・Antigravity・Kilo）
 - [ ] [06-rollout.md](06-rollout.md) — 全端末への導入と、端末をまたぐ通し確認

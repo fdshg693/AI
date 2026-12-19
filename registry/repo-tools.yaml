@@ -80,6 +80,11 @@ tools:
     install: "uv tool install --editable tools/web-research/mslearn"
     description: tools/web-research/mslearn/pyproject.toml#project.description
     release: true
+  agent-mailbox:
+    path: tools/agent-mailbox
+    install: "uv tool install --editable tools/agent-mailbox"
+    description: tools/agent-mailbox/pyproject.toml#project.description
+    release: true
   azspeech:
     path: tools/azspeech
     install: "uv tool install --editable tools/azspeech"

@@ -41,6 +41,8 @@ AI への案内に書くこと:
 - 読む: [01-research-hooks-and-aws.md](01-research-hooks-and-aws.md) の調査結果
 - 読む: `infra/agent-mailbox/README.md` の「API」 — `POST /inbox` のヘッダと `session`
 
+- 読む: `tools/agent-mailbox/README.md` の「フックとそろえている規則」と `agent_mailbox/{config,place,render}.py` — 同じ規則を持つ相手。`tests/test_place.py`・`tests/test_render.py` の入力と期待値を写す
+
 **配布の前提を確かめるため（優先度: 中）**
 
 - 読む: `maintenance/docs/hook-distribution.md` の「グローバルインストール」
@@ -77,7 +79,7 @@ AI への案内に書くこと:
 | Kilo は、プラグインのメモリでセッション ID ごとに 1 回へ絞る。通信は `await` で待ち、`spawnSync` は使わない                                                                                                       | プロセスを起動し直したときの再開では、もう一度知らせてよい。同期の起動は Kilo のサーバー全体を止める |
 | サブエージェントとヘッドレス実行では動かさない。サブエージェントは、Antigravity は `rootConversationId` と `conversationId` の違い、Kilo は `parentID` で見分ける。`AGENT_MAILBOX_DISABLE=1` でいつでも止められる | 指示を仰ぐ相手がいない。Claude と Codex はサブエージェントで `SessionStart` が動かない               |
 | 文面は全体で 4,000 文字まで、詳細は 5 件まで。残りは件数と `agent-mailbox inbox` の案内にする                                                                                                                     | 宛先なしの依頼が溜まっても文脈を圧迫しない（Claude の上限は 10,000 文字）                            |
-| 届いた件名・本文は区切りで囲み、送信元を付ける。制御文字と区切りに似た文字列は取り除く                                                                                                                            | 本文がフックの案内に見えるのを防ぐ                                                                   |
+| 届いた件名・本文は CLI と同じ `<mailbox-text>` で囲み、送信元を付ける。制御文字と区切りに似た文字列は取り除く                                                                                                     | 本文がフックの案内に見えるのを防ぐ                                                                   |
 | `distributable: true`。URL・端末名・トークンをコードに入れない                                                                                                                                                    | 公開リポジトリで配るため                                                                             |
 
 注意点:
