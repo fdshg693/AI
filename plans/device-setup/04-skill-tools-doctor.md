@@ -1,6 +1,6 @@
 ---
 type: Plan Step
-status: ready
+status: implementing-done
 ---
 
 # Step 4: `skill-tools doctor` と導入時の警告
@@ -92,6 +92,11 @@ status: ready
 
 - Step 2 で決まった形式に合わせ、`when.note`・`any_of`・キーの書き方・skill-tools 自身の設定の判定を「注意点」に足した。
 - Step 1 の結果で、`claude_env`・`codex_trust` の判定、WSL の PATH、空の環境変数の扱いを「注意点」に足した。
+
+- 実装時の変更（理由は [progress/04-implementation-notes.md](progress/04-implementation-notes.md)）:
+  - 疎通の確認コマンドは doctor に出さず、各項目の `doc` の手順に任せた。
+  - source が GitHub のときは、一覧の取得にだけネットワークを使う。
+  - `tools/` のコミットは 3 つに分けず 1 つにした。
 
 ## ルール更新ポイント
 

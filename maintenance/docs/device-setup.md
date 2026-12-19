@@ -9,7 +9,7 @@ status: stable
 
 # 端末に必要な設定の一覧（device-setup.yaml）の書き方
 
-[`registry/device-setup.yaml`](../../registry/device-setup.yaml) は、端末ごとに要る設定の正本。ここから利用者向けの [docs/integrations/device-setup.md](../../docs/integrations/device-setup.md) の表を生成する。
+[`registry/device-setup.yaml`](../../registry/device-setup.yaml) は、端末ごとに要る設定の正本。ここから利用者向けの [docs/integrations/device-setup.md](../../docs/integrations/device-setup.md) の表を生成し、`skill-tools doctor` が端末で不足を調べる（[doctor.md](../../tools/skill-tools/docs/doctor.md)）。
 
 ## いつ直すか
 
@@ -76,10 +76,11 @@ status: stable
 | `manual`       | 自動では確かめられない。確かめ方の文                                                   |
 | `any_of`       | どれか 1 つを満たす。組で満たす必要があるものは、中に `all_of` を書く                  |
 
+- `any_of` の中の環境変数が空文字で設定されているときは、それに当たる設定ファイルのキー（`TAVILY_API_KEY` と `api_key` のように、変数名の末尾と一致するもの）があっても不足になる。
 - 期待値は `{ equals: 文字列 }` か `{ url: { scheme, port, path } }`。送信先は形だけを書く。
 - パスは `~/` で始まるか、リポジトリ相対。OS ごとの絶対パスが要るもの（管理者設定など）は、チェックの実装が持つ。
 - IP アドレス・URL・アカウント名・秘密は書かない（公開リポジトリ）。IP アドレスと URL は検査でも止める。
-- 種類を増やすときは、`maintenance/scripts/plugin_meta/util/device_setup_config.py` の検証とこの表を一緒に直す。
+- 種類を増やすときは、`maintenance/scripts/plugin_meta/util/device_setup_config.py` の検証とこの表、`tools/skill-tools/skill_tools/device_setup/checks.py` を一緒に直す。**読める skill-tools を先に各端末へ配り、yaml で使うのはその後にする。** 古い skill-tools は知らない種類を `unknown` とし、必須の項目なら `doctor --exit-code` が失敗する。
 
 ## 検査と生成
 

@@ -1,7 +1,7 @@
 ---
 type: Design Decision
 title: skill-toolsが前提とするリポジトリ規約
-description: "Explains that tools/skill-tools is the CLI that makes this whole repository searchable and loadable as a skill/tool catalog (skills list, skills install/skills installed/skills update/skills remove, index build/search, list-docs/integrations-tools, workflow list/show), and which repo files and item conventions it reads as its input contract — ai-tools.yaml plugin roots and skills_layout, SKILL.md frontmatter name/description/meta.status, site/skills-site/site-overrides.yaml exclusions, repo-tools.yaml install commands and description locators, repo-workflows.yaml, repo-hooks.yaml and the agent-tooling hook catalog.json, and the bundle copy policy in tools/skill-tools/.gitignore and .skill-tools. Use when adding/moving a plugin, skill, tools/ CLI, workflow, or hook and wanting it to show up in skill-tools, when skill-tools skills list/search/skills install fails with a catalog error, or when changing any of those files' shape."
+description: "Explains that tools/skill-tools is the CLI that makes this whole repository searchable and loadable as a skill/tool catalog (skills list, skills install/skills installed/skills update/skills remove, index build/search, list-docs/integrations-tools, workflow list/show), and which repo files and item conventions it reads as its input contract — ai-tools.yaml plugin roots and skills_layout, SKILL.md frontmatter name/description/meta.status, site/skills-site/site-overrides.yaml exclusions, repo-tools.yaml install commands and description locators, repo-workflows.yaml, repo-hooks.yaml and the agent-tooling hook catalog.json, device-setup.yaml, and the bundle copy policy in tools/skill-tools/.gitignore and .skill-tools. Use when adding/moving a plugin, skill, tools/ CLI, workflow, or hook and wanting it to show up in skill-tools, when skill-tools skills list/search/skills install fails with a catalog error, or when changing any of those files' shape."
 tags: [tools, skills, repo-wide]
 generated: { by: reference_agent/claude-opus-5-5, at: 2026-09-27T00:00:00Z }
 status: stable
@@ -22,6 +22,7 @@ status: stable
 | 目的別の組合せ   | `skill-tools workflows list` / `workflows show <id>`                                                                                                                                                                                 |
 | フックを扱う     | `skill-tools hooks list` / `install` / `installed` / `update` / `remove`                                                                                                                                                             |
 | 最新か確かめる   | `skill-tools status`（`--offline` で手元の drift だけ、`--all-projects` で台帳の全スコープ。何も変更しない）                                                                                                                         |
+| 設定の不足       | `skill-tools doctor`（この端末に足りない API キー・設定ファイル・前提 CLI。何も変更しない）                                                                                                                                          |
 | インストール数   | `skill-tools projects report`（スキル・フックごとの今の導入数・管理外のコピー・累計回数。この PC だけ。呼び出し回数ではない）                                                                                                        |
 | 使った場所の台帳 | `skill-tools projects list` / `scan` / `prune` / `forget`（skill-tools を使ったプロジェクトの一覧。この PC だけ）                                                                                                                    |
 | フィードバック   | `skill-tools feedback add <対象>` で記録、`skill-tools feedback list` / `feedback resolve`（対象の版と修正済みかの確認・記録）                                                                                                       |
@@ -97,7 +98,17 @@ skills-site と同じ除外設定を skill-tools も尊重する。`exclude.sour
 
 フックの記録は manifest schema v2 の `hooks` 配列に入る（スキルは `entries`）。v1 manifest はそのまま読めて次の書き込みで v2 になる。v2 manifest を知らない古い skill-tools は「unsupported」として変更を拒否するので、利用者側で skill-tools を更新してもらう。
 
-### 7. バンドルコピーの除外/包含ポリシー
+### 7. `device-setup.yaml` — 端末に必要な設定
+
+`doctor` と、`skills`・`hooks`・`tools` の導入時の警告が読む（実装: `skill_tools/device_setup/`）。書き方の正本は [device-setup](./device-setup.md)。`registry/` にだけ置き、ルートへの生成コピーは作らない（読むのは `registry/` を知る版だけ）。
+
+- ファイルが無い source では `doctor` が「何も調べていない」と警告し、`--exit-code` では失敗にする。導入時の警告は黙って省く。
+- 知らないチェックの種類・`when` の条件は、その項目だけ `unknown` にして続ける。知らないキーは無視する。`version` が `1` 以外なら終了コード `2`。
+- 必須の項目の `unknown` は `--exit-code` で失敗になる。種類を増やすときは、読める skill-tools を先に配る。
+- `covers.tools` は `repo-tools.yaml` のキー、`covers.env` はスキルの `meta.requires_env` と突き合わせ、入れたものに関係する項目を選ぶ。
+- `id: skill-tools-config` だけは、yaml のパスではなく実際に読むグローバル設定の場所で判定する。この `id` は変えない。
+
+### 8. バンドルコピーの除外/包含ポリシー
 
 `skills install` はスキルフォルダを丸ごとコピーするため、何を同梱するかをリポジトリ側で決めている。
 
@@ -117,6 +128,7 @@ skills-site と同じ除外設定を skill-tools も尊重する。`exclude.sour
 | `tools/` にCLIを追加                     | `repo-tools.yaml` の `path`/`install`/`description`、`tools list`                                |
 | スキルに同梱ファイル（lockfile等）を足す | `tools/skill-tools/.gitignore` と `.skill-tools` の `include:`                                   |
 | フックの追加/変更                        | `hook.yaml` と `build.py` の `ENTRIES`、`generate` 後の `catalog.json`、`skill-tools hooks list` |
+| 端末側の設定が要るものの追加/変更        | `registry/device-setup.yaml`、`skill-tools doctor --all`                                         |
 | これらのファイルの**形**を変える         | `tools/skill-tools/skill_tools/` の読み取り実装とテストも同時に直す                              |
 
 ローカルで確かめるには、source を local にした設定で次を流す。

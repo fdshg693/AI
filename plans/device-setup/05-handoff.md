@@ -26,10 +26,10 @@ status: ready
 
 > 各端末で AI リポジトリの仕組みが働く状態にしてください。
 >
-> 1. このリポジトリの `origin/main` に、`skill-tools/apply.py` の修正（skill-tools 0.20.0 の新しいコマンド名への対応）が入っていることを確かめる。入っていなければ先に `mac` の clone から入れる。続けて、各端末で AI リポジトリを最新にし、`skill-tools --version` が doctor に対応した版以上であることを確かめる。
+> 1. このリポジトリの `origin/main` に、`skill-tools/apply.py` の修正（skill-tools 0.20.0 の新しいコマンド名への対応）が入っていることを確かめる。入っていなければ先に `mac` の clone から入れる。続けて、各端末で AI リポジトリを最新にし、`skill-tools --version` が 0.21.0（doctor に対応した版）以上であることを確かめる。
 > 2. `hosts/<端末>/skill-tools/skill-tools.yaml` に `doctor.profile: owner` を足して反映する。`skill-tools` の更新より先に反映しない（古い版は設定を読めず、全コマンドが止まる）。次に AI リポジトリの `docs/integrations/device-setup.md` を読み、`skill-tools doctor` を実行する。
 > 3. `missing` を直す。「本人が行う」と付いた項目は、手順を示してユーザーに頼む。
-> 4. その端末で使わないものは、`hosts/<端末>/skill-tools/skill-tools.yaml` の `doctor.skip` に理由つきで書く。
+> 4. その端末で使わないものは、`hosts/<端末>/skill-tools/skill-tools.yaml` の `doctor.skip` に `<項目の id>: <理由>` の形で書く。
 > 5. `skill-tools/apply.py --apply` の最後に `skill-tools doctor --exit-code` を実行し、不足があれば失敗として終わらせる。
 > 6. `settings.json` を同期する端末（`lenovo-windows`・`gmktec-wsl`）では、ai-logs の送信設定を AI リポジトリの手順で Claude Code の管理者設定に入れ、`~/.claude/settings.json` からは消す（管理者権限が要るので本人が行う）。CLI と VS Code 拡張の両方からログが届くこと、`SYNC` の後も残ること、`--pull` でトークンがリポジトリに入らないことを確かめる。コマンドは `just env-install managed` で、Windows と WSL はそれぞれの中で実行する。残った `settings.json.ai-logs.bak` は消す。`lenovo-wsl` の `claude` の pair を有効にするときも、先に同じことをする。
 > 7. `hosts/lenovo-windows/env.yaml` に残っている古い `OTEL_*`・`CLAUDE_CODE_ENABLE_TELEMETRY` の定義を消す（今は `settings.json` に入れる方式）。
@@ -80,6 +80,8 @@ status: ready
   - `mac` には VM への SSH 鍵も Terraform の状態も無い（2026-12-19）。`just logs`・`tunnel`（Grafana）は使えないので、届いたことは鍵のある端末で見る。
   - 管理者設定の書き込みは Linux（コンテナ）でだけ確かめた。Windows は `icacls` の権限付けも含めて未検証なので、最初の 1 台で `/status` まで見る。`infra/ai-logs/docs/client-setup.md` の「未検証」の記述も、結果に合わせて直す。
   - Windows での `just env-install`（既定の Windows＋WSL）も書き直し後は未実行。最初に通して確かめる。
+
+- Step 4 の結果で、依頼文の版（0.21.0）と `doctor.skip` の書き方を確定した。`mac` に `doctor.profile: owner` を付けると、必須の不足は 5 件（`ai-logs-claude`・`ai-logs-codex`・`agent-log-archive`・`agent-mailbox`・`codex-hook-trust`）。`mac` のグローバル設定にはまだ書いていないので、最初に書く。WSL と Windows での doctor は自動テストだけで、実機では未確認。
 
 ## ルール更新ポイント
 
