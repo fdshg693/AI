@@ -1,9 +1,6 @@
 ---
 type: Plan
 status: implementing-done
-order: 2/2
-depends_on:
-  - ../agent-mailbox/00-overview.md # Step 5 の着手までに、Step 6 の mac の端末登録と init が済んでいること。Step 1〜4 は先に進めてよい
 ---
 
 ## 実装ステータス

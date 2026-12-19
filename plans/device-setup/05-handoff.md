@@ -43,10 +43,6 @@ status: implementing-done
 - 読む: `~/C/settings-multi-host/AGENTS.md`、`skill-tools/README.md`、`skill-tools/apply.py`、`docs/hosts.md`、`docs/wsl.md` の「settings.json を有効にする前に」
 - 読む: `~/C/settings-multi-host/plans/`（`origin/main` の `wsl-env-sync`・`env-unification`）— 環境変数の配り方が変わる予定
 
-**重なる作業を確かめるため（優先度: 中）**
-
-- 読む: `plans/agent-mailbox/06-rollout.md` — 端末の登録とスキル・フックの導入はこちらが進めている
-
 ## 触るファイル
 
 ### 変更
@@ -65,7 +61,7 @@ status: implementing-done
 注意点:
 
 - `mac` の settings-multi-host は `origin/main` と分岐していて（先行 2・遅れ 6）、未コミットの変更もある。`apply.py` の修正もこの未 push 分にだけある。先方の作業を始める前に、取り込みと push が要る。
-- 端末は 4 台（`mac`・`lenovo-windows`・`lenovo-wsl`・`gmktec-wsl`）。`gmktec-wsl` でも agent-mailbox を使う（2026-12-19 にユーザーが決定）。導入は `../agent-mailbox/06-rollout.md` で行う。
+- 端末は 4 台（`mac`・`lenovo-windows`・`lenovo-wsl`・`gmktec-wsl`）。`gmktec-wsl` でも agent-mailbox を使う（2026-12-19 にユーザーが決定）。導入手順は `infra/agent-mailbox/README.md` と `tools/agent-mailbox/README.md`。
 - agent-log-archive は会話の全文を Azure に上げる。新しい端末で始める前に、対象のツールとプロジェクトに問題が無いかをユーザーに確認する。
 - `mac` の Codex は `SessionStart` の `agent_mailbox` を信頼した記録が無い（2026-12-19）。ユーザーに `/hooks` で信頼してもらう。
 - 管理者設定は公式ドキュメントでしか確かめていない。最初の 1 台で届くことを見てから次の端末へ広げる。
