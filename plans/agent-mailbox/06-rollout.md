@@ -45,7 +45,7 @@ Cursor と Copilot 用のフックは作らない。表に無い組み合わせ�
 
 ### 進み具合（2026-12-19）
 
-- [ ] PR とマージ — 全リポジトリの `mac` を push し、PR を作成済み（AI-agent-compat#10・AI-infra#7・AI-site#8・AI-tools#14・AI-workflow#12 と、アンブレラの draft）。マージはユーザーが行う（サブモジュール → ポインタ更新 → アンブレラの順）
+- [x] PR とマージ — AI-agent-compat#10・AI-infra#7・AI-site#8・AI-tools#14・AI-workflow#12 とアンブレラ AI#16 で `main` に入れた。Windows・WSL での取り込みは導入時に行う
 - [ ] `mac` に導入 — CLI・スキル（Claude・Codex）・フック（Claude・Codex・Kilo）は導入済み。残りは下の「ユーザーが行うこと」
 - [ ] Windows・WSL に導入 — `mac` で数日使ってから。`install-list.yaml` にもまだ足していない
 - [ ] 通し確認 — 未着手。どの端末も未登録
