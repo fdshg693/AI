@@ -68,6 +68,7 @@ Step 1 で、VM と同じ版・同じ設定の Collector と Loki に通して�
 ## 実行中に判明した変更
 
 - Step 1（2026-12-20）: 「変換規則」を追加。VM のアーカイブとの照合を、テストデータとの照合に変更。
+- Step 2（2026-12-20）: バケット名の output は `logs_bucket`。S3 には `just verify-ingest` の合成ログ（`service.name=ai-logs-verify`）も入っている。
 
 ## ルール更新ポイント
 

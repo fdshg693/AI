@@ -1,6 +1,6 @@
 ---
 type: Plan Step
-status: ready
+status: implementing-done
 ---
 
 # Step 2: 受信 Lambda と S3 バケット
@@ -75,6 +75,17 @@ OTLP/HTTP の `POST /v1/logs` を受けて S3 に保存する Lambda、バケッ
 ## 実行中に判明した変更
 
 - Step 1（2026-12-20）: 予約同時実行を 2 → 5、本文の上限を 1 → 2 MB、S3 の失敗時に Lambda の中で再試行、最悪時の費用を再計算。
+- Step 2（2026-12-20）: 動作確認は `just verify-ingest`（`scripts/manage.py verify`）にした。合成ログ（`service.name=ai-logs-verify`）が実行のたびに S3 に 1 件残る。
+- Step 2: URL とバケット名は Terraform の output で `sensitive` にし、`apply` の画面に URL が出ないようにした。読むときは `terraform output -raw` を使う（バケットは `logs_bucket`）。
+
+## 実施結果
+
+2026-12-20 に apply した（18 件追加、直後の plan は差分なし）。
+
+- 正しいトークンで 200、トークン無し・誤りで 401、`/v1/metrics` で 404。同じ本文を 2 回送っても S3 のオブジェクトは 1 つ。
+- 予約後の予約なしの同時実行枠は 978。Lambda のログには件数と大きさだけが出ている。
+- 初回の応答時間: 11 分あけて 1.17 秒、続けて送ると 0.17 秒（`mac` から各 1 回）。
+- 予算超過による自動停止は、実環境では発火させていない（停止用 Lambda の単体テストだけ）。
 
 ## ルール更新ポイント
 
