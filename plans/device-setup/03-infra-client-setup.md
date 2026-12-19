@@ -67,6 +67,8 @@ status: ready
 
 - Step 1 の結果で、管理者設定への書き込みと、必須になった Codex の `[otel]` の自動化・送信確認を足した（「やること」「決定事項」「注意点」「進め方」）。
 
+- Step 2 で `registry/device-setup.yaml` ができた。`ai-logs-codex` の `fix`・`doc` は今の README を指しているので、コマンドと手順を作ったら直す（`ai-logs-claude`・`agent-log-archive` の `doc` も、分けた節の見出しに合わせる）。
+
 ## ルール更新ポイント
 
 - `infra/AGENTS.md` — 「各基盤の README に『端末側の設定』節を置く（要らないならそう書く）。変えたらアンブレラの `registry/device-setup.yaml` も直す」

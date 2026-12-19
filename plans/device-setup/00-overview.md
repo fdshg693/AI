@@ -9,7 +9,7 @@ depends_on:
 ## 実装ステータス
 
 - [x] [01-research-setup-inventory.md](01-research-setup-inventory.md) — 必要な設定の棚卸しと、必須・任意の分類
-- [ ] [02-registry-and-doc.md](02-registry-and-doc.md) — 一覧の正本 `registry/device-setup.yaml`、生成する文書、書き漏れの検査
+- [x] [02-registry-and-doc.md](02-registry-and-doc.md) — 一覧の正本 `registry/device-setup.yaml`、生成する文書、書き漏れの検査
 - [ ] [03-infra-client-setup.md](03-infra-client-setup.md) — infra の端末側の手順の穴を埋める（ai-logs の macOS 対応など）
 - [ ] [04-skill-tools-doctor.md](04-skill-tools-doctor.md) — `skill-tools doctor` と、導入時の警告
 - [ ] [05-handoff.md](05-handoff.md) — `mac` での確認と、settings-multi-host への引き渡し

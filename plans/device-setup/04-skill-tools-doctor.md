@@ -82,8 +82,15 @@ status: ready
 - `doctor.skip` を書いた `skill-tools.yaml` を古い skill-tools が読むと、未知のキーとして設定を読む全コマンドがエラーで止まる。配る順番（先に skill-tools、後で設定）を Step 5 の依頼文に書く。
 - editable で入れた skill-tools は、`uv tool list` の版が古いまま中身だけ新しい（`mac` は表示が 0.6.3、実体は 0.20.0）。版は `skill-tools --version` で見る。
 
+- yaml の形式とチェックの種類は [maintenance/docs/device-setup.md](../../maintenance/docs/device-setup.md)、検証の実装は `maintenance/scripts/plugin_meta/util/device_setup_config.py`。skill-tools はこれを import できないので、読み込みは自分で持つ。
+- `when.note` は機械で判定できない条件。`note` のある項目が不足しても既定の一覧には出さず、件数だけを出して `--all` で見せる。使わない仕組みの設定で一覧が埋まるのを防ぐ。
+- `file` はフォルダ（`.app`・`.codegraph`）も「ある」とする。`config_key`・`recent` のキーは `.` で入れ子をたどる（`otel.exporter.otlp-http.headers.Authorization` など）。
+- source が GitHub のとき、`any_of` の中のリポジトリ相対のファイル（`tools/llm/aim/.env`）は満たさない選択肢として扱い、項目全体を `unknown` にしない。
+- `skill-tools-config` は `%APPDATA%`・`XDG_CONFIG_HOME` を変えた端末では yaml のパスと一致しない。この項目だけは、実際に読んだグローバル設定の場所で判定する。
+
 ## 実行中に判明した変更
 
+- Step 2 で決まった形式に合わせ、`when.note`・`any_of`・キーの書き方・skill-tools 自身の設定の判定を「注意点」に足した。
 - Step 1 の結果で、`claude_env`・`codex_trust` の判定、WSL の PATH、空の環境変数の扱いを「注意点」に足した。
 
 ## ルール更新ポイント

@@ -1,6 +1,6 @@
 ---
 type: Plan Step
-status: ready
+status: implementing-done
 ---
 
 # Step 2: 正本の yaml・文書・書き漏れの検査
@@ -97,6 +97,17 @@ status: ready
 ## 実行中に判明した変更
 
 - Step 1 の結果で、チェックの種類に `claude_env`・`codex_trust` を足し、「決定事項」「注意点」に期待値の書き方と `requires_env` の修正対象を足した。
+
+## 計画との差分
+
+- `when` は、`os`・`any`（コマンド・スキル・フックのどれか）・`note`（機械で判定できない条件の文。任意の項目だけ）に分けた。`workflow`・MCP の項目は「使うかどうか」を機械で判定できないため。
+- 期待値は `equals` と `url`（scheme・port・path）だけにし、正規表現は書けなくした。組で満たすものは `any_of` の中に `all_of` を書く。
+- `checkout-*`・`workflow-*`・`mcps-*` は、確かめ方が別なので個別の `id` に分けた。
+- 「yaml と検査」「文書の生成」は、pre-commit・CI・justfile への組み込みが同じ行に重なるので 1 コミットにした。
+- `aim2-cli` の `requires_env` は、見本の既定モデルが使う `OPENROUTER_API_KEY` だけを足した。
+- `registry/device-setup.yaml` に書く形式の正本は [maintenance/docs/device-setup.md](../../maintenance/docs/device-setup.md)。
+
+確認したこと: `infra/` に仮のフォルダを足すと検査が落ちる。生成を 2 回続けても差分が出ない。実機での doctor の判定は Step 4・5 で見る。
 
 ## ルール更新ポイント
 
