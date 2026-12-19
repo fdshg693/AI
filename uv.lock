@@ -87,7 +87,7 @@ dev = [{ name = "pyyaml", specifier = ">=6.0" }]
 
 [[package]]
 name = "agentflow"
-version = "0.2.14"
+version = "0.2.15"
 source = { editable = "workflow/agentflow" }
 dependencies = [
     { name = "anyio" },
