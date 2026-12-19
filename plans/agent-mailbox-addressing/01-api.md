@@ -1,6 +1,6 @@
 ---
 type: Plan Step
-status: ready
+status: implementing-done
 ---
 
 # Step 1: API
@@ -102,6 +102,13 @@ status: ready
 - 同じ端末の worktree 間の着手前の質問、別ブランチで終えたリマインド
 - 既読と次のメッセージの競合、通知の上書き、再送
 - `ALLOWED`（端末）は変えず、UI の `open` → `done` を別に確かめる
+
+## 実行中に判明した変更
+
+- 依頼が時刻前の `open` でも、**人間宛**の返信は Web UI に未読として出し、既読にもできる。止めるのは AI 宛だけ（「AI 宛の返信の通知も受信箱に出さない」に合わせた）。時刻前に覗いた AI の質問が、人間に届かなくなるため。
+- `target`・`not_before` を受けない操作（`claim`・`cancel`・`reopen` など）に付けたら、無視せず 400 で断る。
+- `release` と着手者のいない `reopen` のメッセージには、`open` に戻った依頼の宛先と時刻を入れる（通知は作らない）。
+- 受信箱の `replies[].messages[]` には `target` と `not_before`（指定した時刻が来て出たものだけ）を足した。
 
 ## ルール更新ポイント
 

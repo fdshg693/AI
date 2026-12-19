@@ -1,11 +1,11 @@
 ---
 type: Plan
-status: ready
+status: implementing-in-progress
 ---
 
 ## 実装ステータス
 
-- [ ] [01-api.md](01-api.md) — API: 宛先の種別・受信可能時刻・返信の宛先・最新の宛先による判定
+- [x] [01-api.md](01-api.md) — API: 宛先の種別・受信可能時刻・返信の宛先・最新の宛先による判定
 - [ ] [02-web-ui.md](02-web-ui.md) — Web UI: 同じ項目の入力と表示、人間宛の依頼の完了
 - [ ] [03-cli-and-skill.md](03-cli-and-skill.md) — CLI のオプションと、使い方スキル（リマインド・複数環境のやり取り）
 - [ ] [04-hook.md](04-hook.md) — 受信フックの文面
