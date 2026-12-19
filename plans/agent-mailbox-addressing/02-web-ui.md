@@ -1,6 +1,6 @@
 ---
 type: Plan Step
-status: ready
+status: implementing-done
 ---
 
 # Step 2: Web UI
@@ -53,9 +53,16 @@ status: ready
 - 編集欄は、知らない項目も含めて宛先を丸ごと送り直す。種別を落とさないこと。
 - `detail.js` の `markRead` は人間が書いたものを除いている。人間が自分宛に書いた返信も既読にできるよう、この条件を見直す。サーバーが既読にしなかったもの（時刻前）を「既読済み」と覚えない。
 
+## 実行中に判明した変更
+
+- 宛先と時刻の欄は、状態によらず返信のために出す。受けない操作（取り消し・再開、完了・却下の時刻）を指定ありのまま押したら、送らずに画面で断る。黙って捨てると、意図しない相手や時刻で届くため。
+- 省いたときの届け先は、欄を閉じていても見えるように外へ出した。文は `web/js/logic.js` の `omittedTargetText` が作り、`lambda/states.py` の `default_target` と同じ規則を持つ。
+- 既読は、最後のメッセージ（着手を除く）が人間宛で時刻が来ているときだけ送る。
+- 「対応待ち」「受信待ち」の印は、一覧と詳細で同じものを使うので `web/js/dom.js` に置いた。
+
 ## ルール更新ポイント
 
-- なし（Step 1 で `AGENTS.md` を直す）
+- `infra/agent-mailbox/AGENTS.md` の「Web UI」: `lambda/states.py` を変えたら `omittedTargetText` も直す
 
 ## 進め方
 
