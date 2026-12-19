@@ -1,6 +1,6 @@
 ---
 type: Plan Step
-status: ready
+status: implementing-in-progress
 ---
 
 # Step 6: 全端末への導入と通し確認
@@ -43,6 +43,19 @@ Cursor と Copilot 用のフックは作らない。表に無い組み合わせ�
 | ネットワークを切って起動                                        | 数秒以内にふつうに使える                                                         |
 | `claude -p` と `agentflow` の実行                               | 何も差し込まれない（`claude -p`・`codex exec`・`kilo run` は Step 5 で確認済み） |
 
+### 進み具合（2026-12-19）
+
+- [ ] PR とマージ — 全リポジトリの `mac` を push し、PR を作成済み（AI-agent-compat#10・AI-infra#7・AI-site#8・AI-tools#14・AI-workflow#12 と、アンブレラの draft）。マージはユーザーが行う（サブモジュール → ポインタ更新 → アンブレラの順）
+- [ ] `mac` に導入 — CLI・スキル（Claude・Codex）・フック（Claude・Codex・Kilo）は導入済み。残りは下の「ユーザーが行うこと」
+- [ ] Windows・WSL に導入 — `mac` で数日使ってから。`install-list.yaml` にもまだ足していない
+- [ ] 通し確認 — 未着手。どの端末も未登録
+
+ユーザーが行うこと（`mac`）:
+
+1. Web UI の「端末」で `mac` を登録する（`infra/agent-mailbox` の `just device-register mac` でもよい）。
+2. 自分の端末で `agent-mailbox init` を実行し、端末名・URL・トークンを入れる。
+3. Codex の `/hooks` で信頼し直す（`agent_mailbox` を足し、`notify` も更新したため）。
+
 ## 読むべきファイル・実行推奨Grep
 
 **導入の手順を確かめるため（優先度: 高）**
@@ -57,6 +70,7 @@ Cursor と Copilot 用のフックは作らない。表に無い組み合わせ�
 
 - `~/C/settings-multi-host/hosts/{mac,lenovo-windows,lenovo-wsl}/skill-tools/install-list.yaml`（別リポジトリ） — `agent-mailbox-cli` スキルと `agent_mailbox` フックを足す
 - `~/C/settings-multi-host/hosts/{lenovo-windows,lenovo-wsl}/claude/settings.json`（別リポジトリ） — `--pull` で取り込む。手で編集しない
+- `~/C/settings-multi-host/skill-tools/apply.py`（別リポジトリ） — skill-tools の新しいコマンド名に合わせる
 - `infra/agent-mailbox/README.md`・`tools/agent-mailbox/README.md` — 実機で分かった手順と注意点
 
 ## 決定事項・注意点／落とし穴
@@ -76,6 +90,11 @@ Cursor と Copilot 用のフックは作らない。表に無い組み合わせ�
 - Antigravity の `SessionStart` は実機で未確認（Step 5 は Mac に `agy` が無かった）。Windows・WSL で最初に、会話の開始時に 1 回だけ出ること、再開したときの動き、`injectSteps` の文面が AI に届くことを確かめる。
 - Kilo の対話では、足した文面は画面に出ず AI にだけ届く（Step 5 で確認）。ユーザーは AI の最初の返答で知る。
 - フックの通信・サーバーの失敗は、配置したフックの隣の `logs/agent_mailbox.log`（グローバルなら `~/.claude/hooks/logs/` など）に残る。届かないときはまずここと `agent-mailbox inbox` を見る。
+
+## 実行中に判明した変更
+
+- skill-tools 0.20.0 でコマンド名が変わり（`installed-skills` → `skills installed` など）、`settings-multi-host` の `skill-tools/apply.py` が動かなかったので直した。Windows・WSL では、先に `settings-multi-host` を取り込み、skill-tools も 0.20.0 以降にする。旧版の skill-tools では、直した `apply.py` は動かない。
+- `settings-multi-host` の Mac の clone は origin/main と分岐している（端末 `gmktec-wsl` の追加などが未取り込み）。push の前に取り込む。`gmktec-wsl` は今回の導入対象に入れていない。
 
 ## ルール更新ポイント
 
