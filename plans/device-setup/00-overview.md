@@ -1,6 +1,6 @@
 ---
 type: Plan
-status: implementing-in-progress
+status: implementing-done
 order: 2/2
 depends_on:
   - ../agent-mailbox/00-overview.md # Step 5 の着手までに、Step 6 の mac の端末登録と init が済んでいること。Step 1〜4 は先に進めてよい
@@ -12,7 +12,7 @@ depends_on:
 - [x] [02-registry-and-doc.md](02-registry-and-doc.md) — 一覧の正本 `registry/device-setup.yaml`、生成する文書、書き漏れの検査
 - [x] [03-infra-client-setup.md](03-infra-client-setup.md) — infra の端末側の手順の穴を埋める（ai-logs の macOS 対応など）
 - [x] [04-skill-tools-doctor.md](04-skill-tools-doctor.md) — `skill-tools doctor` と、導入時の警告
-- [ ] [05-handoff.md](05-handoff.md) — `mac` での確認と、settings-multi-host への引き渡し
+- [x] [05-handoff.md](05-handoff.md) — `mac` での確認と、settings-multi-host への引き渡し
 
 # 端末に必要な設定の文書化と doctor 実装プラン - 概要
 

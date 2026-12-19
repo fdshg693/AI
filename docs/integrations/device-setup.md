@@ -92,6 +92,22 @@ status: stable
 <!-- prettier-ignore-end -->
 <!-- END: device-setup -->
 
+## 別のリポジトリから使う
+
+端末の設定を別のリポジトリで管理しているなら、その作業者（人間・AI）に次を渡す。`<端末>` などは相手の構成に読み替える。
+
+> 各端末で AI リポジトリの仕組みが働く状態にしてください。
+>
+> 1. 各端末で AI リポジトリを最新にし、`skill-tools --version` が 0.21.0 以上であることを確かめる。
+> 2. skill-tools のグローバル設定の正本に `doctor.profile: owner` を足して反映する。**skill-tools の更新より先に反映しない**（古い版は設定を読めず、全コマンドが止まる）。
+> 3. `docs/integrations/device-setup.md` を読み、`skill-tools doctor` を実行して、必須の `missing` を直す。`[by the user, not an AI agent]` と付いた項目は、手順を示して本人に頼む。値を会話に貼らせない。
+> 4. その端末で使わない項目は、正本の `doctor.skip` に `<項目の id>: <理由>` の形で書く。
+> 5. スキル・フックを入れるスクリプトの最後に `skill-tools doctor --exit-code` を実行し、不足があれば失敗として終わらせる。自動では直さない。
+> 6. `~/.claude/settings.json` を同期している端末では、ai-logs の送信設定を `just env-install managed` で管理者設定に入れ、`settings.json` と `settings.json.ai-logs.bak` にトークンを残さない。Windows と WSL は、それぞれの中で実行する。最初の 1 台でログが届くことを見てから、次の端末へ広げる。
+> 7. 会話ログの保管は、会話の全文を Azure に上げる。始める前に、端末ごとに本人の了承を得る。
+>
+> 完了の条件: 全端末で `skill-tools doctor --exit-code` が 0 で終わり、`not checked:` の行の「another profile」が 0 件。
+
 ## 直すとき
 
 表は [registry/device-setup.yaml](../../registry/device-setup.yaml) から生成する。表を直接編集しない。書き方は [maintenance/docs/device-setup.md](../../maintenance/docs/device-setup.md)。

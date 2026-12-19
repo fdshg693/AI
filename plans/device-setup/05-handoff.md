@@ -1,6 +1,6 @@
 ---
 type: Plan Step
-status: ready
+status: implementing-done
 ---
 
 # Step 5: `mac` での確認と引き渡し
@@ -65,7 +65,7 @@ status: ready
 注意点:
 
 - `mac` の settings-multi-host は `origin/main` と分岐していて（先行 2・遅れ 6）、未コミットの変更もある。`apply.py` の修正もこの未 push 分にだけある。先方の作業を始める前に、取り込みと push が要る。
-- 端末は 4 台（`mac`・`lenovo-windows`・`lenovo-wsl`・`gmktec-wsl`）。`gmktec-wsl` は agent-mailbox の導入対象に入っていないので、足すか `skip` するかをユーザーに聞く。
+- 端末は 4 台（`mac`・`lenovo-windows`・`lenovo-wsl`・`gmktec-wsl`）。`gmktec-wsl` でも agent-mailbox を使う（2026-12-19 にユーザーが決定）。導入は `../agent-mailbox/06-rollout.md` で行う。
 - agent-log-archive は会話の全文を Azure に上げる。新しい端末で始める前に、対象のツールとプロジェクトに問題が無いかをユーザーに確認する。
 - `mac` の Codex は `SessionStart` の `agent_mailbox` を信頼した記録が無い（2026-12-19）。ユーザーに `/hooks` で信頼してもらう。
 - 管理者設定は公式ドキュメントでしか確かめていない。最初の 1 台で届くことを見てから次の端末へ広げる。
@@ -82,6 +82,8 @@ status: ready
   - Windows での `just env-install`（既定の Windows＋WSL）も書き直し後は未実行。最初に通して確かめる。
 
 - Step 4 の結果で、依頼文の版（0.21.0）と `doctor.skip` の書き方を確定した。`mac` に `doctor.profile: owner` を付けると、必須の不足は 5 件（`ai-logs-claude`・`ai-logs-codex`・`agent-log-archive`・`agent-mailbox`・`codex-hook-trust`）。`mac` のグローバル設定にはまだ書いていないので、最初に書く。WSL と Windows での doctor は自動テストだけで、実機では未確認。
+
+- `mac` の確認は完了し、必須の不足は 0 件（[progress](progress/05-implementation-notes.md)）。依頼文の確定版は `docs/integrations/device-setup.md` の「別のリポジトリから使う」。端末ごとの補足と一緒にユーザーへ渡した。
 
 ## ルール更新ポイント
 

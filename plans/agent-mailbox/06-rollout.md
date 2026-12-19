@@ -7,20 +7,21 @@ status: implementing-in-progress
 
 ## やること
 
-`mac`・`lenovo-windows`・`lenovo-wsl` に CLI・スキル・フックを入れ、端末とリポジトリをまたいで依頼から返信までを通す。
+`mac`・`lenovo-windows`・`lenovo-wsl`・`gmktec-wsl` に CLI・スキル・フックを入れ、端末とリポジトリをまたいで依頼から返信までを通す。
 
 1. サブモジュールとアンブレラの PR を `main` に入れ、各端末で取り込む。
-2. Web UI で 3 端末を登録し、各端末でユーザーが `agent-mailbox init` を実行してトークンを入れる。
+2. Web UI で 4 端末を登録し、各端末でユーザーが `agent-mailbox init` を実行してトークンを入れる。
 3. 各端末で CLI を入れ、`install-list.yaml` に足してから `skill-tools/apply.py --host <端末> --apply` でスキルとフックを入れる。Windows と WSL は続けて `SYNC --host <端末> --pull --name claude` で Claude の登録を正本へ取り込む。Codex は `/hooks` で信頼し直す。
 4. 下の通し確認をする。
 
 ### 端末ごとにフックを入れるエージェント
 
-| 端末             | 入れる                    | 入れない                                  |
-| ---------------- | ------------------------- | ----------------------------------------- |
-| `mac`            | Claude・Codex・Kilo       | Antigravity（今の導入対象に無い）         |
-| `lenovo-windows` | Claude・Antigravity・Kilo | Codex（今の導入対象に無い）               |
-| `lenovo-wsl`     | Claude・Antigravity       | Codex（同上）、Kilo（WSL に入っていない） |
+| 端末             | 入れる                    | 入れない                                                             |
+| ---------------- | ------------------------- | -------------------------------------------------------------------- |
+| `mac`            | Claude・Codex・Kilo       | Antigravity（今の導入対象に無い）                                    |
+| `lenovo-windows` | Claude・Antigravity・Kilo | Codex（今の導入対象に無い）                                          |
+| `lenovo-wsl`     | Claude・Antigravity       | Codex（同上）、Kilo（WSL に入っていない）                            |
+| `gmktec-wsl`     | Claude                    | Antigravity（WSL 側に入っていない）、Codex・Kilo（導入時に確かめる） |
 
 Cursor と Copilot 用のフックは作らない。表に無い組み合わせは、ユーザーに頼まれたら足す。
 
@@ -46,11 +47,11 @@ Cursor と Copilot 用のフックは作らない。表に無い組み合わせ�
 ### 進み具合（2026-12-19）
 
 - [x] PR とマージ — AI-agent-compat#10・AI-infra#7・AI-site#8・AI-tools#14・AI-workflow#12 とアンブレラ AI#16 で `main` に入れた。Windows・WSL での取り込みは導入時に行う
-- [ ] `mac` に導入 — CLI・スキル（Claude・Codex）・フック（Claude・Codex・Kilo）は導入済み。残りは下の「ユーザーが行うこと」
+- [x] `mac` に導入 — CLI・スキル（Claude・Codex）・フック（Claude・Codex・Kilo）は導入済み。端末の登録・`init`・Codex の信頼も済み
 - [ ] Windows・WSL に導入 — `mac` で数日使ってから。`install-list.yaml` にもまだ足していない
-- [ ] 通し確認 — 未着手。どの端末も未登録
+- [ ] 通し確認 — 未着手。登録済みは `mac` だけ
 
-ユーザーが行うこと（`mac`）:
+ユーザーが行うこと（`mac` は 2026-12-19 に完了。ほかの端末も同じ）:
 
 1. Web UI の「端末」で `mac` を登録する（`infra/agent-mailbox` の `just device-register mac` でもよい）。
 2. 自分の端末で `agent-mailbox init` を実行し、端末名・URL・トークンを入れる。
@@ -68,7 +69,7 @@ Cursor と Copilot 用のフックは作らない。表に無い組み合わせ�
 
 ### 変更
 
-- `~/C/settings-multi-host/hosts/{mac,lenovo-windows,lenovo-wsl}/skill-tools/install-list.yaml`（別リポジトリ） — `agent-mailbox-cli` スキルと `agent_mailbox` フックを足す
+- `~/C/settings-multi-host/hosts/{mac,lenovo-windows,lenovo-wsl,gmktec-wsl}/skill-tools/install-list.yaml`（別リポジトリ） — `agent-mailbox-cli` スキルと `agent_mailbox` フックを足す
 - `~/C/settings-multi-host/hosts/{lenovo-windows,lenovo-wsl}/claude/settings.json`（別リポジトリ） — `--pull` で取り込む。手で編集しない
 - `~/C/settings-multi-host/skill-tools/apply.py`（別リポジトリ） — skill-tools の新しいコマンド名に合わせる
 - `infra/agent-mailbox/README.md`・`tools/agent-mailbox/README.md` — 実機で分かった手順と注意点
@@ -94,7 +95,7 @@ Cursor と Copilot 用のフックは作らない。表に無い組み合わせ�
 ## 実行中に判明した変更
 
 - skill-tools 0.20.0 でコマンド名が変わり（`installed-skills` → `skills installed` など）、`settings-multi-host` の `skill-tools/apply.py` が動かなかったので直した。Windows・WSL では、先に `settings-multi-host` を取り込み、skill-tools も 0.20.0 以降にする。旧版の skill-tools では、直した `apply.py` は動かない。
-- `settings-multi-host` の Mac の clone は origin/main と分岐している（端末 `gmktec-wsl` の追加などが未取り込み）。push の前に取り込む。`gmktec-wsl` は今回の導入対象に入れていない。
+- `settings-multi-host` の Mac の clone は origin/main と分岐している（端末 `gmktec-wsl` の追加などが未取り込み）。push の前に取り込む。`gmktec-wsl` も導入対象に足した（2026-12-19 にユーザーが決定）。
 
 ## ルール更新ポイント
 
