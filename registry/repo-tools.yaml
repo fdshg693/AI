@@ -1,5 +1,6 @@
-# SSOT for first-class CLI tools under tools/ (and agent-compat/<hooks|logs>/):
-# tools that a SKILL.md may declare (meta.requires_repo_tools / meta.requires_install) and/or that
+# SSOT for first-class CLI tools under tools/ (and agent-compat/<hooks|logs>/, plus
+# the workflow/ CLIs that are installed and used from other repositories; workflows
+# customized in place, e.g. workflow/automation, stay unregistered): tools that a SKILL.md may declare (meta.requires_repo_tools / meta.requires_install) and/or that
 # participate in tool-to-tool edges (requires_tools).
 #
 # Register a tool if at least one skill references it, or if another
@@ -29,7 +30,7 @@
 # `#key`; any other target (README.md, ...) is read as plain text, using its
 # first heading line (after skipping YAML frontmatter). The summary source is
 # the tool's own manifest when it has one, otherwise its README. Only
-# skill-tools `list-tools` resolves this field (for its fourth column and
+# skill-tools `tools list` resolves this field (for its fourth column and
 # --json); the other consumers ignore it.
 #
 # skills-site also reads this file (site/skills-site/scripts/repo-tools-registry.mjs)
@@ -78,6 +79,11 @@ tools:
     path: tools/web-research/mslearn
     install: "uv tool install --editable tools/web-research/mslearn"
     description: tools/web-research/mslearn/pyproject.toml#project.description
+    release: true
+  agent-mailbox:
+    path: tools/agent-mailbox
+    install: "uv tool install --editable tools/agent-mailbox"
+    description: tools/agent-mailbox/pyproject.toml#project.description
     release: true
   azspeech:
     path: tools/azspeech
@@ -154,3 +160,9 @@ tools:
     path: agent-compat/logs/agent-logs
     install: "uv tool install --editable agent-compat/logs/agent-logs"
     description: agent-compat/logs/agent-logs/pyproject.toml#project.description
+  agentflow:
+    path: workflow/agentflow
+    # One extra only: meta.requires_install is comma-separated. The inner double quotes
+    # keep the shell from expanding [claude] (cmd.exe does not treat '...' as quotes).
+    install: 'uv tool install --editable "workflow/agentflow[claude]"'
+    description: workflow/agentflow/pyproject.toml#project.description

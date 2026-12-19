@@ -6,8 +6,8 @@
 # sessions. Written by the skill-dogfooding cycle; read by
 # maintenance/scripts/skill/query/rank_skill_risk.py.
 #
-# The narrative (what happened) lives in `skill-tools --fb`; this file keeps
-# only short structured data. Skills that `--fb` cannot resolve (not in the
+# The narrative (what happened) lives in `skill-tools feedback add`; this file keeps
+# only short structured data. Skills that `feedback add` cannot resolve (not in the
 # catalog, e.g. maintenance/plugin/) use `note` instead of `fb`.
 #
 # Fields:
@@ -28,6 +28,11 @@
 version: 1
 
 entries:
+  maintenance/plugin/skills/upstream-docs-sync/SKILL.md:
+    date: 2026-12-07
+    verdict: fixed
+    note: 3 live runs (claude-cli/claude-code/codex-cli) + first runs of 12 targets; fixed output size, model choice, 'needs check'/'existing error' categories, time-only revert, notation matching
+    fix: umbrella@611231c
   skills/plugins/ai-tools-knowledge/skills/cursor-memory/SKILL.md:
     date: 2026-11-19
     verdict: fixed

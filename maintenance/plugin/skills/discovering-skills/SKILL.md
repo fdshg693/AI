@@ -2,7 +2,7 @@
 # 前提: skill-tools が導入済み（`uv tool install --editable tools/skill-tools`）であること。
 # 詳細は tools/skill-tools/README.md 参照。maintenance/plugin/agents/skill-search.md のサブエージェントを併用する。
 name: discovering-skills
-description: Searches this repository's full skill catalog via the skill-search agent and its skill-tools search CLI before starting non-trivial work here, and folds genuinely relevant hits into the task's TODO as explicit skill-loading steps. Use when starting a multi-step task inside this repo (features under skills/plugins/, tools/, agent-compat/, site/, workflow/, infra/, templates/, mcps/, docs/, maintenance/ etc.), when unsure whether an existing skill already covers the task, or when the current session's auto-suggested Skill-tool listing seems incomplete — that listing only reflects whichever marketplace/plugin dirs happen to be loaded this session, while the index covers every SKILL.md in the repo regardless.
+description: Searches this repository's full skill catalog via the skill-search agent and its skill-tools index search CLI before starting non-trivial work here, and folds genuinely relevant hits into the task's TODO as explicit skill-loading steps. Use when starting a multi-step task inside this repo (features under skills/plugins/, tools/, agent-compat/, site/, workflow/, infra/, templates/, mcps/, docs/, maintenance/ etc.), when unsure whether an existing skill already covers the task, or when the current session's auto-suggested Skill-tool listing seems incomplete — that listing only reflects whichever marketplace/plugin dirs happen to be loaded this session, while the index covers every SKILL.md in the repo regardless.
 meta:
   tag: []
   requires_repo_tools: tools/skill-tools, maintenance/plugin/agents/skill-search.md
@@ -13,17 +13,17 @@ meta:
   requires_skills: none
   status: experimental
   description: no description
-  version: 1.0.14
+  version: 1.0.16
 ---
 
 # リポジトリ内スキルの発見・TODOへの組み込み
 
-このリポジトリには`skills/plugins/`（他ツールの知識は`skills/plugins/ai-tools-knowledge/`）・`tools/_plugin/`・`maintenance/plugin/`などに90件超のスキルが分散している。今のセッションでAIに自動提案されるSkillツール一覧は、そのセッションで実際にロードされているマーケットプレイス/プラグインディレクトリ次第で変わり、関連スキルが存在するのに一覧に出てこないことがある。このスキルは、その隙間を`skill-tools search`（ローカル本文語彙と意味検索のハイブリッド検索）で埋め、見つけたスキルをTODOの中の適切な位置に明示的に組み込む。
+このリポジトリには`skills/plugins/`（他ツールの知識は`skills/plugins/ai-tools-knowledge/`）・`tools/_plugin/`・`agent-compat/_plugin/`・`workflow/_plugin/`・`maintenance/plugin/`などに90件超のスキルが分散している。今のセッションでAIに自動提案されるSkillツール一覧は、そのセッションで実際にロードされているマーケットプレイス/プラグインディレクトリ次第で変わり、関連スキルが存在するのに一覧に出てこないことがある。このスキルは、その隙間を`skill-tools index search`（ローカル本文語彙と意味検索のハイブリッド検索）で埋め、見つけたスキルをTODOの中の適切な位置に明示的に組み込む。
 
 ## 手順
 
 1. **軽微なタスクなら使わない** — typo修正・1行変更・単純な質問への回答など、探索コストに見合わない依頼はスキップしてよい。複数ファイルにまたがる調査・実装・非自明な判断を要するタスクで使う。
-2. **先に同梱の`BEST_PRACTICES.md`を確認する** — このリポジトリでよく発生するタスク形状と、その際に組み合わせるスキル群をまとめた早見表。該当するパターンがあれば対応する`patterns/*.md`を読み、そこに書かれたスキルをそのまま手順5のTODO組み込みに使ってよい（`skill-tools search`の呼び出しを省略できる）。合致するパターンがない、またはパターンに載っているスキルだけでは足りないと感じた場合のみ次のステップに進む。
+2. **先に同梱の`BEST_PRACTICES.md`を確認する** — このリポジトリでよく発生するタスク形状と、その際に組み合わせるスキル群をまとめた早見表。該当するパターンがあれば対応する`patterns/*.md`を読み、そこに書かれたスキルをそのまま手順5のTODO組み込みに使ってよい（`skill-tools index search`の呼び出しを省略できる）。合致するパターンがない、またはパターンに載っているスキルだけでは足りないと感じた場合のみ次のステップに進む。
 3. **`skill-search`エージェントに依頼内容を渡す** — Agentツールで`maintenance/plugin/agents/skill-search.md`の`skill-search`サブエージェントを呼ぶ。サブエージェントは真っ新なコンテキストで始まるため、プロンプトには**ユーザー依頼の全文**（要約でなく）と、既に判明している理解・調査結果があればそれも書く。
 4. **返ってきた候補を吟味する** — スコアや説明文を鵜呑みにせず、実際にこのタスクで役立つものだけを採用する。1件も無関係なら採用しない。
 5. **採用したスキルを、それが実際に必要になる直前のステップとしてTODOに入れる** — TodoWriteでタスクを分解する際、「Skillツールで`<skill-name>`を読み込む」を独立した項目として入れる。位置は一律「先頭」ではなく、そのスキルが使われる直前にする。既存の実装・調査ステップに埋め込まず独立ステップにすることで、読み込み忘れを防ぐ。

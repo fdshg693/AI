@@ -4,7 +4,7 @@ engine:
   id: codex
   # OpenAI モデル。codex エンジンで実行するため、リポジトリ Secrets に
   # `OPENAI_API_KEY` を設定すること（未設定だと codex エンジン起動失敗）。
-  model: gpt-5.6-luna
+  model: gpt-6.1-terra
 strict: true
 on:
   # Issue 本体または Issue コメントで `/gaw` と入力されたときに反応する

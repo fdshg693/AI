@@ -417,6 +417,11 @@
       "description": "gh で現在のブランチのPRを作成・状態確認・マージし、GitHub Actions の run の一覧・詳細取得・手動実行・追跡を行う。Actions の失敗原因の調査は cicd プラグインの diagnosing-actions を使う。"
     },
     {
+      "path": "skills/plugins/coding/skills/learning-codebase",
+      "name": "learning-codebase",
+      "description": "ユーザーが特定のリポジトリ・コードベースの仕組みを理解するのを、対話で手伝う学習コーチ。ユーザーの質問に答えて探索を広げるだけでなく、コードに根拠を持つ確認質問で理解度を確かめ、理解の進捗（範囲の地図・理解度と証拠・セッションログ・次の一歩）をマークダウンに記録してセッションをまたいで再開する。「このリポジトリのコードを理解したい」「コードベースを一緒に読み進めたい」「前回の続きからこのリポジトリを学びたい」「このプロジェクトの仕組みを教えて、理解度も確かめて」「オンボーディングで○○の流れを追いたい」のような依頼に使う。"
+    },
+    {
       "path": "skills/plugins/coding/skills/merge-proposal",
       "name": "merge-proposal",
       "description": "現在のブランチに別ブランチを取り込む(マージする)前に、git merge-tree で作業ツリーを触らずにマージを試算し、(1)コンフリクト解消案、(2)取り込み内容のレビューと修正案、(3)取り込みを受けて現在のブランチが行うべき追従修正、の3つの提案ファイルを出力する。どれを行うかはユーザーが絞れる(例としてコンフリクト解消案だけ)。提案までで止まり、実際のmerge/rebase・コンフリクト解消の適用・コミットなど、その後のマージ作業は扱わない。「mainを取り込む前にコンフリクトを確認して」「developをマージしたら何が起きるか見て」「mainの変更を取り込む提案を出して」「コンフリクト解消案だけ出して」のような依頼に使う。"
@@ -573,6 +578,11 @@
   ],
   "tools/_plugin/my-tools": [
     {
+      "path": "tools/_plugin/my-tools/skills/agent-mailbox-cli",
+      "name": "agent-mailbox-cli",
+      "description": "Sends and receives work requests between AI coding sessions on other devices, worktrees and repositories with the `agent-mailbox` CLI. Covers when a request may be sent, what its body must contain for a reader who has not seen this conversation, reporting an arrived request and getting the user's approval before claiming it, and returning results. Use when the user asks to hand work to another device, branch or repository, when a session starts with a notice of mailbox requests or replies, or when asked to check, claim, answer, finish or cancel such a request."
+    },
+    {
       "path": "tools/_plugin/my-tools/skills/aim-cli",
       "name": "aim-cli",
       "description": "OpenRouter経由でAIモデルを単発呼び出しする`aim` CLIツールの使い方を説明する。プロンプトをAIモデルに投げて応答を得たい、プロンプト内の`@path`でファイルやディレクトリの内容を取り込みたい、複数ファイルやスキルフォルダへ同じ質問（要約・バグ指摘など）を`--parallel`で一括したい、利用可能なモデル一覧を確認したい、タスクの難易度に応じてどのモデルを使うか選定したい場合に使う。"
@@ -645,7 +655,7 @@
     {
       "path": "tools/_plugin/my-tools/skills/skill-tools-cli",
       "name": "skill-tools-cli",
-      "description": "ai-tools.yamlに登録済みのAgent Skillを一覧・他プロジェクトへ配置・本文ハイブリッド検索し、目的別workflowを確認し、repo-hooks.yamlのエージェントフックを配置・登録する`skill-tools` CLIの使い方を説明する。手元のプロジェクトへスキルやフックを導入したい、配布対象やworkflowを確認したい、自然文や本文語彙でスキルを検索したい、source（local clone / GitHub）やindexの解決結果を確認したい、スキル・ツール・workflowの使い方フィードバックを`skill-tools --fb`で残したい場合に使う。スキルの新規作成・SKILL.mdの編集自体は対象外。"
+      "description": "ai-tools.yamlに登録済みのAgent Skillを一覧・他プロジェクトへ配置・本文ハイブリッド検索し、目的別workflowを確認し、repo-hooks.yamlのエージェントフックを配置・登録する`skill-tools` CLIの使い方を説明する。手元のプロジェクトへスキルやフックを導入したい、配布対象やworkflowを確認したい、自然文や本文語彙でスキルを検索したい、source（local clone / GitHub）やindexの解決結果を確認したい、入れたスキルやフックが黙って動かない・端末に足りない設定を`skill-tools doctor`で調べたい、スキル・ツール・workflow・フックの使い方フィードバックを`skill-tools feedback add`で残したい場合に使う。スキルの新規作成・SKILL.mdの編集自体は対象外。"
     },
     {
       "path": "tools/_plugin/my-tools/skills/task-tracker",
@@ -666,6 +676,13 @@
       "path": "tools/_plugin/my-tools/skills/use-context",
       "name": "use-context",
       "description": "Resolve and fetch current, version-aware library/framework documentation, API references, setup instructions, migration guidance, and code examples from Context7 via the self-built `ctx7` CLI (Context7's REST API directly — not the official Context7 MCP server/plugin). Activate when a task depends on an external package's current API, setup, or migration behavior. Prefer `ms-learn` for Microsoft/Azure, `aws-docs` for AWS, and `gdev-docs` for Google Cloud and Google Workspace developer documentation; do not use for general web research or local-code reading. For shipped implementation or a PyPI wheel's contents, use `inspecting-python-libraries`. Skip this skill if the official `context7-mcp` skill, the `docs-researcher` agent, or the `/context7:docs` command has already handled the same lookup in this session, to avoid duplicate calls."
+    }
+  ],
+  "workflow/_plugin/workflow-tools": [
+    {
+      "path": "workflow/_plugin/workflow-tools/skills/agentflow-cli",
+      "name": "agentflow-cli",
+      "description": "任意のリポジトリで `agentflow` CLI を使い、コーディングエージェント（Claude・Codex・Cursor・Copilot・Cline・Antigravity）を別セッションで動かす方法を説明する。「agentflow で TODO を反復実行して」「この目標を別セッションのエージェントに最後まで進めさせたい」「タスクごとにモデルやエージェントを切り替えて自動で進めたい」と頼まれたとき、どのワークフロー（minimal_agent・todo_runner・todo_detail_runner）を選ぶか迷うとき、agentflow の実行が途中で止まった理由や過去の実行記録を調べるときに使う。agentflow 自体の改善・ドッグフーディング・ワークフローやコアの追加は対象外。"
     }
   ]
 }

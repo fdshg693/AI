@@ -26,3 +26,4 @@ templates/starter/*/STARTER.md
 templates/**/docs/vault-schema.md
 templates/**/vault/scopes/*/dashboard.md
 templates/core/practice-review/references/index.md
+tools/skill-tools/docs/cli-reference.md

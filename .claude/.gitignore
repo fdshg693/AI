@@ -13,5 +13,3 @@ skill-tools.hooks.yaml
 hooks/*
 !hooks/AGENTS.md
 !hooks/CLAUDE.md
-
-skills/skill-maintenance/state/

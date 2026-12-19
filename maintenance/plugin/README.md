@@ -4,7 +4,7 @@
 このプラグインはこのレポジトリ特有なので、マーケットプレイスやサイトには含めない。
 そのため、`ai-tools.yaml`には記載しない
 
-スキルは `maintenance/plugin/skills/` 配下。メンテ資料の選択は `meta`、このリポジトリの地図は `exploring-this-repo`。詳細は各 `SKILL.md` を参照。
+スキルは `maintenance/plugin/skills/` 配下。メンテ資料の選択は `meta`、このリポジトリの地図は `exploring-this-repo`、リファクタ対象を静的解析のレポートから選ぶのは `finding-refactor-targets`。詳細は各 `SKILL.md` を参照。
 
 ## ローカルでの直接インストール
 

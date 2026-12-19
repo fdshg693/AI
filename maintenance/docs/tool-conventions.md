@@ -1,7 +1,7 @@
 ---
 type: Repo Convention
 title: ツールの版数・`--version`・環境変数規約
-description: "Explains this repository's shared rules for first-class CLI tools and scripts: process environment variables always win; installable CLIs with path or per-project settings use layered TOML config (nearest project file up to the git root, then a global user config) instead of .env, with relative paths resolved against the defining project file, otherwise the git root; other scripts keep a fixed-path .env; missing required keys must fail with diagnostics listing every place looked; each tool's package manifest is the version SSOT, repo-tools.yaml registered tools auto-bump patch versions on change, and every public CLI entrypoint must support --version with one-line output and no side effects."
+description: "Explains this repository's shared rules for first-class CLI tools and scripts: process environment variables always win; installable CLIs with path or per-project settings use layered TOML config (nearest project file up to the git root, then a global user config) instead of .env, with relative paths resolved against the defining project file, otherwise the git root; other scripts keep a fixed-path .env; missing required keys must fail with diagnostics listing every place looked; each tool's package manifest is the version SSOT, repo-tools.yaml registered tools auto-bump patch versions on change, every public CLI entrypoint must support --version with one-line output and no side effects (and without reading gitignored local config such as models.json); and tests must take OS-dependent locations and the Python command name from the product's own resolvers and isolate every OS's environment variables, so they pass on Windows, macOS and Linux without touching the real home."
 tags: [tools, repo-wide]
 generated: { by: reference_agent/cursor-grok-4.6, at: 2026-09-15T11:00:00Z }
 status: stable
@@ -9,7 +9,7 @@ status: stable
 
 # ツールの版数・`--version`・設定読み込み規約
 
-このリポジトリのCLI・スクリプト・スキル同梱スクリプトが従う共通ルール。対象は主に`tools/`配下の first-class CLI と、その周辺スクリプトである。設定（環境変数・設定ファイル・`.env`）の読み込み規約、版数のSSOT、`--version`の公開契約、`repo-tools.yaml`登録ツールの自動patchバンプをここにまとめる。個別ツールのREADMEや実装が食い違うときは、このドキュメントを優先する。
+このリポジトリのCLI・スクリプト・スキル同梱スクリプトが従う共通ルール。対象は主に`tools/`配下と、`repo-tools.yaml`に登録した`agent-compat/`・`workflow/`の first-class CLI と、その周辺スクリプトである。設定（環境変数・設定ファイル・`.env`）の読み込み規約、版数のSSOT、`--version`の公開契約、`repo-tools.yaml`登録ツールの自動patchバンプをここにまとめる。個別ツールのREADMEや実装が食い違うときは、このドキュメントを優先する。
 
 ## 対象
 
@@ -174,8 +174,8 @@ TAVILY_API_KEY が解決できません。
 
 ### どこに置くか
 
-- **Pythonツール**: `tools/<name>/pyproject.toml` の `project.version`
-- **Nodeツール**: `tools/<name>/package.json` の `version`
+- **Pythonツール**: ツールのディレクトリ（`repo-tools.yaml`の`path`。例 `tools/<name>`・`workflow/agentflow`）の `pyproject.toml` の `project.version`
+- **Nodeツール**: 同じく `package.json` の `version`
 
 `repo-tools.yaml`はツール登録・依存関係・Release対象のSSOTであり、版数は持たない。版数を別のYAMLやREADMEへ複写しない。
 
@@ -226,11 +226,16 @@ maintenance/scripts/release/bump_tool_versions.py
 
 ### ルール
 
-- 判定はフォルダ単位。`tools/<name>/README.md`だけの変更でも、そのツールのpatchは上がる
+- 判定はフォルダ単位。`tools/<name>/README.md`や`workflow/agentflow/dogfood/`だけの変更でも、そのツールのpatchは上がる
 - バンプはコミットごとに起きる。1つの改善を複数コミットに分けると、その数だけpatchが上がる（例: 7コミットで0.1.0→0.1.7）。「作業の最後に1回だけ上げる」計画はこのフックと合わないので、プランでは版数を固定せず「フック任せ」と書く
+  - 例外: 変更履歴（`CHANGELOG.md`）を持つツールは、挙動を変えるコミットごとに`HEAD`の次の版を手で上げ（新機能はminor、修正はpatch）、同じコミットでその版の見出しを`CHANGELOG.md`に足す。手で上げた版は下の規則でフックが尊重する。この場合もプランには版番号を書かない（コミットの分け方次第で番号が逆行するため）。docs・テストだけのコミットはフック任せでよく、変更履歴に載らない版があってよい。`CHANGELOG.md`は任意で、今あるのは`skill-tools`だけ
 - ただし **すでにHEADと異なるversionが入っている** 場合は、自動バンプしない。手動minor/majorや、同コミットで明示したversion変更を尊重する
 - 新しいマニフェストを追加したコミットや、初めて`version`を入れたコミットでも、初期versionだけで止める
 - 再ステージは`stage_fixed`任せではなく、スクリプトが更新したマニフェストを`git add`する
+
+### 版に連動して生成するヘルプページ（skill-tools）
+
+`tools/skill-tools/docs/cli-reference.md` は、全コマンドの `--help` を 1 枚にまとめた生成物で、手編集しない。説明の正本は各パーサーの `help`/`description`/`epilog`。pre-commit の `skill-tools-help-doc` タスク（`maintenance/scripts/release/build_skill_tools_help.py`）が、上のバンプの後に、skill-tools の版がこのコミットで変わるとき（自動・手動どちらも）だけ作り直して同じコミットにステージする。版が変わるコミットで、生成物・`skill_tools/`・`pyproject.toml` に未ステージの変更があるか、`git commit -- <path>` のときは、preflight が何も書かずにコミットを止める。`precommit check` は生成物の先頭の版が `pyproject.toml` と一致するかを、CI は `precommit fix --all` の後の `git diff --exit-code` で全文の一致を確かめる。手で作り直すときは `just --justfile maintenance/scripts/justfile skill-tools-help-doc`。tools を単独で clone した環境では pre-commit が走らないので、生成はアンブレラから行う。
 
 ### PythonとNodeの違い
 
@@ -248,6 +253,18 @@ maintenance/scripts/release/bump_tool_versions.py
 5. 必要なら`release: true`を付ける
 
 手順4を忘れると、自動patchバンプの対象にも、スキル依存の参照対象にもならない。
+
+## テストの OS 依存
+
+テストは Windows・macOS・Linux（WSL を含む）のどれでも通り、実ホームに書き込まないようにする。Windows 前提で書いたテストは、Linux で落ちるか、実ホームに書き込みがちである。
+
+- **OS で変わる値は製品コードの解決関数から取る。** 設定・キャッシュの置き場所（例: skill-tools の `user_config_path()`、vscode-profiles の `user_cache_dir()`）や Python の起動名（skill-tools の `_python_command()`）を、テストで `tmp_path / "appdata"` や `"python"` と書き直さない。テスト独自の `sys.platform` 分岐も増やさない
+- **環境変数は全 OS 分をまとめて隔離する。** `APPDATA`／`LOCALAPPDATA` だけを差し替えると、Linux（`XDG_*`、`~/.cache` など）・macOS（`~/Library/...`）では実ホームを読み書きする。`HOME`・`USERPROFILE`・`XDG_*` も含めて `tests/conftest.py` の autouse fixture で `tmp_path` に向ける
+- **ホストに依存する判定は固定する。** wheel の互換タグ（`packaging.tags.sys_tags`）のようにホストで結果が変わるものは monkeypatch で固定する
+- **OS 専用の依存はモジュール単位でスキップしてから import する。** `pytestmark = skipif(...)` は import の後に効くので、`pywinpty` のような Windows 専用ライブラリを読むモジュールでは、import より前に `pytest.skip(..., allow_module_level=True)` を置く。OS 非依存のサブモジュールまで巻き込まないよう、パッケージの `__init__` で OS 専用モジュールを即時 import しない
+- **gitignore したローカル設定を前提にしない。** 実体（例: `tools/llm/aim/models.json`）ではなくコミット済みの example を読む。製品コードも import 時や `--version` では読まない
+
+CI（`.github/workflows/umbrella-check.yml` の `workspace-tests` ジョブ）は main への push・PR で uv workspace の全メンバーのテストを Ubuntu で回す。メンバーを足したら手元でも `just --justfile maintenance/scripts/justfile workspace-test <メンバーのパス>` で通ることを確かめる。ネットワーク・API キーが要るテストは、無いときにスキップする（CI には秘密情報を渡していない）
 
 ## 検査
 
@@ -268,7 +285,7 @@ uv run pytest maintenance/scripts/tests/test_registered_cli_versions.py
 
 - [repo-tools-config](./repo-tools-config.md) — `repo-tools.yaml` 登録と自動patchバンプ
 - [tools-directory-layout](./tools-directory-layout.md) — `tools/`配下の置き方とCLI化
-- [tool-companion-skills](./tool-companion-skills.md) — コンパニオンスキルと `skill-tools --fb`
+- [tool-companion-skills](./tool-companion-skills.md) — コンパニオンスキルと `skill-tools feedback add`
 - [uv-workspace](./uv-workspace.md) — Pythonツールのworkspace管理
 - [lefthook-automation](./lefthook-automation.md) — pre-commitへ寄せる方針
 

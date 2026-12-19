@@ -19,6 +19,8 @@ memo/
 # temp
 temp/
 
+# upstream-docs-sync の前回値。端末ごとに持つ
+maintenance/plugin/skills/upstream-docs-sync/state/
 
 # log
 logs/
@@ -63,7 +65,7 @@ fb/
 .mcp.json
 /skill-tools.yaml
 
-# skill-tools install-skills でこの checkout に入れたスキルのコピー（実体はプラグインに 1 か所だけ置く）
+# skill-tools skills install でこの checkout に入れたスキルのコピー（実体はプラグインに 1 か所だけ置く）
 /.claude/skills/
 
 # playwright-cli / pwq / pwdo のセッション・ストア（認証情報を含みうる）と Playwright の実行時産物

@@ -19,7 +19,8 @@
 #   - skills_layout: "subdir" if SKILL.md folders live under <path>/skills, or
 #     "direct" if SKILL.md folders are immediate children of <path> itself
 # A skill root may be listed under one tool only (skill-tools rejects duplicates).
-# Skill bodies live once under skills/, tools/_plugin/ or agent-compat/_plugin/ as Claude Code plugins;
+# Skill bodies live once under skills/, tools/_plugin/, agent-compat/_plugin/ or workflow/_plugin/ as
+# Claude Code plugins;
 # other tools reach them through:
 #   - marketplace.sources: plugin dirs listed in that tool's marketplace. Each
 #     dir carries the tool's own manifest (.codex-plugin/plugin.json, root
@@ -47,6 +48,8 @@ tools:
           description: "tools/ の CLI に付属する Claude Code プラグイン（`my-tools`。CLI 前提の使い方スキル）"
         - path: agent-compat/_plugin
           description: "agent-compat/ の CLI に付属する Claude Code プラグイン（`agent-compat-tools`。`agent-logs` などの使い方スキル）"
+        - path: workflow/_plugin
+          description: "workflow/ の登録済み CLI に付属する Claude Code プラグイン（`workflow-tools`。`agentflow` の使い方スキル）"
         - path: .claude-plugin
           description: "上記プラグイン群をまとめるマーケットプレイス定義（`marketplace.json`）と skill カタログ（`skill-catalog.json`）"
     plugins:
@@ -90,6 +93,9 @@ tools:
         kind: plugin
         skills_layout: subdir
       - path: agent-compat/_plugin/agent-compat-tools
+        kind: plugin
+        skills_layout: subdir
+      - path: workflow/_plugin/workflow-tools
         kind: plugin
         skills_layout: subdir
     marketplace:

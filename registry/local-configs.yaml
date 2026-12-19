@@ -39,11 +39,11 @@ local_configs:
   - path: workflow/issue-to-pr/.env
     example: workflow/issue-to-pr/.env.example
     reason: Anthropic API credential for issue-to-pr.
-  - path: workflow/wrapper/config.toml
-    example: workflow/wrapper/config.example.toml
+  - path: workflow/agentflow/config.toml
+    example: workflow/agentflow/config.example.toml
     reason: Local multi-agent workflow model catalog and execution limits.
-  - path: workflow/wrapper/.env
-    example: workflow/wrapper/.env.example
+  - path: workflow/agentflow/.env
+    example: workflow/agentflow/.env.example
     reason: Optional API credentials for the configured workflow cores.
   - path: .codex/config.toml
     example: ""
@@ -99,15 +99,18 @@ local_configs:
   - path: site/openrouter-site/infra/terraform.tfvars
     example: site/openrouter-site/infra/terraform.tfvars.example
     reason: Budget notification email and optional overrides for the openrouter-site AWS stack.
-  - path: site/openrouter-site/infra/backend.hcl
-    example: site/openrouter-site/infra/backend.hcl.example
-    reason: S3 backend bucket name (contains the AWS account ID) for the openrouter-site Terraform state.
   - path: infra/agent-log-archive/.env
     example: infra/agent-log-archive/.env.example
     reason: Azure Blob connection string for the private agent-log archive.
   - path: infra/agent-log-archive/terraform/terraform.tfvars
     example: infra/agent-log-archive/terraform/terraform.tfvars.example
     reason: Azure subscription ID and storage account name for the agent-log archive.
+  - path: infra/skill-tools-telemetry/terraform/terraform.tfvars
+    example: infra/skill-tools-telemetry/terraform/terraform.tfvars.example
+    reason: Budget notification email and the client ingest key for the skill-tools telemetry AWS stack.
+  - path: infra/agent-mailbox/terraform/terraform.tfvars
+    example: infra/agent-mailbox/terraform/terraform.tfvars.example
+    reason: Budget notification email for the agent-mailbox AWS stack.
 
 deny_patterns:
   - "**/.env"

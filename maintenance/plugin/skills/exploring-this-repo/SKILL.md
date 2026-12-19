@@ -15,7 +15,7 @@ meta:
   requires_skills: codegraph-docs, discovering-skills, meta
   status: experimental
   description: このリポジトリの地図（索引に載るコード vs 載らない docs/スキル/SSOT）と次の参照先
-  version: 1.0.14
+  version: 1.0.16
 ---
 
 !`python ${CLAUDE_SKILL_DIR}/scripts/snapshot_indexed_layout.py`
@@ -28,10 +28,10 @@ meta:
 
 ## 大枠
 
-| 区分                   | パス                                                                                                        | 中身                                                                                                                                                                                                                                                                                                                                                                 |
-| ---------------------- | ----------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| サブモジュール（9 つ） | `skills/`・`tools/`・`agent-compat/`・`site/`・`workflow/`・`infra/`・`templates/`・`mcps/`・`experiments/` | 汎用スキル、CLI と `_plugin/my-tools`、マルチ AI 対応（フックの `hooks/`・ログ検索の `logs/`・付属スキルの `_plugin/agent-compat-tools`）、公開サイト、カスタマイズして使うワークフロー（CLI ラッパー・sandbox・schedule）、インフラ定義（`ai-logs`）、運用テンプレート（`core/`・`starter/`）、MCP サーバー（`dynamic_prompt`・`memo`）、長期の実利用ケースと成果物 |
-| アンブレラ本体         | `maintenance/`・`registry/`・`docs/`・`plans/`、`.claude/` 等の設定                                         | 保守用プラグイン・スクリプト・規約、SSOT yaml、利用者向け docs、プラン                                                                                                                                                                                                                                                                                               |
+| 区分                   | パス                                                                                                        | 中身                                                                                                                                                                                                                                                                                                                                                                                                        |
+| ---------------------- | ----------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| サブモジュール（9 つ） | `skills/`・`tools/`・`agent-compat/`・`site/`・`workflow/`・`infra/`・`templates/`・`mcps/`・`experiments/` | 汎用スキル、CLI と `_plugin/my-tools`、マルチ AI 対応（フックの `hooks/`・ログ検索の `logs/`・付属スキルの `_plugin/agent-compat-tools`）、公開サイト、カスタマイズして使うワークフロー（CLI ラッパー・sandbox・schedule）と付属スキルの `_plugin/workflow-tools`、インフラ定義（`ai-logs`）、運用テンプレート（`core/`・`starter/`）、MCP サーバー（`dynamic_prompt`・`memo`）、長期の実利用ケースと成果物 |
+| アンブレラ本体         | `maintenance/`・`registry/`・`docs/`・`plans/`、`.claude/` 等の設定                                         | 保守用プラグイン・スクリプト・規約、SSOT yaml、利用者向け docs、プラン                                                                                                                                                                                                                                                                                                                                      |
 
 サブモジュールの中のファイルを変えたら、そのリポジトリでコミットしてからアンブレラでポインタを更新する 2 段階（[committing](../committing/SKILL.md)）。`git ls-files`・`git grep` はサブモジュールの中を返さないので、中を探すときはそのサブモジュールで実行するか `rg` を使う。
 
@@ -42,9 +42,10 @@ meta:
 3. **索引に無いトップレベル** — 中身の種類で振り分ける。
    - `SKILL.md` を探す / どのスキルを読むか → [discovering-skills](../discovering-skills/SKILL.md)
    - このリポジトリ自身のメンテ規約 → [meta](../meta/SKILL.md)（`maintenance/docs/`）
-   - 何をどこに置くか（`skills/plugins/`・`tools/_plugin/`・`maintenance/`・`registry/` の境界） → [repo-layout](../../../docs/repo-layout.md)
+   - 何をどこに置くか（`skills/plugins/`・各 `_plugin/`・`maintenance/`・`registry/` の境界） → [repo-layout](../../../docs/repo-layout.md)
    - YAML の意味（`registry/` の `ai-tools.yaml` / `repo-tools.yaml` / `meta_field.yaml` ほか） → そのファイルを `Read` し、対応する `maintenance/docs/` へ
-4. どれにも当てはまらなければ、README が指すそのフォルダの README / `docs/index.md` を `Read` する。リポジトリ全体を grep しない。
+4. **どこを直すべきか**（複雑・未使用・重複が多い箇所、リファクタの候補）— 索引ではなく [finding-refactor-targets](../finding-refactor-targets/SKILL.md)（`just analyze` のホットスポットレポート）。候補を決めてから codegraph で影響範囲を取る。
+5. どれにも当てはまらなければ、README が指すそのフォルダの README / `docs/index.md` を `Read` する。リポジトリ全体を grep しない。
 
 ## サブモジュールだけを開いているとき
 

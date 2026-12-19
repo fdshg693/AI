@@ -15,16 +15,18 @@ just branch-work <端末ごとの作業ブランチ名> && just branch-switch --
 just agent-compat-sync
 cp .claude/skill-tools.hooks.example.yaml .claude/skill-tools.hooks.yaml  # 必要なら hooks.install を編集
 just hooks-install && just sub-agent-hooks-install
-cp skill-tools.example.yaml skill-tools.yaml && skill-tools sync-skills  # 任意。skill-tools CLI が必要
+cp skill-tools.example.yaml skill-tools.yaml && skill-tools skills sync  # 任意。skill-tools CLI が必要
 ```
 
 - `lefthook install`／`just sub-hooks-install` — アンブレラと各サブモジュールに Git hooks を入れる
 - `just links-sync` — `.links.yaml` で宣言した Junction を作る（[repo-layout](maintenance/docs/repo-layout.md)）
 - `just branch-work <name> && just branch-switch --create` — この端末の作業ブランチ名（`windows` など）を git config に記録し、全リポジトリをそのブランチにする（[branch-and-pr-workflow](maintenance/docs/branch-and-pr-workflow.md#作業ブランチ名を設定する)）
 - `just agent-compat-sync` — Cline・Kilo Code・Antigravity 向けのスキルのコピーを作る
-- `cp .claude/skill-tools.hooks.example.yaml ...`／`just hooks-install`／`just sub-agent-hooks-install` — エージェントフックをアンブレラと各サブモジュールに入れる。入れるフックは gitignore したローカルの設定（`hooks.install`）で選び、git にはサンプルだけがある。サブモジュールはそれぞれの `.claude/` で同じようにコピーしたものだけが対象（[hook-distribution](maintenance/docs/hook-distribution.md)）
-- `cp skill-tools.example.yaml skill-tools.yaml && skill-tools sync-skills` — このリポジトリの作業で使うスキル（一覧は `install_skills`）を `.claude/skills/` に入れる（gitignore 済み）。`skill-tools` CLI（[tools/skill-tools](tools/skill-tools/README.md)）が必要
-- ローカル設定は example だけをコミットしている。必要に応じて `.mcp.json.example` → `.mcp.json`、`tools/llm/aim2/models.json.example` → `tools/llm/aim2/models.json` をコピーする（pull で実体が消えたときも同じ）。`.codex/config.toml` は必要に応じて各自で作成する。
+- `cp .claude/skill-tools.hooks.example.yaml ...`／`just hooks-install`／`just sub-agent-hooks-install` — エージェントフックをアンブレラと各サブモジュールに入れる。入れるフックは gitignore したローカルの設定（`hooks.install`）で選び、git にはサンプルだけがある。サブモジュールはそれぞれの `.claude/` で同じようにコピーしたものだけが対象。登録ファイル（`.claude/settings.json` など）は端末ごとの生成物で、Python の起動名（Windows は `python`、それ以外は `python3`）を実行した OS で書く。別 OS の端末から持ち込んだ・別 OS で作ったままのときは `just hooks-update && just sub-agent-hooks-update` で作り直す（`hooks-install` は既に入っているフックの登録を書き換えない）（[hook-distribution](maintenance/docs/hook-distribution.md)）
+- `cp skill-tools.example.yaml skill-tools.yaml && skill-tools skills sync` — このリポジトリの作業で使うスキル（一覧は `install_skills`）を `.claude/skills/` に入れる（gitignore 済み）。`skill-tools` CLI（[tools/skill-tools](tools/skill-tools/README.md)）が必要
+- ローカル設定は example だけをコミットしている。必要に応じて `.mcp.json.example` → `.mcp.json`、`tools/llm/aim/models.json.example` → `tools/llm/aim/models.json`、`tools/llm/aim2/models.json.example` → `tools/llm/aim2/models.json` をコピーする（pull で実体が消えたときも同じ）。`.codex/config.toml` は必要に応じて各自で作成する。
+- WSL では Windows 側の PATH が後ろに連結されるので、WSL に入れていない CLI（pnpm グローバルの `codegraph` など、`docker`）は Windows 側の実行ファイルに解決される。使う CLI は WSL 側にも入れ（pnpm 11 のグローバル bin は `$PNPM_HOME/bin`）、`command -v` が `/mnt/c/...` を指さないことを確かめる。`docker` は Docker Desktop の WSL インテグレーションを有効にする。
+- スキルは素の `python` コマンドを呼ぶ。Ubuntu には `python` が無いので、WSL・Linux では `uv python install 3.13 --default` で `~/.local/bin/python` を入れる（`~/.local/bin` が PATH にあること）。
 
 pull のあとは `just sub-init`。サブモジュールの中でコミットしてからアンブレラでポインタを更新する 2 段階の手順は [repo-layout](maintenance/docs/repo-layout.md#サブモジュール) を参照。
 
@@ -39,13 +41,14 @@ pull のあとは `just sub-init`。サブモジュールの中でコミット�
 ### AIツールごとの設定・プラグインルート
 
 各 AI コーディングツール向けの設定フォルダとプラグイン実体フォルダの対応。  
-スキルの実体は Claude Code プラグイン（`skills/plugins/`・`tools/_plugin/`・`agent-compat/_plugin/`）に 1 か所だけ置く。他ツールのフォルダにあるのはマーケットプレイス定義か、`just agent-compat-sync` で作る gitignore 済みのコピー。
+スキルの実体は Claude Code プラグイン（`skills/plugins/`・`tools/_plugin/`・`agent-compat/_plugin/`・`workflow/_plugin/`）に 1 か所だけ置く。他ツールのフォルダにあるのはマーケットプレイス定義か、`just agent-compat-sync` で作る gitignore 済みのコピー。
 
 - **Claude Code**
   - [.claude/](.claude/) — このリポジトリ自体を Claude Code で開発するための設定（rules, workflows 等。hooks/ は skill-tools による自己インストール先）
   - [skills/plugins/](skills/plugins/) — Claude Code 用プラグイン本体
   - [tools/_plugin/](tools/_plugin/) — tools/ の CLI に付属する Claude Code プラグイン（`my-tools`。CLI 前提の使い方スキル）
   - [agent-compat/_plugin/](agent-compat/_plugin/) — agent-compat/ の CLI に付属する Claude Code プラグイン（`agent-compat-tools`。`agent-logs` などの使い方スキル）
+  - [workflow/_plugin/](workflow/_plugin/) — workflow/ の登録済み CLI に付属する Claude Code プラグイン（`workflow-tools`。`agentflow` の使い方スキル）
   - [.claude-plugin/](.claude-plugin/) — 上記プラグイン群をまとめるマーケットプレイス定義（`marketplace.json`）と skill カタログ（`skill-catalog.json`）
 
 - **Cline**
@@ -80,7 +83,7 @@ pull のあとは `just sub-init`。サブモジュールの中でコミット�
 - [site/](site/)（[AI-site](https://github.com/fdshg693/AI-site)） — 公開サイト
   - [site/skills-site/](site/skills-site/) — 登録済みのスキルを横断収集する Astro の静的サイト（Azure Static Web Apps）。公開するのはスキルの本文・メタデータ・配布 ZIP だけ。手順は [site/skills-site/AGENTS.md](site/skills-site/AGENTS.md)
   - [site/tools-site/](site/tools-site/) — [repo-tools.yaml](registry/repo-tools.yaml) の `release: true` ツールのインストール/使い方をまとめた VitePress サイト（GitHub Pages）。[site/tools-site/README.md](site/tools-site/README.md)
-- [workflow/](workflow/)（[AI-workflow](https://github.com/fdshg693/AI-workflow)） — 単なる CLI 利用を超えた、手元でカスタマイズして使うワークフロー。AI コーディングツールの CLI ラッパー（`wrapper` 等）、Git スナップショットを使い捨て Docker コンテナで処理する [workflow/claude-docker/](workflow/claude-docker/)、時刻や ISSUE などのトリガーで動く自動実行の [workflow/automation/](workflow/automation/)、ISSUE から PR を作る [workflow/issue-to-pr/](workflow/issue-to-pr/)。`repo-tools.yaml` には載せない。[workflow/README.md](workflow/README.md)
+- [workflow/](workflow/)（[AI-workflow](https://github.com/fdshg693/AI-workflow)） — 単なる CLI 利用を超えた、手元でカスタマイズして使うワークフロー。AI コーディングツールの CLI ラッパー（`agentflow` 等）、Git スナップショットを使い捨て Docker コンテナで処理する [workflow/claude-docker/](workflow/claude-docker/)、時刻や ISSUE などのトリガーで動く自動実行の [workflow/automation/](workflow/automation/)、ISSUE から PR を作る [workflow/issue-to-pr/](workflow/issue-to-pr/)。`repo-tools.yaml` に載せるのは、他のリポジトリから使うインストール型の CLI（`agentflow`）だけ。[workflow/README.md](workflow/README.md)
 - [infra/](infra/)（[AI-infra](https://github.com/fdshg693/AI-infra)） — ツールではないインフラの定義と運用スクリプト。AI コーディングツールの OpenTelemetry ログ基盤 [infra/ai-logs/](infra/ai-logs/README.md)。公開サイトの Bicep は [site/skills-site/infra/](site/skills-site/infra/) にあり別物。[infra/README.md](infra/README.md)
 - [templates/](templates/)（[AI-templates](https://github.com/fdshg693/AI-templates)） — AI エージェントと一緒に使うリポジトリ運用のテンプレート集。コピーして使うテンプレート本体 [templates/core/](templates/core/)（プラン運用・ADR・知識ボールト等と、それぞれの lint）と、導入後の状態を示す架空リポジトリ [templates/starter/](templates/starter/)。マーケットプレイス・`ai-tools.yaml` には載せない。[templates/README.md](templates/README.md)
 - [mcps/](mcps/)（[AI-mcps](https://github.com/fdshg693/AI-mcps)） — [FastMCP](https://gofastmcp.com) で作った MCP サーバー。外国語学習の [mcps/dynamic_prompt/](mcps/dynamic_prompt/)（Cloud Run へのデプロイ定義を同梱）とメモ管理の [mcps/memo/](mcps/memo/)。各サーバーはアンブレラの uv workspace のメンバー。マーケットプレイス・`ai-tools.yaml` には載せない。[mcps/README.md](mcps/README.md)
@@ -92,8 +95,8 @@ pull のあとは `just sub-init`。サブモジュールの中でコミット�
   - [maintenance/plugin/](maintenance/plugin/) — 保守用の Claude Code プラグイン（コミット手順、リポジトリの地図、スキル・ツールの変更手順など）。[maintenance/plugin/README.md](maintenance/plugin/README.md)
   - [maintenance/scripts/](maintenance/scripts/) — カタログ・マーケットプレイスの生成、SKILL.md の meta 補完、pre-commit、Junction（`links`）のスクリプト
   - [maintenance/docs/](maintenance/docs/index.md) — 保守の規約・設計判断（OKF 概念ドキュメント）。構成と境界の規約は [repo-layout](maintenance/docs/repo-layout.md)
-- [registry/](registry/) — SSOT yaml（`ai-tools.yaml`・`repo-tools.yaml`・`meta_field.yaml`・`skill-tags.yaml`・`repo-workflows.yaml`・`repo-hooks.yaml`・`local-configs.yaml`）
-- [docs/](docs/index.md) — 利用者向けの知識バンドル（[OKF](skills/plugins/coding/skills/okf-spec/)）。他の環境への導入手順 [docs/integrations/](docs/integrations/) など
+- [registry/](registry/) — SSOT yaml（`ai-tools.yaml`・`repo-tools.yaml`・`meta_field.yaml`・`skill-tags.yaml`・`repo-workflows.yaml`・`repo-hooks.yaml`・`local-configs.yaml`・`models.yaml`・`device-setup.yaml`）
+- [docs/](docs/index.md) — 利用者向けの知識バンドル（[OKF](skills/plugins/coding/skills/okf-spec/)）。他の環境への導入手順 [docs/integrations/](docs/integrations/) など。端末ごとに要る API キー・登録などの一覧は [docs/integrations/device-setup.md](docs/integrations/device-setup.md)
 - [plans/](plans/) — 実装プラン
 - [.vscode/](.vscode/) — VSCode における AI コーディングツール設定例
 
@@ -112,7 +115,7 @@ pull のあとは `just sub-init`。サブモジュールの中でコミット�
 - `lefthook.yml` — コミット時などに走る Git hooks の設定（`pre-commit` での各種再生成・整形・secretlint、`commit-msg` での commitlint）。サブモジュール側は `maintenance/lefthook/submodule.yml`。
 - `mise.toml` — [mise](https://mise.jdx.dev/) によるツールバージョン管理（node / pnpm / terraform / uv をこのリポジトリ用にpin）。
 - `pyproject.toml` — uv workspace のルート定義（`tools/llm/aim` 等、Python パッケージ群をまとめて管理）。
-- `pnpm-workspace.yaml` / `package.json` / `pnpm-lock.yaml` — pnpm workspace のルート定義（`site/skills-site`, `workflow/wrapper/cores/cline/bridge`）とロックファイル。
+- `pnpm-workspace.yaml` / `package.json` / `pnpm-lock.yaml` — pnpm workspace のルート定義（`site/skills-site`, `workflow/agentflow/src/agentflow/cores/cline/bridge`）とロックファイル。
 - `.prettierrc.json` / `.prettierignore` — フォーマット設定。
 - `commitlint.config.js` — コミットメッセージのlint設定（[Conventional Commits](https://www.conventionalcommits.org/)、`@commitlint/config-conventional`）。
 - `.secretlintrc.json` — ステージ済みファイルのシークレット検知設定（[secretlint](https://github.com/secretlint/secretlint) `@secretlint/secretlint-rule-preset-recommend`）。

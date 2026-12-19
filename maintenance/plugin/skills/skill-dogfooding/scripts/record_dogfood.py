@@ -62,7 +62,9 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--verdict", required=True, choices=VERDICTS)
     p.add_argument("--date", default=date.today().isoformat(), help="YYYY-MM-DD (default: today)")
     p.add_argument("--fb", help="fb file name under tools/skill-tools/fb/skills/<name>/")
-    p.add_argument("--note", help="one-line summary (for skills --fb cannot resolve)")
+    p.add_argument(
+        "--note", help="one-line summary (for skills `skill-tools feedback add` cannot resolve)"
+    )
     p.add_argument("--fix", help='improving commit as "<repo>@<short-hash>" (with --verdict fixed)')
     p.add_argument(
         "--keep", action="store_true", help="keep fb/note from the existing entry when not given"

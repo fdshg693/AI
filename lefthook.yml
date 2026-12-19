@@ -33,10 +33,12 @@ pre-commit:
         - "repo-hooks.yaml"
         - "tools/**"
         - "maintenance/docs/*.md"
+        - "docs/integrations/device-setup.md"
         # submodule pointer updates (gitlinks) refresh the umbrella's aggregate outputs
         - "skills"
         - "tools"
         - "agent-compat"
+        - "workflow"
       run: just --justfile maintenance/scripts/justfile precommit-preflight
     - name: fix
       group:

@@ -14,22 +14,23 @@ status: draft
 
 新しいスキル・スクリプト・文書は、次の順に当てはめて置き場所を決める（2026-11 の再編で決めた基準）。
 
-| 区分                    | 判定                                                                                                                                                                                     | 置き場所                                                        |
-| ----------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------- |
-| リポジトリ都合          | このリポジトリの保守にしか意味がない（生成器、pre-commit、メンテ手順のスキル、規約文書）                                                                                                 | `maintenance/plugin`・`maintenance/scripts`・`maintenance/docs` |
-| SSOT                    | 複数の生成物・検査が読む手編集の yaml                                                                                                                                                    | `registry/`                                                     |
-| tools 付属スキル        | 本文が `tools/<name>` の CLI のインストールを必須にしている（`meta.requires_repo_tools` の値だけで決めない）                                                                             | `tools/_plugin/my-tools/skills/`                                |
-| agent-compat 付属スキル | 本文が `agent-compat/<hooks\|logs>/<name>` の CLI のインストールを必須にしている                                                                                                         | `agent-compat/_plugin/agent-compat-tools/skills/`               |
-| 汎用スキル              | 上のどれでもない Claude Code スキル。CLI を任意で使うだけ（無くても動く）ならここ                                                                                                        | `skills/plugins/<plugin>/skills/`                               |
-| 他 AI ツールの知識      | Codex・Copilot 等の使い方を説明するスキル（中身は普通の SKILL.md）                                                                                                                       | `skills/plugins/ai-tools-knowledge/`                            |
-| マルチ AI 対応の仕組み  | 複数の AI ツールへ同じものを届ける仕組み（フック・コンテキスト注入）。スキルの実体は置かない（付属スキルの `_plugin/` だけは例外）                                                       | `agent-compat/hooks/agent-tooling/`                             |
-| AI ツールのログ         | 各 AI ツールがローカルに残すログを読むツール。形式の正本は知識スキル                                                                                                                     | `agent-compat/logs/<name>/`                                     |
-| ツール固有書式の見本    | そのツールの書式でしか書けないファイル（plugin manifest、rules の frontmatter 等）                                                                                                       | `agent-compat/formats/<tool>/`                                  |
-| ワークフロー            | AI の SDK/CLI を組み合わせ、手元でカスタマイズして使う実行フロー（SDK ラッパー、ISSUE 駆動・定期実行のエージェント起動など）。付属スキルが無く `repo-tools.yaml` に載せない              | `workflow/<name>/`                                              |
-| インフラ定義            | IaC・Docker 構成・運用スクリプトなど、ツールではないインフラの定義。ただし公開サイト自身のインフラ（Bicep）は `site/skills-site/infra/`                                                  | `infra/<name>/`                                                 |
-| 運用テンプレート        | AI エージェントと使うリポジトリ運用のテンプレート（他のリポジトリへコピーして使う雛形と lint）。スキルでもツールでもなく、マーケットプレイス・`ai-tools.yaml` に載せない                 | `templates/core/<name>/`                                        |
-| MCP サーバー            | FastMCP 等で作り、AI ツールから接続して使うサーバー。サーバー固有の IaC（Docker・Terraform 等）もサーバーと一緒に置く。マーケットプレイス・`ai-tools.yaml`・`repo-tools.yaml` に載せない | `mcps/<name>/`                                                  |
-| 長期の実利用            | テンプレート・スキル・ツールを実際の用途で使い続けるケース、導入したコピー、観察、成果物。原本への改善はその所有リポジトリで扱う。                                                       | `experiments/cases/<目的>/`                                     |
+| 区分                    | 判定                                                                                                                                                                                                                                                                             | 置き場所                                                        |
+| ----------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------- |
+| リポジトリ都合          | このリポジトリの保守にしか意味がない（生成器、pre-commit、メンテ手順のスキル、規約文書）                                                                                                                                                                                         | `maintenance/plugin`・`maintenance/scripts`・`maintenance/docs` |
+| SSOT                    | 複数の生成物・検査が読む手編集の yaml                                                                                                                                                                                                                                            | `registry/`                                                     |
+| tools 付属スキル        | 本文が `tools/<name>` の CLI のインストールを必須にしている（`meta.requires_repo_tools` の値だけで決めない）                                                                                                                                                                     | `tools/_plugin/my-tools/skills/`                                |
+| agent-compat 付属スキル | 本文が `agent-compat/<hooks\|logs>/<name>` の CLI のインストールを必須にしている                                                                                                                                                                                                 | `agent-compat/_plugin/agent-compat-tools/skills/`               |
+| workflow 付属スキル     | 本文が `workflow/<name>` の登録済み CLI のインストールを必須にしている                                                                                                                                                                                                           | `workflow/_plugin/workflow-tools/skills/`                       |
+| 汎用スキル              | 上のどれでもない Claude Code スキル。CLI を任意で使うだけ（無くても動く）ならここ                                                                                                                                                                                                | `skills/plugins/<plugin>/skills/`                               |
+| 他 AI ツールの知識      | Codex・Copilot 等の使い方を説明するスキル（中身は普通の SKILL.md）                                                                                                                                                                                                               | `skills/plugins/ai-tools-knowledge/`                            |
+| マルチ AI 対応の仕組み  | 複数の AI ツールへ同じものを届ける仕組み（フック・コンテキスト注入）。スキルの実体は置かない（付属スキルの `_plugin/` だけは例外）                                                                                                                                               | `agent-compat/hooks/agent-tooling/`                             |
+| AI ツールのログ         | 各 AI ツールがローカルに残すログを読むツール。形式の正本は知識スキル                                                                                                                                                                                                             | `agent-compat/logs/<name>/`                                     |
+| ツール固有書式の見本    | そのツールの書式でしか書けないファイル（plugin manifest、rules の frontmatter 等）                                                                                                                                                                                               | `agent-compat/formats/<tool>/`                                  |
+| ワークフロー            | AI の SDK/CLI を組み合わせ、手元でカスタマイズして使う実行フロー（SDK ラッパー、ISSUE 駆動・定期実行のエージェント起動など）。既定では `repo-tools.yaml` に載せず、付属スキルも持たない。他のリポジトリから使うインストール型の CLI（`agentflow`）だけ登録し、付属スキルを持てる | `workflow/<name>/`                                              |
+| インフラ定義            | IaC・Docker 構成・運用スクリプトなど、ツールではないインフラの定義。ただし公開サイト自身のインフラ（Bicep）は `site/skills-site/infra/`                                                                                                                                          | `infra/<name>/`                                                 |
+| 運用テンプレート        | AI エージェントと使うリポジトリ運用のテンプレート（他のリポジトリへコピーして使う雛形と lint）。スキルでもツールでもなく、マーケットプレイス・`ai-tools.yaml` に載せない                                                                                                         | `templates/core/<name>/`                                        |
+| MCP サーバー            | FastMCP 等で作り、AI ツールから接続して使うサーバー。サーバー固有の IaC（Docker・Terraform 等）もサーバーと一緒に置く。マーケットプレイス・`ai-tools.yaml`・`repo-tools.yaml` に載せない                                                                                         | `mcps/<name>/`                                                  |
+| 長期の実利用            | テンプレート・スキル・ツールを実際の用途で使い続けるケース、導入したコピー、観察、成果物。原本への改善はその所有リポジトリで扱う。                                                                                                                                               | `experiments/cases/<目的>/`                                     |
 
 他ツールへの届け方（マーケットプレイスの `sources`、gitignore 済みの `workspace_copies`）は [ai-tools-config](./ai-tools-config.md)。生成コピー（`.cline/skills/` 等）は Junction ではなく実ディレクトリで、目印 `.agent-compat-copy` によって走査から外す。
 
@@ -37,17 +38,17 @@ status: draft
 
 ## サブモジュール
 
-| パス            | リポジトリ                                                              | 中身                                                                                                      |
-| --------------- | ----------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------- |
-| `skills/`       | [fdshg693/AI-skills](https://github.com/fdshg693/AI-skills)             | 汎用スキルのプラグイン（`plugins/<plugin>/`）                                                             |
-| `tools/`        | [fdshg693/AI-tools](https://github.com/fdshg693/AI-tools)               | CLI 群（`<name>/` か `<category>/<name>/`）と `_plugin/my-tools`                                          |
-| `agent-compat/` | [fdshg693/AI-agent-compat](https://github.com/fdshg693/AI-agent-compat) | `hooks/agent-tooling/`・`logs/agent-logs/`・`_plugin/agent-compat-tools`・`formats/`・`docs/differences/` |
-| `site/`         | [fdshg693/AI-site](https://github.com/fdshg693/AI-site)                 | `skills-site/`・`tools-site/`                                                                             |
-| `workflow/`     | [fdshg693/AI-workflow](https://github.com/fdshg693/AI-workflow)         | `wrapper/`・`claude-docker/`・`automation/`・`issue-to-pr/`                                               |
-| `infra/`        | [fdshg693/AI-infra](https://github.com/fdshg693/AI-infra)               | `ai-logs/`（インフラ定義と運用スクリプト）、`agent-log-archive/`（ローカルログの Blob アーカイブ）        |
-| `templates/`    | [fdshg693/AI-templates](https://github.com/fdshg693/AI-templates)       | `core/<name>/`（テンプレート本体）・`starter/`（適用例）                                                  |
-| `mcps/`         | [fdshg693/AI-mcps](https://github.com/fdshg693/AI-mcps)                 | `<name>/`（MCP サーバー。各々が uv workspace のメンバー）                                                 |
-| `experiments/`  | [fdshg693/AI-experiments](https://github.com/fdshg693/AI-experiments)   | 長期の実利用ケースと成果物（運用手順は [experiments/README.md](../../experiments/README.md)）             |
+| パス            | リポジトリ                                                              | 中身                                                                                                                                                                                       |
+| --------------- | ----------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `skills/`       | [fdshg693/AI-skills](https://github.com/fdshg693/AI-skills)             | 汎用スキルのプラグイン（`plugins/<plugin>/`）                                                                                                                                              |
+| `tools/`        | [fdshg693/AI-tools](https://github.com/fdshg693/AI-tools)               | CLI 群（`<name>/` か `<category>/<name>/`）と `_plugin/my-tools`                                                                                                                           |
+| `agent-compat/` | [fdshg693/AI-agent-compat](https://github.com/fdshg693/AI-agent-compat) | `hooks/agent-tooling/`・`logs/agent-logs/`・`_plugin/agent-compat-tools`・`formats/`・`docs/differences/`                                                                                  |
+| `site/`         | [fdshg693/AI-site](https://github.com/fdshg693/AI-site)                 | `skills-site/`・`tools-site/`                                                                                                                                                              |
+| `workflow/`     | [fdshg693/AI-workflow](https://github.com/fdshg693/AI-workflow)         | `agentflow/`・`claude-docker/`・`automation/`・`issue-to-pr/`・`playwright-app/`・`_plugin/workflow-tools`                                                                                 |
+| `infra/`        | [fdshg693/AI-infra](https://github.com/fdshg693/AI-infra)               | `ai-logs/`（インフラ定義と運用スクリプト）、`agent-log-archive/`（ローカルログの Blob アーカイブ）、`skill-tools-telemetry/`（skill-tools の収集 API）、`agent-mailbox/`（作業依頼の API） |
+| `templates/`    | [fdshg693/AI-templates](https://github.com/fdshg693/AI-templates)       | `core/<name>/`（テンプレート本体）・`starter/`（適用例）                                                                                                                                   |
+| `mcps/`         | [fdshg693/AI-mcps](https://github.com/fdshg693/AI-mcps)                 | `<name>/`（MCP サーバー。各々が uv workspace のメンバー）                                                                                                                                  |
+| `experiments/`  | [fdshg693/AI-experiments](https://github.com/fdshg693/AI-experiments)   | 長期の実利用ケースと成果物（運用手順は [experiments/README.md](../../experiments/README.md)）                                                                                              |
 
 `workflow/` の「ワークフロー」は、`registry/repo-workflows.yaml`（skill-tools の目的別スキル手順カタログ）・`.github/workflows/`（GitHub Actions）・Claude Code の Workflow ツールとは別物。
 
@@ -100,7 +101,7 @@ just hooks-install && just sub-agent-hooks-install  # エージェントフッ�
 ### コミットは 2 段階
 
 1. **サブモジュールの中でコミットする。** そのサブモジュールのフォルダで `committing` スキルのラッパーを使う。フックは `maintenance/lefthook/submodule.yml`（各サブモジュールの `lefthook.yml` が `extends` する）から来て、アンブレラと同じ再生成・整形・検査が走る。フックはそのサブモジュールだけを読み書きし、アンブレラと他のサブモジュールには書かない（[lefthook-automation の「コミット元の境界」](./lefthook-automation.md#コミット元の境界)）。単体で clone したときは `extends` 先が無いので何も走らない。
-2. **アンブレラでポインタを更新する。** アンブレラで `git add <submodule>` をコミットする。gitlink の変更で marketplace・`skill-catalog.json` が再生成される。再生成は、`skills`・`tools`・`agent-compat` が gitlink どおりの `HEAD` で未コミットの変更が無いときだけ走り、満たさなければ止まる。ツールの版上げをしたあとはアンブレラの `uv.lock` が変わっていることがあるので、一緒にステージする。push はサブモジュールを先にする（アンブレラが未 push の commit を指さないように）。
+2. **アンブレラでポインタを更新する。** アンブレラで `git add <submodule>` をコミットする。gitlink の変更で marketplace・`skill-catalog.json` が再生成される。再生成は、`skills`・`tools`・`agent-compat`・`workflow` が gitlink どおりの `HEAD` で未コミットの変更が無いときだけ走り、満たさなければ止まる。ツールの版上げをしたあとはアンブレラの `uv.lock` が変わっていることがあるので、一緒にステージする。push はサブモジュールを先にする（アンブレラが未 push の commit を指さないように）。
 
 1 つの変更がサブモジュールとアンブレラの両方にまたがっても、アトミックにはコミットできない。サブモジュール → アンブレラの順に分けてコミットする。CI の [`umbrella-check.yml`](../../.github/workflows/umbrella-check.yml) が、生成物の再生成漏れと `uv lock --check` を検査する。
 
@@ -133,7 +134,7 @@ just sub-agent-hooks-install  # 各サブモジュールの .claude/skill-tools.
 
 ### CI とリリース
 
-- アンブレラのワークフローは `actions/checkout` に `submodules: recursive` を付ける。`paths:` はサブモジュールの中のパターンでは発火しない（アンブレラから見えるのは gitlink だけ）ので、`skills`・`tools`・`site` のようにサブモジュールのパスそのものを書く。
+- アンブレラのワークフローは `actions/checkout` に `submodules: recursive` を付ける。`paths:` はサブモジュールの中のパターンでは発火しない（アンブレラから見えるのは gitlink だけ）ので、`skills`・`tools`・`workflow`・`site` のようにサブモジュールのパスそのものを書く。
 - サイトの公開（Azure Static Web Apps・GitHub Pages）はアンブレラで動く。サブモジュールへの push だけではサイトは更新されず、アンブレラのポインタ更新で動く。
 - CLI のタグと GitHub Release は AI-tools の `tool-release.yml` が作る（対象はアンブレラの `registry/repo-tools.yaml` を読んで決める）。Python は `git+https://github.com/fdshg693/AI-tools.git#subdirectory=<name>` で、Node（`openrouter-models`）は Release に添付した `pnpm pack` の tarball でインストールする。
 

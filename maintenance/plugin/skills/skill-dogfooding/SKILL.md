@@ -5,7 +5,7 @@
 # 仕組みの説明（シグナル・合成点・台帳・他のメタスキルとの棲み分け）の正本は maintenance/docs/skill-risk-maintenance.md。
 # maintenance/plugin は配布しない。ai-tools.yaml には登録しない。
 name: skill-dogfooding
-description: Runs one skill-maintenance cycle in this repository — picks the riskiest skill from the skill-risk ranking, dogfoods it in an isolated `claude -p --plugin-dir` session with realistic requests, records the result in maintenance/skill-risk/dogfood.yaml (and skill-tools --fb), then fixes the skill. Use when explicitly asked to dogfood a skill or decide which skill to fix next.
+description: Runs one skill-improvement cycle in this repository — picks the riskiest skill from the skill-risk ranking, dogfoods it in an isolated `claude -p --plugin-dir` session with realistic requests, records the result in maintenance/skill-risk/dogfood.yaml (and skill-tools feedback add), then fixes the skill. Use when explicitly asked to dogfood a skill or decide which skill to fix next.
 disable-model-invocation: true
 argument-hint: "[canonical ID (.../SKILL.md) or skill name — omit to pick from the ranking]"
 allowed-tools: Bash(just --justfile maintenance/scripts/justfile skill-risk *), Bash(uv run python ${CLAUDE_SKILL_DIR}/scripts/*.py *)
@@ -19,7 +19,7 @@ meta:
   requires_skills: writing-skill, changing-skills-and-tools, committing, skill-tools-cli
   status: experimental
   description: 危うさランキングで選んだスキルを隔離 claude -p でドッグフーディングし、台帳に記録して直す周回手順
-  version: 0.1.1
+  version: 0.1.6
 ---
 
 ## 危うさランキング（上位 5 件）
@@ -28,7 +28,7 @@ meta:
 
 # スキルのドッグフーディング周回
 
-1 回の周回で 1 スキルを、選ぶ → ドッグフーディング → 記録 → 改善 の順に進める。仕組みの説明（各要因と合成点、台帳、`skill-maintenance`・`audit-skills` との棲み分け）は[skill-risk-maintenance](../../../docs/skill-risk-maintenance.md)。
+1 回の周回で 1 スキルを、選ぶ → ドッグフーディング → 記録 → 改善 の順に進める。仕組みの説明（各要因と合成点、台帳、`upstream-docs-sync`・`audit-skills` との棲み分け）は[skill-risk-maintenance](../../../docs/skill-risk-maintenance.md)。
 
 このプラグインはマーケットプレイスに無い。リポジトリルートで `claude --plugin-dir ./maintenance/plugin` として起動したセッションで使う。
 
@@ -62,11 +62,12 @@ uv run python ${CLAUDE_SKILL_DIR}/scripts/run_dogfood.py \
   [--allow "Bash(<必要なコマンド>:*)" ...] [--add-dir <読ませるディレクトリ>]
 ```
 
-- `--plugin-dir` は `SKILL.md` から上にたどって `.claude-plugin/plugin.json` がある最初のディレクトリ（例 `skills/plugins/topics`、`tools/_plugin/my-tools`、`maintenance/plugin`）。
+- `--plugin-dir` は `SKILL.md` から上にたどって `.claude-plugin/plugin.json` がある最初のディレクトリ（例 `skills/plugins/topics`、`tools/_plugin/my-tools`、`workflow/_plugin/workflow-tools`、`maintenance/plugin`）。
 - スクリプトは設定・フック・他プラグイン・MCP を切り離し（`--setting-sources ""`・`--strict-mcp-config`）、`--permission-mode dontAsk` で許可リスト外のツールを確認なしに拒否する。既定の許可は読み取り系（`Read`・`Grep`・`Skill`・`WebFetch`・`git log` など）だけで、push・PR・Issue・`gh api`・クラウド CLI は常に拒否する。中身は `--dry-run` で確認できる。
 - **対象スキルが実行するコマンドは `--allow` で渡す**。動的コンテキスト（`` !`...` `` の行）と本文の手順にあるコマンドのうち、外部に書き込まないものを渡す（例: `--allow "Bash(uv run:*)"`）。渡し忘れると、スキル自体は起動しても動的コンテキストが「tool errors」に出て中身が空になる。それはスキルの不具合ではないので、許可を足して走らせ直す。
 - リポジトリのファイルを読む・`just` を叩くスキルは `--add-dir C:/C/ai` などでリポジトリを読ませる。作業ディレクトリは scratchpad のままにする。
 - 作業ディレクトリが scratchpad でも、`--allow` で渡したスクリプトはスキルの中のファイル（`output/` のスナップショットなど）を絶対パスで書き換えることがある。シナリオごとに対象リポジトリ（サブモジュールならその中）で `git status` を見て、走らせたことで変わったファイルは `git checkout -- <path>` で戻す。改善の材料にはしない。
+- スクリプトは `SKILL_TOOLS_TELEMETRY_DISABLE=1` を付けて走らせるので、シナリオ中の `skill-tools` の操作は利用記録として送られない。スクリプトを使わずに試すときは自分で付ける。手順 4 の `feedback add` は実際の FB なので付けない。
 - モデルの既定は `sonnet`。起動するかだけを見るなら `--model haiku` で安く済む。費用の上限は既定 $1（`--max-budget-usd`）。
 - 依頼には「最後に 4 点（使ったもの・最後まで進めたか・実在しなかった/古かったもの・迷った箇所）を報告する」指示が自動で足される。スキル名は足さない。改善案は書かせない。採否はメインが決める。
 
@@ -84,13 +85,13 @@ uv run python ${CLAUDE_SKILL_DIR}/scripts/run_dogfood.py \
 
 判定を決める: 直すべき問題が裏の取れた形で 1 つ以上あれば `needs-fix`、無ければ `ok`。
 
-1. **本文（何が起きたか）**: シナリオ、起動したか、見つけた問題を `skill-tools --fb` に残す（[skill-tools-cli](../../../../tools/_plugin/my-tools/skills/skill-tools-cli/SKILL.md)）。
+1. **本文（何が起きたか）**: シナリオ、起動したか、見つけた問題を `skill-tools feedback add` に残す（[skill-tools-cli](../../../../tools/_plugin/my-tools/skills/skill-tools-cli/SKILL.md)）。
 
    ```text
-   skill-tools --fb <canonical ID> --fb-kind skill --fb-text "<本文>"
+   skill-tools feedback add <canonical ID> --kind skill --text "<本文>"
    ```
 
-   出力された保存パスのファイル名（`YYYYMMDD-HHMMSS-fb.md`）を控える。カタログ未登録のスキル（`maintenance/plugin/` の 7 件など。ランキングの `fb` 列が `n/a`）は `--fb` が使えないので飛ばし、要点を次の `--note` に 1 行で書く。
+   出力された保存パスのファイル名（`YYYYMMDD-HHMMSS-fb.md`）を控える。カタログ未登録のスキル（`maintenance/plugin/` の 7 件など。ランキングの `fb` 列が `n/a`）は `feedback add` が使えないので飛ばし、要点を次の `--note` に 1 行で書く。
 
 2. **台帳**: リポジトリルートから同梱スクリプトで書く（yaml を手で編集しない）。
 
@@ -105,7 +106,7 @@ uv run python ${CLAUDE_SKILL_DIR}/scripts/run_dogfood.py \
 1. 書き方の基準は [writing-skill](../../../../skills/plugins/cc-knowledge/skills/writing-skill/SKILL.md)、影響範囲は [changing-skills-and-tools](../changing-skills-and-tools/SKILL.md)。ドッグフーディングで裏の取れた問題だけを直す。ついでの書き換えはしない。
 2. `meta.version` を上げる（[skill-md-commits](../../../docs/skill-md-commits.md)）。
 3. 直したシナリオだけ手順 3 をもう一度走らせ、問題が消えたことを確かめる。
-4. [committing](../committing/SKILL.md) に従ってコミットする。対象がサブモジュール（`skills/`・`tools/`・`agent-compat/`）にあれば、中でコミットしてからアンブレラでポインタを更新する。
+4. [committing](../committing/SKILL.md) に従ってコミットする。対象がサブモジュール（`skills/`・`tools/`・`agent-compat/`・`workflow/`）にあれば、中でコミットしてからアンブレラでポインタを更新する。
 5. 台帳を `fixed` にし、改善コミットを `<repo>@<short-hash>`（`repo` は `umbrella` かサブモジュールのパス）で記録する。台帳の変更はアンブレラでコミットする。
 
    ```text
@@ -113,6 +114,12 @@ uv run python ${CLAUDE_SKILL_DIR}/scripts/run_dogfood.py \
    ```
 
    `--keep` で既存の `fb`・`note` を残す。
+
+6. 直した問題を「4. 記録」で `feedback add` に残していたら、そのファイルを対応済みにする（`feedback list <canonical ID> --kind skill` で探せる）。
+
+   ```text
+   skill-tools feedback resolve <保存パス> --as fixed --fixed-in <上げた meta.version>
+   ```
 
 ## やらないこと
 

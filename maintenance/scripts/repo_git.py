@@ -426,3 +426,8 @@ def submodule_urls(root: Path) -> dict[str, str]:
         elif key.strip() == "url":
             url = value.strip()
     return result
+
+
+def missing_submodules(root: Path) -> set[str]:
+    """Submodules in ``.gitmodules`` that are not checked out (never initialized or deinit)."""
+    return set(submodule_urls(root)) - set(submodule_paths(root))

@@ -51,55 +51,59 @@ openrouter-site-check:
     pnpm --filter openrouter-site-refresher run test
     pnpm --filter openrouter-site-refresher run build
 
-# AWS（site/openrouter-site/infra）。初回は infra/README.md の手順（bootstrap → backend.hcl → init）を先に済ませる
+# AWS（site/openrouter-site/infra）。初回は infra/README.md の手順を先に済ませる。state はアカウントの共有 state バケットに置く
 openrouter_infra := "site/openrouter-site/infra"
 
-openrouter-site-plan:
-    terraform -chdir={{openrouter_infra}} plan
+# 共有 state バケットにつなぐ。bucket はアカウント ID から組み立て、リポジトリに書かない（ID を取れなければ init が失敗して止まる）
+openrouter-site-init:
+    mise exec -- terraform -chdir={{openrouter_infra}} init -input=false -reconfigure "-backend-config=backend/prod.hcl" "-backend-config=bucket=aws-study-tfstate-$(aws sts get-caller-identity --query Account --output text)-ap-northeast-1"
+
+openrouter-site-plan: openrouter-site-init
+    mise exec -- terraform -chdir={{openrouter_infra}} plan
 
 # 通常のデプロイは main への push で workflow が行う。これは手元からの緊急用（Terraform の出力を使う）
 [unix]
-openrouter-site-deploy: openrouter-site-check
+openrouter-site-deploy: openrouter-site-init openrouter-site-check
     #!/usr/bin/env bash
     set -euo pipefail
-    export OPENROUTER_SITE_BUCKET="$(terraform -chdir={{openrouter_infra}} output -raw bucket_name)"
-    export OPENROUTER_SITE_DISTRIBUTION_ID="$(terraform -chdir={{openrouter_infra}} output -raw distribution_id)"
-    export OPENROUTER_SITE_FUNCTION_NAME="$(terraform -chdir={{openrouter_infra}} output -raw function_name)"
-    export AWS_REGION="$(terraform -chdir={{openrouter_infra}} output -raw aws_region)"
+    export OPENROUTER_SITE_BUCKET="$(mise exec -- terraform -chdir={{openrouter_infra}} output -raw bucket_name)"
+    export OPENROUTER_SITE_DISTRIBUTION_ID="$(mise exec -- terraform -chdir={{openrouter_infra}} output -raw distribution_id)"
+    export OPENROUTER_SITE_FUNCTION_NAME="$(mise exec -- terraform -chdir={{openrouter_infra}} output -raw function_name)"
+    export AWS_REGION="$(mise exec -- terraform -chdir={{openrouter_infra}} output -raw aws_region)"
     site/openrouter-site/scripts/deploy.sh
 
 # refresher Lambda を今すぐ 1 回動かし、結果（書いた件数）を表示する
 [unix]
-openrouter-site-refresh:
+openrouter-site-refresh: openrouter-site-init
     #!/usr/bin/env bash
     set -euo pipefail
-    fn="$(terraform -chdir={{openrouter_infra}} output -raw function_name)"
-    region="$(terraform -chdir={{openrouter_infra}} output -raw aws_region)"
+    fn="$(mise exec -- terraform -chdir={{openrouter_infra}} output -raw function_name)"
+    region="$(mise exec -- terraform -chdir={{openrouter_infra}} output -raw aws_region)"
     out="$(mktemp)"
     aws lambda invoke --region "$region" --function-name "$fn" --cli-read-timeout 90 "$out" --query 'FunctionError' --output text
     cat "$out"; echo; rm -f "$out"
 
 # workflow が読む GitHub の Variables（OPENROUTER_SITE_*）を Terraform の出力から設定する
 [unix]
-openrouter-site-set-github-vars:
+openrouter-site-set-github-vars: openrouter-site-init
     #!/usr/bin/env bash
     set -euo pipefail
-    out() { terraform -chdir={{openrouter_infra}} output -raw "$1"; }
+    out() { mise exec -- terraform -chdir={{openrouter_infra}} output -raw "$1"; }
     gh variable set OPENROUTER_SITE_AWS_ROLE_ARN --repo "{{github_repository}}" --body "$(out deploy_role_arn)"
     gh variable set OPENROUTER_SITE_AWS_REGION --repo "{{github_repository}}" --body "$(out aws_region)"
     gh variable set OPENROUTER_SITE_BUCKET --repo "{{github_repository}}" --body "$(out bucket_name)"
     gh variable set OPENROUTER_SITE_DISTRIBUTION_ID --repo "{{github_repository}}" --body "$(out distribution_id)"
     gh variable set OPENROUTER_SITE_FUNCTION_NAME --repo "{{github_repository}}" --body "$(out function_name)"
 
-openrouter-site-url:
-    terraform -chdir={{openrouter_infra}} output -raw site_url
+openrouter-site-url: openrouter-site-init
+    mise exec -- terraform -chdir={{openrouter_infra}} output -raw site_url
 
 # tools/browser/test-sites のテストサイトを http://localhost:8080 で配信する（Ctrl+C で停止）
 test-sites *args:
     uv run --no-project tools/browser/test-sites/serve.py {{args}}
 
 infra-validate:
-    az bicep build --file "{{infra_dir}}/main.bicep" --stdout > $null
+    az bicep build --file "{{infra_dir}}/main.bicep" --outfile temp/bicep/skills-site.json
 
 azure-provision: infra-validate
     az deployment sub create --location "{{azure_location}}" --template-file "{{infra_dir}}/main.bicep" --parameters location="{{azure_location}}" resourceGroupName="{{azure_resource_group}}" staticSiteName="{{azure_static_site}}"
@@ -136,6 +140,19 @@ hooks-installed:
 # skills/plugins/ai-tools-knowledge; pre-commit also refreshes them.
 agent-compat-sync:
     uv run --directory maintenance/scripts python -m plugin_meta.generate.generate_workspace_copies
+
+# Static analysis for refactoring candidates -> temp/static-analysis/ (read-only, not a gate)
+analyze *args:
+    just --justfile maintenance/scripts/justfile static-analysis {{args}}
+
+# Model IDs vs registry/models.yaml (retired = error, unknown / overdue = warning).
+# See maintenance/docs/model-selection.md.
+models-check *args:
+    just --justfile maintenance/scripts/justfile models-check {{args}}
+
+# Report how the OpenRouter Pareto front differs from registry/models.yaml.
+models-refresh-report *args:
+    just --justfile maintenance/scripts/justfile models-refresh-report {{args}}
 
 # Junctions declared in .links.yaml. Never delete a junction with rm -rf /
 # Remove-Item -Recurse; use links-clean. See maintenance/docs/repo-layout.md.

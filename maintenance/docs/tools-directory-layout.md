@@ -22,7 +22,7 @@ status: stable
   - `browser/` — `playwright-cli`によるブラウザ操作を補助するツールと、その実測用のローカルテストサイト（`pwq`・`pwdo`・`test-sites`）。`test-sites`はCLIではないので`repo-tools.yaml`に載せない
 - どのカテゴリにも当てはまらないCLIは`tools/<name>`に置く（`skill-tools`・`textgraph`・`pyinspect`等）。同じ性質のツールが複数そろったら新しいカテゴリを作ってよい。そのときは本節に1行足す
 - Pythonパッケージ化が不要なディレクトリもある。すべてを無理に`uv`ワークスペースへ載せる必要はない（判断基準は[uv-workspace](./uv-workspace.md)参照）
-- AI の SDK/CLI を組み合わせて手元でカスタマイズして使うワークフロー（CLI ラッパー、サンドボックス、定期実行など）は`tools/`ではなく`workflow/`サブモジュールに置く（[repo-layout](./repo-layout.md#置き場所の判定基準)）
+- AI の SDK/CLI を組み合わせて手元でカスタマイズして使うワークフロー（CLI ラッパー、サンドボックス、定期実行など）は`tools/`ではなく`workflow/`サブモジュールに置く。そのうち他のリポジトリから使うインストール型のCLI（`agentflow`）は、`workflow/`に置いたまま`repo-tools.yaml`に登録する（[repo-layout](./repo-layout.md#置き場所の判定基準)）
 - ツールではないインフラ定義（IaC・Docker 構成・運用スクリプト）は`tools/`ではなく`infra/`サブモジュールに置く（[repo-layout](./repo-layout.md#置き場所の判定基準)）
 
 ## 役割索引
@@ -53,12 +53,12 @@ status: stable
 
 ## 使い方スキルを併設するかの判断
 
-ツールを作った時点で、CLIとしての使い方に迷いが生じそうなら（フラグの意味、enum値の選び方、ログの意味論など）、対応する使い方スキルを検討する。使い方FBは各ツールの`--fb`ではなく`skill-tools --fb`が受ける。判断基準・置き場所は[tool-companion-skills](./tool-companion-skills.md)を参照。
+ツールを作った時点で、CLIとしての使い方に迷いが生じそうなら（フラグの意味、enum値の選び方、ログの意味論など）、対応する使い方スキルを検討する。使い方FBは各ツールの独自フラグではなく`skill-tools feedback add`が受ける。判断基準・置き場所は[tool-companion-skills](./tool-companion-skills.md)を参照。
 
 ## 関連
 
 - [uv-workspace](./uv-workspace.md) — Pythonパッケージとしてのワークスペース管理（`uv sync`/`uv tool install`の使い分け）
-- [tool-companion-skills](./tool-companion-skills.md) — ツールに使い方スキルを併設する方針と置き場所。FBは `skill-tools --fb`
+- [tool-companion-skills](./tool-companion-skills.md) — ツールに使い方スキルを併設する方針と置き場所。FBは `skill-tools feedback add`
 - [skill-tool-relations](./skill-tool-relations.md) — グループフォルダはツール→ツールの辺の代わりにしない。依存は `repo-tools.yaml` の `requires_tools` に書く
 - [justfile-conventions](./justfile-conventions.md) — インストール・実行コマンドをjustfileレシピとして揃える規約
 - [tool-conventions](./tool-conventions.md) — 版数SSOT、`--version`、設定の読み込み（レイヤー設定 / 固定パス`.env`）の規約
