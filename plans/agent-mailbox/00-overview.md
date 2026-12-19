@@ -1,6 +1,9 @@
 ---
 type: Plan
 status: implementing-in-progress
+order: 1/2
+blocks:
+  - ../device-setup/00-overview.md # Step 6 の mac の端末登録と init が済んだら、先方の Step 5 に着手可
 ---
 
 ## 実装ステータス
