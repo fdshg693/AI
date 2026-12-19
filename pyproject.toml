@@ -27,6 +27,7 @@ members = [
     "tools/skill-tools",
     "tools/textgraph",
     "tools/azspeech",
+    "tools/agent-mailbox",
     "tools/llm/imagegen",
     "tools/vscode-profiles",
     "tools/coding-agent/agents-rules",

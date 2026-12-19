@@ -19,7 +19,7 @@ meta:
   requires_skills: writing-skill, changing-skills-and-tools, committing, skill-tools-cli
   status: experimental
   description: 危うさランキングで選んだスキルを隔離 claude -p でドッグフーディングし、台帳に記録して直す周回手順
-  version: 0.1.5
+  version: 0.1.6
 ---
 
 ## 危うさランキング（上位 5 件）
@@ -67,6 +67,7 @@ uv run python ${CLAUDE_SKILL_DIR}/scripts/run_dogfood.py \
 - **対象スキルが実行するコマンドは `--allow` で渡す**。動的コンテキスト（`` !`...` `` の行）と本文の手順にあるコマンドのうち、外部に書き込まないものを渡す（例: `--allow "Bash(uv run:*)"`）。渡し忘れると、スキル自体は起動しても動的コンテキストが「tool errors」に出て中身が空になる。それはスキルの不具合ではないので、許可を足して走らせ直す。
 - リポジトリのファイルを読む・`just` を叩くスキルは `--add-dir C:/C/ai` などでリポジトリを読ませる。作業ディレクトリは scratchpad のままにする。
 - 作業ディレクトリが scratchpad でも、`--allow` で渡したスクリプトはスキルの中のファイル（`output/` のスナップショットなど）を絶対パスで書き換えることがある。シナリオごとに対象リポジトリ（サブモジュールならその中）で `git status` を見て、走らせたことで変わったファイルは `git checkout -- <path>` で戻す。改善の材料にはしない。
+- スクリプトは `SKILL_TOOLS_TELEMETRY_DISABLE=1` を付けて走らせるので、シナリオ中の `skill-tools` の操作は利用記録として送られない。スクリプトを使わずに試すときは自分で付ける。手順 4 の `feedback add` は実際の FB なので付けない。
 - モデルの既定は `sonnet`。起動するかだけを見るなら `--model haiku` で安く済む。費用の上限は既定 $1（`--max-budget-usd`）。
 - 依頼には「最後に 4 点（使ったもの・最後まで進めたか・実在しなかった/古かったもの・迷った箇所）を報告する」指示が自動で足される。スキル名は足さない。改善案は書かせない。採否はメインが決める。
 

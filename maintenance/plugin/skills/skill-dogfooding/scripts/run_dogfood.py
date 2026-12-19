@@ -29,6 +29,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import shutil
 import subprocess
 import sys
@@ -327,6 +328,8 @@ def main(argv: list[str] | None = None) -> int:
         cmd,
         input=prompt,
         cwd=workdir,
+        # The scenario's skill-tools calls are no real use: keep them out of the usage records.
+        env={**os.environ, "SKILL_TOOLS_TELEMETRY_DISABLE": "1"},
         capture_output=True,
         text=True,
         encoding="utf-8",

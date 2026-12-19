@@ -68,6 +68,14 @@ imagegen-local:
 imagegen-git:
     uv tool install "git+{{repo_url}}#subdirectory=llm/imagegen"
 
+# Install the agent-mailbox CLI (tools/agent-mailbox) as an editable global tool via uv, from a local clone. See tools/agent-mailbox/README.md for the device setup.
+agent-mailbox-local:
+    uv tool install --editable ../../tools/agent-mailbox
+
+# Install the agent-mailbox CLI directly from GitHub, no local clone required. Not editable: re-run this to pick up updates.
+agent-mailbox-git:
+    uv tool install "git+{{repo_url}}#subdirectory=agent-mailbox"
+
 # Install the agentflow CLI (workflow/agentflow, claude core only) as an editable global tool via uv, from a local clone. No -git recipe: it only works editable. See docs/integrations/cli-tools.md for other cores.
 agentflow-local:
     uv tool install --editable "../../workflow/agentflow[claude]"
