@@ -84,4 +84,4 @@ status: ready
 
 - **実行主体**: メインのエージェント。スキルは CLI の `--ai-help` が固まってから書く。
 - **TODO化**: 「CLI とテスト」「登録とインストール文書」「スキル」の 3 項目。
-- **検証**: 一時フォルダの git リポジトリ（worktree・サブモジュール・`origin` なし・git 管理外）でリポジトリとブランチの判定をテストし、模擬サーバーで全コマンドを流す。Step 2 で `manage.py` から登録した試験用の端末で、実 API との往復も確かめる。登録後に `test_registered_cli_versions.py` と pre-commit を通す。
+- **検証**: 一時フォルダの git リポジトリ（worktree・サブモジュール・`origin` なし・git 管理外）でリポジトリとブランチの判定をテストし、模擬サーバーで全コマンドを流す。Step 2 で登録した試験用の端末（`test-a`・`test-b`。失効中なので `just device-token` で戻し、終わったら失効させる）で、実 API との往復も確かめる。登録後に `test_registered_cli_versions.py` と pre-commit を通す。
