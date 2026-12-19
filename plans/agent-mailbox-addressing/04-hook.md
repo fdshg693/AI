@@ -1,6 +1,6 @@
 ---
 type: Plan Step
-status: ready
+status: implementing-done
 ---
 
 # Step 4: 受信フック
@@ -37,6 +37,12 @@ status: ready
 
 - 囲みの外に出すのは、1 行にした送信元・宛先と時刻だけ。
 - CLI の `render.target`・`render.addressed` と同じ言葉を使い、両方のテストに同じ期待値を置く（`tools/agent-mailbox/tests/test_render.py` の `test_target_with_an_audience`・`test_addressed`）。宛先が `null` か項目が無ければ、その行を出さない。
+
+## 実行中に判明した変更
+
+- `scenarios/README.md` の、CLI とそろえている規則の説明にも、宛先と時刻の出し方を足した。
+- 依頼元が宛先を省いて書くと着手者に届くので、案内文には「依頼元に届く（依頼元が書くと着手者）」と書いた。
+- 返信に宛先と時刻が付いて文面が長くなるので、サーバーが許す最大長の返信でも 4,000 文字に収まることをテストに足した。
 
 ## ルール更新ポイント
 
