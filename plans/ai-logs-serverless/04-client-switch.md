@@ -1,6 +1,6 @@
 ---
 type: Plan Step
-status: ready
+status: implementing-in-progress
 ---
 
 # Step 4: 送信設定の切り替えと、最初の 1 台での確認
@@ -56,6 +56,15 @@ status: ready
 
 - Step 1（2026-12-20）: Codex の出力の本文の扱いを確認事項に追加。Codex は受け口に届かないと再送しないので、切り替え中の欠けは Codex 側に出る。
 - Step 2（2026-12-20）: 11 分あけた最初の 1 回の応答は 1.17 秒、続けて送ると 0.17 秒（合成データ、`mac` から各 1 回）。Step 1 で欠けが無かった 3 秒の範囲内。
+- Step 4（2026-12-20）: Codex の出力は送らないと決まり（`max_bytes = 0`）、実装した。`mac` を切り替え、コマンドラインからの到達は欠け無しを確認した（[記録](progress/04-mac-verification.md)）。終了待ちの変数は足さない。
+
+### 残りの作業（2026-12-21 以降、`mac` で 1 日使った後）
+
+1. VS Code 拡張のイベントが届いているかを見る（`just search --jst --date <日付> --label terminal_type=vscode`）。出なければウィンドウを開き直す。
+2. Codex を対話で使ったログが届いているかを見る。
+3. 1 日分のイベントの種類と件数を、VM 時代の平日（`just archive-pull <日付>`）と比べる。
+4. `registry/device-setup.yaml` の期待値を変える: `port: 4318` を `443`（2 か所）、`http/protobuf` を `http/json`、`binary` を `json`。`fix` は「`.env` に `INGEST_ENDPOINT` と `INGEST_TOKEN` を入れ」に直す。`docs/integrations/device-setup.md` は生成する（`just --justfile maintenance/scripts/justfile device-setup-doc`）。
+5. `skill-tools doctor` で 2 項目が通ることを見て、コミットし、このステップを完了にする。それまで `mac` の doctor は 2 項目を `missing` と出す。
 
 ## ルール更新ポイント
 
