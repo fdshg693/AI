@@ -578,6 +578,11 @@
   ],
   "tools/_plugin/my-tools": [
     {
+      "path": "tools/_plugin/my-tools/skills/agent-mailbox-cli",
+      "name": "agent-mailbox-cli",
+      "description": "Sends and receives work requests between AI coding sessions on other devices, worktrees and repositories with the `agent-mailbox` CLI. Covers when a request may be sent, what its body must contain for a reader who has not seen this conversation, reporting an arrived request and getting the user's approval before claiming it, and returning results. Use when the user asks to hand work to another device, branch or repository, when a session starts with a notice of mailbox requests or replies, or when asked to check, claim, answer, finish or cancel such a request."
+    },
+    {
       "path": "tools/_plugin/my-tools/skills/aim-cli",
       "name": "aim-cli",
       "description": "OpenRouter経由でAIモデルを単発呼び出しする`aim` CLIツールの使い方を説明する。プロンプトをAIモデルに投げて応答を得たい、プロンプト内の`@path`でファイルやディレクトリの内容を取り込みたい、複数ファイルやスキルフォルダへ同じ質問（要約・バグ指摘など）を`--parallel`で一括したい、利用可能なモデル一覧を確認したい、タスクの難易度に応じてどのモデルを使うか選定したい場合に使う。"
