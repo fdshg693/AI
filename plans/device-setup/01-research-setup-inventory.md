@@ -1,6 +1,6 @@
 ---
 type: Plan Step
-status: ready
+status: implementing-done
 ---
 
 # Step 1: 必要な設定の棚卸し
@@ -64,7 +64,72 @@ C は別リポジトリの判断になるので、A か B で先に動かせる�
 
 ## 調査結果
 
-（実行時に、確定した項目の表・4 の結論・参照 URL を書く。Step 2〜5 に影響する事実は各ステップの本文にも反映する）
+根拠・環境変数の全分類・参照 URL は [progress/01-research-results.md](progress/01-research-results.md)。必須・任意の範囲、送信設定の置き場所、Codex の扱い、アーカイブの判定は 2026-12-19 にユーザーが決めた。
+
+### 基準
+
+無いと入れたものが黙って働かないなら**必須**、使うときにエラーや表示で気づけるなら**任意**。条件（「要る端末」）に当たらない端末では調べない。
+
+### 必須の項目
+
+| `id`                 | profile | 要る端末                                                                    | 確かめ方                                                                                                                                                                                                                                    | 直し方                                                    |
+| -------------------- | ------- | --------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------- |
+| `ai-logs-claude`     | `owner` | 全端末                                                                      | Claude Code の `env`（管理者設定か `~/.claude/settings.json` のどちらか）に 5 キー。`CLAUDE_CODE_ENABLE_TELEMETRY` は `1`、`OTEL_LOGS_EXPORTER` は `otlp`、プロトコルは `http/protobuf`、送信先は `https` でポート `4318`。ヘッダは有無だけ | `just env-install`（Step 3）。トークンの入力は本人        |
+| `ai-logs-codex`      | `owner` | `codex` が PATH にある                                                      | `~/.codex/config.toml` の `otel.exporter.otlp-http`。`endpoint` は `https`・ポート `4318`・末尾 `/v1/logs`、`protocol` は `binary`、`headers` の `Authorization` は有無だけ                                                                 | Step 3 で作るコマンド。トークンの入力は本人               |
+| `agent-log-archive`  | `owner` | 全端末（WSL と Windows は別）                                               | `infra/agent-log-archive/.env` の `AZURE_STORAGE_CONNECTION_STRING` と、`temp/state.json` の 6 ツールすべての `succeeded_at` が 7 日以内                                                                                                    | `.env` を入れ、1 回アップロードし、定期実行を登録（本人） |
+| `agent-mailbox`      | `owner` | `agent-mailbox` が PATH にあるか、フック `agent_mailbox` を入れた           | `~/.config/agent-mailbox/config.toml` の `device`・`url`・`token`、または同じ 3 つの環境変数                                                                                                                                                | 端末を登録し `agent-mailbox init`（本人）                 |
+| `skill-tools-config` | —       | 全端末                                                                      | `~/.config/skill-tools/skill-tools.yaml` があり、`source` を読める                                                                                                                                                                          | `skill-tools config init`                                 |
+| `hook-runtime`       | —       | フックを 1 つでも入れた                                                     | Windows は `python`、他は `python3` が 3.11 以上                                                                                                                                                                                            | 新しい Python を PATH の先に置く                          |
+| `codex-hook-trust`   | —       | Codex にフックを入れた                                                      | `~/.codex/hooks.json` の各フックに対応する記録が `config.toml` の `[hooks.state]` にある                                                                                                                                                    | Codex の `/hooks` で信頼する（本人）                      |
+| `hook-aim-key`       | —       | `summarize_read`・`summarize_webfetch`・`translate_prompt` のどれかを入れた | `aim` が PATH にあり、`OPENROUTER_API_KEY` が環境変数か `tools/llm/aim/.env` にある                                                                                                                                                         | キーを設定する（本人）                                    |
+
+### 任意の項目
+
+| `id`              | 要る端末                                            | 確かめ方                                                                                                                                         |
+| ----------------- | --------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `web-lookup-keys` | スキル `web-lookup` を入れた                        | `TAVILY_API_KEY`・`CONTEXT7_API_KEY`（環境変数か、入れたスキルの `.env`）。無い系統は `available` が `unavailable` と出す                        |
+| `openrouter-key`  | `aim`・`aim2`・`pwq`・`pwdo` のどれかが PATH にある | `OPENROUTER_API_KEY`。`skill-tools index` も使う                                                                                                 |
+| `tav-key`         | `tav` が PATH にある                                | `TAVILY_API_KEY` か `~/.config/tav/config.toml` の `api_key`                                                                                     |
+| `gdevdocs-key`    | `gdevdocs` が PATH にある                           | `GDEVDOCS_API_KEY` か `~/.config/gdevdocs/config.toml` の `api_key`                                                                              |
+| `azspeech-key`    | `azspeech` が PATH にある                           | 環境変数か `~/.config/azspeech/config.toml` の `key`・`region`                                                                                   |
+| `imagegen-key`    | `imagegen` が PATH にある                           | `OPENAI_API_KEY`・`GEMINI_API_KEY`（または `config.toml` の同名の小文字キー）のどちらか                                                          |
+| `linear-key`      | `linear-cli` が PATH にある                         | `LINEAR_API_KEY`                                                                                                                                 |
+| `my-agents-key`   | `my-agents` が PATH にある                          | `OPENAI_API_KEY`                                                                                                                                 |
+| `notify-helper`   | macOS で `notify` を入れた                          | `~/Library/Application Support/agent-tooling/notify/` のエージェント別の `.app`。無くても `osascript` で通知は出るが、消えない                   |
+| `checkout-*`      | このリポジトリを開発する clone                      | Git hooks、Junction、作業ブランチ名、`.claude/skill-tools.hooks.yaml`、`skill-tools.yaml`、使う CLI の `models.json`、`codegraph` と `.mcp.json` |
+| `workflow-*`      | それぞれの仕組みを使う clone                        | `claude-docker`・`issue-to-pr`・`agentflow` の `config.toml` と `.env`、`automation` の `config/*.yaml`、`playwright-app` の `.env`              |
+| `mcps-*`          | `memo`・`dynamic_prompt` を手元で動かす clone       | それぞれの `.env`                                                                                                                                |
+
+### 設定不要とするもの（理由つきで載せる）
+
+- `skill-tools` のテレメトリ（既定で送る）、`infra/skill-tools-telemetry`、`infra/azure-speech`（端末側は `azspeech-key` が受け持つ）。
+- 各 `terraform.tfvars`（基盤を作る人だけ）、`sharing-browser-with-user` の `.env`（既定値で動く）、`.vscode/settings.json`・`.codex/config.toml`（好みの設定）。
+- Claude Code のプラグイン（`enabledPlugins`）。スキルは skill-tools で入れるので、無くても壊れない。
+- `cleanupPeriodDays`。アーカイブの許容が 7 日なので、既定の 30 日で消える前に気づける。
+- 出力先・接続先の上書きと、解説スキルが例に挙げるだけの環境変数。
+
+### `settings.json` とトークンの衝突
+
+**`settings.json` を同期する端末（今は `lenovo-windows`・`gmktec-wsl`）だけ管理者設定に置く**（案 B）。同期しない `mac` は今の `~/.claude/settings.json` のまま。`lenovo-wsl` は pair が無効なので今は後者で、有効にするなら先に管理者設定へ移す。
+
+- 別ファイル `managed-settings.d/ai-logs.json` なので、`SYNC` で消えず、`--pull` でも取り込まれない。CLI と VS Code 拡張が読む。WSL は Windows と別に `/etc/claude-code/` に要る。
+- 最優先で効くので、`--settings` で送信先を一時的に変える試験はその端末では効かない。
+- 公式ドキュメントでの確認だけで、実機では未検証。Step 5 で確かめる。
+
+### `mac` で新たに見つかった不足
+
+Codex の `SessionStart` に登録した `agent_mailbox` だけ信頼の記録が無い。端末設定を済ませても、`/hooks` で信頼するまで Codex では動かない見込み。
+
+### 未検証で残したこと
+
+- Codex から TLS の受け口への送信。`mac` に `infra/ai-logs/.env` が無く、外部への送信でもあるので、Step 3 でユーザーの了承を得て試す。
+- 管理者設定の実機での動作（上記）。
+
+## 計画との差分
+
+- `ai-logs-codex` は「要判断」から**必須**にした（ユーザーの決定）。設定の自動化と送信の確認を Step 3 に足した。
+- `openrouter-key` は、黙って失敗するフック用の `hook-aim-key`（必須）と、エラーで気づける CLI 用（任意）に分けた。
+- `codex-hook-trust` は記録の有無まで自動で確かめられると分かった。`claude-plugins` は一覧から外した。
 
 ## 進め方
 

@@ -7,7 +7,7 @@ status: ready
 
 ## やること
 
-Step 1 の表を `registry/device-setup.yaml` に書き、そこから `docs/integrations/device-setup.md` の表を生成する。このリポジトリに足したものが一覧から漏れたら、pre-commit と CI で止める。
+[Step 1 の「調査結果」](01-research-setup-inventory.md#調査結果)の表（必須 8 項目・任意・設定不要）を `registry/device-setup.yaml` に書き、そこから `docs/integrations/device-setup.md` の表を生成する。このリポジトリに足したものが一覧から漏れたら、pre-commit と CI で止める。
 
 ### 1 項目に書くこと
 
@@ -28,15 +28,17 @@ Step 1 の表を `registry/device-setup.yaml` に書き、そこから `docs/int
 
 ### チェックの種類
 
-| 種類           | 見るもの                                                                        |
-| -------------- | ------------------------------------------------------------------------------- |
-| `env`          | 環境変数が空でない（Claude Code の `settings.json` の `env` も見る）            |
-| `file`         | ファイルがある                                                                  |
-| `config_key`   | TOML・JSON・YAML・`.env` のキーが空でない                                       |
-| `config_match` | 秘密でない値が期待どおり（プロトコルやポートの古い設定を見つける）              |
-| `command`      | PATH にある。必要なら最低の版                                                   |
-| `recent`       | JSON に記録された時刻が指定の日数以内。複数あるときは「どれか」か「全部」を選ぶ |
-| `manual`       | 自動では確かめられない。確かめ方の文だけを出す                                  |
+| 種類           | 見るもの                                                                                                     |
+| -------------- | ------------------------------------------------------------------------------------------------------------ |
+| `env`          | 環境変数が空でない（Claude Code の `settings.json` の `env` も見る）                                         |
+| `file`         | ファイルがある                                                                                               |
+| `config_key`   | TOML・JSON・YAML・`.env` のキーが空でない                                                                    |
+| `config_match` | 秘密でない値が期待どおり（プロトコルやポートの古い設定を見つける）                                           |
+| `command`      | PATH にある。必要なら最低の版                                                                                |
+| `recent`       | JSON に記録された時刻が指定の日数以内。複数あるときは「どれか」か「全部」を選ぶ                              |
+| `claude_env`   | Claude Code の `env` のキーの有無と、秘密でない値の形。管理者設定と `~/.claude/settings.json` を合わせて見る |
+| `codex_trust`  | `~/.codex/hooks.json` の各フックに、`config.toml` の信頼の記録がある                                         |
+| `manual`       | 自動では確かめられない。確かめ方の文だけを出す                                                               |
 
 ## 読むべきファイル・実行推奨Grep
 
@@ -80,13 +82,21 @@ Step 1 の表を `registry/device-setup.yaml` に書き、そこから `docs/int
 | 対象はどれかの `covers` か、設定不要の一覧（理由つき）のどちらかに必ず載せる                                                         | 「書き忘れ」と「要らない」を区別する                                         |
 | スキルの `requires_env` の形は変えず、必須・任意は `device-setup.yaml` 側で決める                                                    | 必須・任意を 2 か所に書かない。約 30 件の frontmatter の書き換えも避けられる |
 | 文書の表は「項目・要る端末・無いとどうなるか・直し方・手順」だけにする                                                               | 読み手は設定する人。チェックの細部は doctor が持つ                           |
+| 送信先の期待値は、IP を書かずに形（`https`・ポート・末尾のパス）で書く                                                               | 公開リポジトリに基盤のアドレスを載せない                                     |
+| `recent` は調べるキーを列挙する（アーカイブは 6 ツール）。記録が無いキーは不足とする                                                 | 記録にあるキーだけを見ると、一度も成功していないツールを見落とす             |
 | ルート直下に旧版向けのコピーを作らない                                                                                               | 古い skill-tools はこのファイルを読まない                                    |
 
 注意点:
 
 - 未取得のサブモジュールは検査から除く。`check_local_configs.py` は今これを誤検知する（修正は [precommit-followups の Step 4](../precommit-followups/04-local-configs-deinit.md)、未着手）ので、そのまま手本にしない。先に修正が入っていれば、その判定関数を使う。
 - IP アドレス・URL・アカウント名は yaml と文書に書かない（公開リポジトリ）。期待値に書くのは `http/protobuf` やポート番号など、既に公開している仕様だけにする。
-- パスは `~` とリポジトリ相対の 2 通りだけを許す。
+- パスは `~` とリポジトリ相対の 2 通りだけを許す。管理者設定は OS ごとの絶対パスになるので、yaml に書かず `claude_env` の実装が持つ。
+- `agent-mailbox` の `url` と `token` は、両方とも環境変数か両方とも設定ファイルでないと CLI がエラーにする。「どれか 1 つ」は、キーごとではなく 3 つの組で書く。
+- `requires_env` の修正対象: `CLAUDE_SKILL_DIR` を外す（`github-agentic-workflows`・`codex-cli-docs`）、環境変数でない値を外す（`skill-group`・`cline-cli-use`）。`aim2-cli` は `none` だが使うプロバイダのキーが要るので、足すかを決める。変数ごとの分類は [progress/01-research-results.md](progress/01-research-results.md#環境変数の分類)。
+
+## 実行中に判明した変更
+
+- Step 1 の結果で、チェックの種類に `claude_env`・`codex_trust` を足し、「決定事項」「注意点」に期待値の書き方と `requires_env` の修正対象を足した。
 
 ## ルール更新ポイント
 

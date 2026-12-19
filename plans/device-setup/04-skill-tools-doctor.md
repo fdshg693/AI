@@ -75,9 +75,16 @@ status: ready
 - 環境変数は起動元で違う。VS Code から起動した AI には見えるのに端末からは見えない、またはその逆がある。`env` の結果には、どこで見つけたか（プロセス・Claude Code の設定）を出す。
 - `checkout` の項目は source が local のときだけ調べ、GitHub なら `n/a` にする。
 - フックが使う `python3` は doctor から見えるものと違うことがある（macOS の `/usr/bin/python3` は 3.9）。見つけた実行ファイルのパスを結果に出す。
-- WSL と Windows は別の端末として扱い、互いのホームを見に行かない。
+- WSL と Windows は別の端末として扱い、互いのホームを見に行かない。WSL の PATH には Windows 側が連結されるので、`/mnt/` の下で見つかったコマンドは「ある」と数えない（Codex などの誤判定になる）。
+- `claude_env` は管理者設定と `~/.claude/settings.json` のどちらにあっても `ok` にし、見つけた場所を出す。両方にあれば管理者設定の値で判定する。管理者設定が読めないときは `unknown` にする。
+- `codex_trust` は `~/.codex/hooks.json` の `<絶対パス>:<イベントの snake_case>:<グループ番号>:<フック番号>` が `config.toml` の `[hooks.state]` にあるかを見る。分かるのは記録の有無だけで、登録を変えた後の古い信頼は見分けられない。その旨を結果に添える。
+- `tav`・`gdevdocs`・`azspeech`・`imagegen` は、環境変数が空文字でも設定ファイルより優先する。変数があって空なら、設定ファイルにキーがあっても不足とする。
 - `doctor.skip` を書いた `skill-tools.yaml` を古い skill-tools が読むと、未知のキーとして設定を読む全コマンドがエラーで止まる。配る順番（先に skill-tools、後で設定）を Step 5 の依頼文に書く。
 - editable で入れた skill-tools は、`uv tool list` の版が古いまま中身だけ新しい（`mac` は表示が 0.6.3、実体は 0.20.0）。版は `skill-tools --version` で見る。
+
+## 実行中に判明した変更
+
+- Step 1 の結果で、`claude_env`・`codex_trust` の判定、WSL の PATH、空の環境変数の扱いを「注意点」に足した。
 
 ## ルール更新ポイント
 
@@ -88,4 +95,4 @@ status: ready
 
 - **実行主体**: メインのエージェントか、`tools/` を担当するサブエージェント 1 つ。
 - **TODO化**: 「読み込みとチェック」「`doctor` コマンドと `doctor.skip`」「導入時の警告」の 3 コミット（`tools/` の中）と、`maintenance/docs/` の更新とポインタの 1 コミット（アンブレラ）。版はマイナーを上げる。
-- 確認: 一時的なホームで各状態のテスト。秘密の見本を入れた設定で、通常・`--json`・エラーのどの出力にも値が出ないこと。`mac` の実機で、今の不足（ai-logs・agent-log-archive・agent-mailbox）がすべて `missing` になること。
+- 確認: 一時的なホームで各状態のテスト。秘密の見本を入れた設定で、通常・`--json`・エラーのどの出力にも値が出ないこと。`mac` の実機で、今の不足（ai-logs の Claude と Codex・agent-log-archive・agent-mailbox・Codex の `agent_mailbox` の信頼）がすべて `missing` になること。

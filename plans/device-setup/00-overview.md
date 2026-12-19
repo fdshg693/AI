@@ -1,6 +1,6 @@
 ---
 type: Plan
-status: ready
+status: implementing-in-progress
 order: 2/2
 depends_on:
   - ../agent-mailbox/00-overview.md # Step 5 の着手までに、Step 6 の mac の端末登録と init が済んでいること。Step 1〜4 は先に進めてよい
@@ -8,7 +8,7 @@ depends_on:
 
 ## 実装ステータス
 
-- [ ] [01-research-setup-inventory.md](01-research-setup-inventory.md) — 必要な設定の棚卸しと、必須・任意の分類
+- [x] [01-research-setup-inventory.md](01-research-setup-inventory.md) — 必要な設定の棚卸しと、必須・任意の分類
 - [ ] [02-registry-and-doc.md](02-registry-and-doc.md) — 一覧の正本 `registry/device-setup.yaml`、生成する文書、書き漏れの検査
 - [ ] [03-infra-client-setup.md](03-infra-client-setup.md) — infra の端末側の手順の穴を埋める（ai-logs の macOS 対応など）
 - [ ] [04-skill-tools-doctor.md](04-skill-tools-doctor.md) — `skill-tools doctor` と、導入時の警告
@@ -66,7 +66,7 @@ settings-multi-host（別リポジトリ）
 
 1. [01-research-setup-inventory.md](01-research-setup-inventory.md) — 候補を洗い出し、必須・任意と確かめ方を決める。`settings.json` の同期とトークンの衝突の避け方も決める。
 2. [02-registry-and-doc.md](02-registry-and-doc.md) — 正本の yaml、文書の生成、書き漏れの検査。文書だけで読める形はここでそろう。
-3. [03-infra-client-setup.md](03-infra-client-setup.md) — 一覧から指す先の手順を、全端末で実行できる状態にする。
+3. [03-infra-client-setup.md](03-infra-client-setup.md) — 一覧から指す先の手順を、全端末で実行できる状態にする。管理者設定への書き込みと Codex の設定もここ。
 4. [04-skill-tools-doctor.md](04-skill-tools-doctor.md) — 正本を読むチェックと警告。
 5. [05-handoff.md](05-handoff.md) — **引き渡せるのはここから。**`mac` で不足ゼロまで通し、settings-multi-host の作業者へ依頼文を渡す。
 
@@ -84,6 +84,9 @@ Step 3 と Step 4 は互いに依存しないので並行できる。
 | doctor は直さない。直し方のコマンドと文書の場所を出す                                                                      | 秘密の入力・費用・実環境への書き込みを含み、settings-multi-host も利用者が頼んだときだけ反映する規則を持つ                                                    |
 | 手順の本文は各 README に残し、一覧からはリンクする                                                                         | 同じ手順を 2 か所に書くと、仕様変更でずれる                                                                                                                   |
 | 定期実行は「登録したか」ではなく「最近成功したか」で見る                                                                   | 登録だけ残って失敗し続ける状態を見つけられる                                                                                                                  |
+| 無いと黙って働かないものを必須、エラーや表示で気づけるものを任意とする                                                     | 気づけない不足だけを失敗扱いにし、任意の機能で doctor が落ち続けるのを防ぐ（Step 1 で決定）                                                                   |
+| ai-logs の送信設定は、`settings.json` を同期する端末だけ Claude Code の管理者設定に置く                                    | 同期で消えず、トークンが git に入らない。同期しない端末に管理者権限を求めない（Step 1 で決定）                                                                |
+| Codex の送信設定も、Codex を使う端末では必須にする                                                                         | 実際に使っている端末がある（Step 1 でユーザーが決定）                                                                                                         |
 
 ## 変更/新規ファイル一覧
 
@@ -97,7 +100,7 @@ Step 3 と Step 4 は互いに依存しないので並行できる。
 
 ### 変更
 
-- `infra/ai-logs/`（`scripts/client_env.py`・`justfile`・`docs/client-setup.md`・`README.md`）、`infra/agent-log-archive/README.md`
+- `infra/ai-logs/`（`scripts/client_env.py`・`scripts/verify_client.sh`・`justfile`・`docs/client-setup.md`・`README.md`）、`infra/agent-log-archive/README.md`
 - `tools/skill-tools/`（設定の読み込み、`skills`・`hooks`・`tools` の導入コマンド、docs、CHANGELOG）
 - `tools/_plugin/my-tools/skills/skill-tools-cli/SKILL.md`、`requires_env` が不正確なスキル
 - `maintenance/scripts/precommit/__main__.py`、`maintenance/scripts/justfile`、`.github/workflows/umbrella-check.yml`
