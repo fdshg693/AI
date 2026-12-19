@@ -22,6 +22,10 @@ status: ready
 
 ## 読むべきファイル・実行推奨Grep
 
+**API に合わせるため（優先度: 高）**
+
+- 読む: `infra/agent-mailbox/README.md` の「API」 — 必須のヘッダ・`session`・ID の作り方・エラーの `code`（409 でも「先に取られた」は `already_claimed` だけ）
+
 **CLI の規約に合わせるため（優先度: 高）**
 
 - 読む: `maintenance/docs/tool-conventions.md`・`maintenance/docs/tools-directory-layout.md` — 設定の解決順・`--version`・版数・テストの隔離

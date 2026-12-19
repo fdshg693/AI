@@ -39,6 +39,7 @@ AI への案内に書くこと:
 - 読む: `agent-compat/hooks/agent-tooling/agent_tooling/adapters/*/agent_sessions.py`・`adapters/kilo/agent_sessions.ts` — 各ツールの開始イベントの受け方
 - 読む: `agent-compat/hooks/agent-tooling/agent_tooling/adapters/*/nested_agents_md.py` — 各ツールの文脈の注入形式
 - 読む: [01-research-hooks-and-aws.md](01-research-hooks-and-aws.md) の調査結果
+- 読む: `infra/agent-mailbox/README.md` の「API」 — `POST /inbox` のヘッダと `session`
 
 **配布の前提を確かめるため（優先度: 中）**
 

@@ -108,6 +108,9 @@ local_configs:
   - path: infra/skill-tools-telemetry/terraform/terraform.tfvars
     example: infra/skill-tools-telemetry/terraform/terraform.tfvars.example
     reason: Budget notification email and the client ingest key for the skill-tools telemetry AWS stack.
+  - path: infra/agent-mailbox/terraform/terraform.tfvars
+    example: infra/agent-mailbox/terraform/terraform.tfvars.example
+    reason: Budget notification email for the agent-mailbox AWS stack.
 
 deny_patterns:
   - "**/.env"
