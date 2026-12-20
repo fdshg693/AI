@@ -1,11 +1,11 @@
 ---
 type: Plan
-status: ready
+status: implementing-in-progress
 ---
 
 ## 実装ステータス
 
-- [ ] [01-index-entries.md](01-index-entries.md) — インデックスにフックとツールの行を足す（schema 3）
+- [x] [01-index-entries.md](01-index-entries.md) — インデックスにフックとツールの行を足す（schema 3）
 - [ ] [02-search-cli.md](02-search-cli.md) — `index search` の横断検索と `--kind`
 - [ ] [03-docs-and-consumers.md](03-docs-and-consumers.md) — 文書・コンパニオンスキル・`skill-search` エージェントの追随
 
@@ -42,7 +42,7 @@ status: ready
 | 02       | 種類での絞り込み、結果の形、CLI の引数と出力、カタログとの照合                            | 01   |
 | 03       | 利用者向けの文書と、検索結果を読むエージェントの更新                                      | 02   |
 
-01 だけを入れると、絞り込みの無いままフックとツールが検索結果に混ざる。01 と 02 は `tools/` の同じコミットにし、版は 0.22.0 とする。
+01 は 0.22.0、02 は 0.23.0 として別々にコミットする。01 だけの間にフックとツールが検索結果に混ざらないよう、01 では `index search` の対象をスキルの行に固定し、02 でその固定を `--kind` に置き換える。
 
 ## 主要な決定事項
 
@@ -73,6 +73,10 @@ status: ready
 | `tools/_plugin/my-tools/skills/skill-tools-cli/`（リポジトリルートから）                                                                                                                                          | コンパニオンスキル                         | 03       |
 | `maintenance/plugin/agents/skill-search.md`・`maintenance/docs/skill-tools-contract.md`・`maintenance/docs/repo-tools-config.md`・`docs/integrations/cli-tools.md`・`registry/repo-tools.yaml` のコメント（同上） | 利用側と規約                               | 03       |
 
+## 実行中に判明した変更
+
+- 01 と 02 を 1 コミットにする予定を、ユーザーの指示で 01 だけ先にコミットする形に変えた（「実装ステップ」と [02](02-search-cli.md) に反映）。
+
 ## ルール更新ポイント
 
 - `tools/skill-tools/docs/index-and-search.md`: 検索対象・行の形・API に送る範囲の正本。01・02 の内容をここに書く。
@@ -82,5 +86,5 @@ status: ready
 ## 進め方
 
 - **実行主体**: 01・02 は同じファイルを触るのでメインが続けて行う。03 もメインが行う。レビューだけサブエージェントに任せる。
-- **TODO 化**: `tools/` の実装コミット（01 と 02）、`tools/` の文書コミット、アンブレラのコミット（ポインタと 03 の残り）の 3 つ。
+- **TODO 化**: `tools/` の 01 のコミット（済）、02 のコミット、文書のコミット、アンブレラのコミット（ポインタと 03 の残り）。
 - 着手前に `uv run plans/snapshot_plan.py plans/skill-tools-cross-search` で初版を凍結する。

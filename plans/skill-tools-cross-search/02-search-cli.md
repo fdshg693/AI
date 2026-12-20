@@ -7,7 +7,7 @@ status: ready
 
 ## やること
 
-`index search` が全種類をまとめて順位付けし、結果に `kind` を付ける。`--kind` で種類を絞れるようにする。01 と同じコミットで 0.22.0 として出す。
+`index search` が全種類をまとめて順位付けし、結果に `kind` を付ける。`--kind` で種類を絞れるようにする。0.23.0 として出す。01（0.22.0）は `search_index` の対象をスキルの行に固定しているので、それを種類の指定に置き換える。
 
 ## 読むべきファイル・実行推奨Grep
 
@@ -29,7 +29,7 @@ status: ready
 - 変更: `skill_tools/index/search.py` — 種類での絞り込みと、`(kind, ID)` による同点処理
 - 変更: `skill_tools/cli/index_cmd.py` — `--kind`、JSON・表の出力、カタログとの照合、ヘルプ
 - 変更: `tests/test_index_search.py`・`tests/test_cli_index.py`・`tests/test_cli.py`。共通の fixture はツール 3 件入りの `repo-tools.yaml` を必ず作るので、既存の検索テストにもツールの行が混ざる。1 位がスキルである前提のテストは `--kind skill` を付けるか期待値を直す
-- 変更: `pyproject.toml`・`CHANGELOG.md` — 0.22.0
+- 変更: `pyproject.toml`・`CHANGELOG.md` — 0.23.0
 - 生成: `docs/cli-reference.md` — `python -m skill_tools.cli.help_doc --write docs/cli-reference.md`
 
 ## 決定事項・注意点／落とし穴
@@ -49,10 +49,10 @@ status: ready
 
 ## ルール更新ポイント
 
-- `tools/skill-tools/CHANGELOG.md`: 0.22.0 に Added（横断検索・`--kind`）と Changed（既定の対象、表の列、インデックスの作り直しが要ること）を書く。
+- `tools/skill-tools/CHANGELOG.md`: 0.23.0 に Added（横断検索・`--kind`）と Changed（既定の対象、表の列）を書く。インデックスの作り直しは 0.22.0 に記載済み。
 
 ## 進め方
 
 - **実行主体**: メイン。
-- **TODO 化**: 01 と合わせて 1 コミット（`tools/` の中）。
-- **検証**: `uv run --directory tools/skill-tools pytest`。実データのインデックスで、答えの分かっている検索を 3 種類それぞれ 3 件ほど試す（例: 「応答が終わったら通知したい」→ `notify`・`stop_alert`、「PyPI の配布物の中身を読みたい」→ `pyinspect`）。期待した項目が上位 5 件に入ること、スキルを探す検索で上位が短い行に占められないことを見る。結果は `progress/` に残す。
+- **TODO 化**: 1 コミット（`tools/` の中）。
+- **検証**: `uv run --directory tools/skill-tools pytest`。実データのインデックスで、答えの分かっている検索を 3 種類それぞれ 3 件ほど試す（例: 「応答が終わったら通知したい」→ `notify`・`stop_alert`、「PyPI の配布物の中身を読みたい」→ `pyinspect`）。期待した項目が上位 5 件に入ること、スキルを探す検索で上位が短い行に占められないことを見る。結果は `progress/` に残す。GitHub source での `index build` の所要時間も測る（01 で未計測）。

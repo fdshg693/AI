@@ -1,6 +1,6 @@
 ---
 type: Plan Step
-status: ready
+status: implementing-done
 ---
 
 # 01. インデックスにフックとツールの行を足す
@@ -58,6 +58,12 @@ status: ready
 - 既存の利用者の手元には schema 2 のインデックスがある。検索は作り直しを促すエラー（終了コード 2）になる。今のメッセージで `index build` に誘導できることをテストで確かめる。
 - `config show` はインデックスの source 情報だけを読む。`entries` への改名の影響は受けないが、旧 schema のときに `index: missing` と出る点は変わらない。
 
+## 計画との差分
+
+- 単独でコミットするため、`skill_tools/index/search.py` も変更した。順位付けの前にスキルの行だけに絞る。
+- 行の項目名は `kind`・`canonicalId`・`path`（表示用）で、付加情報は行の直下に置く（スキル: `tool`・`plugin`・`status`・`files`、フック: `agents`・`requiresTools`、ツール: `install`）。
+- 検証結果（local source、2026-12-20）: スキル 137・フック 14・ツール 24。初回 `embedded: 175`（6.9 秒）、2 回目は更新なし（2.5 秒）、`--force` は `reused: 175`。6 件の検索語で、スキルの順位・スコアは 0.21.0 と全件一致。GitHub source での所要時間は未計測（02 の検証に移した）。
+
 ## ルール更新ポイント
 
 - `tools/skill-tools/docs/index-and-search.md` の更新は 03 でまとめて行う。このステップでは追記しない。
@@ -65,5 +71,5 @@ status: ready
 ## 進め方
 
 - **実行主体**: メイン。
-- **TODO 化**: 02 と合わせて 1 コミット。先に `entries.py` とそのテストを書き、次に build・再利用を移す。
+- **TODO 化**: 02 とは別に、単独で 1 コミット（0.22.0）。先に `entries.py` とそのテストを書き、次に build・再利用を移す。
 - **検証**: `uv run --directory tools/skill-tools pytest`。続けて一時的な `--index-path` に実データで build し、件数がスキル 137・フック 14・ツール 24（2026-12-20 時点）になること、2 回目が `reused` だけになることを確かめる（API キーが要る）。
