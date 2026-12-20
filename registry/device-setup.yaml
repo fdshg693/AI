@@ -26,9 +26,9 @@ items:
           expect:
             CLAUDE_CODE_ENABLE_TELEMETRY: { equals: "1" }
             OTEL_LOGS_EXPORTER: { equals: otlp }
-            OTEL_EXPORTER_OTLP_PROTOCOL: { equals: http/protobuf }
-            OTEL_EXPORTER_OTLP_ENDPOINT: { url: { scheme: https, port: 4318 } }
-    fix: "`infra/ai-logs` で `.env` に送信先とトークンを入れ、`just env-install`（`settings.json` を同期する端末は `just env-install managed`）"
+            OTEL_EXPORTER_OTLP_PROTOCOL: { equals: http/json }
+            OTEL_EXPORTER_OTLP_ENDPOINT: { url: { scheme: https, port: 443 } }
+    fix: "`infra/ai-logs` で `.env` に `INGEST_ENDPOINT` と `INGEST_TOKEN` を入れ、`just env-install`（`settings.json` を同期する端末は `just env-install managed`）"
     by_user: true
     doc: infra/ai-logs/docs/client-setup.md
     covers:
@@ -55,10 +55,10 @@ items:
       - config_match:
           file: ~/.codex/config.toml
           expect:
-            otel.exporter.otlp-http.protocol: { equals: binary }
+            otel.exporter.otlp-http.protocol: { equals: json }
             otel.exporter.otlp-http.endpoint:
-              { url: { scheme: https, port: 4318, path: /v1/logs } }
-    fix: "`infra/ai-logs` で `.env` に送信先とトークンを入れ、`just codex-install`"
+              { url: { scheme: https, port: 443, path: /v1/logs } }
+    fix: "`infra/ai-logs` で `.env` に `INGEST_ENDPOINT` と `INGEST_TOKEN` を入れ、`just codex-install`"
     by_user: true
     doc: infra/ai-logs/docs/client-setup.md#3-codex-cli-に入れるjust-codex-install
     covers:

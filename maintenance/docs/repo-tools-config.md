@@ -71,7 +71,7 @@ just --justfile maintenance/scripts/justfile skill-repo-tools-check
 1. `tools/<name>/`にツール本体を作成する（`agent-compat/`・`workflow/`のCLIを登録するときも、以降の手順は同じ）
 2. いずれかの`SKILL.md`の`meta.requires_repo_tools`（および必要なら`meta.requires_install`）でそのツールを参照する（[skill-meta-fields](./skill-meta-fields.md)参照）。または他の登録ツールとの依存だけでも登録する
 3. 版数付きマニフェストを1つ用意する（Pythonは`pyproject.toml`、Nodeは`package.json`）。公開CLIには`--version`を実装し、`<command> <manifest-version>`を返すようにする（[tool-conventions](./tool-conventions.md)）
-4. `repo-tools.yaml`の`tools:`に`path`と`install`を追記する（アルファベット順を維持）。リポジトリ内ツールへ依存するなら同じエントリに`requires_tools`を書く
+4. `repo-tools.yaml`の`tools:`に`path`と`install`を追記する（キー名の文字コードの昇順。ずれると`yaml-keys-check`が入れるべき位置を示して失敗する。[repo-ssot-pattern](./repo-ssot-pattern.md#一覧の並び順)参照）。リポジトリ内ツールへ依存するなら同じエントリに`requires_tools`を書く
 5. そのツールをタグ+GitHub Releaseの対象にもしたい場合は、同じエントリに`release: true`を追記する（`tools/`配下で、workspace内の兄弟パッケージに依存しないツールのみ。`tools/`以外に付けると`tool-release.yml`がエラーにする——理由は[docs/integrations/cli-tools.md](../../docs/integrations/cli-tools.md)参照）
 
 手順4を忘れると、次のコミットでlefthookの「check SKILL.md repo-tools consistency」が失敗する。手順5は任意（省略時は`.github/workflows/tool-release.yml`のタグ+Release対象にならないだけで、他の消費側には影響しない）。
