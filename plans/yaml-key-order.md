@@ -1,11 +1,11 @@
 ---
 type: Plan
-status: implementing-in-progress
+status: implementing-done
 ---
 
 ## 実装ステータス
 
-- [ ] YAML の重複キー検査と、一覧 2 つの昇順ソート・順序検査
+- [x] YAML の重複キー検査と、一覧 2 つの昇順ソート・順序検査
 
 # YAML の重複キー検査と一覧のソート 実装プラン
 
@@ -86,3 +86,9 @@ status: implementing-in-progress
 - **実行主体**: メインエージェント単独。触るファイルは多いが、新規は検査 1 本とそのテストだけで、残りは数行の追記と並べ替えなので単一ファイルのプランにした。
 - **TODO化**: (1) 2 ファイルの並べ替えと同一性の確認、(2) 検査・テスト・配線・文書、の 2 コミット。
 - **検証**: 新しいテストと既存の `test_precommit_main.py`・`test_precommit_boundary.py` が通ること、全リポジトリへの実行が 0 件で終わること、重複キー・順序違反・`path` の重複をわざと入れると失敗すること、削除だけのコミットで成功すること。
+
+## 完了記録
+
+- **完了範囲**: 2 つの一覧の並べ替え（`0d9e95e`）と、`check_yaml_keys.py`・テスト・pre-commit・CI・just レシピ・文書 6 件の更新。
+- **検証結果**: 並べ替えの前後で `tools` 24 件・`local_configs` 32 件の内容が一致した。新しいテストと `test_precommit_main.py`・`test_precommit_boundary.py`・`test_check_local_configs.py` の計 62 件が通った。追跡中の YAML 182 ファイルへの実行は違反 0 件。registry の写しに重複キー・順序違反・`path` の重複を入れると失敗した。削除だけがステージされた状態での成功は、テスト用リポジトリで確認した。
+- **計画との差分**: 差分なし。
