@@ -5,16 +5,16 @@ status: ready
 
 ## 実装ステータス
 
-- [ ] テストを足してから `classify_rollup` を整理し、判定を記録する
-- [ ] 実行待ちの外部チェックを「未完了」に数える（動作の修正）
+- [ ] テストを足してから `classify_rollup` を整理し、実行待ちの外部チェックの数え方も直して、判定を記録する
 
 # `classify_rollup` の二重処理をなくす
 
 ## やること
 
-- `diagnosing-actions` スキルの `actions_report.py` にある `classify_rollup`（83 行・認知的複雑度 54）を小さくする。整理のコミットでは動作を変えない。
+- `diagnosing-actions` スキルの `actions_report.py` にある `classify_rollup`（83 行・認知的複雑度 54）を小さくする。下の `PENDING` の修正のほかは、動作を変えない。
 - 1 件分の URL の解析と `ParsedCheck` の組み立てを関数に出し、2 か所の重複をなくす。
 - cancelled のチェックは 1 回目の走査で組み立てておき、ログを取りに行く失敗が 1 件も無いときは、それを繰り上げる。全件を読み直す 2 回目の走査はやめる。
+- `state` が `PENDING`・`EXPECTED` の外部チェックを、失敗（`external_failures`）ではなく未完了（`pending`）に数える。今は `state` が conclusion としても読まれ、実行待ちが失敗として報告される。
 - 直した後もファイルは 500 行を超えるので、[static-analysis](../maintenance/docs/static-analysis.md) の「大きくてもそのままにするもの」に記録する。
 
 ## 読むべきファイル・実行推奨Grep
@@ -50,7 +50,6 @@ status: ready
 - `failed`・`error` は `failure` に直し、`timed_out`・`startup_failure`・`action_required` はそのまま残す。
 - Actions の URL が無い失敗と、知らない conclusion は `external_failures` に入れる。
 - conclusion も state も空のとき、status が未完了か空なら `pending` に入れ、それ以外（`completed` など）はどこにも数えない。
-- `state` が `PENDING`・`EXPECTED` の外部チェックは、`pending` ではなく `external_failures` に入る。`state` が conclusion としても読まれるためで、不具合。整理では変えずにテストで固定し、次のコミットで `pending` に入るよう直す（ユーザーが決定済み）。
 - `items` がリストでないとき、要素が辞書でないときは無視する。
 
 ### 先に足すテスト
@@ -61,7 +60,9 @@ status: ready
 - cancelled だけで、URL の無いものが混ざる（無いものは残る）
 - Actions の URL がある `ERROR`（`failure` に変わる）と `TIMED_OUT`（そのまま残る）
 - URL の無い失敗、知らない conclusion
-- 空の status、conclusion が空の `completed`、`state` が `PENDING` の外部チェック
+- 空の status、conclusion が空の `completed`
+
+`state` が `PENDING`・`EXPECTED` の外部チェックが `pending` に入るテストも足す。これだけは直す前のコードでは失敗する。
 
 ### 完了の確認
 
@@ -76,5 +77,5 @@ status: ready
 ## 進め方
 
 - **実行主体**: メインのエージェント。
-- **TODO化**: テストと整理を `skills` の中で 1 コミット、`PENDING` の修正を別の 1 コミット。記録は、アンブレラのポインタ更新と同じコミットに入れる。
+- **TODO化**: テスト・整理・`PENDING` の修正を、まとめて `skills` の中で 1 コミット。記録は、アンブレラのポインタ更新と同じコミットに入れる。
 - [cline-adapter-split.md](cline-adapter-split.md) とは独立で、どちらを先にしてもよい。
