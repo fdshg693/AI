@@ -60,12 +60,16 @@ OPENROUTER_AUTHORS = (
     "deepseek",
 )
 _SEG = r"[a-z0-9]+(?:[.-][a-z0-9]+)*"
+# Gemini families whose IDs have no digit. Listed by name because ``gemini-<word>``
+# would also match ``gemini-cli`` and ``gemini-api``.
+GEMINI_FAMILIES = ("helium",)
+_GEMINI_FAMILY = rf"gemini-(?:{'|'.join(GEMINI_FAMILIES)})\b"
 _PATTERNS = (
     # OpenRouter first so that ``openai/gpt-x`` is not also read as ``gpt-x``.
     # The model part must contain a digit (``openai/codex``, ``google/docs`` are paths)
-    # and not be an API version (``openai/v1``).
+    # or be a listed family, and not be an API version (``openai/v1``).
     rf"(?:{'|'.join(re.escape(a) for a in OPENROUTER_AUTHORS)})/"
-    rf"(?=[a-z0-9.-]*[0-9])(?!v[0-9]+\b)[a-z][a-z0-9]*(?:[.-][a-z0-9]+)*(?::[a-z]+)?",
+    rf"(?=[a-z0-9.-]*[0-9]|{_GEMINI_FAMILY})(?!v[0-9]+\b)[a-z][a-z0-9]*(?:[.-][a-z0-9]+)*(?::[a-z]+)?",
     rf"cline-pass/{_SEG}",
     r"claude-(?:opus|sonnet|haiku|fable)-[0-9]" + rf"(?:[.-]{_SEG})?",
     # Older generation-first naming: claude-<generation>-<family>[-<date>].
@@ -73,6 +77,7 @@ _PATTERNS = (
     r"gpt-[0-9]" + rf"(?:[.-]?{_SEG})?",
     r"o[0-9]-(?:mini|pro)",
     r"gemini-[0-9]" + rf"(?:[.-]{_SEG})?",
+    _GEMINI_FAMILY + rf"(?:[.-]{_SEG})?",
     r"composer-[0-9]+(?:\.[0-9]+)*",
     r"grok-[0-9]" + rf"(?:[.-]{_SEG})?",
 )

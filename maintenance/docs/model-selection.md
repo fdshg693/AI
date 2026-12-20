@@ -83,7 +83,9 @@ status: draft
 | 下限割れ   | `evaluated.intelligence` が役割の `min_intelligence` 未満で `exception` が無いモデル（`evaluated` 自体が無いものも）。警告                  |
 | 古い allow | どの追跡ファイルにも当たらない `allow[].path`。警告                                                                                         |
 
-拾う ID はプロバイダ別のパターンで決めている。Anthropic（`claude-sonnet-5-5`・Copilot の `claude-sonnet-5.5`、世代が先に来る旧命名の `claude-<世代>-<ファミリー>`）、OpenAI（`gpt-*`・`o4-mini` など）、Google（`gemini-*`）、ClinePass（`cline-pass/*`）、Cursor（`composer-*`・`grok-*`）、OpenRouter の `<author>/<model>`（author は tools/openrouter の `DEFAULT_PROVIDERS` に限り、model 部分に数字を含むものだけ。`openai/codex-action` や `google/docs` のようなパスを拾わないため）。エイリアス（`sonnet` などの単語）は誤検出が多すぎるので拾わない。パターンはスクリプト側に置き、SSOT には置かない（ID の書式はプロバイダの命名規則で、モデルの採否とは別に変わるため）。
+拾う ID はプロバイダ別のパターンで決めている。Anthropic（`claude-sonnet-5-5`・Copilot の `claude-sonnet-5.5`、世代が先に来る旧命名の `claude-<世代>-<ファミリー>`）、OpenAI（`gpt-*`・`o4-mini` など）、Google（`gemini-<数字>*` と、数字を含まないファミリーの `gemini-helium*`）、ClinePass（`cline-pass/*`）、Cursor（`composer-*`・`grok-*`）、OpenRouter の `<author>/<model>`（author は tools/openrouter の `DEFAULT_PROVIDERS` に限り、model 部分に数字を含むものか、列挙したファミリー名のものだけ。`openai/codex-action` や `google/docs` のようなパスを拾わないため）。エイリアス（`sonnet` などの単語）は誤検出が多すぎるので拾わない。パターンはスクリプト側に置き、SSOT には置かない（ID の書式はプロバイダの命名規則で、モデルの採否とは別に変わるため）。
+
+数字を含まない ID のモデルを足すときは、スクリプトの `GEMINI_FAMILIES` にファミリー名も足す（Google 以外なら同じ形の列挙を作る）。`gemini-<英字>` をまとめて拾うと、`gemini-cli` や `gemini-api` を誤検出する。
 
 走査しないもの（スクリプトに固定）: 上流ドキュメントのミラー（`**/output/**`）・ロックファイル・`node_modules`・GitHub Agentic Workflows のコンパイル結果（`*.lock.yml`。元の `.md` を見る）・この SSOT 自身。
 
