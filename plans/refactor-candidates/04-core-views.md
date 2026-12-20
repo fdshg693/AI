@@ -1,6 +1,6 @@
 ---
 type: Plan Step
-status: ready
+status: implementing-done
 ---
 
 # Step 4: `runs.py` からコアごとの読み方を切り出す
@@ -60,6 +60,11 @@ status: ready
 
 - `workflow/agentflow/AGENTS.md`: 構成の一覧に `core_views.py` を足す。コア追加の手順の 4（`TRANSCRIPT_CORES`）と 5（`CORE_VIEWS`）の参照先を直す。
 - `runs.py` は直した後も 600 行台の見込み。500 行を超えていれば、`maintenance/docs/static-analysis.md` の「大きくてもそのままにするもの」に「役割は実行記録の表示 1 つ」として書く。
+
+## 計画との差分
+
+- 2026-12-21: 差分なし。`_state_diffs` のテストは `--json` の `state_diffs` を通して 4 件足した（変更・追加、フォルダの無い写し、ファイルだけ無い写し、`agent/` だけ無い回）。4 件とも分割前のコードで通る。
+- 結果: 582 → 586 成功。`_state_diffs` は認知的複雑度の指摘（15 超）から消え、`runs.py` の関数は最大 14。`runs.py` は 845 → 650 行、`core_views.py` は 230 行。手元の全 33 実行・全反復（claude・codex・agy）の `list`・`show`・`show --iteration N` の出力 467 通りが、`--json` の有無とも前後で一致した。cline・copilot_cli・cursor・copilot の記録は手元に無く、テストだけで確かめた。
 
 ## 進め方
 
