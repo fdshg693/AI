@@ -164,9 +164,15 @@ models:
       - { core: openrouter, id: deepseek/deepseek-v4-flash-0731, verified_at: 2026-12-17, how: pwdo runs against the local catalog test site }
   - name: text-embedding-3-small
     roles: []
-    exception: Embedding model (1536 dimensions) for skill search in skills-site and skill-tools; the intelligence floors do not apply. Changing it means rebuilding the indexes and the dimension checks.
+    exception: Embedding model (1536 dimensions) for skill search in skill-tools; the intelligence floors do not apply. Changing it means rebuilding the indexes and the dimension checks.
     surfaces:
       - { core: openrouter, id: openai/text-embedding-3-small, how: OpenRouter embeddings endpoint (/api/v1/embeddings/models), not the model catalog }
+    note: OpenRouter rejects it with 403 from Hong Kong (region block, confirmed 2026-12-20), so skills-site uses qwen3-embedding-8b.
+  - name: qwen3-embedding-8b
+    roles: []
+    exception: Embedding model (requested at 1024 dimensions) for skill suggestions in skills-site, whose API runs in Hong Kong; the intelligence floors do not apply. Changing it means rebuilding the index.
+    surfaces:
+      - { core: openrouter, id: qwen/qwen3-embedding-8b, verified_at: 2026-12-20, how: "embeddings calls from the skills-site production API (Hong Kong) and, with dimensions=1024, from a local machine" }
 
 retired:
   - pattern: gpt-5.6-luna

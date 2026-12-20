@@ -102,6 +102,16 @@ status: implementing-in-progress
 - 案 A の変更・テスト・`site/skills-site/AGENTS.md` の追記は済み（AI-site の `16836d5`、作業ブランチ `windows`）。`provider` は Embeddings API でも使え、Azure のスラッグは `azure`。
 - 検証: `site/skills-site` のテスト 42 件が成功。Azure 固定の実呼び出しは Windows のローカルから成功（1536 次元）。本番からは未確認。
 - **案 A では直らなかった**（2026-12-20）。AI-site#12・AI#22 をマージし、本番のビルドが `f422167` になったことを確かめたうえで、日本語・英語の質問とも 502（`stage: "embedding"`・`upstreamStatus: 403`）のまま。
-- OpenRouter の文書では、403 はキーの上限・ガードレール・権限・コンテンツ判定でも返る。地域制限は推測のままで、403 の本文を見るまで案 B・C は決められない。
-- 次: 403 の本文の必要な部分だけを本番で確かめる（もう一度 main への反映が要るので、ユーザーの了承を得てから）。同じ反映で、案 B の候補モデルとチャットのモデルが本番から通るかも調べる。確定したら調査用の出力を消す。
-- その後: 案 B・C をユーザーに選んでもらう。`site/skills-site/AGENTS.md` の 403 の項（Azure 固定で対処したように読める）と、効果の無かった Azure 固定の扱いも、そのときに直す。
+- **原因は地域制限で確定**。本番に一時的な `/api/suggest-diag` を出して調べた（AI-site#13・AI#23）。香港（Cloudflare の `HKG`）からの `openai/text-embedding-3-small` は、提供元を固定しなくても Azure に固定しても、403 `This model is not available in your region.` になる。
+- 本番から `qwen/qwen3-embedding-8b`・`baai/bge-m3`・チャットの `deepseek/deepseek-v4.1-flash-1214` は 200。案 B は実行できる。
+- 候補の質（公開中の 122 スキル、自作の質問 20 組、正解のスキルが上位 10 件に入った数。ローカルで 1 回測定）:
+
+| モデル（次元数）                       | 日本語 上位10 / 1位 | 英語 上位10 / 1位 |
+| -------------------------------------- | ------------------- | ----------------- |
+| 今の `text-embedding-3-small`（1536）  | 17 / 13             | 19 / 16           |
+| `baai/bge-m3`（1024）                  | 19 / 16             | 19 / 14           |
+| `qwen/qwen3-embedding-8b`（4096）      | 20 / 17             | 20 / 20           |
+| `qwen/qwen3-embedding-8b`（1024 指定） | 20 / 17             | 20 / 18           |
+
+- 次: 案 B・C をユーザーに選んでもらう。推奨は案 B の `qwen/qwen3-embedding-8b`（1024 次元）。
+- 修正と一緒に必ず行うこと: `/api/suggest-diag`（`suggest-diag.js`・`upstream-diag.js`・`upstream-diag.test.mjs`）の削除、効果の無かった Azure 固定とそのテストの削除、`site/skills-site/AGENTS.md` の 403 の項を確定した原因に直すこと。
