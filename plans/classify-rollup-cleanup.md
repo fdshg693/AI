@@ -1,6 +1,6 @@
 ---
 type: Plan
-status: ready
+status: implementing-done
 order: 2/2
 depends_on:
   - gemini-helium-adoption/00-overview.md # Step 1 の比較と差分の取り込みが終わっていること
@@ -8,7 +8,7 @@ depends_on:
 
 ## 実装ステータス
 
-- [ ] テストを足してから `classify_rollup` を整理し、実行待ちの外部チェックの数え方も直して、判定を記録する
+- [x] テストを足してから `classify_rollup` を整理し、実行待ちの外部チェックの数え方も直して、判定を記録する
 
 # `classify_rollup` の二重処理をなくす
 
@@ -87,4 +87,10 @@ depends_on:
 ## 計画との差分
 
 - コードとテストは取り込み済み（2026-12-20、`skills` の cac8f4b。agentflow の helium `medium` の差分を手直し無しで使った）。テスト 14 件が成功し、`classify_rollup` と切り出した関数の認知的複雑度は最大 14、ファイルは 1,197 行。
-- 残りは `maintenance/docs/static-analysis.md` への記録と、`just analyze` での確認。コードは先にコミットしたので、記録は単独のコミットにする。
+- コードを先にコミットしたので、`maintenance/docs/static-analysis.md` への記録は単独のコミットにした。
+
+## 完了記録
+
+- **完了範囲**: テストの追加、`classify_rollup` の整理、`PENDING`・`EXPECTED` の数え方の修正（`skills` の cac8f4b）、「大きくてもそのままにするもの」への記録。
+- **検証結果**: テスト 14 件が成功。`just analyze` で、`classify_rollup` と切り出した関数に認知的複雑度 15 超の指摘は無い。
+- **計画との差分**: 上の「計画との差分」のとおり。
