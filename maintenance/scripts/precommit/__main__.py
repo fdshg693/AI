@@ -7,7 +7,8 @@ in-process instead, in a fixed dependency order:
     preflight — plan the fix writes and refuse unsafe ones before any fix job
                 writes (lefthook runs it as its own piped job before the fix stage)
     fix       — the preflight checks, then SKILL.md meta defaults -> generated
-                catalogs/marketplaces -> tool manifest version bumps ->
+                catalogs/marketplaces (CATALOG.md stages itself) -> tool manifest
+                version bumps ->
                 skill-tools CLI reference page (when its version changed) ->
                 maintenance/docs/index.md list (all write files; lefthook
                 re-stages them)
@@ -361,6 +362,15 @@ def preflight(selected: list[Task]) -> list[str]:
             if "skill-tools-help-doc" in names:
                 errors.extend(build_skill_tools_help.preflight_errors(bumps))
         except RuntimeError as exc:  # ToolVersionError or a failed git call
+            errors.append(str(exc))
+    if "skills-catalog-md" in names:
+        from plugin_meta.generate import generate_skills_catalog_md
+
+        try:
+            errors.extend(
+                generate_skills_catalog_md.preflight_errors(os.environ[repo_git.ORIGIN_ENV])
+            )
+        except RuntimeError as exc:
             errors.append(str(exc))
     if repo_git.temporary_hook_index() and names.intersection(SKILL_FIXERS):
         needed = _skill_fixes_needed()

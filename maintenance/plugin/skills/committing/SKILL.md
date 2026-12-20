@@ -17,7 +17,7 @@ meta:
   requires_skills: changing-skills-and-tools
   status: experimental
   description: このリポジトリ固有のgit commit手順（lefthook前提、要約ラッパー同梱、スキル/ツール変更時の下流確認）
-  version: 1.1.19
+  version: 1.1.20
 ---
 
 # このリポジトリでのコミット
@@ -96,7 +96,7 @@ chore(tools): sync generated files for the grepapp addition
 ジョブ一覧と方針の正本は[lefthook-automation](../../../docs/lefthook-automation.md)。コミット時に（ステージしたファイルの`glob`に当たったものだけ）走る。ラッパーはこれを要約するだけで、同じジョブを先に手実行しない。
 
 - `main`への直接コミットのブロック（merge・rebase中は除く）
-- `ai-tools.yaml`由来の生成物再生成（marketplace / skill-catalog / CATALOG.md / Cline rules / Copilot instructions / Antigravity rules / READMEのAIツール節）。集約生成物はアンブレラのコミットでだけ、`CATALOG.md`はそれを持つリポジトリのコミットで作る
+- `ai-tools.yaml`由来の生成物再生成（marketplace / skill-catalog / CATALOG.md / Cline rules / Copilot instructions / Antigravity rules / READMEのAIツール節）。集約生成物はアンブレラのコミットでだけ、`CATALOG.md`はそれを持つリポジトリのコミットで作ってステージする
 - `.github/workflows/*.md`のgh-awコンパイル
 - `SKILL.md`の`meta.version` / `meta.description` / `meta.tag`デフォルト補完（コミット元でステージ済みの`SKILL.md`だけ）
 - 未バンプ`SKILL.md`のブロック、`repo-tools.yaml`との整合チェック
@@ -117,15 +117,15 @@ chore(tools): sync generated files for the grepapp addition
 
 `--no-verify`は使わない。ラッパーの`FAILED` / `fix`に従い、必要なら再ステージして**新しい**コミットをラッパーで行う。失敗したコミットを`--amend`しない。
 
-| 症状                                                                                                                                                                                                  | 直し方                                                                                                                                    |
-| ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
-| `meta.version`バンプチェックで拒否                                                                                                                                                                    | [skill-md-commits](../../../docs/skill-md-commits.md)                                                                                     |
-| `repo-tools` consistency で拒否                                                                                                                                                                       | [repo-tools-config](../../../docs/repo-tools-config.md)                                                                                   |
-| `block direct commits to main`で拒否                                                                                                                                                                  | 作業ブランチへ移ってからコミットする（手順0）。`main`へはマージで入れる                                                                   |
-| commitlintが件名を拒否                                                                                                                                                                                | 上の「件名」に合わせて書き直す。`Start Case` / `PascalCase` / 全大文字件名は不可                                                          |
-| secretlintがヒット                                                                                                                                                                                    | 秘密をファイルから除き、履歴に載せない。フックを飛ばして通さない                                                                          |
-| 生成物やフォーマットで差分が増えただけ                                                                                                                                                                | lefthookが直している。`STATUS`で確認し、意図しないファイルだけ戻す                                                                        |
-| `has unstaged changes` / `path-limited commit` / `HEAD is not the gitlink staged` / `has uncommitted or untracked changes` / `not checked out` / `uv lock failed` / `Failed to save unstaged changes` | フックは変更を残さずに止めている。[lefthook-automation の「止まったときの対処」](../../../docs/lefthook-automation.md#止まったときの対処) |
+| 症状                                                                                                                                                                                                                                     | 直し方                                                                                                                                    |
+| ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
+| `meta.version`バンプチェックで拒否                                                                                                                                                                                                       | [skill-md-commits](../../../docs/skill-md-commits.md)                                                                                     |
+| `repo-tools` consistency で拒否                                                                                                                                                                                                          | [repo-tools-config](../../../docs/repo-tools-config.md)                                                                                   |
+| `block direct commits to main`で拒否                                                                                                                                                                                                     | 作業ブランチへ移ってからコミットする（手順0）。`main`へはマージで入れる                                                                   |
+| commitlintが件名を拒否                                                                                                                                                                                                                   | 上の「件名」に合わせて書き直す。`Start Case` / `PascalCase` / 全大文字件名は不可                                                          |
+| secretlintがヒット                                                                                                                                                                                                                       | 秘密をファイルから除き、履歴に載せない。フックを飛ばして通さない                                                                          |
+| 生成物やフォーマットで差分が増えただけ                                                                                                                                                                                                   | lefthookが直している。`STATUS`で確認し、意図しないファイルだけ戻す                                                                        |
+| `has unstaged changes` / `CATALOG.md must be regenerated` / `path-limited commit` / `HEAD is not the gitlink staged` / `has uncommitted or untracked changes` / `not checked out` / `uv lock failed` / `Failed to save unstaged changes` | フックは変更を残さずに止めている。[lefthook-automation の「止まったときの対処」](../../../docs/lefthook-automation.md#止まったときの対処) |
 
 ## やってはいけないこと
 

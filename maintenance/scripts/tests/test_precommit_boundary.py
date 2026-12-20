@@ -444,3 +444,154 @@ def test_uv_lock_stops_when_a_member_submodule_is_not_checked_out(root: Path) ->
     assert "tools: not checked out" in result.stdout + result.stderr
     assert git(root, "rev-parse", "HEAD") == head
     assert not (root / "uv.lock").exists()
+
+
+# --- CATALOG.md is regenerated and staged by its repository's commit ------
+
+
+CATALOG = "_plugin/p/skills/CATALOG.md"
+
+
+def skill_md(name: str, description: str = "d") -> str:
+    return (
+        f"---\nname: {name}\ndescription: {description}\n"
+        "meta:\n  version: 0.0.1\n  description: m\n  tag: []\n---\nbody\n"
+    )
+
+
+def write_skill(root: Path, name: str, description: str = "d") -> str:
+    """Write a SKILL.md of the plugin tools/_plugin/p; return its path inside tools."""
+    rel = f"_plugin/p/skills/{name}/SKILL.md"
+    path = root / "tools" / rel
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(skill_md(name, description))
+    return rel
+
+
+def generate_catalogs(root: Path) -> None:
+    """What a manual ``just skills-catalog-md`` does."""
+    subprocess.run(
+        [PY, "-m", "plugin_meta.generate.generate_skills_catalog_md"],
+        cwd=root / "maintenance/scripts",
+        env=ENV,
+        capture_output=True,
+        check=True,
+    )
+
+
+@pytest.fixture
+def catalog_root(root: Path) -> Path:
+    """The umbrella with a registered plugin in tools: skills a and b, catalog up to date."""
+    (root / "registry/ai-tools.yaml").write_text(
+        "tools:\n  claude-code:\n    plugins:\n"
+        "      - {path: tools/_plugin/p, skills_layout: subdir}\n"
+    )
+    git(root, "commit", "-q", "-am", "plugin", "--no-verify")
+    write_skill(root, "a")
+    write_skill(root, "b")
+    generate_catalogs(root)
+    git(root / "tools", "add", ".")
+    git(root / "tools", "commit", "-q", "-m", "skills", "--no-verify")
+    return root
+
+
+def test_catalog_goes_into_the_same_commit(catalog_root: Path) -> None:
+    tools = catalog_root / "tools"
+    git(tools, "add", write_skill(catalog_root, "a", "changed"))
+    umbrella = status(catalog_root)
+
+    result = commit(tools)
+
+    assert result.returncode == 0, result.stdout + result.stderr
+    assert "description: changed" in git(tools, "show", f"HEAD:{CATALOG}")
+    assert status(tools) == ""
+    assert status(catalog_root) == umbrella
+
+
+def test_new_catalog_includes_the_backfilled_meta_defaults(catalog_root: Path) -> None:
+    tools = catalog_root / "tools"
+    git(tools, "rm", "-q", CATALOG)
+    git(tools, "commit", "-q", "-m", "no catalog", "--no-verify")
+    rel = write_skill(catalog_root, "c")
+    (tools / rel).write_text("---\nname: c\ndescription: d\n---\nbody\n")
+    git(tools, "add", rel)
+
+    result = commit(tools)
+
+    assert result.returncode == 0, result.stdout + result.stderr
+    raw = git(tools, "show", f"HEAD:{rel}").split("---")[1].strip()
+    assert "version:" in raw
+    assert raw in git(tools, "show", f"HEAD:{CATALOG}")
+    assert status(tools) == ""
+
+
+def test_deleted_skill_leaves_the_catalog(catalog_root: Path) -> None:
+    tools = catalog_root / "tools"
+    git(tools, "rm", "-q", "_plugin/p/skills/a/SKILL.md")
+
+    result = commit(tools)
+
+    assert result.returncode == 0, result.stdout + result.stderr
+    catalog = git(tools, "show", f"HEAD:{CATALOG}")
+    assert "name: a" not in catalog and "name: b" in catalog
+    assert status(tools) == ""
+
+
+def test_catalog_already_regenerated_in_the_working_tree_is_staged(catalog_root: Path) -> None:
+    tools = catalog_root / "tools"
+    git(tools, "add", write_skill(catalog_root, "a", "changed"))
+    generate_catalogs(catalog_root)
+
+    result = commit(tools)
+
+    assert result.returncode == 0, result.stdout + result.stderr
+    assert "description: changed" in git(tools, "show", f"HEAD:{CATALOG}")
+    assert status(tools) == ""
+
+
+def test_unstaged_and_untracked_skills_stay_out_of_the_catalog(catalog_root: Path) -> None:
+    tools = catalog_root / "tools"
+    git(tools, "add", write_skill(catalog_root, "a", "changed"))
+    write_skill(catalog_root, "b", "unstaged")
+    write_skill(catalog_root, "c", "untracked")
+    generate_catalogs(catalog_root)  # lists both; generated output is replaced, not refused
+
+    result = commit(tools)
+
+    assert result.returncode == 0, result.stdout + result.stderr
+    catalog = git(tools, "show", f"HEAD:{CATALOG}")
+    assert "description: changed" in catalog and "name: b" in catalog
+    assert "unstaged" not in catalog and "untracked" not in catalog
+    assert status(tools).splitlines() == [
+        " M _plugin/p/skills/b/SKILL.md",
+        "?? _plugin/p/skills/c/",
+    ]
+
+
+def test_hand_edited_unstaged_catalog_stops_before_writing(catalog_root: Path) -> None:
+    tools = catalog_root / "tools"
+    git(tools, "add", write_skill(catalog_root, "a", "changed"))
+    edited = (tools / CATALOG).read_text() + "hand edit\n"
+    (tools / CATALOG).write_text(edited)
+    head, before = git(tools, "rev-parse", "HEAD"), snapshot(catalog_root)
+
+    result = commit(tools)
+
+    assert result.returncode != 0
+    assert "CATALOG.md must be regenerated" in result.stdout + result.stderr
+    assert git(tools, "rev-parse", "HEAD") == head
+    assert snapshot(catalog_root) == before
+    assert (tools / CATALOG).read_text() == edited
+
+
+def test_path_limited_commit_stops_when_the_catalog_changes(catalog_root: Path) -> None:
+    tools = catalog_root / "tools"
+    rel = write_skill(catalog_root, "a", "changed")
+    head, before = git(tools, "rev-parse", "HEAD"), snapshot(catalog_root)
+
+    result = commit(tools, "--", rel)
+
+    assert result.returncode != 0
+    assert "path-limited commit" in result.stdout + result.stderr
+    assert git(tools, "rev-parse", "HEAD") == head
+    assert snapshot(catalog_root) == before

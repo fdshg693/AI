@@ -1,6 +1,6 @@
 ---
 type: Plan Step
-status: ready
+status: implementing-done
 ---
 
 # Step 3: 再生成した `CATALOG.md` を同じコミットにステージする
@@ -52,6 +52,15 @@ SKILL.md をコミットすると、fix の `skills-catalog-md` が `CATALOG.md`
 - 未追跡のファイルは `repo_git.has_unstaged_change()` が「差分なし」と答える。新しい `CATALOG.md` を取りこぼさないよう、`repo_git.show(root, "", path) is None` も見る（02 で踏んだ）
 - `test_precommit_boundary.py` は Windows では出力の cp932 デコードで落ちる（既存の問題）。WSL・Linux で流す
 - フックの外（`just skills-catalog-md`・CI の `--all`）の挙動は変えない
+
+## 実行中に判明した変更
+
+- 生成の入力は、フックの中では作業ツリーではなくコミットされる内容（index。ステージ済みの SKILL.md だけは作業ツリー）にした。作業ツリーから作ると、未ステージの SKILL.md の変更や未追跡のスキルが `CATALOG.md` に混ざってコミットされるため
+- preflight は、`CATALOG.md` の未ステージの変更が生成結果と同じときに加えて、手動の `just skills-catalog-md` の出力と同じときも止めない
+- `index.lock` のやり直しは `repo_git.add_paths` に入れた（版上げ・`uv.lock` のステージにも効く）。`repo_git.py` と `skill_frontmatter.py` も変更した
+- `maintenance/docs/skill-md-commits.md` にも同じ記述があったので直した
+- ハーネス（`rough/real-hooks.py`）の `submodule_skill_commit` の期待値を直し、`catalog_hand_edited`・`catalog_with_parallel_generate` を足した
+- 詳細: [progress/03-implementation-notes.md](progress/03-implementation-notes.md)
 
 ## ルール更新ポイント
 

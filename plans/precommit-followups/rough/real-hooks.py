@@ -488,6 +488,7 @@ def case_skill_fixer_other_repo(root: Path) -> None:
     before = snap(root)
     r = commit(root / "tools")
     expect("tools commit succeeds", r.returncode == 0, tail(r))
+    expect("tools clean afterwards", git(root / "tools", "status", "--porcelain") == "")
     expect("skills SKILL.md not rewritten", (s / rel).read_text() == stripped)
     unchanged(before, snap(root), "tools")
 
@@ -499,22 +500,9 @@ def case_submodule_skill_commit(root: Path) -> None:
     git(s, "add", SKILL.removeprefix("skills/"))
     before = snap(root)
     r = commit(s)
-    out = r.stdout + r.stderr
     catalog = "plugins/coding/skills/CATALOG.md"
-    # skills-catalog-md rewrites the origin's CATALOG.md but does not stage it,
-    # so the skills plugin index check stops the commit (same as before the change).
-    expect(
-        "first commit stops on the unstaged CATALOG.md",
-        r.returncode != 0 and "unstaged or untracked index inputs" in out,
-        tail(r),
-    )
-    expect(
-        "CATALOG.md updated in the skills working tree", catalog in git(s, "diff", "--name-only")
-    )
-    unchanged(before, snap(root), "skills")
-    git(s, "add", catalog)
-    r = commit(s)
-    expect("rerun after staging CATALOG.md succeeds", r.returncode == 0, tail(r))
+    expect("commit succeeds at the first try", r.returncode == 0, tail(r))
+    expect("CATALOG.md in the same commit", catalog in git(s, "show", "--name-only", "HEAD"))
     expect(
         "skills clean afterwards",
         git(s, "status", "--porcelain") == "",
@@ -529,6 +517,35 @@ def case_submodule_skill_commit(root: Path) -> None:
     print("      umbrella status after pointer commit:", left.replace("\n", " | ") or "(clean)")
     if left:
         NOTES.append(f"submodule_skill_commit: pointer commit leaves {left.replace(chr(10), ', ')}")
+
+
+def case_catalog_hand_edited(root: Path) -> None:
+    s = root / "skills"
+    edit_skill(root / SKILL)
+    git(s, "add", SKILL.removeprefix("skills/"))
+    catalog = s / "plugins/coding/skills/CATALOG.md"
+    catalog.write_text(catalog.read_text() + "hand edit\n")
+    h, before = heads(root), snap(root)
+    r = commit(s)
+    expect("stops", r.returncode != 0)
+    expect("message names CATALOG.md", "CATALOG.md must be regenerated" in tail(r), tail(r))
+    expect("no commit, nothing written", heads(root) == h and snap(root) == before)
+
+
+def case_catalog_with_parallel_generate(root: Path) -> None:
+    """agent-compat: CATALOG.md is staged while the agent-tooling generate job runs."""
+    a = root / "agent-compat"
+    skill = next((a / "_plugin/agent-compat-tools/skills").rglob("SKILL.md"))
+    edit_skill(skill)
+    source = next((a / "hooks/agent-tooling/agent_tooling/hooks/common").rglob("*.py"))
+    source.write_text(source.read_text() + "\n# touched\n")
+    git(a, "add", "-u")
+    r = commit(a)
+    expect("commit succeeds", r.returncode == 0, tail(r))
+    files = git(a, "show", "--name-only", "HEAD")
+    expect("CATALOG.md in the same commit", "agent-compat-tools/skills/CATALOG.md" in files)
+    left = git(a, "status", "--porcelain")
+    expect("agent-compat clean afterwards", left == "", left)
 
 
 def _commit_tool_bump(root: Path) -> None:

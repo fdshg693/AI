@@ -87,7 +87,11 @@ def target_skill_md_files(root: Path) -> list[Path]:
 
 
 def read_frontmatter(skill_md_path: Path) -> SkillFrontmatter | None:
-    text = skill_md_path.read_text(encoding="utf-8")
+    return parse_frontmatter(skill_md_path, skill_md_path.read_text(encoding="utf-8"))
+
+
+def parse_frontmatter(skill_md_path: Path, text: str) -> SkillFrontmatter | None:
+    """Frontmatter of ``text``, the content of ``skill_md_path`` (which is not read)."""
     if not text.startswith("---"):
         return None
     end = text.find("\n---", 3)
