@@ -9,7 +9,7 @@ status: ready
 
 - `registry/models.yaml` の daily に `gemini-helium` を足し、`gemini-4-hydrogen` を外す。
 - `gemini-3.8-flash` から agy の surface を外し、採用理由を書き直す。
-- agentflow の見本のエイリアスを `agy-hydrogen` から `agy-helium` に替え、Step 1 の比較を記録する。
+- agentflow の見本のエイリアスを `agy-hydrogen` から `agy-helium` に替える。見本の effort は `medium` にする（Step 1 で `low` は条件を満たさなかった）。
 
 ### `models.yaml` に書く内容
 
@@ -37,10 +37,9 @@ status: ready
 
 - 変更: `registry/models.yaml` — 上の表
 - 変更: `maintenance/docs/model-selection.md` — 「例外」の `gemini-3.8-flash` の説明と、下の「ルール更新ポイント」
-- 変更: `workflow/agentflow/config.example.toml` — エイリアス・ID・確認日・effort の例。軽い作業の案内は flash から helium の effort `low` に替える（Step 1 で `low` が条件を満たした場合だけ）
+- 変更: `workflow/agentflow/config.example.toml` — エイリアス・ID・確認日・effort の例。軽い作業の案内から flash を外し、helium の effort `low` は勧めない。「機械的な書き換えなら `low` から試す」は hydrogen での実測なので、そう分かるように書く
 - 変更: `workflow/agentflow/src/agentflow/common/test_config.py` — エイリアス名
 - 変更: `workflow/agentflow/AGENTS.md` — agy の節に helium の確認記録を足し、effort の衝突の例を helium に替える。実行例のコマンドは `agy-helium` に替え、12-04 の確認は当時の `agy-hydrogen` で行ったと書く
-- 変更: `workflow/agentflow/dogfood/model-comparison.md` — Step 1 の比較
 
 ## 決定事項・注意点／落とし穴
 
@@ -48,7 +47,7 @@ status: ready
 - **見本のエイリアス名と `test_config.py` は同じコミットで替える**。片方だけだとテストが落ちる。
 - **effort 付きの ID は `allow` に書く**。検査は ID の完全一致で見るので、`gemini-helium` を登録しても `gemini-helium-low` は未登録の警告になる。
 - `test_agy_core.py` の hydrogen はダミーのデータなので替えない。
-- `limits.agy` の上限は、Step 1 で測った 1 反復の最大が今の値に収まるなら変えない。
+- `limits.agy` の上限は変えない。Step 1 で測った 1 反復の最大は 14 ステップ・150,125 トークンで、今の値（50・500,000）に収まる。
 - 見本では effort を明示する。helium の既定は `high` で、書かないと使用量が増える。
 - **`reviewed_at` はこのステップでは更新しない**。ファイル全体の見直しは Step 3 で終わる。
 - 指数の写しは実装時に取り直す。プランの値は 2026-12-20 のもの。
@@ -68,3 +67,7 @@ status: ready
 - **実行主体**: メインエージェント。
 - **TODO化**: `workflow` の変更（サブモジュールで 1 コミット）と、SSOT・文書・ポインタの更新（アンブレラで 1 コミット）の 2 項目。
 - **検証**: agentflow のテスト、`just models-check`（終了コード 0 で、hydrogen と helium の未登録の警告が無い）、`just models-refresh-report`（daily の入れ替え候補が消える）。
+
+## 計画との差分
+
+- Step 1 の結果（2026-12-20）を反映した。採用する effort は `medium` だけ。比較の記録（`model-comparison.md`）は Step 1 で書いたので、このステップから外した。

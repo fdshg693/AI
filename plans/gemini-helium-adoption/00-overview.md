@@ -57,7 +57,7 @@ Step 2 は Step 3 を待たない。helium（55）は daily の下限を、今�
 | 比較の題材は、実在の不具合を含む `classify_rollup` の修正にする  | 仕様と変えてはいけない動作が決まっていて同じ基準で採点でき、選んだ差分をそのまま使える。不具合の洗い出しは採点の正解が無いので、動作確認だけに使う |
 | Google の daily を hydrogen から helium に替える                 | 選定基準（下限を満たす Pareto 上の最安）どおり。coding agent の指数だけは逆なので、Step 1 の実行で hydrogen に劣らないことを条件にする             |
 | hydrogen は `models` から外すが、`retired` には入れない          | 提供は続いていて、coding agent の指数では上。エラーにする理由が無い。残る日付付きの記録は `allow` に書く                                           |
-| agy の軽い作業にも helium を effort `low` で使う                 | flash は個人プランの agy で選べない。hydrogen は `low` で足りた。helium は Step 1 で `low` が通ることを条件にする                                  |
+| agy では helium を effort `medium` で使い、`low` は勧めない      | Step 1 で `low` は複雑度の条件を外し、`medium` は条件をすべて満たした。flash は個人プランの agy で選べない                                         |
 | 役割の下限を 32 / 42 / 56 に下げる（ユーザーの決定）             | 指数の目盛りが動いた分だけを直す。根拠は Step 3                                                                                                    |
 | `gemini-3.8-flash` は Google API 用として残す                    | aim2 の見本と apify-docs の要約スクリプトが使っている。agy の surface と採用理由だけを直す                                                         |
 | complex の `gemini-4-neon` は替えない                            | 指数が 59 で、helium（55）は complex の下限に届かない                                                                                              |

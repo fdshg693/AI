@@ -86,3 +86,10 @@ helium が `low` か `medium` のどちらかで次をすべて満たせば採�
 - **実行主体**: メインエージェント。
 - **TODO化**: 検査の修正（1 コミット）、実行による比較、選んだ差分の取り込み（`skills` で 1 コミット）の 3 項目。比較の結果は Step 2 の本文にも反映する。
 - **検証**: `maintenance/scripts` のテストと `just models-check`。`model-selection.md` とスクリプトに書いた helium の ID は、Step 2 で登録するまで未登録の警告になる（終了コードは 0）。それ以外の新しい警告が無いことを見る。
+
+## 実行中に判明した変更
+
+- **採用の判定: 採用。effort は `medium`**（2026-12-20）。`medium` の helium が条件をすべて満たした。`low` は認知的複雑度 17 で条件を外した（hydrogen の `low` も 18 で、検証にも落ちた）。[Step 2](02-adopt-helium.md) に反映した。数値は [progress/01-comparison.md](progress/01-comparison.md)。
+- 比較の表は、worktree を消す前に残すため、Step 2 ではなくこのステップで `model-comparison.md` に書いた。
+- **残り**: 差分の取り込み。候補は helium の `medium`（`dogfood/rollup-helium-medium`）。ユーザーの同意を得てから取り込み、4 つの worktree を消す。
+- `minimal_agent` は、設定にある claude・codex の extra が venv に無いと起動前に止まる。`uv run --package agentflow --extra claude --extra codex` で入れた。
