@@ -27,7 +27,7 @@ status: ready
 
 ### 新規
 
-- `maintenance/scripts/tests/real_hooks.py` — `rough/real-hooks.py` を移したもの。`AI` の段数、docstring の使い方を直し、02〜05 のケースを足す
+- `maintenance/scripts/tests/real_hooks.py` — `rough/real-hooks.py` を移したもの。`AI` の段数、docstring の使い方を直し、下の Windows 対応と 02〜05 のケースを足す
 
 ### 変更
 
@@ -42,9 +42,16 @@ status: ready
 | ハーネスは CI で流さない（手で流す） | 全サブモジュールの clone・`uv sync`・`pnpm install` をするので重い。CI の境界は `test_precommit_boundary.py` が受け持つ |
 | ハーネスの上書き（overlay）は残す    | 未コミットの `maintenance/` と `lefthook.yml` の変更を流せるので、フックを変えるたびに使える                            |
 
+- 02 のケース（`pointer_uv_lock*` の 4 つ）は `rough/real-hooks.py` に追加済み。移すだけでよい。ポインタ更新のコミットは `reset()` で戻らず残るので、`touch_tool()` は実行ごとに違う内容を書く
+- 03 のケース（`submodule_skill_commit`・`catalog_hand_edited`・`catalog_with_parallel_generate`）も `rough/real-hooks.py` に追加済み。移すだけでよい
 - 02 のケースはネットワークが無いと `uv lock` が失敗しうる。`uv lock` が要るケースだけ、失敗時に「ネットワーク不通」と分かる出し方にする
-- Windows で 01 のときに落ちて直したケースも、ここでもう一度流して通ることを確かめる
-- ハーネスの上書き（overlay）は `git diff -- lefthook.yml maintenance` だけを写す。02 で変える `agent-compat/hooks/agent-tooling/justfile` はサブモジュールのコミットで入るので、clone 元の `agent-compat` でコミットしてから流す（上書きに足すなら、サブモジュールの差分も写す形にする）
+- Windows 対応（01 で判明。フックではなくハーネス側の問題）:
+  - `read_text()`・`write_text()`・`subprocess.run(text=True)` に `encoding="utf-8"` を明示する。今は `python -X utf8` で起動しないと cp932 で落ちる。`PYTHONUTF8` を環境変数で渡す形にはしない（フックの子プロセスに引き継がれ、フック側の文字コードの不具合を隠す）
+  - 2 回目の `--setup` の `shutil.rmtree` は、読み取り専用の git オブジェクトで `PermissionError` になる。`onexc` で書き込み可にしてやり直す
+  - 作業場所が長いと `Filename too long` で clone が落ちる。短い絶対パスを使うことを docstring に書く（39 文字の作業場所では通り、78 文字では落ちた）
+- 01 では Windows で落ちたケースは無かった。ここでは 02〜05 の変更後に全ケースを流し直す
+- ハーネスの上書き（overlay）は `git diff -- lefthook.yml maintenance` だけを写す。サブモジュールの変更は、clone 元でコミットし、アンブレラのポインタも更新してから流す（上書きに足すなら、サブモジュールの差分も写す形にする）
+- `test_precommit_boundary.py`・`test_build_skill_tools_help.py`・`test_skills_plugin_index*.py` は、Windows では子プロセスの出力の文字コード（cp932 と UTF-8）で落ちる（02 より前からの問題。WSL では通る）。ハーネスの Windows 対応と合わせて直すかを決める
 - 02 の後は、`snap()` で `uv.lock` を不変の確認から外している扱いをやめ、「サブモジュールのコミットで `uv.lock` が変わらない」ことを確かめる
 - 05 のケースはラッパー（`commit.py`）経由で流す必要がある。ほかのケースは生の `git commit` なので、ケースの書き方が違う
 
@@ -54,5 +61,5 @@ status: ready
 
 ## 進め方
 
-- **実行主体**: 移設とケースの追加、Linux での実行はメインのエージェント。Windows での実行はユーザー。
+- **実行主体**: 移設とケースの追加、Linux での実行はメインのエージェント。Windows での実行はユーザーか、Windows の実機で動くエージェント。
 - **TODO化**: 「移設」「02〜05 のケース追加」「Linux で全ケース」「Windows で全ケース」の 4 項目。

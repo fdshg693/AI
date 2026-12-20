@@ -62,9 +62,16 @@ def setup(root: Path) -> None:
     for s in SUBS:
         git(root, "config", f"submodule.{s}.url", str(AI / s))
     git(root, "submodule", "update", "--init", "-q")
-    patch = git(AI, "diff", "--binary", "--", "lefthook.yml", "maintenance")
+    # Bytes: text mode would turn the patch's LF into CRLF on Windows.
+    patch = subprocess.run(
+        ["git", "diff", "--binary", "--", "lefthook.yml", "maintenance"],
+        cwd=AI,
+        env=ENV,
+        capture_output=True,
+        check=True,
+    ).stdout
     if patch:
-        subprocess.run(["git", "apply"], cwd=root, input=patch, text=True, check=True)
+        subprocess.run(["git", "apply"], cwd=root, input=patch, check=True)
     for rel in git(AI, "ls-files", "--others", "--exclude-standard", "--", "maintenance").split():
         (root / rel).parent.mkdir(parents=True, exist_ok=True)
         shutil.copy2(AI / rel, root / rel)
@@ -79,7 +86,7 @@ def setup(root: Path) -> None:
         ):
             git(repo, "config", k, v)
     git(root, "add", "-A")
-    git(root, "commit", "-q", "-m", "chore: overlay", "--no-verify")
+    git(root, "commit", "-q", "-m", "chore: overlay", "--no-verify", "--allow-empty")
     run(root, "uv", "sync", "-q")
     run(root, "pnpm", "install", "--offline", "--frozen-lockfile")
     run(root, "lefthook", "install")
@@ -157,7 +164,8 @@ def unchanged(before: dict[str, str], after: dict[str, str], *except_: str) -> N
 
 def touch_tool(root: Path, tool: str = TOOL, name: str = "touch.py") -> Path:
     p = root / "tools" / tool / name
-    p.write_text("x = 1\n")
+    # Differs per HEAD: a pointer-update case leaves the previous touch committed.
+    p.write_text(f'x = "{git(root / "tools", "rev-parse", "HEAD").strip()}"\n')
     return p
 
 
@@ -480,6 +488,7 @@ def case_skill_fixer_other_repo(root: Path) -> None:
     before = snap(root)
     r = commit(root / "tools")
     expect("tools commit succeeds", r.returncode == 0, tail(r))
+    expect("tools clean afterwards", git(root / "tools", "status", "--porcelain") == "")
     expect("skills SKILL.md not rewritten", (s / rel).read_text() == stripped)
     unchanged(before, snap(root), "tools")
 
@@ -491,22 +500,9 @@ def case_submodule_skill_commit(root: Path) -> None:
     git(s, "add", SKILL.removeprefix("skills/"))
     before = snap(root)
     r = commit(s)
-    out = r.stdout + r.stderr
     catalog = "plugins/coding/skills/CATALOG.md"
-    # skills-catalog-md rewrites the origin's CATALOG.md but does not stage it,
-    # so the skills plugin index check stops the commit (same as before the change).
-    expect(
-        "first commit stops on the unstaged CATALOG.md",
-        r.returncode != 0 and "unstaged or untracked index inputs" in out,
-        tail(r),
-    )
-    expect(
-        "CATALOG.md updated in the skills working tree", catalog in git(s, "diff", "--name-only")
-    )
-    unchanged(before, snap(root), "skills")
-    git(s, "add", catalog)
-    r = commit(s)
-    expect("rerun after staging CATALOG.md succeeds", r.returncode == 0, tail(r))
+    expect("commit succeeds at the first try", r.returncode == 0, tail(r))
+    expect("CATALOG.md in the same commit", catalog in git(s, "show", "--name-only", "HEAD"))
     expect(
         "skills clean afterwards",
         git(s, "status", "--porcelain") == "",
@@ -521,6 +517,96 @@ def case_submodule_skill_commit(root: Path) -> None:
     print("      umbrella status after pointer commit:", left.replace("\n", " | ") or "(clean)")
     if left:
         NOTES.append(f"submodule_skill_commit: pointer commit leaves {left.replace(chr(10), ', ')}")
+
+
+def case_catalog_hand_edited(root: Path) -> None:
+    s = root / "skills"
+    edit_skill(root / SKILL)
+    git(s, "add", SKILL.removeprefix("skills/"))
+    catalog = s / "plugins/coding/skills/CATALOG.md"
+    catalog.write_text(catalog.read_text() + "hand edit\n")
+    h, before = heads(root), snap(root)
+    r = commit(s)
+    expect("stops", r.returncode != 0)
+    expect("message names CATALOG.md", "CATALOG.md must be regenerated" in tail(r), tail(r))
+    expect("no commit, nothing written", heads(root) == h and snap(root) == before)
+
+
+def case_catalog_with_parallel_generate(root: Path) -> None:
+    """agent-compat: CATALOG.md is staged while the agent-tooling generate job runs."""
+    a = root / "agent-compat"
+    skill = next((a / "_plugin/agent-compat-tools/skills").rglob("SKILL.md"))
+    edit_skill(skill)
+    source = next((a / "hooks/agent-tooling/agent_tooling/hooks/common").rglob("*.py"))
+    source.write_text(source.read_text() + "\n# touched\n")
+    git(a, "add", "-u")
+    r = commit(a)
+    expect("commit succeeds", r.returncode == 0, tail(r))
+    files = git(a, "show", "--name-only", "HEAD")
+    expect("CATALOG.md in the same commit", "agent-compat-tools/skills/CATALOG.md" in files)
+    left = git(a, "status", "--porcelain")
+    expect("agent-compat clean afterwards", left == "", left)
+
+
+def _commit_tool_bump(root: Path) -> None:
+    """A tool bump in tools (the umbrella lock is stale afterwards), staged as a pointer."""
+    touch_tool(root)
+    git(root / "tools", "add", f"{TOOL}/touch.py")
+    r = commit(root / "tools")
+    expect("tools commit succeeds", r.returncode == 0, tail(r))
+    expect("uv.lock untouched by the tools commit", git(root, "diff", "--", "uv.lock") == "")
+    git(root, "add", "tools")
+
+
+def _expect_locked_pointer(root: Path) -> None:
+    expect("uv.lock in the pointer commit", "uv.lock" in git(root, "show", "--name-only", "HEAD"))
+    expect(
+        "umbrella clean afterwards",
+        git(root, "status", "--porcelain") == "",
+        git(root, "status", "--porcelain"),
+    )
+    r = run(root, "uv", "lock", "--check", check=False)
+    expect("uv lock --check passes", r.returncode == 0, tail(r))
+
+
+def case_pointer_uv_lock(root: Path) -> None:
+    _commit_tool_bump(root)
+    r = commit(root)
+    expect("pointer commit succeeds", r.returncode == 0, tail(r))
+    _expect_locked_pointer(root)
+
+
+def case_pointer_uv_lock_left_by_uv_run(root: Path) -> None:
+    _commit_tool_bump(root)
+    run(root, "uv", "lock")  # what a manual `uv run` leaves unstaged
+    r = commit(root)
+    expect("pointer commit succeeds", r.returncode == 0, tail(r))
+    _expect_locked_pointer(root)
+
+
+def case_pointer_uv_lock_paths(root: Path) -> None:
+    _commit_tool_bump(root)
+    h, before = heads(root), snap(root)
+    r = commit(root, "--", "tools")
+    expect("stops", r.returncode != 0)
+    expect("message names path-limited commit", "path-limited commit" in tail(r), tail(r))
+    expect("no commit, nothing written", heads(root) == h and snap(root) == before)
+
+
+def case_pointer_uv_lock_partially_staged(root: Path) -> None:
+    """uv.lock staged (stale) with further unstaged changes: lefthook hides the latter."""
+    _commit_tool_bump(root)
+    lock = root / "uv.lock"
+    lock.write_text(lock.read_text(encoding="utf-8") + "# staged\n", encoding="utf-8")
+    git(root, "add", "uv.lock")
+    lock.write_text(lock.read_text(encoding="utf-8") + "# unstaged\n", encoding="utf-8")
+    r = commit(root)
+    expect("pointer commit succeeds", r.returncode == 0, tail(r))
+    expect("unstaged part kept", "# unstaged" in lock.read_text(encoding="utf-8"))
+    expect("unstaged part not committed", "# unstaged" not in git(root, "show", "HEAD:uv.lock"))
+    git(root, "checkout", "-q", "--", "uv.lock")
+    r = run(root, "uv", "lock", "--check", check=False)
+    expect("the committed uv.lock is up to date", r.returncode == 0, tail(r))
 
 
 def case_umbrella_pointer_dirty_submodule(root: Path) -> None:

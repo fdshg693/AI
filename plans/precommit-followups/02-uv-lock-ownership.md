@@ -1,6 +1,6 @@
 ---
 type: Plan Step
-status: ready
+status: implementing-done
 ---
 
 # Step 2: `uv.lock` をポインタ更新のコミットで作る
@@ -75,6 +75,14 @@ status: ready
 - `lefthook.yml` の preflight の glob に `pyproject.toml`・`mcps` を足すので、preflight はこれらのコミットでも走る。`__main__.py` の Task 側の glob と、lefthook 側の glob を同じ変更で揃える
 - 一時 index（`git commit -- <path>`）で `uv lock` が要るなら preflight で止める（本物の index に残らないため）
 - アンブレラの `uv.lock` を書くのはアンブレラのコミットだけ。`uv lock` ジョブを `submodule.yml` に置かないことと、`select()` の `umbrella_only` の両方で担保する
+
+## 実行中に判明した変更
+
+- `agent-compat` の `build.py` も中で `uv run ruff` を起動していたので、`--frozen` にした（justfile だけでは足りなかった）
+- `uv.lock` がステージ済みで未ステージの変更もあるとき、フックの中では止まらない。lefthook が未ステージ分を先に退避するので、正しい `uv.lock` をコミットし、退避分は未ステージのまま戻る。止めるのは `precommit-lock` を手で流したときだけ
+- ルートの `pyproject.toml` に未ステージの変更があるときも preflight で止める（`uv lock` が作業ツリーを読むため）
+- ポインタ更新のケース 4 つは、06 を待たずに `rough/real-hooks.py` へ足した（06 に反映済み）
+- 詳細: [progress/02-implementation-notes.md](progress/02-implementation-notes.md)
 
 ## ルール更新ポイント
 

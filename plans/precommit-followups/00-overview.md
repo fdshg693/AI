@@ -1,13 +1,13 @@
 ---
 type: Plan
-status: ready
+status: implementing-in-progress
 ---
 
 ## 実装ステータス
 
-- [ ] [01-research-windows-and-known-failures.md](01-research-windows-and-known-failures.md) — Windows で本物のフックを流す・既存テスト失敗の再現確認
-- [ ] [02-uv-lock-ownership.md](02-uv-lock-ownership.md) — `uv.lock` をフックで再ロックさせず、ポインタ更新のコミットで作ってステージする
-- [ ] [03-stage-catalog-md.md](03-stage-catalog-md.md) — 再生成した `CATALOG.md` を同じコミットにステージする
+- [x] [01-research-windows-and-known-failures.md](01-research-windows-and-known-failures.md) — Windows で本物のフックを流す・既存テスト失敗の再現確認
+- [x] [02-uv-lock-ownership.md](02-uv-lock-ownership.md) — `uv.lock` をフックで再ロックさせず、ポインタ更新のコミットで作ってステージする
+- [x] [03-stage-catalog-md.md](03-stage-catalog-md.md) — 再生成した `CATALOG.md` を同じコミットにステージする
 - [ ] [04-local-configs-deinit.md](04-local-configs-deinit.md) — 未 checkout のサブモジュールを `local-configs-check` の対象から外す
 - [ ] [05-dirty-gitlink-precheck.md](05-dirty-gitlink-precheck.md) — 汚れたサブモジュールの gitlink を、コミットラッパーが lefthook より前に止める
 - [ ] [06-real-hooks-harness.md](06-real-hooks-harness.md) — 本物のフックのハーネスを常設し、02〜05 のケースを足して Linux・Windows で流す
@@ -67,7 +67,6 @@ status: ready
 - `maintenance/scripts/tests/test_precommit_boundary.py`、`test_precommit_main.py`、`test_check_local_configs.py`、`test_repo_git.py`
 - `maintenance/docs/lefthook-automation.md`、`maintenance/docs/repo-layout.md`、`maintenance/docs/branch-and-pr-workflow.md`
 - `maintenance/scripts/AGENTS.md`、`registry/local-configs.yaml`（コメント）
-- 01 の結果しだいで、Windows で落ちた箇所（`repo_git.py` が有力）
 
 ## ルール更新ポイント
 
@@ -82,4 +81,7 @@ status: ready
 ## 進め方
 
 - **TODO化**: 実装ステータスの各項目を 1 つの TODO にする。各ステップの実行主体・TODO 粒度は各ステップファイルの「進め方」節に書く。
-- 01 は Windows の実機が要る。WSL からは進められないので、ユーザーに Windows のチェックアウトで流してもらう。01 を待たずに 02〜05 を進めてよい。
+- 01 は完了（2026-12-20）。Windows で 23 ケースすべて通過し、02〜05 の範囲は変わらない。`aim`・`icw` の失敗は Windows・WSL では再現せず、macOS での確認だけが残っている（後続ステップの前提ではない）。
+- 02 は完了（2026-12-20）。Windows のハーネスで、サブモジュールのコミットが `uv.lock` に触れず、ポインタ更新のコミットに入ることを確認した。
+- 03 は完了（2026-12-20）。Windows のハーネスで、SKILL.md のコミットが 1 回で通り、`CATALOG.md` が同じコミットに入ることを確認した。
+- 06 の Windows での実行は実機が要る。WSL からは進められない。

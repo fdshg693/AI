@@ -18,7 +18,7 @@ status: stable
 `SKILL.md`をステージした状態で`git commit`すると、次が順に走る（`lefthook.yml`参照）。
 
 1. **生成物の再生成**（`stage_fixed: true`。ただし再ステージされるのは元からステージ済みだったファイルだけ）
-   - 各プラグインの `CATALOG.md` は、それを持つリポジトリのコミットで書き換わる。ステージはされないので、`skills` では skills plugin index の検査が止める。`CATALOG.md` をステージして再コミットする
+   - 各プラグインの `CATALOG.md` は、それを持つリポジトリのコミットで書き換わり、同じコミットに入る。手でステージしない
    - `skill-catalog.json` などの集約生成物はアンブレラのコミット（ポインタ更新）でだけ作る（詳細は[ai-tools-config](./ai-tools-config.md)、[lefthook-automation](./lefthook-automation.md#コミット元の境界)）
    - `skills/plugins/ai-tools-knowledge/**` が対象なら、gitignore 済みのワークスペースコピー（`.cline/skills/` 等）も作り直す（コミットには入らない）
 2. **meta.version / meta.description / meta.tag のデフォルト値バックフィル**（`stage_fixed: true`）

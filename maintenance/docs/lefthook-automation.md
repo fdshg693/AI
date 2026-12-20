@@ -25,7 +25,7 @@ status: stable
 - ステージ済みMarkdownのPrettier整形、ステージ済みPythonの`ruff format`整形、ステージ済みファイルのsecretlint
 - Windowsでは`{staged_files}`の展開がCreateProcessのコマンドライン長制限に当たることがある。マニフェスト自動バンプとsecretlintはgitのステージ済み一覧をスクリプト側で読む（secretlintは分割実行）
 
-`pre-commit`は`piped`で preflight → fix → format → check の4段に分け、各段の中は`parallel`で並列実行する（fixerの書き込みとPrettier/ruffが同じファイルを奪い合わないため）。`maintenance/scripts`のPythonタスク群は段ごとに1ジョブ（`maintenance/scripts/precommit`）へまとめ、プロセス内で依存順に実行する。ジョブごとの`powershell`+`uv run`起動コストを避けるためで、新しい決定論的Pythonタスクはlefthookジョブを増やすのではなく`maintenance/scripts/precommit/__main__.py`へ足す。preflight（`precommit preflight`）は fix 段が書く内容を計画して検査だけを行い、失敗すると並列の fix ジョブがどれも走らない（`precommit fix`も最初に同じ検査をする）。
+`pre-commit`は`piped`で preflight → fix → uv lock → format → check の5段に分け（uv lock はアンブレラだけ）、各段の中は`parallel`で並列実行する（fixerの書き込みとPrettier/ruffが同じファイルを奪い合わないため）。`maintenance/scripts`のPythonタスク群は段ごとに1ジョブ（`maintenance/scripts/precommit`）へまとめ、プロセス内で依存順に実行する。ジョブごとの`powershell`+`uv run`起動コストを避けるためで、新しい決定論的Pythonタスクはlefthookジョブを増やすのではなく`maintenance/scripts/precommit/__main__.py`へ足す。preflight（`precommit preflight`）は fix 段が書く内容を計画して検査だけを行い、失敗すると並列の fix ジョブがどれも走らない（`precommit fix`も最初に同じ検査をする）。
 
 ## サブモジュールでのコミット
 
@@ -35,20 +35,24 @@ status: stable
 
 `maintenance/scripts`のタスクは、justが`--origin`で渡すコミット元のリポジトリ（アンブレラか、チェックアウト済みのサブモジュール）だけを読み書きする（[`repo_git.py`](../scripts/repo_git.py)）。ほかのリポジトリにステージ済みの変更があっても、版上げ・`SKILL.md`の補完・secretlint・バンプチェックの対象にならない。例外は`local-configs-check`で、全リポジトリの index の不変条件を見る。`model-refs-check`はコミット元のステージ済みファイルのパスを読むが、中身は作業ツリーから読む。`--all`（CI・手動の再生成）は従来どおり全体を対象にする。
 
-- **サブモジュールのコミット**: アンブレラに書かない。アンブレラの集約生成物は、ポインタ更新のコミットで作る。例外として、ツールの版上げのあとに後段のジョブの`uv run`がワークスペースを再ロックし、アンブレラの`uv.lock`が作業ツリーで変わることがある（未解決。ポインタ更新のコミットに入れる）。
+- **サブモジュールのコミット**: アンブレラに書かない。アンブレラの集約生成物は、ポインタ更新のコミットで作る。フックから起動する`uv run`はすべて`--frozen`で、`uv.lock`を書き換えない。フックに`uv run`を足すときも付ける。
 - **アンブレラのコミット**: 集約生成は、読むサブモジュール（`skills`・`tools`・`agent-compat`・`workflow`）が、アンブレラの index の gitlink と同じ`HEAD`にあり、未コミットの変更と未追跡ファイルが無いときだけ走る。満たさなければ preflight で止まる。
-- **`CATALOG.md`**: それを持つリポジトリのコミットで書き換わる。ステージはされないので、`skills`では skills plugin index の検査が止める。`CATALOG.md`をステージして再コミットする。
+- **`uv.lock`**: アンブレラのコミットの`uv lock`ジョブ（`precommit lock`、[`sync_uv_lock.py`](../scripts/release/sync_uv_lock.py)）が作ってステージする。ワークスペースのメンバーを持つサブモジュール（`pyproject.toml`の`members`から求める。`skills`・`tools`・`agent-compat`・`workflow`・`mcps`）の gitlink か、ルートの`pyproject.toml`がステージされたときに走り、`uv lock --check`が失敗したときだけ`uv lock`を流す。手の`uv run`が書き換えて未ステージで残った`uv.lock`も、このときに正しい内容にしてステージする（`uv.lock`の一部だけをステージしていれば、lefthook が残りを退避してから走り、コミット後に未ステージのまま戻す）。走る前に、これらのサブモジュール全部が checkout 済みで上と同じ鮮度を満たすことを preflight が確かめる（ルートの`pyproject.toml`だけのコミットでも掛かる）。並列の fix ジョブと`index.lock`を取り合わないよう、fix の後の独立したジョブにしている。
+- **`CATALOG.md`**: それを持つリポジトリのコミットで、生成結果が index と違えば書き換えて、タスク自身がステージする（lefthook の`stage_fixed`は、もともとステージ済みのファイルしか`git add`し直さない）。`skills`だけでなく`tools`・`agent-compat`・`workflow`でも同じコミットに入る。生成に使うのはコミットされる内容だけで、未ステージの`SKILL.md`の変更や未追跡のスキルは入らない。`CATALOG.md`に手で直した未ステージの変更があれば preflight で止まる（`just skills-catalog-md`の出力が未ステージで残っているだけなら止まらない）。
 
 ### 止まったときの対処
 
 | メッセージ                                                  | 原因と対処                                                                                                                                       |
 | ----------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
 | `has unstaged changes`                                      | 版上げが要るマニフェストに、ステージしていない変更がある。その変更をステージするか退避して再コミットする。フックは何も書いていない               |
-| `path-limited commit`                                       | `git commit -- <path>`で版上げか`SKILL.md`の補完が要る。対象をステージして、パスを付けずにコミットする                                           |
+| `CATALOG.md must be regenerated`                            | 再生成が要る`CATALOG.md`に、手で直した未ステージの変更がある。生成物なので`git restore <path>`で捨てて再コミットする。フックは何も書いていない   |
+| `path-limited commit`                                       | `git commit -- <path>`で版上げ・`SKILL.md`の補完・`CATALOG.md`の再生成・`uv.lock`の更新が要る。対象をステージして、パスを付けずにコミットする    |
 | `<sub>: HEAD is not the gitlink staged`                     | アンブレラのコミットで、サブモジュールのコミットがまだ gitlink に入っていない。`git add <sub>`してから再コミットする                             |
 | `<sub>: has uncommitted or untracked changes`               | 集約生成が読むサブモジュールに未コミットの変更がある。サブモジュールでコミットするか退避する                                                     |
+| `<sub>: not checked out`                                    | ワークスペースのメンバーを持つサブモジュールが未 checkout で、`uv lock`がそのメンバーを落としてしまう。`just sub-init`してから再コミットする     |
+| `uv lock failed`                                            | ネットワーク不通や依存の解決の失敗。`uv.lock`は元に戻してある。原因を直して`uv lock`と`git add uv.lock`をしてから再コミットする                  |
 | `Failed to save unstaged changes`（lefthook）               | ステージした gitlink のサブモジュールに未コミットの変更がある。lefthook がジョブの前に止める。上と同じく、サブモジュールでコミットするか退避する |
-| `unstaged or untracked index inputs`（skills plugin index） | `CATALOG.md`などの入力が未ステージ。`git status`を見てステージし、再コミットする                                                                 |
+| `unstaged or untracked index inputs`（skills plugin index） | `README.md`・`plugins/`の下に未ステージか未追跡のファイルがある。`git status`を見てステージするか退避し、再コミットする                          |
 
 fix 段まで成功して check 段で止まったときは、fix 段が書いてステージした内容（版上げなど）が index に残る。原因を直して再コミットすれば、版上げは二重にならない（index の版数が`HEAD`と違うため）。
 
