@@ -1,6 +1,6 @@
 ---
 type: Plan Step
-status: implementing-in-progress
+status: implementing-done
 ---
 
 # Step 3: `run_target` を段階ごとに分ける
@@ -74,6 +74,11 @@ status: implementing-in-progress
 
 - 使い方も出力も変わらないので、`SKILL.md` と `README.md` は変えない。
 - 直した後もファイルは 500 行を超える見込み。超えていれば `maintenance/docs/static-analysis.md` の「大きくてもそのままにするもの」に、スキル同梱の 1 ファイルであることを理由に書く。
+
+## 計画との差分
+
+- 2026-12-21: 差分なし。表示（5）は見出しのまとまりごとに関数をさらに分けた。プランに挙げた項目のほか、失敗した generator の出力の末尾 20 行、初回の失敗と初回の `--no-fetch`、束が 10 件を超えたときの表示もテストで固定した。
+- 結果: `maintenance/scripts` は 307 → 319 成功・1 スキップ。足した 12 件は直す前のコードでも通る。`run_target` の認知的複雑度は 72 → 3、分けた関数は最大 12。この端末に `state/` は無いので、全 15 対象の `--no-fetch` の標準出力を、基準なしの状態で新旧比べて一致を確かめた。
 
 ## 進め方
 

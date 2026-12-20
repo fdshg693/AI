@@ -407,139 +407,215 @@ def print_list(targets: list[Target]) -> None:
         print(f"- {target.id}: {target.label} (skills: {target.skills_dir})")
 
 
-def run_target(target: Target, repo_root: Path, fetch: bool) -> int:
-    state_dir = skill_dir() / "state" / target.id
-    first_run = not any(state_dir.glob("*.snapshot"))
-    manifest = read_manifest(state_dir, repo_root)
+@dataclass(frozen=True)
+class Comparison:
+    """The files to compare and what each is compared against."""
 
-    # Files to compare, each with the output entry it came from. For a glob,
-    # include the files it matched last time so deletions are noticed.
+    files: dict[Path, Output]  # each file with the output entry it came from
+    before: dict[Path, str | None]
+    first_run: bool
+    # Files with a snapshot, or with content before the fetch.
+    has_baseline: frozenset[Path]
+
+    def only_records(self, path: Path) -> bool:
+        """Whether there is nothing to compare ``path`` against yet."""
+        return self.first_run and path not in self.has_baseline
+
+
+@dataclass(frozen=True)
+class Oversize:
+    output: Path  # relative to the repo root
+    size: int  # bytes of the whole diff
+    parts: int
+
+
+@dataclass(frozen=True)
+class Diffs:
+    """What comparing the outputs after the fetch found and wrote."""
+
+    after: dict[Path, str | None]
+    pieces: list[Piece]
+    oversize: list[Oversize]
+    baselined: list[Path]  # relative to the repo root
+
+    def bundled_pieces(self) -> list[Piece]:
+        excluded = {o.output for o in self.oversize}
+        return [p for p in self.pieces if p.output not in excluded]
+
+
+@dataclass(frozen=True)
+class Bundle:
+    path: Path  # the file listing the pieces
+    pieces: list[Piece]
+
+
+@dataclass(frozen=True)
+class Report:
+    """Everything the summary on standard output is made from."""
+
+    target: Target
+    repo_root: Path
+    diff_dir: Path
+    fetch: bool
+    results: list[RunResult]
+    recorded: bool
+    diffs: Diffs
+    bundles: list[Bundle]
+
+
+def collect_before(target: Target, state_dir: Path, repo_root: Path) -> Comparison:
+    """Read the baselines. Must run before the generators overwrite the outputs."""
+    manifest = read_manifest(state_dir, repo_root)
+    # For a glob, include the files it matched last time so deletions are
+    # noticed.
     files: dict[Path, Output] = {}
     for output in target.outputs:
         for path in expand(output, repo_root) | manifest.get(output.key, set()):
             files.setdefault(path, output)
-    existed_before = {path for path in files if path.is_file()}
-    has_state = {path for path in files if state_path(state_dir, path, repo_root).is_file()}
-    before = {path: read_baseline(state_dir, path, o, repo_root) for path, o in files.items()}
+    return Comparison(
+        files=files,
+        before={path: read_baseline(state_dir, path, o, repo_root) for path, o in files.items()},
+        first_run=not any(state_dir.glob("*.snapshot")),
+        has_baseline=frozenset(
+            path
+            for path in files
+            if path.is_file() or state_path(state_dir, path, repo_root).is_file()
+        ),
+    )
 
-    results: list[RunResult] = []
-    if fetch:
-        results = [run_generator(g, repo_root) for g in target.generators]
-    failed = any(r.returncode != 0 for r in results)
 
+def add_new_files(comparison: Comparison, target: Target, repo_root: Path) -> None:
+    """Add the files that the globs match only after the fetch."""
     for output in target.outputs:
         for path in expand(output, repo_root):
-            files.setdefault(path, output)
-            before.setdefault(path, None)
+            comparison.files.setdefault(path, output)
+            comparison.before.setdefault(path, None)
 
-    diff_dir = repo_root / DIFF_DIR_RELATIVE / target.id
-    diff_dir.mkdir(parents=True, exist_ok=True)
-    # Clear this target's previous diff files so a caller never mistakes a
-    # stale file for this run's output. Other targets' diffs are left alone.
+
+def clear_previous_diffs(diff_dir: Path) -> None:
+    """Remove this target's previous diff files.
+
+    A caller must never mistake a stale file for this run's output. Other
+    targets' diffs are left alone.
+    """
     for pattern in ("*.diff", INDEX_NAME, f"{BUNDLE_PREFIX}*.txt"):
         for stale in diff_dir.glob(pattern):
             stale.unlink()
 
-    record = fetch and not failed
+
+def write_pieces(diff: str, name: str, output: Path, diff_dir: Path) -> list[Piece]:
+    """Write one output's diff, split into pieces when it is large."""
+    parts = split_diff(diff, PIECE_BYTES)
     pieces: list[Piece] = []
-    oversize: list[tuple[Path, int, int]] = []  # output, diff bytes, piece count
-    baselined: list[Path] = []
-    for path in sorted(files):
-        output = files[path]
+    for number, part in enumerate(parts, start=1):
+        suffix = f".part{number:02d}" if len(parts) > 1 else ""
+        path = diff_dir / f"{name}{suffix}.diff"
+        path.write_text(part, encoding="utf-8")
+        pieces.append(Piece(path, output, len(part.encode("utf-8")), part.count("\n")))
+    return pieces
+
+
+def write_diffs(comparison: Comparison, target: Target, diff_dir: Path, repo_root: Path) -> Diffs:
+    """Compare every output with its baseline and write the diffs."""
+    diffs = Diffs(after={}, pieces=[], oversize=[], baselined=[])
+    for path in sorted(comparison.files):
         relative_path = path.relative_to(repo_root)
-        after = read_normalized(path, output)
-        if first_run and path not in has_state and path not in existed_before:
+        after = read_normalized(path, comparison.files[path])
+        diffs.after[path] = after
+        if comparison.only_records(path):
             # Nothing to compare against yet: record, do not report as added.
             if after is not None:
-                baselined.append(relative_path)
+                diffs.baselined.append(relative_path)
+            continue
+        diff = build_diff(comparison.before[path] or "", after or "", relative_path)
+        if not diff:
+            continue
+        pieces = write_pieces(diff, diff_name(path, target, repo_root), relative_path, diff_dir)
+        diffs.pieces.extend(pieces)
+        size = len(diff.encode("utf-8"))
+        if size > OVERSIZE_BYTES:
+            diffs.oversize.append(Oversize(relative_path, size, len(pieces)))
+    return diffs
+
+
+def update_state(
+    state_dir: Path, files: dict[Path, Output], after: dict[Path, str | None], repo_root: Path
+) -> None:
+    """Record this run's content as the next baseline."""
+    state_dir.mkdir(parents=True, exist_ok=True)
+    for path, text in after.items():
+        snapshot = state_path(state_dir, path, repo_root)
+        if text is None:
+            snapshot.unlink(missing_ok=True)
         else:
-            diff = build_diff(before[path] or "", after or "", relative_path)
-            if diff:
-                name = diff_name(path, target, repo_root)
-                parts = split_diff(diff, PIECE_BYTES)
-                written_parts: list[Piece] = []
-                for number, part in enumerate(parts, start=1):
-                    suffix = f".part{number:02d}" if len(parts) > 1 else ""
-                    diff_path = diff_dir / f"{name}{suffix}.diff"
-                    diff_path.write_text(part, encoding="utf-8")
-                    written_parts.append(
-                        Piece(
-                            diff_path,
-                            relative_path,
-                            len(part.encode("utf-8")),
-                            part.count("\n"),
-                        )
-                    )
-                pieces.extend(written_parts)
-                total = len(diff.encode("utf-8"))
-                if total > OVERSIZE_BYTES:
-                    oversize.append((relative_path, total, len(parts)))
-        # Record this run's content as the next baseline. Skip it with
-        # --no-fetch (nothing was fetched) and when a generator failed (the
-        # output may be stale or partial; keep the old baseline so nothing is
-        # lost).
-        if record:
-            snapshot = state_path(state_dir, path, repo_root)
-            if after is None:
-                snapshot.unlink(missing_ok=True)
-            else:
-                snapshot.parent.mkdir(parents=True, exist_ok=True)
-                snapshot.write_text(after, encoding="utf-8")
-    if record:
-        state_dir.mkdir(parents=True, exist_ok=True)
-        present = {path: output for path, output in files.items() if path.is_file()}
-        write_manifest(state_dir, present, repo_root)
+            snapshot.write_text(text, encoding="utf-8")
+    present = {path: output for path, output in files.items() if after[path] is not None}
+    write_manifest(state_dir, present, repo_root)
 
-    oversize_outputs = {output for output, _, _ in oversize}
-    bundles = bundle_pieces([p for p in pieces if p.output not in oversize_outputs], PIECE_BYTES)
-    bundle_of: dict[Path, str] = {}
-    bundle_files: list[tuple[Path, list[Piece]]] = []
-    for number, bundle in enumerate(bundles, start=1):
-        bundle_file = diff_dir / f"{BUNDLE_PREFIX}{number:02d}.txt"
-        bundle_file.write_text("".join(f"{p.path}\n" for p in bundle), encoding="utf-8")
-        bundle_files.append((bundle_file, bundle))
-        for piece in bundle:
-            bundle_of[piece.path] = f"{number:02d}"
-    if pieces:
-        rows = ["bundle\tbytes\tlines\tdiff\toutput"]
-        rows += [
-            f"{bundle_of.get(p.path, '-')}\t{p.size}\t{p.lines}\t"
-            f"{p.path.relative_to(repo_root).as_posix()}\t{p.output.as_posix()}"
-            for p in pieces
-        ]
-        (diff_dir / INDEX_NAME).write_text("".join(f"{row}\n" for row in rows), encoding="utf-8")
 
-    print(f"upstream-docs-sync: {target.id} ({target.label})")
-    print(f"- skills_dir: {target.skills_dir}")
-    print(f"- catalog: {target.catalog}")
-    print(f"- hint: {target.hint}")
-    if not fetch:
+def write_bundles(diffs: Diffs, diff_dir: Path) -> list[Bundle]:
+    bundles: list[Bundle] = []
+    for number, pieces in enumerate(bundle_pieces(diffs.bundled_pieces(), PIECE_BYTES), start=1):
+        path = diff_dir / f"{BUNDLE_PREFIX}{number:02d}.txt"
+        path.write_text("".join(f"{p.path}\n" for p in pieces), encoding="utf-8")
+        bundles.append(Bundle(path, pieces))
+    return bundles
+
+
+def write_index(
+    pieces: list[Piece], bundles: list[Bundle], diff_dir: Path, repo_root: Path
+) -> None:
+    """List every piece with its size and bundle (``-`` when not bundled)."""
+    if not pieces:
+        return
+    bundle_of = {
+        piece.path: f"{number:02d}"
+        for number, bundle in enumerate(bundles, start=1)
+        for piece in bundle.pieces
+    }
+    rows = ["bundle\tbytes\tlines\tdiff\toutput"]
+    rows += [
+        f"{bundle_of.get(p.path, '-')}\t{p.size}\t{p.lines}\t"
+        f"{p.path.relative_to(repo_root).as_posix()}\t{p.output.as_posix()}"
+        for p in pieces
+    ]
+    (diff_dir / INDEX_NAME).write_text("".join(f"{row}\n" for row in rows), encoding="utf-8")
+
+
+def print_fetch(report: Report) -> None:
+    if not report.fetch:
         print("- Fetch: skipped (--no-fetch); state not updated")
-    for result in results:
+    for result in report.results:
         status = "OK" if result.returncode == 0 else f"FAILED ({result.returncode})"
-        print(f"- Generator {result.generator.script.relative_to(repo_root).as_posix()}: {status}")
+        script = result.generator.script.relative_to(report.repo_root).as_posix()
+        print(f"- Generator {script}: {status}")
         # A successful generator's own log is noise for the caller; keep only
         # the tail of a failure, which is what step 3 needs to diagnose it.
         if result.returncode != 0 and result.output:
             print(tail(result.output, FAILURE_TAIL_LINES))
-    if failed:
+    if report.fetch and not report.recorded:
         print("- State: not updated because a generator failed")
-    if baselined:
-        verb = "created" if record else "would be created (state not updated)"
-        print(
-            f"- Baseline {verb}: {len(baselined)} file(s) had no earlier output; no diff for them"
-        )
-        for path in baselined:
-            print(f"  - {path.as_posix()}")
-    total = sum(p.size for p in pieces)
-    print(f"- Diff folder: {diff_dir}/ ({len(pieces)} file(s), {human_size(total)})")
-    if len(pieces) <= LIST_LIMIT:
-        shown = pieces
-    else:
+
+
+def print_baselined(report: Report) -> None:
+    baselined = report.diffs.baselined
+    if not baselined:
+        return
+    verb = "created" if report.recorded else "would be created (state not updated)"
+    print(f"- Baseline {verb}: {len(baselined)} file(s) had no earlier output; no diff for them")
+    for path in baselined:
+        print(f"  - {path.as_posix()}")
+
+
+def print_pieces(report: Report) -> None:
+    pieces = report.diffs.pieces
+    total = human_size(sum(p.size for p in pieces))
+    print(f"- Diff folder: {report.diff_dir}/ ({len(pieces)} file(s), {total})")
+    shown = pieces
+    if len(pieces) > LIST_LIMIT:
         # Oversize parts are reported on their own line below; listing them
         # here would crowd out the bundled diffs the caller actually sends on.
-        bundled = [p for p in pieces if p.output not in oversize_outputs]
-        shown = sorted(bundled, key=lambda p: -p.size)[:5]
+        shown = sorted(report.diffs.bundled_pieces(), key=lambda p: -p.size)[:5]
         print(
             f"  largest {len(shown)} bundled of {len(pieces)} "
             f"(Oversize parts excluded; all in {INDEX_NAME}):"
@@ -547,20 +623,59 @@ def run_target(target: Target, repo_root: Path, fetch: bool) -> int:
     for piece in shown:
         print(f"  - {piece.path.name} ({human_size(piece.size)})")
     if pieces:
-        print(f"- Index: {diff_dir / INDEX_NAME}")
-    if bundle_files:
-        print(f"- Bundles: {len(bundle_files)} (one summarizing subagent per bundle file)")
-        for bundle_file, bundle in bundle_files[:LIST_LIMIT]:
-            size = human_size(sum(p.size for p in bundle))
-            print(f"  - {bundle_file} ({len(bundle)} file(s), {size})")
-        if len(bundle_files) > LIST_LIMIT:
-            print(f"  ... {len(bundle_files) - LIST_LIMIT} more ({BUNDLE_PREFIX}*.txt)")
-    for output, size, count in oversize:
+        print(f"- Index: {report.diff_dir / INDEX_NAME}")
+
+
+def print_bundles(report: Report) -> None:
+    bundles = report.bundles
+    if bundles:
+        print(f"- Bundles: {len(bundles)} (one summarizing subagent per bundle file)")
+    for bundle in bundles[:LIST_LIMIT]:
+        size = human_size(sum(p.size for p in bundle.pieces))
+        print(f"  - {bundle.path} ({len(bundle.pieces)} file(s), {size})")
+    if len(bundles) > LIST_LIMIT:
+        print(f"  ... {len(bundles) - LIST_LIMIT} more ({BUNDLE_PREFIX}*.txt)")
+    for oversize in report.diffs.oversize:
         print(
             f"- Oversize (not bundled; ask the user before summarizing): "
-            f"{output.as_posix()} ({human_size(size)}, {count} part(s))"
+            f"{oversize.output.as_posix()} ({human_size(oversize.size)}, {oversize.parts} part(s))"
         )
-    print(f"- Semantic changes: {'yes' if pieces else 'no'}")
+
+
+def print_report(report: Report) -> None:
+    """Print the summary. SKILL.md's steps read these headings."""
+    target = report.target
+    print(f"upstream-docs-sync: {target.id} ({target.label})")
+    print(f"- skills_dir: {target.skills_dir}")
+    print(f"- catalog: {target.catalog}")
+    print(f"- hint: {target.hint}")
+    print_fetch(report)
+    print_baselined(report)
+    print_pieces(report)
+    print_bundles(report)
+    print(f"- Semantic changes: {'yes' if report.diffs.pieces else 'no'}")
+
+
+def run_target(target: Target, repo_root: Path, fetch: bool) -> int:
+    state_dir = skill_dir() / "state" / target.id
+    comparison = collect_before(target, state_dir, repo_root)
+    results = [run_generator(g, repo_root) for g in target.generators] if fetch else []
+    add_new_files(comparison, target, repo_root)
+
+    diff_dir = repo_root / DIFF_DIR_RELATIVE / target.id
+    diff_dir.mkdir(parents=True, exist_ok=True)
+    clear_previous_diffs(diff_dir)
+    diffs = write_diffs(comparison, target, diff_dir, repo_root)
+
+    # Keep the old baseline with --no-fetch (nothing was fetched) and when a
+    # generator failed (the output may be stale or partial), so nothing is lost.
+    record = fetch and all(r.returncode == 0 for r in results)
+    if record:
+        update_state(state_dir, comparison.files, diffs.after, repo_root)
+
+    bundles = write_bundles(diffs, diff_dir)
+    write_index(diffs.pieces, bundles, diff_dir, repo_root)
+    print_report(Report(target, repo_root, diff_dir, fetch, results, record, diffs, bundles))
 
     # Keep diff files available even when a generator fails, so the skill can
     # report the failure without hiding what was collected.
