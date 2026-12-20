@@ -151,6 +151,7 @@ just sub-agent-hooks-install  # 各サブモジュールの .claude/skill-tools.
 
 あわせて、`allow_tracked` にあるのに追跡されていないパス（古い宣言）もエラーにする。
 
+- `local_configs` の項目は `path` の昇順（文字コード順）の位置に入れる。`yaml-keys-check` が順序と `path` の重複を検査する（[repo-ssot-pattern](./repo-ssot-pattern.md#一覧の並び順)）。
 - 宣言はサブモジュールの中のファイルも含めてアンブレラ相対のパスで書く。サブモジュールだけを clone した場合は検査が走らない。
 - リポジトリの外に実体を置く雛形（`tools/gdevdocs/config.example.toml` は `~/.config/...` 用）は `local_configs` に宣言しない。名前の規約（検査 3）は自動で効く。
 - `allow_tracked` に足してよいのは、マシン固有の値も秘密も含まず、共有すること自体が目的のファイルだけ（マーケットプレイスを登録する `.github/copilot/settings.json`、Docker イメージに焼き込む設定など）。理由を `reason` に書く。それ以外は example にする。

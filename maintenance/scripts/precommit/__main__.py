@@ -13,8 +13,8 @@ in-process instead, in a fixed dependency order:
                 re-stages them)
     check     — read-only checks (SKILL.md version bump, repo-tools consistency,
                 local config files tracked/ignored, retired model IDs in staged
-                files, device-setup.yaml coverage, skill-tools CLI reference
-                version)
+                files, device-setup.yaml coverage, duplicate YAML keys and
+                registry list order, skill-tools CLI reference version)
 
 Inside a hook, ``--origin`` names the repository being committed (just passes
 its invocation directory). Tasks read only that repository's staged files and
@@ -231,6 +231,13 @@ CHECK_TASKS = (
             *GITLINKS,
             "infra",
         ),
+        call="list",
+    ),
+    Task(
+        # Duplicate mapping keys in the staged YAML, and the order of the registry lists.
+        "yaml-keys-check",
+        "check.check_yaml_keys",
+        ("**/*.yaml", "**/*.yml"),
         call="list",
     ),
     Task(

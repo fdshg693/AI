@@ -32,6 +32,15 @@ SSOT yaml は `registry/` にまとめる（サブモジュール単体で開い
 3. 派生ファイルには`DO NOT EDIT MANUALLY`の注記を入れ、**マージではなく丸ごと再生成**する
 4. 再生成は`lefthook.yml`のpre-commitに組み込み、コミットを跨いで派生ファイルが古くなることを防ぐ（[lefthook-automation](./lefthook-automation.md)参照）
 
+## 一覧の並び順
+
+同じ種類の項目が並び、名前で引くだけの一覧は、文字コードの昇順（Python の `sorted()`。大文字小文字を区別）に並べる。追加位置が一意に決まり、複数の端末やエージェントが末尾に追記して起きるマージ競合が減る。対象は次の 2 つで、[`check_yaml_keys.py`](../scripts/check/check_yaml_keys.py) の `ORDERED_LISTS` に宣言し、pre-commit と CI で検査する（同じ値の重複も違反）。自動修正はしないので、表示された位置へ手で移す。
+
+- `repo-tools.yaml` の `tools`（キー名の順）
+- `local-configs.yaml` の `local_configs`（`path` の順）
+
+記載順に意味がある一覧は並べ替えない。見出しコメントで分類しているもの（`device-setup.yaml`・`models.yaml`）、記載順が生成物の表示順になるもの（`ai-tools.yaml`・`meta_field.yaml`）、手順や実行順を表すもの（`repo-workflows.yaml`・`lefthook.yml`・CI の YAML）がこれに当たる。項目の中のフィールド順も検査しない。
+
 ## 気づいたときにやること
 
 - `DO NOT EDIT MANUALLY`と書かれたファイルを手で直そうとしている、または同じ事実（プラグイン名、フィールドの意味）を2箇所以上に手で書き足そうとしている、と気づいたら手を止める。その事実のSSOTを探し、そちらを直してから再生成する

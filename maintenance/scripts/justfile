@@ -110,6 +110,11 @@ tool-env-loading-check:
 local-configs-check *args:
     uv run python -m check.check_local_configs {{ args }}
 
+# Fail if a tracked YAML file of any repository repeats a mapping key, or a
+# sorted registry list (repo-tools.yaml, local-configs.yaml) is out of order.
+yaml-keys-check *args:
+    uv run python -m check.check_yaml_keys {{ args }}
+
 # Fail if registry/device-setup.yaml is malformed, or an infra folder, CLI, hook,
 # requires_env variable or local config file is missing from it.
 device-setup-check *args:

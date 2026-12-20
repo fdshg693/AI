@@ -37,12 +37,5 @@
     "python.analysis.extraPaths": [
         "tools/web-research/mslearn", // my-agents が mslearn-cli を import
         "tools/web-research/tav-cli" // my-agents が tav-cli を import
-    ],
-    "claudeCode.environmentVariables": [
-  { "name": "CLAUDE_CODE_ENABLE_TELEMETRY", "value": "1" },
-  { "name": "OTEL_LOGS_EXPORTER", "value": "otlp" },
-  { "name": "OTEL_EXPORTER_OTLP_PROTOCOL", "value": "grpc" },
-  { "name": "OTEL_EXPORTER_OTLP_ENDPOINT", "value": "http://<VMのIP>:4317" },
-  { "name": "OTEL_EXPORTER_OTLP_HEADERS", "value": "Authorization=Bearer <OTLP_AUTH_TOKEN>" }
-]
+    ]
 }

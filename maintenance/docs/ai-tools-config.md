@@ -67,7 +67,7 @@ just --justfile maintenance/scripts/justfile skill-versions            # meta.ve
 ## 新しいClaude Codeプラグインを追加する手順
 
 1. `skills/plugins/<name>/.claude-plugin/plugin.json`（`name`/`version`/`description`）と、必要なら `skills/plugins/<name>/skills/<skill>/SKILL.md` を作成
-2. `ai-tools.yaml` の `tools.claude-code.plugins` に `- path: skills/plugins/<name>` / `kind: plugin` / `skills_layout: subdir` を追記（**アルファベット順**を維持）
+2. `ai-tools.yaml` の `tools.claude-code.plugins` に `- path: skills/plugins/<name>` / `kind: plugin` / `skills_layout: subdir` を追記（**アルファベット順**を維持。慣習であり、記載順が生成物の表示順になるため`yaml-keys-check`の対象外）
 3. 両側の入力を作業ツリーに揃え、`skills-plugin-index` を実行する。登録一覧は `registry/ai-tools.yaml`、名前と説明は各 Claude manifest が正本。未登録ディレクトリや欠落はエラーになる。
 4. registry を変更した場合はアンブレラ側で先にステージし、`skills` 側で manifest と README を確認・ステージ・コミットする。その後アンブレラ側で registry、生成物と skills gitlink をコミットする。削除・移動や registry のみの変更も同じ順序で扱う。
 5. `.claude-plugin/marketplace.json` と `.claude-plugin/skill-catalog.json`、対象プラグインの `skills/CATALOG.md` を再生成する。
