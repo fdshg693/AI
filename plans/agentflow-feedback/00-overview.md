@@ -1,6 +1,6 @@
 ---
 type: Plan
-status: implementing-in-progress
+status: implementing-done
 ---
 
 ## 実装ステータス
@@ -8,7 +8,7 @@ status: implementing-in-progress
 - [x] [01-token-total.md](01-token-total.md) — agy の合計トークンの数え方を、ほかのコアにそろえる
 - [x] [02-runs-show.md](02-runs-show.md) — `runs show` に、上限の単位での使用量・トークンの内訳・ツールの失敗を出す
 - [x] [03-limits-and-models.md](03-limits-and-models.md) — 設定例の上限と、実測したモデルの記録を直す
-- [ ] [04-skill-and-close.md](04-skill-and-close.md) — `agentflow-cli` スキルを直し、FB を解決済みにする
+- [x] [04-skill-and-close.md](04-skill-and-close.md) — `agentflow-cli` スキルを直し、FB を解決済みにする
 
 # agentflow 宛ての FB 6 件の修正 実装プラン - 概要
 
