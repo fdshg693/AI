@@ -101,4 +101,7 @@ status: implementing-in-progress
 
 - 案 A の変更・テスト・`site/skills-site/AGENTS.md` の追記は済み（AI-site の `16836d5`、作業ブランチ `windows`）。`provider` は Embeddings API でも使え、Azure のスラッグは `azure`。
 - 検証: `site/skills-site` のテスト 42 件が成功。Azure 固定の実呼び出しは Windows のローカルから成功（1536 次元）。本番からは未確認。
-- 残り: push と main への反映（PR）、本番の `/api/suggest` の確認（日本語・英語）、mac への追記。本番の結果が出たら、`AGENTS.md` の 403 の項も確定した内容に直す。
+- **案 A では直らなかった**（2026-12-20）。AI-site#12・AI#22 をマージし、本番のビルドが `f422167` になったことを確かめたうえで、日本語・英語の質問とも 502（`stage: "embedding"`・`upstreamStatus: 403`）のまま。
+- OpenRouter の文書では、403 はキーの上限・ガードレール・権限・コンテンツ判定でも返る。地域制限は推測のままで、403 の本文を見るまで案 B・C は決められない。
+- 次: 403 の本文の必要な部分だけを本番で確かめる（もう一度 main への反映が要るので、ユーザーの了承を得てから）。同じ反映で、案 B の候補モデルとチャットのモデルが本番から通るかも調べる。確定したら調査用の出力を消す。
+- その後: 案 B・C をユーザーに選んでもらう。`site/skills-site/AGENTS.md` の 403 の項（Azure 固定で対処したように読める）と、効果の無かった Azure 固定の扱いも、そのときに直す。
