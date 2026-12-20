@@ -6,7 +6,7 @@ status: implementing-in-progress
 ## 実装ステータス
 
 - [x] [01-token-total.md](01-token-total.md) — agy の合計トークンの数え方を、ほかのコアにそろえる
-- [ ] [02-runs-show.md](02-runs-show.md) — `runs show` に、上限の単位での使用量・トークンの内訳・ツールの失敗を出す
+- [x] [02-runs-show.md](02-runs-show.md) — `runs show` に、上限の単位での使用量・トークンの内訳・ツールの失敗を出す
 - [ ] [03-limits-and-models.md](03-limits-and-models.md) — 設定例の上限と、実測したモデルの記録を直す
 - [ ] [04-skill-and-close.md](04-skill-and-close.md) — `agentflow-cli` スキルを直し、FB を解決済みにする
 

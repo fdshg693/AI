@@ -70,7 +70,7 @@ status: ready
 
 - 例のコメントを外した写しを一時フォルダに作り、`--help` が設定エラーにならない（API は呼ばない）。copilot_cli・cline・agy・codex の 4 コアで確かめる。
 - `just models-check` が終了コード 0。新しい警告が無い。
-- `uv run pytest workflow/agentflow` が通る。
+- `uv run pytest workflow/agentflow/src` が通る。
 
 ## ルール更新ポイント
 

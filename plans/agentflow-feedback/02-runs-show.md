@@ -1,6 +1,6 @@
 ---
 type: Plan Step
-status: ready
+status: implementing-done
 ---
 
 # 02: runs show で、上限までの余裕とツールの失敗を読めるようにする
@@ -69,6 +69,11 @@ status: ready
 - `--json` は `result` にそのまま `limits` が増えるだけで、既存のキーは変えない。
 - claude の `--iteration` には「`max_turns` とは数え方が違う（並列のツール呼び出しも数える）」と添える。
 
+### 実行中に判明した変更
+
+- テストの対象を `workflow/agentflow/src` に絞った。`workflow/agentflow` だと、gitignore 済みの `logs/codex_home/` にあるプラグインのテストまで集めてエラーになる。
+- FB の実行記録 3 件（`6a98`・`9c5c`・`b7fa`）の表示は、下の「完了の確認」の値と一致した。`9c5c` は反復 3 にも失敗が 1 件ある。
+
 ### 足すテスト
 
 - 表: 上の 7 コアの使用量、上限の記録が無い実行、値が無い実行
@@ -78,7 +83,7 @@ status: ready
 
 ### 完了の確認
 
-- `uv run pytest workflow/agentflow` が通る。
+- `uv run pytest workflow/agentflow/src` が通る。
 - FB が引用した実行記録（別リポジトリの worktree。残っていれば）を `--log-dir` で読み、次を確かめる: `6a98` の使用量が 12・12・14 steps、合計が 263,023（86,444 ＋ 176,579）。`9c5c` の反復 2 に失敗 7 件。`b7fa` が 19・17 items。記録は読むだけで変えない。
 
 ## ルール更新ポイント
