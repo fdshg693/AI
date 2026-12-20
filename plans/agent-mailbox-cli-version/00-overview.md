@@ -1,11 +1,11 @@
 ---
 type: Plan
-status: ready
+status: implementing-in-progress
 ---
 
 ## 実装ステータス
 
-- [ ] [01-server.md](01-server.md) — サーバーが CLI の版を宣言し、古すぎる CLI を拒否する
+- [x] [01-server.md](01-server.md) — サーバーが CLI の版を宣言し、古すぎる CLI を拒否する
 - [ ] [02-cli.md](02-cli.md) — CLI が更新を促す
 - [ ] [03-release.md](03-release.md) — CLI を公開してからサーバーを反映し、実機で確かめる
 

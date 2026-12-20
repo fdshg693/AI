@@ -1,6 +1,6 @@
 ---
 type: Plan Step
-status: ready
+status: implementing-done
 ---
 
 # Step 1: サーバーが CLI の版を宣言し、古すぎる CLI を拒否する
