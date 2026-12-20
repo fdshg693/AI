@@ -1,6 +1,6 @@
 ---
 type: Plan
-status: implementing-in-progress
+status: implementing-done
 ---
 
 ## 実装ステータス
@@ -10,7 +10,7 @@ status: implementing-in-progress
 - [x] [03-stage-catalog-md.md](03-stage-catalog-md.md) — 再生成した `CATALOG.md` を同じコミットにステージする
 - [x] [04-local-configs-deinit.md](04-local-configs-deinit.md) — 未 checkout のサブモジュールを `local-configs-check` の対象から外す
 - [x] [05-dirty-gitlink-precheck.md](05-dirty-gitlink-precheck.md) — 汚れたサブモジュールの gitlink を、コミットラッパーが lefthook より前に止める
-- [ ] [06-real-hooks-harness.md](06-real-hooks-harness.md) — 本物のフックのハーネスを常設し、02〜05 のケースを足して Linux・Windows で流す
+- [x] [06-real-hooks-harness.md](06-real-hooks-harness.md) — 本物のフックのハーネスを常設し、02〜05 のケースを足して Linux・Windows で流す
 
 # pre-commit の境界まわりの残課題 実装プラン - 概要
 
@@ -85,4 +85,4 @@ status: implementing-in-progress
 - 02 は完了（2026-12-20）。Windows のハーネスで、サブモジュールのコミットが `uv.lock` に触れず、ポインタ更新のコミットに入ることを確認した。
 - 03 は完了（2026-12-20）。Windows のハーネスで、SKILL.md のコミットが 1 回で通り、`CATALOG.md` が同じコミットに入ることを確認した。
 - 05 は完了（2026-12-20）。`commit.py` が `git commit` の前に止め、判定が lefthook 2.1.9 の止まる条件と一致することを使い捨てのリポジトリで確認した。
-- 06 の Windows での実行は実機が要る。WSL からは進められない。
+- 06 は完了（2026-12-20）。`maintenance/scripts/tests/real_hooks.py` に移し、全 29 ケースが Windows と WSL で通ることを確認した。

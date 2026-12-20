@@ -58,6 +58,20 @@ fix 段まで成功して check 段で止まったときは、fix 段が書い�
 
 各ジョブは`glob`で対象を絞り、関係するファイルがステージされたときだけ走る。多くは`stage_fixed: true`のため、再生成・整形後の内容は通常同じコミットへ自動で再ステージされる。成功後に生成物または整形結果が残留した場合は、残留ファイルをステージしてフック付きの追加コミットに含める。追加コミットを省略して作業ツリーへ残さない。
 
+### フックを変えたときの確認
+
+`lefthook.yml`・`maintenance/lefthook/submodule.yml`・フックから呼ぶスクリプト・committing のラッパーを変えたら、[`real_hooks.py`](../scripts/tests/real_hooks.py)で本物の設定のままコミットを流して確かめる。リポジトリ外の作業場所にアンブレラと全サブモジュールを clone し、未コミットの`lefthook.yml`・`maintenance/`の変更を上書きしてから、境界のケースを 1 つずつ`git commit`する。全ケースで 6〜10 分ほどかかるので CI では流さず、CI の境界は、削った設定で流す`test_precommit_boundary.py`が受け持つ。
+
+```sh
+uv run --frozen python maintenance/scripts/tests/real_hooks.py <リポジトリ外の絶対パス> --setup  # 全ケース
+uv run --frozen python maintenance/scripts/tests/real_hooks.py <同じパス> pointer_uv_lock       # 個別（--setup を付けなければ clone を使い回す）
+```
+
+- フックを直したら`--setup`で clone を作り直す。付けないと前の内容のまま流れる。
+- サブモジュールの変更は上書きされない。サブモジュールでコミットし、アンブレラのポインタもコミットしてから流す。
+- Windows では`C:/rh`のような短い作業場所を使う（長いと clone が`Filename too long`で落ちる）。
+- `pnpm install --offline`を使うので、その OS で一度`pnpm install`を済ませておく。`uv lock`が走るケースはネットワークが要ることがある。
+
 ## 「手で実行して」ではなく「フックに任せる」
 
 新しいチェック・再生成ステップを追加するときは、`glob`で対象を絞れる形にできないか先に検討し、できるならlefthookジョブとして実装する。スキルの本文には、lefthookが**既にやっていること**（何が走るか、失敗時の直し方）を書けばよく、同じコマンドを手で実行するよう指示する記述は避ける。判断が要る列挙（`skill-tool-impact`）はこの対象外で、lefthookに無いので[committing](../plugin/skills/committing/SKILL.md)がコミット前に叩かせる。

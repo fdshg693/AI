@@ -1,6 +1,6 @@
 ---
 type: Plan Step
-status: ready
+status: implementing-done
 ---
 
 # Step 6: 本物のフックのハーネスを常設し、02〜05 を両 OS で確かめる
@@ -55,6 +55,13 @@ status: ready
 - `test_precommit_boundary.py`・`test_build_skill_tools_help.py`・`test_skills_plugin_index*.py` は、Windows では子プロセスの出力の文字コード（cp932 と UTF-8）で落ちる（02 より前からの問題。WSL では通る）。ハーネスの Windows 対応と合わせて直すかを決める
 - 02 の後は、`snap()` で `uv.lock` を不変の確認から外している扱いをやめ、「サブモジュールのコミットで `uv.lock` が変わらない」ことを確かめる
 - 05 のケースはラッパー（`commit.py`）経由で流す必要がある（終了コード 2 と `コミットに入るサブモジュールが汚れている` を確かめる）。既存の `umbrella_pointer_dirty_submodule` は生の `git commit` のまま残す。ほかのケースは生の `git commit` なので、ケースの書き方が違う
+
+## 実行中に判明した変更
+
+- 01〜04 のケースは `rough/real-hooks.py` に入っていたので、足したのは 05 の `wrapper_dirty_submodule` だけ（全 29 ケース）
+- `catalog_with_parallel_generate` は、触るファイルが OS で変わっていた。`common/rules.py` に固定し、agent-tooling の生成物が未ステージで残ることを期待値にした（02〜05 とは別の、以前からの動き）
+- Windows で落ちていた pytest 4 ファイルも直した。原因は文字コードのほかに、フックに渡す Python のパスの `\` と CRLF もあった。直したのはテストだけ
+- 詳細: [progress/06-implementation-notes.md](progress/06-implementation-notes.md)
 
 ## ルール更新ポイント
 
