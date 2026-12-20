@@ -53,6 +53,26 @@ def test_copies_between_skills_are_intentional(tmp_path: Path) -> None:
     ]
 
 
+def test_copies_between_distribution_units_are_intentional(tmp_path: Path) -> None:
+    for manifest in ("tools/a/pyproject.toml", "tools/b/package.json", "package.json"):
+        (tmp_path / manifest).parent.mkdir(parents=True, exist_ok=True)
+        (tmp_path / manifest).write_text("", encoding="utf-8")
+    skill = "skills/plugins/topics/skills/a/scripts/fetch.py"
+    kilo = "agent-compat/hooks/agent-tooling/agent_tooling/adapters/kilo"
+
+    def intentional(first: str, second: str) -> bool:
+        return jscpd.is_intentional_copy(first, second, tmp_path)
+
+    assert intentional("tools/a/core/x.py", "tools/b/src/y.ts")
+    assert intentional(skill, "infra/scripts/fetch.py")
+    assert intentional("workflow/.claude/skills/d/scripts/d.py", "tools/a/env.py")
+    assert intentional(f"{kilo}/one.ts", f"{kilo}/two.ts")
+    assert not intentional("tools/a/core/x.py", "tools/a/cli.py")
+    # Not distributed by itself: the umbrella's manifest is not a package.
+    assert not intentional("infra/scripts/x.py", "tools/a/core/x.py")
+    assert not intentional(f"{kilo}/one.py", f"{kilo}/two.py")
+
+
 def test_skip_patterns() -> None:
     assert jscpd.is_skipped("tools/x/tests/test_a.py")
     assert jscpd.is_skipped("maintenance/scripts/tests/helper.py")

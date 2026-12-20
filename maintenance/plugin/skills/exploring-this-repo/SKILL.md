@@ -15,7 +15,7 @@ meta:
   requires_skills: codegraph-docs, discovering-skills, meta
   status: experimental
   description: このリポジトリの地図（索引に載るコード vs 載らない docs/スキル/SSOT）と次の参照先
-  version: 1.0.16
+  version: 1.0.17
 ---
 
 !`python ${CLAUDE_SKILL_DIR}/scripts/snapshot_indexed_layout.py`
@@ -44,7 +44,7 @@ meta:
    - このリポジトリ自身のメンテ規約 → [meta](../meta/SKILL.md)（`maintenance/docs/`）
    - 何をどこに置くか（`skills/plugins/`・各 `_plugin/`・`maintenance/`・`registry/` の境界） → [repo-layout](../../../docs/repo-layout.md)
    - YAML の意味（`registry/` の `ai-tools.yaml` / `repo-tools.yaml` / `meta_field.yaml` ほか） → そのファイルを `Read` し、対応する `maintenance/docs/` へ
-4. **どこを直すべきか**（複雑・未使用・重複が多い箇所、リファクタの候補）— 索引ではなく [finding-refactor-targets](../finding-refactor-targets/SKILL.md)（`just analyze` のホットスポットレポート）。候補を決めてから codegraph で影響範囲を取る。
+4. **どこを直すべきか**（複雑・未使用・重複が多い箇所、大きすぎるファイル・クラス、リファクタの候補）— 索引ではなく [finding-refactor-targets](../finding-refactor-targets/SKILL.md)（`just analyze` のホットスポットと大きさの表）。候補を決めてから codegraph で影響範囲を取る。
 5. どれにも当てはまらなければ、README が指すそのフォルダの README / `docs/index.md` を `Read` する。リポジトリ全体を grep しない。
 
 ## サブモジュールだけを開いているとき

@@ -190,13 +190,15 @@ def summarize(lines: list[str], expect_skill: str | None, prefix: str | None) ->
                 elif name in ("Bash", "PowerShell"):
                     bash.append(_short(str(inp.get("command", "")), 200))
         elif kind == "user":
-            for block in (ev.get("message") or {}).get("content") or []:
+            errors.extend(
+                _short(_tool_result_text(block.get("content")))
+                for block in (ev.get("message") or {}).get("content") or []
                 if (
                     isinstance(block, dict)
                     and block.get("type") == "tool_result"
                     and block.get("is_error")
-                ):
-                    errors.append(_short(_tool_result_text(block.get("content"))))
+                )
+            )
         elif kind == "result":
             result = ev
     invoked = None

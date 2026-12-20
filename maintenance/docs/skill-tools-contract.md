@@ -16,7 +16,7 @@ status: stable
 | 目的             | コマンド                                                                                                                                                                                                                             |
 | ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | スキルを一覧する | `skill-tools skills list`                                                                                                                                                                                                            |
-| スキルを検索する | `skill-tools index build` → `skill-tools index search --query`                                                                                                                                                                       |
+| 横断検索する     | `skill-tools index build` → `skill-tools index search --query`（スキル・配布するフック・CLIツール。`--kind` で絞る）                                                                                                                 |
 | スキルを配置する | `skill-tools skills install` / `skills installed` / `skills update` / `skills remove`、手で置いたスキルの取り込みは `skills installed --unmanaged` → `skills adopt`（`skills install self` で skill-tools 自身のコンパニオンスキル） |
 | CLIツールを扱う  | `skill-tools tools list` / `tools install`                                                                                                                                                                                           |
 | 目的別の組合せ   | `skill-tools workflows list` / `workflows show <id>`                                                                                                                                                                                 |
@@ -67,6 +67,8 @@ SSOT yaml は `registry/` に置く。skill-tools は `registry/<name>` を先�
 
 検索用インデックスの埋め込み入力は `name` と `description` だけで、本文はローカルのlexical検索（BM25）にのみ使う。つまり **`description` の書き方がそのまま意味検索の当たりやすさになる**。書き方は `skills/plugins/cc-knowledge/skills/writing-skill/bestpractices.md`、`meta:` フィールドは [skill-meta-fields](./skill-meta-fields.md) に従う。
 
+フックとツールも同じインデックスに入り、それぞれの `description` が意味検索の入力になる（ツールは登録パス直下の `README.md` も語彙検索に使う。README は埋め込み API に送らない）。`hook.yaml` の `description` と、`repo-tools.yaml` の locator が指す概要は、一行で何ができるかが分かるように書く。スキルと違い、フック・ツールのカタログが読めないときは、`index build` は警告してその種類だけを飛ばす。
+
 ### 3. `site/skills-site/site-overrides.yaml` — 公開除外
 
 skills-site と同じ除外設定を skill-tools も尊重する。`exclude.sources`（ソースID単位）と `exclude.skills`（canonical ID単位）に挙げたものはカタログから外れる。ファイルが無ければ何も除外しない。`ai-tools.yaml` に残したまま外部から見せたくないスキルはここに書く。
@@ -77,7 +79,7 @@ skills-site と同じ除外設定を skill-tools も尊重する。`exclude.sour
 
 - `path` は実在するツールフォルダであること。
 - `install` はリポジトリルートで実行されるコマンド文字列（`uv tool install --editable tools/...` 等）。リポジトリ相対パスを使うため、`tools install` は local source でのみ動く。
-- `description` は概要の取得元 locator（例: `tools/llm/aim/pyproject.toml#project.description`）。壊れていると `tools list` がエラーで止まる。
+- `description` は概要の取得元 locator（例: `tools/llm/aim/pyproject.toml#project.description`）。検索の入力にもなる。壊れていると `tools list` がエラーで止まり、`index build` はツールを全件飛ばす。
 
 登録ルールと整合チェックは [repo-tools-config](./repo-tools-config.md)、概要・版数のSSOTは [tool-conventions](./tool-conventions.md) を参照。
 

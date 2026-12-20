@@ -1,3 +1,5 @@
+# Keep tools sorted by key in code point order (checked by maintenance/scripts/check/check_yaml_keys.py).
+#
 # SSOT for first-class CLI tools under tools/ (and agent-compat/<hooks|logs>/, plus
 # the workflow/ CLIs that are installed and used from other repositories; workflows
 # customized in place, e.g. workflow/automation, stay unregistered): tools that a SKILL.md may declare (meta.requires_repo_tools / meta.requires_install) and/or that
@@ -30,8 +32,9 @@
 # `#key`; any other target (README.md, ...) is read as plain text, using its
 # first heading line (after skipping YAML frontmatter). The summary source is
 # the tool's own manifest when it has one, otherwise its README. Only
-# skill-tools `tools list` resolves this field (for its fourth column and
-# --json); the other consumers ignore it.
+# skill-tools resolves this field: `tools list` (for its fourth column and
+# --json) and `index build` (search input, so say what the tool does in one
+# line). The other consumers ignore it.
 #
 # skills-site also reads this file (site/skills-site/scripts/repo-tools-registry.mjs)
 # to render the public "installable tools" list (name + GitHub folder link
@@ -51,6 +54,25 @@
 # skill's user installs).
 
 tools:
+  agent-logs:
+    path: agent-compat/logs/agent-logs
+    install: "uv tool install --editable agent-compat/logs/agent-logs"
+    description: agent-compat/logs/agent-logs/pyproject.toml#project.description
+  agent-mailbox:
+    path: tools/agent-mailbox
+    install: "uv tool install --editable tools/agent-mailbox"
+    description: tools/agent-mailbox/pyproject.toml#project.description
+    release: true
+  agentflow:
+    path: workflow/agentflow
+    # One extra only: meta.requires_install is comma-separated. The inner double quotes
+    # keep the shell from expanding [claude] (cmd.exe does not treat '...' as quotes).
+    install: 'uv tool install --editable "workflow/agentflow[claude]"'
+    description: workflow/agentflow/pyproject.toml#project.description
+  agents-rules:
+    path: tools/coding-agent/agents-rules
+    install: "uv tool install --editable tools/coding-agent/agents-rules"
+    description: tools/coding-agent/agents-rules/pyproject.toml#project.description
   aim:
     path: tools/llm/aim
     install: "uv tool install --editable tools/llm/aim"
@@ -60,51 +82,79 @@ tools:
     path: tools/llm/aim2
     install: "cd tools/llm/aim2 && pnpm add -g ."
     description: tools/llm/aim2/package.json#description
-  pwq:
-    path: tools/browser/pwq
-    install: "cd tools/browser/pwq && pnpm add -g ."
-    description: tools/browser/pwq/package.json#description
-  pwdo:
-    path: tools/browser/pwdo
-    install: "cd tools/browser/pwdo && pnpm add -g ."
-    description: tools/browser/pwdo/package.json#description
-    requires_tools:
-      pwq: subprocess
-  grepapp:
-    path: tools/web-research/grepapp
-    install: "uv tool install --editable tools/web-research/grepapp"
-    description: tools/web-research/grepapp/pyproject.toml#project.description
-    release: true
-  mslearn:
-    path: tools/web-research/mslearn
-    install: "uv tool install --editable tools/web-research/mslearn"
-    description: tools/web-research/mslearn/pyproject.toml#project.description
-    release: true
-  agent-mailbox:
-    path: tools/agent-mailbox
-    install: "uv tool install --editable tools/agent-mailbox"
-    description: tools/agent-mailbox/pyproject.toml#project.description
+  awsdocs:
+    path: tools/web-research/awsdocs
+    install: "uv tool install --editable tools/web-research/awsdocs"
+    description: tools/web-research/awsdocs/pyproject.toml#project.description
     release: true
   azspeech:
     path: tools/azspeech
     install: "uv tool install --editable tools/azspeech"
     description: tools/azspeech/pyproject.toml#project.description
     release: true
-  imagegen:
-    path: tools/llm/imagegen
-    install: "uv tool install --editable tools/llm/imagegen"
-    description: tools/llm/imagegen/pyproject.toml#project.description
-    release: true
-  awsdocs:
-    path: tools/web-research/awsdocs
-    install: "uv tool install --editable tools/web-research/awsdocs"
-    description: tools/web-research/awsdocs/pyproject.toml#project.description
+  ctx7:
+    path: tools/web-research/ctx7
+    install: "uv tool install --editable tools/web-research/ctx7"
+    description: tools/web-research/ctx7/pyproject.toml#project.description
     release: true
   gdevdocs:
     path: tools/web-research/gdevdocs
     install: "uv tool install --editable tools/web-research/gdevdocs"
     description: tools/web-research/gdevdocs/pyproject.toml#project.description
     release: true
+  grepapp:
+    path: tools/web-research/grepapp
+    install: "uv tool install --editable tools/web-research/grepapp"
+    description: tools/web-research/grepapp/pyproject.toml#project.description
+    release: true
+  icw:
+    path: tools/interactive-cli-wrapper
+    install: "uv tool install --editable tools/interactive-cli-wrapper"
+    description: tools/interactive-cli-wrapper/pyproject.toml#project.description
+  imagegen:
+    path: tools/llm/imagegen
+    install: "uv tool install --editable tools/llm/imagegen"
+    description: tools/llm/imagegen/pyproject.toml#project.description
+    release: true
+  linear-cli:
+    path: tools/linear-cli
+    install: "cd tools/linear-cli && pnpm add -g ."
+    description: tools/linear-cli/README.md
+  mslearn:
+    path: tools/web-research/mslearn
+    install: "uv tool install --editable tools/web-research/mslearn"
+    description: tools/web-research/mslearn/pyproject.toml#project.description
+    release: true
+  my-agents:
+    path: tools/llm/my-agents
+    install: "uv tool install --editable tools/llm/my-agents"
+    description: tools/llm/my-agents/pyproject.toml#project.description
+    requires_tools:
+      mslearn: library
+      tav: library
+  openrouter-models:
+    path: tools/openrouter
+    install: "cd tools/openrouter && pnpm install && pnpm build && pnpm add -g ."
+    description: tools/openrouter/package.json#description
+    release: true
+  pwdo:
+    path: tools/browser/pwdo
+    install: "cd tools/browser/pwdo && pnpm add -g ."
+    description: tools/browser/pwdo/package.json#description
+    requires_tools:
+      pwq: subprocess
+  pwq:
+    path: tools/browser/pwq
+    install: "cd tools/browser/pwq && pnpm add -g ."
+    description: tools/browser/pwq/package.json#description
+  pyinspect:
+    path: tools/pyinspect
+    install: "uv tool install --editable tools/pyinspect"
+    description: tools/pyinspect/pyproject.toml#project.description
+  skill-tools:
+    path: tools/skill-tools
+    install: "uv tool install --editable tools/skill-tools"
+    description: tools/skill-tools/pyproject.toml#project.description
   tav:
     path: tools/web-research/tav-cli
     install: "uv tool install --editable tools/web-research/tav-cli"
@@ -119,50 +169,3 @@ tools:
     path: tools/vscode-profiles
     install: "uv tool install --editable tools/vscode-profiles"
     description: tools/vscode-profiles/pyproject.toml#project.description
-  agents-rules:
-    path: tools/coding-agent/agents-rules
-    install: "uv tool install --editable tools/coding-agent/agents-rules"
-    description: tools/coding-agent/agents-rules/pyproject.toml#project.description
-  ctx7:
-    path: tools/web-research/ctx7
-    install: "uv tool install --editable tools/web-research/ctx7"
-    description: tools/web-research/ctx7/pyproject.toml#project.description
-    release: true
-  pyinspect:
-    path: tools/pyinspect
-    install: "uv tool install --editable tools/pyinspect"
-    description: tools/pyinspect/pyproject.toml#project.description
-  my-agents:
-    path: tools/llm/my-agents
-    install: "uv tool install --editable tools/llm/my-agents"
-    description: tools/llm/my-agents/pyproject.toml#project.description
-    requires_tools:
-      mslearn: library
-      tav: library
-  icw:
-    path: tools/interactive-cli-wrapper
-    install: "uv tool install --editable tools/interactive-cli-wrapper"
-    description: tools/interactive-cli-wrapper/pyproject.toml#project.description
-  openrouter-models:
-    path: tools/openrouter
-    install: "cd tools/openrouter && pnpm install && pnpm build && pnpm add -g ."
-    description: tools/openrouter/package.json#description
-    release: true
-  linear-cli:
-    path: tools/linear-cli
-    install: "cd tools/linear-cli && pnpm add -g ."
-    description: tools/linear-cli/README.md
-  skill-tools:
-    path: tools/skill-tools
-    install: "uv tool install --editable tools/skill-tools"
-    description: tools/skill-tools/pyproject.toml#project.description
-  agent-logs:
-    path: agent-compat/logs/agent-logs
-    install: "uv tool install --editable agent-compat/logs/agent-logs"
-    description: agent-compat/logs/agent-logs/pyproject.toml#project.description
-  agentflow:
-    path: workflow/agentflow
-    # One extra only: meta.requires_install is comma-separated. The inner double quotes
-    # keep the shell from expanding [claude] (cmd.exe does not treat '...' as quotes).
-    install: 'uv tool install --editable "workflow/agentflow[claude]"'
-    description: workflow/agentflow/pyproject.toml#project.description

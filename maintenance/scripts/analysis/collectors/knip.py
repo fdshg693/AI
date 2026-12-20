@@ -40,10 +40,6 @@ PACKAGE_CONFIG = CONFIG_DIR / "knip-package.json"
 # Standalone packages that are samples, not code anyone runs (fnmatch, `*` matches `/`).
 SKIP_PACKAGES: tuple[str, ...] = ("agent-compat/formats/*",)
 
-# Exports knip cannot see being used (loaded by name at run time). Still reported,
-# with a note, because some of them may really be unused.
-DYNAMIC_EXPORTS: tuple[str, ...] = ("tools/llm/aim2/src/providers/*",)
-
 # knip issue type -> (rule, category). Types not listed fall back to (type, "lint").
 ISSUE_TYPES: dict[str, tuple[str, str]] = {
     "files": ("unused-file", "unused"),
@@ -125,7 +121,6 @@ def parse(report: dict, prefix: str = ".", *, installed: bool = True) -> list[Fi
     findings: list[Finding] = []
     for issue in report.get("issues", []):
         file_path = _join(prefix, issue["file"])
-        dynamic = any(fnmatchcase(file_path, pattern) for pattern in DYNAMIC_EXPORTS)
         for kind, items in issue.items():
             if not isinstance(items, list) or not items:
                 continue
@@ -146,9 +141,6 @@ def parse(report: dict, prefix: str = ".", *, installed: bool = True) -> list[Fi
                         )
                     )
                     continue
-                message = f"{kind}: {name}"
-                if dynamic and kind in ("exports", "types"):
-                    message += " (may be loaded by name at run time; check before removing)"
                 findings.append(
                     Finding(
                         tool="knip",
@@ -156,7 +148,7 @@ def parse(report: dict, prefix: str = ".", *, installed: bool = True) -> list[Fi
                         path=file_path,
                         line=item.get("line") if isinstance(item, dict) else None,
                         category=category,
-                        message=message,
+                        message=f"{kind}: {name}",
                         symbol=name,
                     )
                 )

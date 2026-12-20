@@ -140,10 +140,7 @@ def run_node_entrypoint(case: CommandCase) -> subprocess.CompletedProcess[str]:
 )
 @pytest.mark.parametrize("case", CASES, ids=[case.command for case in CASES])
 def test_registered_cli_version_contract(case: CommandCase):
-    if case.kind == "python":
-        result = run_python_entrypoint(case)
-    else:
-        result = run_node_entrypoint(case)
+    result = run_python_entrypoint(case) if case.kind == "python" else run_node_entrypoint(case)
 
     assert result.returncode == 0, result.stderr or result.stdout
     assert result.stderr == ""

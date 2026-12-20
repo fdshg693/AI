@@ -57,12 +57,14 @@ def format_hits(target_label: str, hits: list[ImpactHit]) -> str:
     skills = [hit for hit in hits if hit.kind == "skill"]
     if tools:
         lines.append("downstream tools:")
-        for hit in tools:
-            lines.append(f"  {hit.look}  {hit.name}  {hit.path}  {hit.via}  hop={hit.hop}")
+        lines.extend(
+            f"  {hit.look}  {hit.name}  {hit.path}  {hit.via}  hop={hit.hop}" for hit in tools
+        )
     if skills:
         lines.append("downstream skills:")
-        for hit in skills:
-            lines.append(f"  {hit.look}  {hit.name}  {hit.path}  {hit.via}  hop={hit.hop}")
+        lines.extend(
+            f"  {hit.look}  {hit.name}  {hit.path}  {hit.via}  hop={hit.hop}" for hit in skills
+        )
     if not tools and not skills:
         lines.append("no downstream skills or tools")
     return "\n".join(lines)

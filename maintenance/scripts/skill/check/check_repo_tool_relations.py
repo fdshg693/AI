@@ -97,16 +97,16 @@ def find_relation_failures(
                 continue
             workspace_keys.add(mapped)
 
-        for extra in sorted(declared_library - workspace_keys):
-            failures.append(
-                f"{tool_name}: library edge to {extra!r} has no matching workspace "
-                f"dependency in {path}/pyproject.toml"
-            )
-        for missing in sorted(workspace_keys - declared_library):
-            failures.append(
-                f"{tool_name}: workspace dependency {missing!r} is not declared "
-                "as requires_tools library"
-            )
+        failures.extend(
+            f"{tool_name}: library edge to {extra!r} has no matching workspace "
+            f"dependency in {path}/pyproject.toml"
+            for extra in sorted(declared_library - workspace_keys)
+        )
+        failures.extend(
+            f"{tool_name}: workspace dependency {missing!r} is not declared "
+            "as requires_tools library"
+            for missing in sorted(workspace_keys - declared_library)
+        )
 
     return failures
 

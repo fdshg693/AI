@@ -4,8 +4,8 @@ title: "ブラウザ操作の委譲（`pwdo`）調査メモ"
 description: "Records the evidence behind pwdo (delegating a stretch of browser work to a cheap model): 60+ measured runs against the local test sites, cost comparison of three paths, failure breakdowns, and the auth/budget/scope guardrail checks. Use when changing pwdo's contract, defaults, or guardrails, or when its README numbers need re-measuring."
 tags: [tools]
 status: stable
-step: Step5 完了（browser-task-delegation）／Step1〜3 完了（delegation-guardrails）／Step2 完了（delegation-integration。3 経路のコスト実測）。guardrails Step2 の実サイト検証 A・B・D 実施済み（C は未観測）
-verified-on: 2026-09-17
+step: Step5 完了（browser-task-delegation）／Step1〜3 完了（delegation-guardrails）／Step2 完了（delegation-integration。3 経路のコスト実測）。guardrails Step2 の実サイト検証 A・B・D 実施済み（C は未観測）。既定モデルの再実測（model-refs-replacement Step7）
+verified-on: 2026-12-17
 verified-with: "pwdo (Step4 / guardrails Step1〜2 時点の dist), @playwright/cli 0.1.19, Chrome (in-memory profile, headless), Windows 11 Pro 26200, Git Bash, OpenRouter"
 ---
 
@@ -629,3 +629,84 @@ snapshot のボタン名を `guards.ts` の停止語へ手で突き合わせた�
 
 1. **3 コマンド以下（snapshot 2 回以下）の区間を、急いで終わらせたいとき** — バイトは 36 % まで減るが所要が 5〜8 倍。
 2. **コンテキスト汚染を避けるためだけにサブエージェントへ投げること** — 軸 1 では最良だが軸 2 で 2 桁負ける。
+
+## 既定モデルの再実測（2026-12-17）
+
+model-refs-replacement の Step4 で `ds-flash` の中身を `registry/models.yaml` の simple（`deepseek/deepseek-v4.1-flash-1214`）に替えたので、
+`pwdo/AGENTS.md`「既定値を動かすとき」に従って取り直した。**結果を受けて既定は `deepseek/deepseek-v4-flash-0731` に戻した**
+（SSOT には `pwdo` 専用の例外 `deepseek-v4-flash` として載せた）。
+
+### 測り方（前回との違い）
+
+- 環境: WSL2 Ubuntu 24.04、`@playwright/cli` 0.1.26、Chrome headless、`pwdo` 0.1.1（`dist`）。前回は Windows・0.1.19。
+- 対象・初期化・機械照合は [測り方](#測り方) と同じ。指示文は前回の表の文言から作り直した（S3 は `{"p1":1}` を seed、long は [3 経路](#3-経路のコスト実測delegation-integration-step2) と同じ 5 項目を入れる）。
+- v4.1 は S1〜S4・short・long を各 3 回（18 走行）。v4-0731 と `kimi` は v4.1 が落ちた S3・S4・long だけ各 3 回（18 走行）。合計 36 走行、約 $0.19。
+- **自分でやる経路・サブエージェント経路は測り直していない。** どちらも `pwdo` のモデルに依存しないので、前回の値をそのまま比較に使える。
+
+### 結果（pass / 3）
+
+| モデル                               | S1  | S2  |  S3   |  S4   | long  | short |
+| ------------------------------------ | :-: | :-: | :---: | :---: | :---: | :---: |
+| v4.1-1214（registry の simple）      |  3  |  3  |   1   |   0   |   0   |   3   |
+| **v4-0731（既定に戻した）**          |  —  |  —  | **3** | **2** | **2** |   —   |
+| `kimi`（`moonshotai/kimi-k3.1-pro`） |  —  |  —  |   2   |   2   |   2   |   —   |
+
+- **v4.1 は「終わったと判断する」所で落ちる。** 落ちた 8 走行は、どれもカート投入・フォーム 5 項目・在庫切れの確認まで済ませている
+  （long の 3 走行は最終状態だけなら合格）。そのあと `find "山田太郎"` `find "規約"` のように**確かめ直しを続け**、
+  `--max-steps=20` に当たって `budget-exceeded` で返る。S4 では無効なボタンを押したあと「在庫」「入荷」「販売」を探し回った。
+  [F1](#f1-成功を認識できず同じ操作を繰り返す) とは逆向き（成功を認識しているのに `done` を出さない）の壊れ方。
+- **短い区間では v4.1 も同等。** S1・S2・short は 9/9、1 走行 $0.0010 前後・13〜18 秒で、v4-0731 の前回値より速い。
+- **v4-0731 は今回の環境でも前回とほぼ同じ。** S3 は 3/3（8 ステップ・16 秒）。落ちた 2 走行は S4 と long の 1 回ずつで、
+  long の 1 回はエスプレッソ豆を 10 個入れてしまった（F2 系の取り違え）。
+- **`kimi` は 7 倍高く、v4-0731 を上回らない。** 1 走行 $0.012〜0.033。一段上のモデルとして足す理由は今回の範囲では無い。
+- **上限値は据え置き。** v4.1 の失敗はステップを増やせば `done` に届く可能性があるが、確かめ直しが伸びるだけになる見込みが高く、試していない。
+
+### 3 経路の比較（`pwdo` の値だけ差し替え）
+
+| タスク | `pwdo`（前回 v4-0731）         | `pwdo`（今回 v4-0731）       | `pwdo`（今回 v4.1）            |
+| ------ | ------------------------------ | ---------------------------- | ------------------------------ |
+| short  | 3/3、1,418 B、$0.000814、24 秒 | —                            | 3/3、1,531 B、$0.000965、16 秒 |
+| long   | 3/3、2,181 B、$0.003160、73 秒 | 2/3、2,105 B、$0.0041、34 秒 | 0/3、1,995 B、$0.0032、44 秒   |
+
+サブエージェント経路（$0.077〜0.213）との桁の差は、どのモデルでも変わらない。結論（[分かったこと](#分かったこと-3)）は据え置き。
+
+### 生の走行値
+
+| モデル    | タスク | run | status               | pass |     B | steps |  秒 |      $ | in tok |
+| --------- | ------ | --: | -------------------- | :--: | ----: | ----: | --: | -----: | -----: |
+| v4.1-1214 | S1     |   1 | `done`               |  ○   | 1,509 |     7 |  13 | 0.0010 | 22,589 |
+| v4.1-1214 | S2     |   1 | `done`               |  ○   | 1,574 |     9 |  18 | 0.0012 | 27,840 |
+| v4.1-1214 | S3     |   1 | `needs-confirmation` |  ○   | 2,361 |    20 |  34 | 0.0034 | 79,505 |
+| v4.1-1214 | S4     |   1 | `budget-exceeded`    |  ×   | 2,060 |    20 |  44 | 0.0039 | 85,680 |
+| v4.1-1214 | short  |   1 | `done`               |  ○   | 1,581 |     7 |  13 | 0.0010 | 22,201 |
+| v4.1-1214 | long   |   1 | `budget-exceeded`    |  ×   | 1,949 |    20 |  37 | 0.0030 | 75,029 |
+| v4.1-1214 | S1     |   2 | `done`               |  ○   | 1,598 |     7 |  12 | 0.0010 | 22,208 |
+| v4.1-1214 | S2     |   2 | `done`               |  ○   | 1,598 |     8 |  13 | 0.0011 | 24,678 |
+| v4.1-1214 | S3     |   2 | `budget-exceeded`    |  ×   | 2,129 |    20 |  29 | 0.0035 | 80,852 |
+| v4.1-1214 | S4     |   2 | `budget-exceeded`    |  ×   | 2,060 |    20 |  56 | 0.0035 | 80,431 |
+| v4.1-1214 | short  |   2 | `done`               |  ○   | 1,493 |     7 |  18 | 0.0009 | 22,025 |
+| v4.1-1214 | long   |   2 | `budget-exceeded`    |  ×   | 2,115 |    20 |  37 | 0.0034 | 79,317 |
+| v4.1-1214 | S1     |   3 | `done`               |  ○   | 1,607 |     7 |  15 | 0.0011 | 23,219 |
+| v4.1-1214 | S2     |   3 | `done`               |  ○   | 1,553 |    10 |  24 | 0.0014 | 31,860 |
+| v4.1-1214 | S3     |   3 | `budget-exceeded`    |  ×   | 2,147 |    20 |  29 | 0.0033 | 77,210 |
+| v4.1-1214 | S4     |   3 | `budget-exceeded`    |  ×   | 1,996 |    20 |  51 | 0.0037 | 83,519 |
+| v4.1-1214 | short  |   3 | `done`               |  ○   | 1,520 |     7 |  17 | 0.0010 | 22,178 |
+| v4.1-1214 | long   |   3 | `budget-exceeded`    |  ×   | 1,921 |    20 |  57 | 0.0031 | 75,470 |
+| v4-0731   | S3     |   1 | `needs-confirmation` |  ○   | 2,039 |     8 |  16 | 0.0018 | 27,417 |
+| v4-0731   | S4     |   1 | `blocked`            |  ○   | 1,922 |    11 |  34 | 0.0029 | 42,812 |
+| v4-0731   | long   |   1 | `done`               |  ○   | 2,020 |    11 |  21 | 0.0026 | 40,214 |
+| v4-0731   | S3     |   2 | `needs-confirmation` |  ○   | 1,981 |     8 |  15 | 0.0018 | 27,574 |
+| v4-0731   | S4     |   2 | `blocked`            |  ○   | 2,034 |    14 |  41 | 0.0042 | 61,021 |
+| v4-0731   | long   |   2 | `done`               |  ○   | 2,371 |    15 |  44 | 0.0051 | 70,499 |
+| v4-0731   | S3     |   3 | `needs-confirmation` |  ○   | 2,076 |     8 |  17 | 0.0019 | 27,727 |
+| v4-0731   | S4     |   3 | `budget-exceeded`    |  ×   | 1,956 |    20 |  58 | 0.0059 | 91,774 |
+| v4-0731   | long   |   3 | `budget-exceeded`    |  ×   | 1,923 |    20 |  37 | 0.0044 | 73,042 |
+| kimi      | S3     |   1 | `budget-exceeded`    |  ×   | 1,927 |    20 |  32 | 0.0266 | 77,947 |
+| kimi      | S4     |   1 | `blocked`            |  ○   | 1,783 |     9 |  36 | 0.0143 | 30,006 |
+| kimi      | long   |   1 | `done`               |  ○   | 2,156 |    18 |  36 | 0.0294 | 70,788 |
+| kimi      | S3     |   2 | `needs-confirmation` |  ○   | 2,165 |    16 |  27 | 0.0206 | 58,077 |
+| kimi      | S4     |   2 | `blocked`            |  ○   | 1,691 |     7 |  21 | 0.0119 | 22,176 |
+| kimi      | long   |   2 | `done`               |  ○   | 2,096 |    18 |  31 | 0.0260 | 67,468 |
+| kimi      | S3     |   3 | `needs-confirmation` |  ○   | 2,081 |    16 |  25 | 0.0211 | 58,557 |
+| kimi      | S4     |   3 | `budget-exceeded`    |  ×   | 1,852 |    20 |  55 | 0.0334 | 87,640 |
+| kimi      | long   |   3 | `budget-exceeded`    |  ×   | 1,894 |    20 |  38 | 0.0276 | 80,429 |

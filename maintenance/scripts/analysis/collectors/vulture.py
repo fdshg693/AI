@@ -32,6 +32,7 @@ IGNORE_NAMES = (
     "close_connection",
     "daemon_threads",  # socketserver
     "allow_reuse_port",
+    "RequestHandlerClass",
     "row_factory",  # sqlite3.Connection
     "isolation_level",
     "model_config",  # pydantic

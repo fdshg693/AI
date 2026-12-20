@@ -129,9 +129,7 @@ def _is_chrome_line(line: str) -> bool:
         return True
     if "lefthook" in stripped.lower() and "hook:" in stripped.lower():
         return True
-    if _job_from_summary_line(stripped) is not None:
-        return True
-    return False
+    return _job_from_summary_line(stripped) is not None
 
 
 def _job_from_summary_line(line: str) -> HookResult | None:

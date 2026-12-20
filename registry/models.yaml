@@ -57,7 +57,7 @@ models:
     openrouter: anthropic/claude-haiku-5.5
     evaluated: { at: 2026-12-17, intelligence: 37, input: 0.50, output: 2.5, pareto: [] }
     surfaces:
-      - { core: claude, id: haiku, verified_at: 2026-12-17, how: Claude Code alias; resolves to claude-haiku-5-5 in agentflow minimal_agent result.json }
+      - { core: claude, id: claude-haiku-5-5, verified_at: 2026-12-18, how: full ID in agentflow config (claude-agent-sdk 0.2.199 bundling Claude Code 2.1.352) recorded as claude-haiku-5-5 in minimal_agent result.json; the alias haiku also works but resolves by the bundled Claude Code version }
       - { core: anthropic-api, id: claude-haiku-5-5, verified_at: 2026-12-17, how: claude-api skill model table }
       - { core: copilot, id: claude-haiku-5.5, how: copilot-cli-docs config model list only }
     note: OpenRouter price is the >100K-token override (worst case); Anthropic direct is $0.10/$0.50 up to 100K. Subscription login for Claude Code.
@@ -85,7 +85,7 @@ models:
     openrouter: anthropic/claude-sonnet-5.5
     evaluated: { at: 2026-12-17, intelligence: 55, input: 2.0, output: 10, pareto: [input, output] }
     surfaces:
-      - { core: claude, id: sonnet, verified_at: 2026-12-17, how: Claude Code alias; resolves to claude-sonnet-5-5 in agentflow minimal_agent result.json; 1M context (464K-token input) ok via claude -p }
+      - { core: claude, id: claude-sonnet-5-5, verified_at: 2026-12-18, how: full ID in agentflow config (claude-agent-sdk 0.2.199 bundling Claude Code 2.1.352) recorded as claude-sonnet-5-5 in todo_runner result.json; the alias sonnet resolved to the retired claude-sonnet-5 under SDK 0.2.134 (Claude Code 2.1.226); 1M context (464K-token input) ok via claude -p }
       - { core: anthropic-api, id: claude-sonnet-5-5, verified_at: 2026-12-17, how: claude-api skill model table }
       - { core: copilot, id: claude-sonnet-5.5, how: copilot-cli-docs config model list only }
     note: agentflow's models.default and dogfood plan/split model.
@@ -102,7 +102,7 @@ models:
     openrouter: openai/gpt-6.1-terra
     evaluated: { at: 2026-12-17, intelligence: 51, input: 2.0, output: 7.5, pareto: [] }
     surfaces:
-      - { core: codex, id: gpt-6.1-terra, how: not confirmed with `codex debug models` }
+      - { core: codex, id: gpt-6.1-terra, verified_at: 2026-12-18, how: listed by `codex debug models` (codex-cli 0.178.0) }
       - { core: openai-api, id: gpt-6.1-terra, verified_at: 2026-12-17, how: OpenAI model page; tool calling needs the Responses API }
     note: Codex uses one model for simple and daily. ChatGPT subscription.
   - name: composer-2.5
@@ -130,7 +130,7 @@ models:
     openrouter: anthropic/claude-opus-5.5
     evaluated: { at: 2026-12-17, intelligence: 59, input: 4.0, output: 20, pareto: [] }
     surfaces:
-      - { core: claude, id: opus, verified_at: 2026-12-17, how: Claude Code alias; resolves to claude-opus-5-5 in agentflow minimal_agent result.json }
+      - { core: claude, id: claude-opus-5-5, verified_at: 2026-12-18, how: full ID in agentflow config (claude-agent-sdk 0.2.199 bundling Claude Code 2.1.352) recorded as claude-opus-5-5 in minimal_agent result.json; the alias opus also works but resolves by the bundled Claude Code version }
       - { core: anthropic-api, id: claude-opus-5-5, verified_at: 2026-12-17, how: claude-api skill model table }
       - { core: cursor, id: claude-opus-5-5-high, how: listed by `agent --list-models` on 2026-12-17; not yet run }
     note: Cheapest complex model among Claude models (just dominated by gemini-4-carbon on OpenRouter). claude-fable-5-2 (65) costs twice as much and is not a default.
@@ -140,7 +140,7 @@ models:
     evaluated: { at: 2026-12-17, intelligence: 57, input: 4.0, output: 15, pareto: [] }
     exception: Below the complex floor (58). Kept by user decision as the default complex model for Codex and Cursor; gpt-6.3-astra costs four times as much.
     surfaces:
-      - { core: codex, id: gpt-6.2-sol, how: not confirmed with `codex debug models` }
+      - { core: codex, id: gpt-6.2-sol, verified_at: 2026-12-18, how: listed by `codex debug models` (codex-cli 0.178.0) }
       - { core: openai-api, id: gpt-6.2-sol, verified_at: 2026-12-17, how: OpenAI model page; rejects reasoning.effort none }
       - { core: cursor, id: gpt-6.2-sol-high, how: listed by `agent --list-models` on 2026-12-17; not yet run }
     note: ChatGPT subscription for Codex.
@@ -149,10 +149,19 @@ models:
     openrouter: openai/gpt-6.3-astra
     evaluated: { at: 2026-12-17, intelligence: 64, input: 16, output: 60, pareto: [] }
     surfaces:
-      - { core: codex, id: gpt-6.3-astra, how: not confirmed with `codex debug models` }
+      - { core: codex, id: gpt-6.3-astra, verified_at: 2026-12-18, how: listed by `codex debug models` (codex-cli 0.178.0) }
     note: Rarely used high-cost tier for Codex; not a default anywhere.
 
   # --- outside the roles -----------------------------------------------------
+  - name: deepseek-v4-flash
+    roles: []
+    openrouter: deepseek/deepseek-v4-flash-0731
+    exception: >-
+      pwdo's default only (browser delegation). On 2026-12-17 it passed S3/S4/long 7/9 where the
+      simple model deepseek-v4.1-flash passed 1/9, the newer model looping on verification until
+      --max-steps (docs/topics/browser-automation/delegation.md). Re-measure before replacing it.
+    surfaces:
+      - { core: openrouter, id: deepseek/deepseek-v4-flash-0731, verified_at: 2026-12-17, how: pwdo runs against the local catalog test site }
   - name: text-embedding-3-small
     roles: []
     exception: Embedding model (1536 dimensions) for skill search in skills-site and skill-tools; the intelligence floors do not apply. Changing it means rebuilding the indexes and the dimension checks.
@@ -175,6 +184,53 @@ retired:
   - pattern: google/gemini-2.5-flash
     successor: deepseek/deepseek-v4.1-flash-1214
     reason: Removed from the OpenRouter catalog (checked 2026-12-17).
+  # Older generations whose references were all replaced on 2026-12-17. The remaining
+  # mentions are dated records or upstream quotes, listed in `allow` with their IDs.
+  - pattern: gpt-5.6-sol
+    successor: gpt-6.2-sol
+    reason: Older generation; superseded by gpt-6.2-sol.
+  - pattern: gpt-5.6-terra
+    successor: gpt-6.1-terra
+    reason: Older generation; superseded by gpt-6.1-terra.
+  - pattern: gpt-5-mini
+    successor: gpt-6.1-terra (OpenAI API) / deepseek/deepseek-v4.1-flash-1214 (OpenRouter)
+    reason: Older generation; below every role floor.
+  - pattern: gpt-5-nano
+    successor: deepseek/deepseek-v4.1-flash-1214
+    reason: Older generation; below every role floor.
+  - pattern: gpt-4*
+    successor: gpt-6.1-terra (OpenAI API) / deepseek/deepseek-v4.1-flash-1214 (OpenRouter)
+    reason: Older generation (gpt-4o, gpt-4.1, gpt-4-turbo ...).
+  - pattern: claude-3*
+    successor: claude-sonnet-5-5 / claude-haiku-5-5
+    reason: Older generation (generation-first naming such as claude-3-7-sonnet).
+  - pattern: claude-opus-4*
+    successor: claude-opus-5-5
+    reason: Older generation.
+  - pattern: claude-sonnet-4*
+    successor: claude-sonnet-5-5
+    reason: Older generation.
+  - pattern: claude-haiku-4*
+    successor: claude-haiku-5-5
+    reason: Older generation.
+  - pattern: gemini-2.5-*
+    successor: deepseek/deepseek-v4.1-flash-1214 (OpenRouter) / gemini-3.8-flash (Google API)
+    reason: Older generation.
+  - pattern: z-ai/glm-5.3-flash
+    successor: deepseek/deepseek-v4.1-flash-1214
+    reason: Costs more than the simple-role model, which also meets the floor.
+  - pattern: minimax/minimax-m3
+    successor: deepseek/deepseek-v4.1-flash-1214
+    reason: Older generation; replaced as the skills-site suggestion model.
+  - pattern: cline-pass/glm-5.2
+    successor: cline-pass/deepseek-v4.1-flash
+    reason: Older generation on ClinePass.
+  - pattern: cline-pass/minimax-m3
+    successor: cline-pass/deepseek-v4.1-flash
+    reason: Older generation on ClinePass.
+  - pattern: cline-pass/kimi-k3
+    successor: cline-pass/kimi-k3.1-pro
+    reason: Older generation on ClinePass.
 
 allow:
   - path: plans/**
@@ -187,6 +243,8 @@ allow:
     reason: Test data uses fixed (often dummy or old) IDs on purpose.
   - path: "**/testdata/**"
     reason: Recorded real CLI output used as test fixtures; it states what the CLI returned then.
+  - path: workflow/agentflow/dogfood/findings/**
+    reason: Dated per-run records; they state the model ID the run actually resolved to.
   - path: workflow/agentflow/AGENTS.md
     ids: [claude-haiku-4.5, cline-pass/minimax-m3, cline-pass/minimax-m3.1-flash, gemini-4-hydrogen-low]
     reason: Dated real-API verification records per core (2026-12-04 / 2026-12-16); they state what was run then.
@@ -197,11 +255,8 @@ allow:
     ids: [o4-mini, claude-opus-4-8]
     reason: Examples of the check's own patterns and allow syntax, not recommendations.
   - path: docs/topics/browser-automation/delegation.md
-    ids: [deepseek/deepseek-v4-flash-0731, openai/gpt-5-nano]
+    ids: [openai/gpt-5-nano]
     reason: Dated evaluation results; they state which model was run then.
-  - path: tools/browser/pwdo/README.md
-    ids: [deepseek/deepseek-v4-flash-0731]
-    reason: Recorded cost output of a past run and the ID behind the dated model comparison.
   - path: docs/topics/browser-automation/site-recon.md
     ids: [google/gemini-2.5-flash-lite]
     reason: Dated measurement conditions (2026-09-15); they state which pwq default was used then.
