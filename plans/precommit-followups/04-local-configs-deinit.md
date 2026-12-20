@@ -1,6 +1,6 @@
 ---
 type: Plan Step
-status: ready
+status: implementing-done
 ---
 
 # Step 4: 未 checkout のサブモジュールを `local-configs-check` の対象から外す
@@ -43,6 +43,12 @@ status: ready
 - `deny_patterns` の検査は追跡中のファイルだけを見るので、未 checkout のサブモジュールの配下には何も出てこない。変更不要
 - サブモジュールの中のサブモジュール（入れ子）は今の `.gitmodules` には無い。入れ子は考えない
 - 未初期化（`git submodule update --init` 前）と deinit は、どちらも `<path>/.git` が無い状態で同じに扱える
+
+## 実行中に判明した変更
+
+- `_under()` は公開の関数にするので `repo_git.under_any()` という名前にした。`check/check_device_setup.py` も変更した
+- ハーネス（`rough/real-hooks.py`）の `not_checked_out` の期待値を「1 回でコミットが通る」に直した。`commit.py` と違い生の `git commit` なので、飛ばした件数の行が出ることも確かめる
+- 詳細: [progress/04-implementation-notes.md](progress/04-implementation-notes.md)
 
 ## ルール更新ポイント
 

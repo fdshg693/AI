@@ -460,3 +460,8 @@ def submodule_urls(root: Path) -> dict[str, str]:
 def missing_submodules(root: Path) -> set[str]:
     """Submodules in ``.gitmodules`` that are not checked out (never initialized or deinit)."""
     return set(submodule_urls(root)) - set(submodule_paths(root))
+
+
+def under_any(rel_posix: str, submodules: set[str]) -> bool:
+    """Whether the umbrella-relative path is one of ``submodules`` or inside one."""
+    return any(rel_posix == sub or rel_posix.startswith(f"{sub}/") for sub in submodules)

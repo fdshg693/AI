@@ -44,6 +44,7 @@ status: ready
 
 - 02 のケース（`pointer_uv_lock*` の 4 つ）は `rough/real-hooks.py` に追加済み。移すだけでよい。ポインタ更新のコミットは `reset()` で戻らず残るので、`touch_tool()` は実行ごとに違う内容を書く
 - 03 のケース（`submodule_skill_commit`・`catalog_hand_edited`・`catalog_with_parallel_generate`）も `rough/real-hooks.py` に追加済み。移すだけでよい
+- 04 のケース（`not_checked_out`）も `rough/real-hooks.py` で期待値を直し済み。移すだけでよい
 - 02 のケースはネットワークが無いと `uv lock` が失敗しうる。`uv lock` が要るケースだけ、失敗時に「ネットワーク不通」と分かる出し方にする
 - Windows 対応（01 で判明。フックではなくハーネス側の問題）:
   - `read_text()`・`write_text()`・`subprocess.run(text=True)` に `encoding="utf-8"` を明示する。今は `python -X utf8` で起動しないと cp932 で落ちる。`PYTHONUTF8` を環境変数で渡す形にはしない（フックの子プロセスに引き継がれ、フック側の文字コードの不具合を隠す）

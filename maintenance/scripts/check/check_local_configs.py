@@ -9,6 +9,7 @@ umbrella and every checked-out submodule, then reports:
 4. a tracked file matching ``deny_patterns`` that is not in ``allow_tracked``
 
 plus ``allow_tracked`` entries that are no longer tracked (stale declarations).
+Entries inside a submodule that is not checked out are skipped; CI checks them all.
 
 Wired into ``precommit check`` (every commit) and CI; run manually with
 ``just --justfile maintenance/scripts/justfile local-configs-check``.
@@ -19,7 +20,7 @@ from __future__ import annotations
 import argparse
 import sys
 from collections.abc import Callable, Iterable
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from pathlib import Path, PurePosixPath
 
 import yaml
@@ -134,7 +135,36 @@ def find_violations(
     return list(dict.fromkeys(violations))
 
 
+def without_missing_submodules(root: Path, config: Config) -> tuple[Config, int]:
+    """Drop the entries inside submodules that are not checked out; return how many.
+
+    Neither the index nor the ``.gitignore`` of such a submodule can be read, and
+    ``repo_git.owner`` would attribute its paths to the umbrella.
+    """
+    missing = repo_git.missing_submodules(root)
+    kept = replace(
+        config,
+        local_configs=tuple(
+            entry for entry in config.local_configs if not repo_git.under_any(entry.path, missing)
+        ),
+        allow_tracked=tuple(
+            path for path in config.allow_tracked if not repo_git.under_any(path, missing)
+        ),
+    )
+    skipped = (len(config.local_configs) - len(kept.local_configs)) + (
+        len(config.allow_tracked) - len(kept.allow_tracked)
+    )
+    return kept, skipped
+
+
 def check(root: Path, config: Config) -> list[str]:
+    config, skipped = without_missing_submodules(root, config)
+    if skipped:
+        print(
+            f"check_local_configs: skipped {skipped} entries in submodules that are not "
+            "checked out (CI checks them)",
+            file=sys.stderr,
+        )
     return find_violations(
         config,
         repo_git.tracked_files(root),

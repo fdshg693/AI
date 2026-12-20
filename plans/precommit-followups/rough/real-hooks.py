@@ -444,26 +444,14 @@ def case_not_checked_out(root: Path) -> None:
     cur = ver(t, "HEAD", f"{TOOL}/pyproject.toml")
     touch_tool(root)
     git(t, "add", f"{TOOL}/touch.py")
-    h = heads(root)
     r = commit(t)
     out = r.stdout + r.stderr
-    # local-configs-check (all repositories, unchanged by this plan) flags the
-    # deinitialized site's local configs as not gitignored: pre-existing.
     expect("bump planned and applied", f"tools/{TOOL}:" in out, tail(r))
+    expect("commit succeeds while site is deinitialized", r.returncode == 0, tail(r))
     expect(
-        "commit succeeds, or fails only on local-configs-check (pre-existing)",
-        r.returncode == 0 or ("failed: local-configs-check" in out and heads(root) == h),
-        tail(r),
+        "local-configs-check skips site's entries", "check_local_configs: skipped" in out, tail(r)
     )
-    if r.returncode != 0:
-        NOTES.append(
-            "not_checked_out: local-configs-check fails while a submodule is deinitialized"
-        )
-        # rerun after a check-stage failure: the staged bump is kept and not doubled
-        git(root, "submodule", "update", "--init", "-q", "site")
-        r = commit(t)
-        expect("rerun after the check failure succeeds", r.returncode == 0, tail(r))
-        expect("bumped exactly once", ver(t, "HEAD", f"{TOOL}/pyproject.toml") == bump_patch(cur))
+    expect("bumped exactly once", ver(t, "HEAD", f"{TOOL}/pyproject.toml") == bump_patch(cur))
 
 
 def bump_patch(v: str) -> str:

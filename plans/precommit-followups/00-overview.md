@@ -8,7 +8,7 @@ status: implementing-in-progress
 - [x] [01-research-windows-and-known-failures.md](01-research-windows-and-known-failures.md) — Windows で本物のフックを流す・既存テスト失敗の再現確認
 - [x] [02-uv-lock-ownership.md](02-uv-lock-ownership.md) — `uv.lock` をフックで再ロックさせず、ポインタ更新のコミットで作ってステージする
 - [x] [03-stage-catalog-md.md](03-stage-catalog-md.md) — 再生成した `CATALOG.md` を同じコミットにステージする
-- [ ] [04-local-configs-deinit.md](04-local-configs-deinit.md) — 未 checkout のサブモジュールを `local-configs-check` の対象から外す
+- [x] [04-local-configs-deinit.md](04-local-configs-deinit.md) — 未 checkout のサブモジュールを `local-configs-check` の対象から外す
 - [ ] [05-dirty-gitlink-precheck.md](05-dirty-gitlink-precheck.md) — 汚れたサブモジュールの gitlink を、コミットラッパーが lefthook より前に止める
 - [ ] [06-real-hooks-harness.md](06-real-hooks-harness.md) — 本物のフックのハーネスを常設し、02〜05 のケースを足して Linux・Windows で流す
 

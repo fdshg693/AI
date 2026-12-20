@@ -46,10 +46,6 @@ class Targets:
     errors: list[str] = field(default_factory=list)
 
 
-def _under(path: str, submodules: set[str]) -> bool:
-    return any(path == sub or path.startswith(f"{sub}/") for sub in submodules)
-
-
 def _collect_infra(root: Path, targets: Targets, missing: set[str]) -> None:
     if "infra" in missing:
         targets.partial.add("infra")
@@ -63,7 +59,7 @@ def _collect_infra(root: Path, targets: Targets, missing: set[str]) -> None:
 def _collect_hooks(root: Path, targets: Targets, missing: set[str]) -> None:
     entry = yaml.safe_load((root / "registry" / "repo-hooks.yaml").read_text(encoding="utf-8"))
     catalog = entry["catalog"]
-    if _under(catalog, missing):
+    if repo_git.under_any(catalog, missing):
         targets.partial.add("hooks")
         return
     for hook in json.loads((root / catalog).read_text(encoding="utf-8"))["hooks"]:
@@ -75,7 +71,7 @@ def _collect_env(root: Path, targets: Targets, missing: set[str]) -> None:
     config = yaml.safe_load((root / "registry" / "ai-tools.yaml").read_text(encoding="utf-8"))
     for tool in config["tools"].values():
         for plugin in tool.get("plugins") or []:
-            if _under(plugin["path"], missing):
+            if repo_git.under_any(plugin["path"], missing):
                 targets.partial.add("env")
                 continue
             base = root / plugin["path"]
@@ -144,7 +140,7 @@ def doc_errors(setup: dsc.DeviceSetup, root: Path, missing: set[str]) -> list[st
     errors = []
     for item in setup.items:
         path = item.doc.partition("#")[0]
-        if not _under(path, missing) and not (root / path).is_file():
+        if not repo_git.under_any(path, missing) and not (root / path).is_file():
             errors.append(f"{item.id}: doc {path} does not exist")
     return errors
 
