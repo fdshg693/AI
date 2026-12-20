@@ -1,6 +1,6 @@
 ---
 type: Plan Step
-status: ready
+status: implementing-done
 ---
 
 # 01: agy の合計トークンの数え方をそろえる
@@ -49,6 +49,10 @@ status: ready
   - **無い場合**: 途中の判定は入力＋出力の累計のままになる。`result` が `SUCCESS` なら、合計が上限以上でも `limit_exceeded` にしない（終わった仕事を失敗扱いにしないため）。`test_limit_exceeded_max_total_tokens_from_result` の期待値を変え、途中の上限がほかのコアより緩いことを `AGENTS.md` と `config.example.toml` に書く。
 - 同じ上限でも今より早く止まるようになる。記録の 10 反復を新しい数え方に直すと最大 213,168 で、今の例の 20 万を 2 反復が超える。例の引き上げは 03 で行うので、01 だけを push しない。
 - 過去の `result.json` は書き換えない。古い agy の記録の合計は 02 の表示側で計算し直す。
+
+### 実行中に判明した変更
+
+- 実 CLI（`agy` 1.6.1、`gemini-4-hydrogen`・effort low）で確認した。`step_update` の usage にも `cache_read_tokens` があり、累計は `result` と一致した（入力 15,342・キャッシュの読み取り 10,724・出力 190、CLI の合計 15,532）。「ある場合」のとおり、途中の累計も `result` も新しい式で判定する。
 
 ### 足すテスト
 
