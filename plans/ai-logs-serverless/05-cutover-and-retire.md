@@ -45,7 +45,7 @@ status: ready
 
 ## 実行順
 
-1. **端末の切り替え**: `.env` を移し、`env-install`（必要なら `managed`）と `codex-install` を実行し、開いているセッションを開き直す。Windows と WSL は別々に確かめる。各端末で `skill-tools doctor` を通す。
+1. **端末の切り替え**: `.env` を移し、`env-install`（必要なら `managed`）と `codex-install` を実行し、開いているセッションを開き直す。Codex を使う端末では `codex app-server daemon restart` も実行する（**`mac` もこれが残っている**）。Windows と WSL は別々に確かめる。各端末で `skill-tools doctor` を通す。
 2. **VM に届かなくなったことの確認**: 最後の端末を切り替えた翌日以降、VM の Loki に丸 1 日（UTC）新しいログが無いことを確かめる。SSH 鍵の無い端末では、その日の分を `just archive-pull` し、行数が 0 であることで確かめる（`archive-list` は件数を出さない）。
 3. **最終日の書き出し**: VM の日次書き出しが最後のログの日まで済み、`just archive-list` で日付と `_status` がそろっていることを確かめる。欠けた日の書き出し直しには SSH 鍵が要り、Loki の保持は 14 日なので、その間に済ませる。
 4. **過去ログの移設**: 全日付を S3 の `archive/` に写し、日付の数、各日の行数（`_status` の `entries`）、ハッシュを照合する。`just search` で VM 時代のログを引く。
@@ -62,6 +62,7 @@ status: ready
 | VM と Azure の削除は `terraform.tfstate` のある端末で行う。`mac` には無く、VM を作った Windows にある見込み。見つからなければ、管理画面から VM とディスクを消す | 状態が無いまま `just tf-destroy` を実行しても、何も消えずに成功したように見える                                        |
 | Azure の `prevent_destroy` は、消すと決めた時に手で外す                                                                                                         | 過去ログの唯一の写しを、誤って消さないための保護                                                                       |
 | 開きっぱなしのセッションは、古い設定のまま VM に送り続ける                                                                                                      | 設定はセッション開始時に読まれる。実行順 2 で丸 1 日の無通信を確かめるのはこのため                                     |
+| Codex の app-server デーモンは、再起動するまで古い設定で VM に送り続ける。doctor は設定ファイルだけを見るので検出しない                                         | 2026-12-20 に `mac` で、設定変更前に起動したデーモンを経由した対話が S3 に届いていないのを確認                         |
 | 照合が 1 日でも合わなければ、5 に進まない                                                                                                                       | Loki は 14 日、アーカイブは Azure だけにある。消すと戻せない                                                           |
 | 旧トークンは VM の停止で使えなくなる。各端末の `settings.json.ai-logs.bak`・`config.toml.ai-logs.bak` は消す                                                    | 使えないトークンでも、バックアップに残し続ける理由が無い                                                               |
 | VM の IP アドレスは手放した後に他人へ割り当てられうる                                                                                                           | 切り替え漏れの端末があると、その相手に送信を試みる。証明書の検証で本文は届かないが、5 の前に全端末の doctor を確かめる |
