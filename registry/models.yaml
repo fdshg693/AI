@@ -94,7 +94,7 @@ models:
     openrouter: google/gemini-4-hydrogen
     evaluated: { at: 2026-12-17, intelligence: 54, input: 1.5, output: 7.5, pareto: [input, output] }
     surfaces:
-      - { core: agy, id: gemini-4-hydrogen, verified_at: 2026-12-04, how: agy CLI run (also gemini-4-hydrogen-low) }
+      - { core: agy, id: gemini-4-hydrogen, verified_at: 2026-12-20, how: "agy CLI runs: agentflow todo_runner on Linux with effort low and medium (2026-12-20); Windows on 2026-12-04 (also gemini-4-hydrogen-low)" }
       - { core: google-api, id: gemini-4-hydrogen, verified_at: 2026-12-17, how: Gemini API models page }
     note: Google login for agy.
   - name: gpt-6.1-terra
@@ -162,6 +162,18 @@ models:
       --max-steps (docs/topics/browser-automation/delegation.md). Re-measure before replacing it.
     surfaces:
       - { core: openrouter, id: deepseek/deepseek-v4-flash-0731, verified_at: 2026-12-17, how: pwdo runs against the local catalog test site }
+  - name: glm-5.3
+    roles: []
+    openrouter: z-ai/glm-5.3
+    exception: >-
+      An option for the cline core whose runs and results were checked, not a default and not
+      shown to meet a role floor. On 2026-12-20 it split a TypeScript / Vue file in agentflow's
+      todo_runner with the final verification passing and no manual fixes
+      (workflow/agentflow/dogfood/model-comparison.md). It was not compared with the daily
+      model kimi-k3.1-pro.
+    surfaces:
+      - { core: cline, id: cline-pass/glm-5.3, verified_at: 2026-12-20, how: "two agentflow todo_runner runs (@cline/agents 0.2.0); the SDK does not return the resolved model name, so only the requested ID is confirmed" }
+    note: ClinePass is flat-rate.
   - name: text-embedding-3-small
     roles: []
     exception: Embedding model (1536 dimensions) for skill search in skills-site and skill-tools; the intelligence floors do not apply. Changing it means rebuilding the indexes and the dimension checks.
@@ -251,6 +263,9 @@ allow:
   - path: workflow/agentflow/config.example.toml
     ids: [cline-pass/minimax-m3.1-flash, gemini-4-hydrogen-low]
     reason: Comments cite the dated Cline bridge verification and an effort-suffixed agy slug as a syntax example, not as a recommendation.
+  - path: workflow/agentflow/dogfood/model-comparison.md
+    ids: [claude-haiku-4.5, gpt-5.6-luna, gpt-6-luna, cline-pass/minimax-m3.1-flash]
+    reason: Dated comparison (2026-12-20); it states which models were run then, not recommendations.
   - path: maintenance/docs/model-selection.md
     ids: [o4-mini, claude-opus-4-8]
     reason: Examples of the check's own patterns and allow syntax, not recommendations.

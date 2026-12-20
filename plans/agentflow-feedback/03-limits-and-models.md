@@ -1,6 +1,6 @@
 ---
 type: Plan Step
-status: ready
+status: implementing-done
 ---
 
 # 03: 設定例の上限と、実測したモデルの記録を直す
@@ -65,6 +65,11 @@ status: ready
 - `AGENTS.md` の `### cores/cline` にある「ID は `config.example.toml` の例と同じ」は、今の例（kimi）とも食い違っている。例への言及を消す。
 - 実測に使った別リポジトリの名前・パスは書かない（公開リポジトリのため）。「別リポジトリの TypeScript / Vue」とする。
 - 各自の `config.toml` は変わらない。agy を使っている設定は 01 で実質的に厳しくなるので、`AGENTS.md` の「モデルの選び方」にある手で写す案内に、上限も足す。
+
+### 実行中に判明した変更
+
+- `test_config.py` の例の検査に copilot_cli・cline も足した。コメントを外す範囲は空行で区切られるので、例の `[providers.cline-pass]` の後に空行を入れた。
+- codex は、例のコメントを外すだけでは設定エラーになる（以前から。`minimal_agent` と、`allowed_models` に入れた場合の `split` に `limits.codex` の例が無い）。例は足さず、必要なコンポーネントをコメントに書いた。確認はその 2 つに上限を補って行った。
 
 ### 完了の確認
 
