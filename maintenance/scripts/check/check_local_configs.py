@@ -125,9 +125,11 @@ def find_violations(
                 "(commit an example instead, or add it to allow_tracked with a reason)"
             )
 
-    for path in config.allow_tracked:
-        if path not in tracked_set:
-            violations.append(f"{path}: listed in allow_tracked but not tracked (remove the entry)")
+    violations.extend(
+        f"{path}: listed in allow_tracked but not tracked (remove the entry)"
+        for path in config.allow_tracked
+        if path not in tracked_set
+    )
 
     return list(dict.fromkeys(violations))
 

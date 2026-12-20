@@ -16,6 +16,7 @@ from typing import Any
 # Categories the report groups by. A collector picks the closest one per rule.
 CATEGORIES = (
     "complexity",  # function too complex / too long / too many branches or args
+    "size",  # file or class long enough to check for mixed responsibilities
     "unused",  # dead code, unused imports/exports/files
     "duplication",  # copy-paste clones
     "intentional-copy",  # clones between self-contained units (skills), likely on purpose

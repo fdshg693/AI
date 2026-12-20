@@ -28,6 +28,12 @@ def _lizard(root: Path, targets: Targets, out_dir: Path) -> list[Finding]:
     return lizard.run(root, [*targets.python, *targets.ts], out_dir)
 
 
+def _size(root: Path, targets: Targets, out_dir: Path) -> list[Finding]:
+    from analysis.collectors import size
+
+    return size.run(root, targets.python, targets.ts, out_dir)
+
+
 def _vulture(root: Path, targets: Targets, out_dir: Path) -> list[Finding]:
     from analysis.collectors import vulture
 
@@ -58,5 +64,6 @@ COLLECTORS: dict[str, Collector] = {
     "knip": _knip,
     "lizard": _lizard,
     "ruff": _ruff,
+    "size": _size,
     "vulture": _vulture,
 }

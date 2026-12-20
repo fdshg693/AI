@@ -1,5 +1,5 @@
 version = 1
-revision = 5
+revision = 3
 requires-python = ">=3.11"
 resolution-markers = [
     "python_full_version >= '3.14' and sys_platform == 'win32'",
@@ -52,7 +52,7 @@ dev = [
 
 [[package]]
 name = "agent-logs"
-version = "0.1.1"
+version = "0.1.3"
 source = { editable = "agent-compat/logs/agent-logs" }
 
 [package.dev-dependencies]
@@ -87,7 +87,7 @@ dev = [{ name = "pyyaml", specifier = ">=6.0" }]
 
 [[package]]
 name = "agentflow"
-version = "0.2.15"
+version = "0.2.30"
 source = { editable = "workflow/agentflow" }
 dependencies = [
     { name = "anyio" },
@@ -110,7 +110,7 @@ cursor = [
 [package.metadata]
 requires-dist = [
     { name = "anyio" },
-    { name = "claude-agent-sdk", marker = "extra == 'claude'", specifier = ">=0.2.134" },
+    { name = "claude-agent-sdk", marker = "extra == 'claude'", specifier = ">=0.2.199" },
     { name = "cursor-sdk", marker = "extra == 'cursor'", specifier = ">=1.0.27" },
     { name = "github-copilot-sdk", marker = "extra == 'copilot'", specifier = ">=1.0.35,<2" },
     { name = "openai-codex", marker = "extra == 'codex'", specifier = ">=0.172.0" },
@@ -153,7 +153,7 @@ requires-dist = [
 
 [[package]]
 name = "aim-cli"
-version = "0.1.16"
+version = "0.1.19"
 source = { editable = "tools/llm/aim" }
 dependencies = [
     { name = "openrouter" },
@@ -250,7 +250,7 @@ requires-dist = [
 
 [[package]]
 name = "awsdocs-cli"
-version = "0.1.2"
+version = "0.1.3"
 source = { editable = "tools/web-research/awsdocs" }
 dependencies = [
     { name = "fastmcp" },
@@ -261,7 +261,7 @@ requires-dist = [{ name = "fastmcp" }]
 
 [[package]]
 name = "azspeech"
-version = "0.2.1"
+version = "0.2.2"
 source = { editable = "tools/azspeech" }
 dependencies = [
     { name = "httpx" },
@@ -519,20 +519,21 @@ wheels = [
 
 [[package]]
 name = "claude-agent-sdk"
-version = "0.2.134"
+version = "0.2.199"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "anyio" },
+    { name = "jsonschema" },
     { name = "mcp" },
     { name = "sniffio" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/40/4e/4aa8048367c89b9cbb64f4fac58f9f59110f77231d13e728e2844898ea32/claude_agent_sdk-0.2.134.tar.gz", hash = "sha256:acac34b8068dfeb8fceeb8e2e3b3684f146da206094e55a5d34115063f2bafba", size = 312219, upload-time = "2026-08-08T03:00:16.502Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/7c/b9/e9dbeabe707580b48be1343fe42e9f111879a0edc6af8ef8862cd74f9fec/claude_agent_sdk-0.2.199.tar.gz", hash = "sha256:88d372eb67a46f765ec48a7cf8ce661409906d7ff2e774d12501bb6bd4030321", size = 459044, upload-time = "2026-12-17T19:26:13.881Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/6e/75/dc52d7f3632e9a5377487158785495ba5ce009adc292b0b61ffa9ce01e3a/claude_agent_sdk-0.2.134-py3-none-macosx_11_0_arm64.whl", hash = "sha256:5c44159a4a8640edf2634fa9653c40023ed548e24e3aaac01fc3fad85685ed0e", size = 80906236, upload-time = "2026-08-08T03:00:20.156Z" },
-    { url = "https://files.pythonhosted.org/packages/f9/19/289b9cf3f26154084070a40d9ac54fb4f624e4a36afa76529f5bd1d112f6/claude_agent_sdk-0.2.134-py3-none-macosx_11_0_x86_64.whl", hash = "sha256:4d4e583bdd834b05f88678948b263e57aa81f20a0817f3d25adfe9d8edb50966", size = 85996885, upload-time = "2026-08-08T03:00:24.254Z" },
-    { url = "https://files.pythonhosted.org/packages/67/b2/cb099e7b82eb43626e9dcfbf24e09cd760d59ff3b9e498642c4dffa4fa6f/claude_agent_sdk-0.2.134-py3-none-manylinux_2_17_aarch64.whl", hash = "sha256:f259671f03823e07544b52ed37e29accd295012e7d9304f5b7c1ec6a3508c758", size = 90326570, upload-time = "2026-08-08T03:00:28.544Z" },
-    { url = "https://files.pythonhosted.org/packages/88/17/59e7a9cc6ebebc9708733a03ddd2b9c90051c7de359686e1e14b1b81d2b1/claude_agent_sdk-0.2.134-py3-none-manylinux_2_17_x86_64.whl", hash = "sha256:0cba177a0f234dcdb8dfcdd46803fbe0aadd42fbc5aebba41f65f9d00d05a420", size = 91474377, upload-time = "2026-08-08T03:00:32.869Z" },
-    { url = "https://files.pythonhosted.org/packages/e8/c6/c5dd0c41ad6822218ed5af47961ba9a70c88d82ca0f0ff1d12cb7d37a543/claude_agent_sdk-0.2.134-py3-none-win_amd64.whl", hash = "sha256:e5eb243dc62a6ea624aadb4227eb2d03d40394c9ae8a43cb5a94d8d76cd2def0", size = 90944935, upload-time = "2026-08-08T03:00:37.112Z" },
+    { url = "https://files.pythonhosted.org/packages/da/32/74ba75151a2ddfa340c2baf567ab1a8c35964d0407727c3db35a8635ea5e/claude_agent_sdk-0.2.199-py3-none-macosx_11_0_arm64.whl", hash = "sha256:15bca381dfcd3fc8fad68ff83a158f77544ffa438b0fc588cb0378aee396f7db", size = 148203361, upload-time = "2026-12-17T19:26:20.883Z" },
+    { url = "https://files.pythonhosted.org/packages/c6/e3/7f0e0ffec7de8cb2b96d496dd2bc1892f68191527e31a79c088ac2acfd43/claude_agent_sdk-0.2.199-py3-none-macosx_11_0_x86_64.whl", hash = "sha256:5f539e9a797501285316e2cffa70520141f1e5f738bee41f13f1a79a1e5c067f", size = 149524095, upload-time = "2026-12-17T19:26:27.335Z" },
+    { url = "https://files.pythonhosted.org/packages/77/c2/1a22ffb454e0ca937b982e78406d727082ccaec9908a72ccfe90540fd717/claude_agent_sdk-0.2.199-py3-none-manylinux_2_17_aarch64.whl", hash = "sha256:90cca5d4f9cd2e688f327ed0f7c0728ce64e24d3cb19d6992cec1221a52961c0", size = 157282049, upload-time = "2026-12-17T19:26:34.754Z" },
+    { url = "https://files.pythonhosted.org/packages/54/24/fd99728c08003c18701bc1994d224a72f403bf89e598066dfaebdccf20d1/claude_agent_sdk-0.2.199-py3-none-manylinux_2_17_x86_64.whl", hash = "sha256:bca8dac87bbc664baeb65aa163175d54714d6c300cc54041cbfd2a450747563b", size = 155245519, upload-time = "2026-12-17T19:26:41.962Z" },
+    { url = "https://files.pythonhosted.org/packages/85/50/50c738763f3b9f1576139065b3877cbb16041265630cea9c9e11721b72ff/claude_agent_sdk-0.2.199-py3-none-win_amd64.whl", hash = "sha256:cf5d51411ffb192803a21d648aae1c830ca9cb39b267344164abf1e6db44952f", size = 157795228, upload-time = "2026-12-17T19:26:50.022Z" },
 ]
 
 [[package]]
@@ -847,7 +848,7 @@ server = [
 
 [[package]]
 name = "gdevdocs-cli"
-version = "0.1.2"
+version = "0.1.3"
 source = { editable = "tools/web-research/gdevdocs" }
 dependencies = [
     { name = "fastmcp" },
@@ -1260,7 +1261,7 @@ wheels = [
 
 [[package]]
 name = "imagegen"
-version = "0.2.1"
+version = "0.2.2"
 source = { editable = "tools/llm/imagegen" }
 dependencies = [
     { name = "httpx" },
@@ -1280,7 +1281,7 @@ name = "importlib-metadata"
 version = "9.0.1"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
-    { name = "zipp" },
+    { name = "zipp", marker = "python_full_version < '3.14'" },
 ]
 sdist = { url = "https://files.pythonhosted.org/packages/6f/7e/1e7e8dc30634b93ebb3d58a3dea569ad146e656218d3960ab04f62047b29/importlib_metadata-9.0.1.tar.gz", hash = "sha256:ab830580bc0ef3db61ce8fae716389e5462b67e033018bab6d8f80ef17172f99", size = 59124, upload-time = "2026-08-28T15:30:34.646Z" }
 wheels = [
@@ -1298,7 +1299,7 @@ wheels = [
 
 [[package]]
 name = "interactive-cli-wrapper"
-version = "0.1.6"
+version = "0.1.7"
 source = { editable = "tools/interactive-cli-wrapper" }
 dependencies = [
     { name = "pyte" },
@@ -1815,7 +1816,7 @@ wheels = [
 
 [[package]]
 name = "mslearn-cli"
-version = "0.1.8"
+version = "0.1.9"
 source = { editable = "tools/web-research/mslearn" }
 dependencies = [
     { name = "fastmcp" },
@@ -1826,7 +1827,7 @@ requires-dist = [{ name = "fastmcp" }]
 
 [[package]]
 name = "my-agents"
-version = "0.1.6"
+version = "0.1.7"
 source = { editable = "tools/llm/my-agents" }
 dependencies = [
     { name = "langchain" },
@@ -2450,7 +2451,7 @@ wheels = [
 
 [[package]]
 name = "pyinspect-cli"
-version = "0.1.2"
+version = "0.1.4"
 source = { editable = "tools/pyinspect" }
 dependencies = [
     { name = "packaging" },
@@ -2976,8 +2977,8 @@ name = "secretstorage"
 version = "3.5.0"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
-    { name = "cryptography" },
-    { name = "jeepney" },
+    { name = "cryptography", marker = "sys_platform != 'win32'" },
+    { name = "jeepney", marker = "sys_platform != 'win32'" },
 ]
 sdist = { url = "https://files.pythonhosted.org/packages/1c/03/e834bcd866f2f8a49a85eaff47340affa3bfa391ee9912a952a1faa68c7b/secretstorage-3.5.0.tar.gz", hash = "sha256:f04b8e4689cbce351744d5537bf6b1329c6fc68f91fa666f60a380edddcd11be", size = 19884, upload-time = "2025-11-23T19:02:53.191Z" }
 wheels = [
@@ -2995,7 +2996,7 @@ wheels = [
 
 [[package]]
 name = "skill-tools"
-version = "0.23.2"
+version = "0.23.3"
 source = { editable = "tools/skill-tools" }
 dependencies = [
     { name = "pathspec" },
@@ -3045,7 +3046,7 @@ wheels = [
 
 [[package]]
 name = "tav-cli"
-version = "3.2.13"
+version = "3.2.15"
 source = { editable = "tools/web-research/tav-cli" }
 dependencies = [
     { name = "tavily-python" },
@@ -3079,7 +3080,7 @@ wheels = [
 
 [[package]]
 name = "textgraph"
-version = "0.2.6"
+version = "0.2.7"
 source = { editable = "tools/textgraph" }
 
 [package.dev-dependencies]
@@ -3324,7 +3325,7 @@ wheels = [
 
 [[package]]
 name = "vscode-profiles"
-version = "0.1.8"
+version = "0.1.10"
 source = { editable = "tools/vscode-profiles" }
 
 [package.dev-dependencies]

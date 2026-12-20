@@ -12,9 +12,9 @@ in-process instead, in a fixed dependency order:
                 maintenance/docs/index.md list (all write files; lefthook
                 re-stages them)
     check     — read-only checks (SKILL.md version bump, repo-tools consistency,
-                local config files tracked/ignored, device-setup.yaml
-                coverage, duplicate YAML keys and registry list order,
-                skill-tools CLI reference version)
+                local config files tracked/ignored, retired model IDs in staged
+                files, device-setup.yaml coverage, duplicate YAML keys and
+                registry list order, skill-tools CLI reference version)
 
 Inside a hook, ``--origin`` names the repository being committed (just passes
 its invocation directory). Tasks read only that repository's staged files and
@@ -55,8 +55,10 @@ class Task:
     # Tasks whose outputs this one reads: if any of them ran, this one runs too.
     after: tuple[str, ...] = ()
     # How to call the module's main(): "none" -> main(), "argv" -> main([module]),
-    # "list" -> main([]) (argparse mains that would otherwise read sys.argv).
+    # "list" -> main([*args]) (argparse mains that would otherwise read sys.argv).
     call: str = "none"
+    # Arguments for call="list".
+    args: tuple[str, ...] = ()
     # Writes umbrella outputs from the submodules' working trees: runs only when
     # the umbrella is the origin, after the submodule freshness check.
     umbrella_only: bool = False
@@ -208,6 +210,15 @@ CHECK_TASKS = (
         call="list",
     ),
     Task(
+        # Retired model IDs (registry/models.yaml) in the origin's staged files.
+        # Not umbrella_only: retired IDs most often come in through a submodule.
+        "model-refs-check",
+        "check.check_model_refs",
+        ("**",),
+        call="list",
+        args=("--staged",),
+    ),
+    Task(
         # Everything that may need a device setting is listed in device-setup.yaml.
         "device-setup-check",
         "check.check_device_setup",
@@ -340,7 +351,7 @@ def invoke(task: Task) -> int:
         if task.call == "argv":
             result = main([task.module])
         elif task.call == "list":
-            result = main([])
+            result = main(list(task.args))
         else:
             result = main()
     except SystemExit as exc:

@@ -95,13 +95,12 @@ def preflight_errors(bumps: list[bump_tool_versions.ToolManifest]) -> list[str]:
             "path-limited commit (git commit -- <path>) cannot record in the real index; "
             "stage the changes and commit without paths"
         ]
-    errors: list[str] = []
-    for rel in (page, *(f"{manifest.tool.path}/{source}" for source in SOURCES)):
-        if repo_git.has_unstaged_change(REPO_ROOT, rel):
-            errors.append(
-                f"{rel} has unstaged changes, but {page} is regenerated from the working "
-                f"tree when the {TOOL_KEY} version changes; stage or stash them, then commit again"
-            )
+    errors: list[str] = [
+        f"{rel} has unstaged changes, but {page} is regenerated from the working "
+        f"tree when the {TOOL_KEY} version changes; stage or stash them, then commit again"
+        for rel in (page, *(f"{manifest.tool.path}/{source}" for source in SOURCES))
+        if repo_git.has_unstaged_change(REPO_ROOT, rel)
+    ]
     return errors
 
 

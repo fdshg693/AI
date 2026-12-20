@@ -40,6 +40,18 @@ def test_registered_tools_outside_tools_are_version_bumped(origin: str, path: st
     assert "tool-version-bump" in {t.name for t in selected}
 
 
+def test_model_refs_check_runs_on_submodule_commits_with_staged(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    selected = precommit.select(precommit.CHECK_TASKS, [PurePosixPath("skills/x.md")], "skills")
+    task = next(t for t in selected if t.name == "model-refs-check")
+    seen: list[list[str]] = []
+    fake = types.SimpleNamespace(main=lambda argv: seen.append(argv) or 0)
+    monkeypatch.setitem(sys.modules, task.module, fake)
+    assert precommit.invoke(task) == 0
+    assert seen == [["--staged"]]
+
+
 def test_a_crashing_task_fails_without_stopping_the_rest(
     monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
 ) -> None:

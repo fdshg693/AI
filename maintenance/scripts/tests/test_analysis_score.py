@@ -9,6 +9,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from analysis import report, score  # noqa: E402
 from analysis.churn import Churn  # noqa: E402
+from analysis.collectors import size  # noqa: E402
 from analysis.collectors.lizard import FunctionMetrics, write_functions  # noqa: E402
 from analysis.findings import CollectorResult, Finding  # noqa: E402
 
@@ -30,7 +31,7 @@ FINDINGS = [
     Finding("ruff", "C901", "a.py", 1, "complexity", "too complex", symbol="busy"),
     Finding("vulture", "unused-function", "a.py", 35, "unused", "unused", symbol="calm"),
     Finding("jscpd", "clone", "a.py", 5, "intentional-copy", "copy of skill"),
-    Finding("knip", "exports", "b.py", None, "unused", "x; check before removing"),
+    Finding("knip", "exports", "b.py", None, "unused", "exports: x"),
 ]
 
 
@@ -80,7 +81,6 @@ def test_report_from_output_directory(tmp_path: Path) -> None:
     assert "collector `imports` failed: RuntimeError: boom" in md
     assert "| 1 | 0.300 | 10 | 12 | 2 | complexity 1, unused 1 | `a.py` |" in md
     assert "`a.py:1` busy" in md
-    assert "**要確認**" in md
     # intentional-copy is listed last.
     assert md.index("### unused") < md.index("### intentional-copy")
 
@@ -98,3 +98,80 @@ def test_report_falls_back_without_history(tmp_path: Path) -> None:
     assert "history of `tools` unavailable (shallow clone)" in notes
     assert "no lizard result (functions.json): hotspots cannot be scored" in notes
     assert built.files[0].path == "b.py"
+
+
+SIZES = size.Sizes(
+    files=[
+        size.FileSize("a.py", 600),
+        size.FileSize("flat.ts", 900),  # no functions: lizard says nothing about it
+        size.FileSize("b.py", 500),  # at the threshold, not over it
+    ],
+    classes=[size.ClassSize("c.py", "Big", 3, 300, 12), size.ClassSize("a.py", "Small", 1, 299, 1)],
+)
+
+
+def _write_sizes(out_dir: Path, sizes: size.Sizes) -> None:
+    size.write_sizes(sizes, out_dir)
+    CollectorResult("size", size.to_findings(sizes)).write(out_dir)
+
+
+def _build(out_dir: Path) -> report.Report:
+    return report.build(out_dir, Churn(revisions=REVISIONS, commits=12, repos=["."], missing={}))
+
+
+def test_size_tables_join_complexity_churn_and_rank(tmp_path: Path) -> None:
+    write_functions(FUNCTIONS, tmp_path)
+    before = _build(tmp_path)
+    _write_sizes(tmp_path, SIZES)
+    built = _build(tmp_path)
+    md = report.render_markdown(built)
+
+    assert "## 大きいファイル（2）" in md
+    flat = "| 900 |  |  |  | 0 |  | `flat.ts` |"
+    assert md.index(flat) < md.index("| 600 | 2 | 12 | 10 | 10 | 1 | `a.py` |")
+    assert "## 大きいクラス（1）" in md
+    # c.py scores 0 and is not in the hotspot table, but still has a rank.
+    assert "| 300 | 12 | 0 | 3 | `c.py:3` Big |" in md
+    # Only the two tables list them, not the per-category section.
+    assert "### size" not in md
+    # Evidence, but not score: the ranking is the same as without sizes.
+    assert built.files[0].evidence() == {"size": 1}
+    assert [(h.path, h.score) for h in built.files] == [(h.path, h.score) for h in before.files]
+    assert [(h.location, h.score) for h in built.functions] == [
+        (h.location, h.score) for h in before.functions
+    ]
+
+
+def test_size_tables_ignore_category_and_follow_the_limit(tmp_path: Path) -> None:
+    write_functions(FUNCTIONS, tmp_path)
+    _write_sizes(tmp_path, SIZES)
+    built = _build(tmp_path)
+    md = report.render_markdown(built, categories=["unused"], category_limit=1)
+    assert "`flat.ts` |" in md
+    assert "| 600 |" not in md
+    assert "…ほか 1 件" in md
+    assert "の表に出す" in report.render_markdown(built, categories=["size"])
+    # The JSON keeps every row.
+    data = report.to_json(built, top=1, categories=["unused"])
+    assert [row["path"] for row in data["large_files"]] == ["flat.ts", "a.py"]
+    assert data["large_classes"][0]["methods"] == 12
+
+
+def test_size_not_measured_is_not_zero(tmp_path: Path) -> None:
+    write_functions(FUNCTIONS, tmp_path)
+    note = "no size result (sizes.json): large files and classes were not measured"
+    built = _build(tmp_path)
+    assert note in built.not_analysed()
+    assert "計測していない" in report.render_markdown(built)
+    assert report.to_json(built)["large_files"] is None
+
+    # A failed run must not show the sizes an earlier run left behind.
+    _write_sizes(tmp_path, SIZES)
+    CollectorResult("size", error="OSError: gone").write(tmp_path)
+    assert note in _build(tmp_path).not_analysed()
+
+    _write_sizes(tmp_path, size.Sizes([], []))
+    built = _build(tmp_path)
+    assert note not in built.not_analysed()
+    assert "## 大きいファイル（0）" in report.render_markdown(built)
+    assert report.to_json(built)["large_files"] == []
