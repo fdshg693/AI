@@ -1,6 +1,6 @@
 ---
 type: Plan Step
-status: ready
+status: implementing-done
 ---
 
 # Step 2: skill-tools のトランザクションの枠を 1 つにする
@@ -96,6 +96,11 @@ status: ready
 
 - 規約の文書は変えない。`docs/safety.md` が書く動きはそのまま。
 - 内部のリファクタリングだけなので、`CHANGELOG.md` には書かず、版はフックの自動バンプに任せる（`tools/skill-tools/AGENTS.md` の規則）。
+
+## 計画との差分
+
+- 2026-12-21: `InstallError` と `OSError` 以外の例外が、巻き戻しの後そのまま出ることもテストで固定した。リンクの作成の失敗だけは、`link_install.create_dir_link` を差し替えて起こす（呼び出しは `link_install.py` に残り、Windows では別の API を使うため）。
+- 結果: 857 → 881 成功・4 スキップ。既存のテストは直していない。`execute_remove_locked` と `_execute_install_locked` は認知的複雑度の指摘（15 超）から消えた。`execute_link_install_locked`（17）と `execute_file_transaction`（24）はまだ指摘に残る。
 
 ## 進め方
 

@@ -6,7 +6,7 @@ status: implementing-in-progress
 ## 実装ステータス
 
 - [x] [01-split-build-py.md](01-split-build-py.md) — agent-tooling の `build.py` を役割ごとに分ける
-- [ ] [02-transaction-frame.md](02-transaction-frame.md) — skill-tools のトランザクションの枠を 1 つにする
+- [x] [02-transaction-frame.md](02-transaction-frame.md) — skill-tools のトランザクションの枠を 1 つにする
 - [ ] [03-run-target-stages.md](03-run-target-stages.md) — upstream-docs-sync の `run_target` を段階ごとに分ける
 - [ ] [04-core-views.md](04-core-views.md) — agentflow の `runs.py` からコアごとの読み方を切り出す
 - [ ] [05-agy-process-event.md](05-agy-process-event.md) — agy コアの `_process_event` をイベントごとに分ける
