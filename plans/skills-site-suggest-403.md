@@ -1,6 +1,6 @@
 ---
 type: Plan
-status: ready
+status: implementing-in-progress
 ---
 
 ## 実装ステータス
@@ -96,3 +96,9 @@ status: ready
 - **実行主体**: メインエージェント単独。
 - **TODO化**: 「案 A の変更とテスト」「main への反映と本番の確認」「文書の更新」「mac への追記」を 1 項目ずつ。案 B・C に進むと決まったら項目を足し、規模が大きければフォルダ方式に移す。
 - **完了条件**: `site/skills-site` のテストと CI が通り、本番の `/api/suggest` が日本語と英語の質問の両方で 200 と 1 件以上の提案を返す。
+
+## 実行中に判明した変更
+
+- 案 A の変更・テスト・`site/skills-site/AGENTS.md` の追記は済み（AI-site の `16836d5`、作業ブランチ `windows`）。`provider` は Embeddings API でも使え、Azure のスラッグは `azure`。
+- 検証: `site/skills-site` のテスト 42 件が成功。Azure 固定の実呼び出しは Windows のローカルから成功（1536 次元）。本番からは未確認。
+- 残り: push と main への反映（PR）、本番の `/api/suggest` の確認（日本語・英語）、mac への追記。本番の結果が出たら、`AGENTS.md` の 403 の項も確定した内容に直す。
