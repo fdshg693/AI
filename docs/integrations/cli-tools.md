@@ -105,6 +105,7 @@ Claude・Codex・Cursor・Copilot・Cline・Antigravity を別セッションで
 - 詳細は [tools/agent-mailbox/README.md](../../tools/agent-mailbox/README.md) を参照。
 - インストール: リポジトリルートから `just -f docs/integrations/justfile agent-mailbox-local`（clone済み）または `just -f docs/integrations/justfile agent-mailbox-git`（clone不要）。
 - 実行前に、サーバー（[infra/agent-mailbox](../../infra/agent-mailbox/README.md)）に端末を登録し、自分の端末で `agent-mailbox init` を実行する。
+- CLI が古いと表示されたら、[更新](../../tools/agent-mailbox/README.md#更新)の手順で上げる。
 
 ## 10. Cline プラグイン
 
