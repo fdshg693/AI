@@ -79,7 +79,7 @@ def setup(root: Path) -> None:
         ):
             git(repo, "config", k, v)
     git(root, "add", "-A")
-    git(root, "commit", "-q", "-m", "chore: overlay", "--no-verify")
+    git(root, "commit", "-q", "-m", "chore: overlay", "--no-verify", "--allow-empty")
     run(root, "uv", "sync", "-q")
     run(root, "pnpm", "install", "--offline", "--frozen-lockfile")
     run(root, "lefthook", "install")

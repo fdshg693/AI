@@ -1,6 +1,6 @@
 ---
 type: Plan Step
-status: ready
+status: implementing-done
 ---
 
 # Step 1: Windows での本物のフックの検証と、既存テスト失敗の再現
@@ -34,11 +34,16 @@ Windows のチェックアウトで `plans/precommit-followups/rough/real-hooks.
 
 ## 調査結果
 
-（実行後に要約を書く。詳細は `progress/01-research-results.md`）
+- Windows で落ちたケース: なし（2026-12-20、23 ケースすべて通過）。既知の `uv.lock` の書き換え（02）と `local-configs-check` の誤検知（04）は Windows でも再現した
+- 直す箇所と、反映したステップ: フック側は無し（07 は作らない）。ハーネス側の Windows 対応（UTF-8 の明示・短い作業場所・`--setup` の作り直し）を 06 に反映した
+- 未確認: ほかのプロセスが開いているファイルの書き換えと、低い頻度の `index.lock` 競合
+- 詳細: [progress/01-research-results.md](progress/01-research-results.md)
+- `aim`・`icw`: Windows では再現しない（2026-12-20、`test_registered_cli_versions.py` の 24 件すべて通過）。WSL でも通過済み。失敗を見た macOS では未確認
 
-- Windows で落ちたケース:
-- 直す箇所と、反映したステップ:
-- `aim`・`icw`:
+## 実行中に判明した変更
+
+- 上書きする変更が無いとハーネスのセットアップが落ちるので、`rough/real-hooks.py` に `--allow-empty` を足した（フックのコードは変えていない）
+- Windows の実機で動くエージェントが、ユーザーの代わりに実行した
 
 ## 進め方
 
