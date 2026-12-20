@@ -1,6 +1,6 @@
 ---
 type: Plan Step
-status: ready
+status: implementing-done
 ---
 
 # 02. `index search` の横断検索と `--kind`
@@ -47,6 +47,12 @@ status: ready
 - カタログとの照合は、結果に含まれる種類のカタログだけを、build と同じ読み方で読む。種類ごとに判定し、読めない種類だけ `inSourceCatalog` を `null` にする（今は 1 つの失敗で全件が `null` になる）。配布を止めたフックは「今のカタログに無い」と扱う。
 - 対象の種類が 0 件のときは、エラーではなく空の結果を返す。
 
+## 計画との差分
+
+- 検証は 12 件中 11 件で期待した項目が上位 5 件に入り、短い行への偏りも無かったので、順位付けの方式は変えていない（[検証結果](progress/02-search-verification.md)）。
+- 同点のときの種類の順は、スキル・フック・ツール。
+- GitHub source での `index build` の所要時間は、API の回数制限で計測できず、03 の検証に移した。
+
 ## ルール更新ポイント
 
 - `tools/skill-tools/CHANGELOG.md`: 0.23.0 に Added（横断検索・`--kind`）と Changed（既定の対象、表の列）を書く。インデックスの作り直しは 0.22.0 に記載済み。
@@ -55,4 +61,4 @@ status: ready
 
 - **実行主体**: メイン。
 - **TODO 化**: 1 コミット（`tools/` の中）。
-- **検証**: `uv run --directory tools/skill-tools pytest`。実データのインデックスで、答えの分かっている検索を 3 種類それぞれ 3 件ほど試す（例: 「応答が終わったら通知したい」→ `notify`・`stop_alert`、「PyPI の配布物の中身を読みたい」→ `pyinspect`）。期待した項目が上位 5 件に入ること、スキルを探す検索で上位が短い行に占められないことを見る。結果は `progress/` に残す。GitHub source での `index build` の所要時間も測る（01 で未計測）。
+- **検証**: `uv run --directory tools/skill-tools pytest`。実データのインデックスで、答えの分かっている検索を 3 種類それぞれ 3 件ほど試す（例: 「応答が終わったら通知したい」→ `notify`・`stop_alert`、「PyPI の配布物の中身を読みたい」→ `pyinspect`）。期待した項目が上位 5 件に入ること、スキルを探す検索で上位が短い行に占められないことを見る。結果は `progress/` に残す。

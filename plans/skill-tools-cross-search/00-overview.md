@@ -6,7 +6,7 @@ status: implementing-in-progress
 ## 実装ステータス
 
 - [x] [01-index-entries.md](01-index-entries.md) — インデックスにフックとツールの行を足す（schema 3）
-- [ ] [02-search-cli.md](02-search-cli.md) — `index search` の横断検索と `--kind`
+- [x] [02-search-cli.md](02-search-cli.md) — `index search` の横断検索と `--kind`
 - [ ] [03-docs-and-consumers.md](03-docs-and-consumers.md) — 文書・コンパニオンスキル・`skill-search` エージェントの追随
 
 # skill-tools の横断検索 実装プラン - 概要
@@ -86,5 +86,5 @@ status: implementing-in-progress
 ## 進め方
 
 - **実行主体**: 01・02 は同じファイルを触るのでメインが続けて行う。03 もメインが行う。レビューだけサブエージェントに任せる。
-- **TODO 化**: `tools/` の 01 のコミット（済）、02 のコミット、文書のコミット、アンブレラのコミット（ポインタと 03 の残り）。
+- **TODO 化**: `tools/` の 01 のコミット（済）、02 のコミット（済）、文書のコミット、アンブレラのコミット（ポインタと 03 の残り）。
 - 着手前に `uv run plans/snapshot_plan.py plans/skill-tools-cross-search` で初版を凍結する。

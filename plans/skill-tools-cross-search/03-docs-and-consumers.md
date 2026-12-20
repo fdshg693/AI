@@ -54,4 +54,4 @@ status: ready
 
 - **実行主体**: メイン。
 - **TODO 化**: `tools/` の文書で 1 コミット、アンブレラで 1 コミット。
-- **検証**: 最初の Grep をやり直して説明の漏れが無いことを確かめ、`skill-tools index search --kind skill` を `skill-search` の手順どおりに 1 回実行する。完了記録を `progress/` に書いてから、全体を `implementing-done` にする。
+- **検証**: 最初の Grep をやり直して説明の漏れが無いことを確かめ、`skill-tools index search --kind skill` を `skill-search` の手順どおりに 1 回実行する。GitHub source での `index build` の所要時間を測る（01・02 で未計測。トークン無しでは API の上限に当たりやすいので `GITHUB_TOKEN` を設定する）。完了記録を `progress/` に書いてから、全体を `implementing-done` にする。
