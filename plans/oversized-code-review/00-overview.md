@@ -1,11 +1,11 @@
 ---
 type: Plan
-status: planning-breakdown
+status: implementing-in-progress
 ---
 
 ## 実装ステータス
 
-- [ ] [01-size-collector-and-report.md](01-size-collector-and-report.md) — `just analyze` でファイルとクラスの大きさを測り、レポートに専用の表を出す
+- [x] [01-size-collector-and-report.md](01-size-collector-and-report.md) — `just analyze` でファイルとクラスの大きさを測り、レポートに専用の表を出す
 - [ ] [02-review-procedure.md](02-review-procedure.md) — 大きいものを読んで判定する手順をスキルに足し、5 件で試す
 
 # 大きすぎるファイル・クラスを見つけて判定する - 概要
@@ -42,14 +42,14 @@ status: planning-breakdown
 
 ## 主要な決定事項
 
-| 決定                                                                                | 理由                                                                                                               |
-| ----------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
-| 新しいスキルやコマンドは作らず、`just analyze` と finding-refactor-targets を広げる | 入口が 2 つになると、どちらを使うか迷う。対象の選び方・除外・変更回数も共有できる                                  |
-| 大きさはホットスポットのスコアに混ぜず、別の表にする                                | 混ぜると今の順位の意味が変わる。変更が少なくて沈むものを見せるのが目的なので、同じ順位に入れても解決しない         |
-| しきい値は、ファイル 500 行超・クラス 300 行以上                                    | 現在はファイル 32 件、Python のクラス 9 件で、人が読み切れる件数になる。違反の基準ではなく、読む候補を絞るための値 |
-| テストは表に出さない                                                                | テストは場合の列挙で長くなりやすく、責務の混在とは別の問題                                                         |
-| クラスを測るのは Python だけにし、TS/JS はファイルの行数だけを見る                  | Python は標準の `ast` で済む。TS/JS には構文解析の依存が要り、500 行超も 2 ファイルしかない                        |
-| lefthook・CI のゲートにはしない                                                     | [static-analysis](../../maintenance/docs/static-analysis.md) の方針どおり。大きいだけでは直す理由にならない        |
+| 決定                                                                                | 理由                                                                                                                                 |
+| ----------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
+| 新しいスキルやコマンドは作らず、`just analyze` と finding-refactor-targets を広げる | 入口が 2 つになると、どちらを使うか迷う。対象の選び方・除外・変更回数も共有できる                                                    |
+| 大きさはホットスポットのスコアに混ぜず、別の表にする                                | 混ぜると今の順位の意味が変わる。変更が少なくて沈むものを見せるのが目的なので、同じ順位に入れても解決しない                           |
+| しきい値は、ファイル 500 行超・クラス 300 行以上                                    | 計測時点（2026-12-18）でファイル 32 件、Python のクラス 9 件で、人が読み切れる件数になる。違反の基準ではなく、読む候補を絞るための値 |
+| テストは表に出さない                                                                | テストは場合の列挙で長くなりやすく、責務の混在とは別の問題                                                                           |
+| クラスを測るのは Python だけにし、TS/JS はファイルの行数だけを見る                  | Python は標準の `ast` で済む。TS/JS には構文解析の依存が要り、500 行超も 2 ファイルしかない                                          |
+| lefthook・CI のゲートにはしない                                                     | [static-analysis](../../maintenance/docs/static-analysis.md) の方針どおり。大きいだけでは直す理由にならない                          |
 
 ## 変更/新規ファイル一覧
 
@@ -63,11 +63,13 @@ status: planning-breakdown
 - `maintenance/scripts/analysis/collectors/__init__.py` — collector の登録（Step 1）
 - `maintenance/scripts/analysis/findings.py` — カテゴリ `size` の追加（Step 1）
 - `maintenance/scripts/analysis/report.py` — 表と JSON の追加（Step 1）
+- `maintenance/scripts/analysis/__main__.py` — `--category`・`--category-limit` のヘルプ（Step 1）
 - `maintenance/scripts/tests/test_analysis_score.py` — レポートのテスト（Step 1）
 - `maintenance/scripts/AGENTS.md` — `analysis/` の説明（Step 1）
 - `maintenance/docs/static-analysis.md` — 測るもの・表の読み方（Step 1）、判定の記録（Step 2）
 - `maintenance/docs/index.md` — 上の frontmatter から pre-commit が再生成する（手編集しない）
 - `maintenance/plugin/skills/finding-refactor-targets/SKILL.md` — 判定の手順（Step 2）
+- `maintenance/plugin/skills/exploring-this-repo/SKILL.md` — `just analyze` の案内（Step 2）
 
 ## ルール更新ポイント
 
@@ -78,4 +80,4 @@ status: planning-breakdown
 
 - **実行主体**: メインのエージェントが Step 1 → 2 の順に進める。
 - **TODO化**: 1 ステップ = 1 コミット。
-- **着手前**: [plan-writing.md](../guides/plan-writing.md#プランレビューサブエージェントに1回依頼する必須) のプランレビューを 1 回受けて指摘を反映し、`status` を `ready` にして `snapshot/` を取る。**レビューはまだ受けていない。**
+- **着手前**: [plan-writing.md](../guides/plan-writing.md#プランレビューサブエージェントに1回依頼する必須) のプランレビューを 1 回受けて指摘を反映し、`status` を `ready` にして `snapshot/` を取る。レビューは 2026-12-20 に受け、指摘を反映した。

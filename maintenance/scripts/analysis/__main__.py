@@ -67,13 +67,14 @@ def main(argv: list[str] | None = None) -> int:
         "--category",
         action="append",
         choices=CATEGORIES,
-        help="list only this category in the per-category section (repeatable)",
+        help="list only this category in the per-category section (repeatable); "
+        "the hotspot and size tables are always shown",
     )
     parser.add_argument(
         "--category-limit",
         type=int,
         default=report_mod.DEFAULT_CATEGORY_LIMIT,
-        help=f"findings per category in report.md (0 = all, default "
+        help=f"findings per category and rows per size table in report.md (0 = all, default "
         f"{report_mod.DEFAULT_CATEGORY_LIMIT})",
     )
     args = parser.parse_args(argv)

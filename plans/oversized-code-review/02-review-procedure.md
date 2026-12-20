@@ -1,6 +1,6 @@
 ---
 type: Plan Step
-status: planning-breakdown
+status: ready
 ---
 
 # Step 2: 読んで判定する手順と記録
@@ -48,8 +48,9 @@ status: planning-breakdown
 
 ## 触るファイル
 
-- 変更: `maintenance/plugin/skills/finding-refactor-targets/SKILL.md` — 判定の節、「読む順」への表の追加、`description`、`meta.version`
+- 変更: `maintenance/plugin/skills/finding-refactor-targets/SKILL.md` — 判定の節、「読む順」への表の追加、`--only` の一覧への `size` の追加、`description`、`meta.version`
 - 変更: `maintenance/docs/static-analysis.md` — 「大きくてもそのままにするもの」の節と、試した結果の「そのまま」の行
+- 変更: `maintenance/plugin/skills/exploring-this-repo/SKILL.md` — `just analyze` の案内に「大きすぎるもの」を足す（`meta.version` も上げる）
 
 ## 決定事項・注意点／落とし穴
 

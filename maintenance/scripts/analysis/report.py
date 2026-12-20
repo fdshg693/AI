@@ -1,7 +1,7 @@
 """Hotspot report: ``<out>/report.md`` (people and agents) and ``report.json``.
 
 Reads what the collectors left in the output directory (``targets.json``,
-``collectors/*.json``, ``functions.json``) and the churn from :mod:`analysis.churn`.
+``collectors/*.json``, ``functions.json``, ``sizes.json``) and the churn from :mod:`analysis.churn`.
 
 Layout of the Markdown:
 
@@ -9,8 +9,10 @@ Layout of the Markdown:
    was not analysed (submodules not checked out, failed collectors, history).
 2. Hotspots: top files and functions by score, each with ``path:line`` and the
    findings inside it as evidence.
-3. Findings per category, files with the highest hotspot score first.
-   ``intentional-copy`` comes last.
+3. Large files and classes (the ``size`` collector), largest first, whatever
+   their hotspot rank.
+4. Findings per category, files with the highest hotspot score first.
+   ``intentional-copy`` comes last; ``size`` is left to its own tables.
 """
 
 from __future__ import annotations
@@ -23,6 +25,7 @@ from pathlib import Path
 from typing import Any
 
 from analysis.churn import Churn
+from analysis.collectors import size as size_mod
 from analysis.collectors.lizard import load_functions
 from analysis.findings import CATEGORIES, CollectorResult, Finding, load_results
 from analysis.score import FileHotspot, FunctionHotspot, rank_files, rank_functions
@@ -41,10 +44,58 @@ class Report:
     results: list[CollectorResult]
     files: list[FileHotspot]
     functions: list[FunctionHotspot]
+    # None when the size collector has no usable result in the output directory.
+    sizes: size_mod.Sizes | None = None
 
     @property
     def findings(self) -> list[Finding]:
         return [finding for result in self.results for finding in result.findings]
+
+    def large_files(self) -> list[dict[str, Any]]:
+        """Files over the size threshold, joined with complexity, churn and hotspot rank.
+
+        The complexity columns and the rank are None for a file without functions.
+        """
+        if self.sizes is None:
+            return []
+        hotspots = {h.path: (rank, h) for rank, h in enumerate(self.files, 1)}
+        max_cognitive: dict[str, int] = {}
+        for item in self.functions:
+            f = item.function
+            max_cognitive[f.path] = max(max_cognitive.get(f.path, 0), f.cognitive)
+        rows = []
+        for item in size_mod.large_files(self.sizes):
+            rank, hotspot = hotspots.get(item.path, (None, None))
+            rows.append(
+                {
+                    "path": item.path,
+                    "lines": item.lines,
+                    "functions": hotspot.functions if hotspot else None,
+                    "cognitive": hotspot.cognitive if hotspot else None,
+                    "max_cognitive": max_cognitive.get(item.path),
+                    "revisions": self.churn.revisions.get(item.path, 0),
+                    "rank": rank,
+                }
+            )
+        return rows
+
+    def large_classes(self) -> list[dict[str, Any]]:
+        """Classes over the size threshold, with the churn and hotspot rank of their file."""
+        if self.sizes is None:
+            return []
+        ranks = {h.path: rank for rank, h in enumerate(self.files, 1)}
+        return [
+            {
+                "path": item.path,
+                "line": item.line,
+                "name": item.name,
+                "lines": item.lines,
+                "methods": item.methods,
+                "revisions": self.churn.revisions.get(item.path, 0),
+                "rank": ranks.get(item.path),
+            }
+            for item in size_mod.large_classes(self.sizes)
+        ]
 
     def not_analysed(self) -> list[str]:
         notes = [
@@ -64,6 +115,8 @@ class Report:
             notes.append("no usable history: hotspots are ranked by complexity only")
         if not any(result.name == "lizard" and not result.error for result in self.results):
             notes.append("no lizard result (functions.json): hotspots cannot be scored")
+        if self.sizes is None:
+            notes.append("no size result (sizes.json): large files and classes were not measured")
         return notes
 
 
@@ -74,6 +127,7 @@ def build(out_dir: Path, churn: Churn, *, generated: str | None = None) -> Repor
     findings = [finding for result in results for finding in result.findings]
     functions = load_functions(out_dir)
     use_churn = churn.available
+    measured = any(result.name == "size" and not result.error for result in results)
     return Report(
         generated=generated or datetime.now().astimezone().isoformat(timespec="seconds"),
         targets=targets,
@@ -81,6 +135,7 @@ def build(out_dir: Path, churn: Churn, *, generated: str | None = None) -> Repor
         results=results,
         files=rank_files(functions, churn.revisions, findings, use_churn=use_churn),
         functions=rank_functions(functions, churn.revisions, findings, use_churn=use_churn),
+        sizes=size_mod.load_sizes(out_dir) if measured else None,
     )
 
 
@@ -171,6 +226,57 @@ def _hotspots(report: Report, top: int) -> list[str]:
     return lines
 
 
+def _size_table(
+    title: str, header: str, align: str, rows: list[str] | None, limit: int
+) -> list[str]:
+    """One size table; ``rows`` is None when nothing was measured (not the same as 0)."""
+    if rows is None:
+        return [f"## {title}", "", "計測していない（概要の「解析しなかったもの」）。"]
+    lines = [f"## {title}（{len(rows)}）", ""]
+    if not rows:
+        return [*lines, "- なし"]
+    shown = rows if limit <= 0 else rows[:limit]
+    lines += [header, align, *shown]
+    if len(rows) > len(shown):
+        lines += ["", f"…ほか {len(rows) - len(shown)} 件（`{REPORT_JSON}` に全件）"]
+    return lines
+
+
+def _sizes(report: Report, limit: int) -> list[str]:
+    def num(value: int | None) -> str:
+        return "" if value is None else str(value)
+
+    files = classes = None
+    if report.sizes is not None:
+        files = [
+            f"| {r['lines']} | {num(r['functions'])} | {num(r['cognitive'])} "
+            f"| {num(r['max_cognitive'])} | {r['revisions']} | {num(r['rank'])} | `{r['path']}` |"
+            for r in report.large_files()
+        ]
+        classes = [
+            f"| {r['lines']} | {r['methods']} | {r['revisions']} | {num(r['rank'])} "
+            f"| `{r['path']}:{r['line']}` {_cell(r['name'])} |"
+            for r in report.large_classes()
+        ]
+    return [
+        *_size_table(
+            "大きいファイル",
+            "| 行数 | 関数 | 認知的複雑度 | 関数の最大 | 変更 | 順位 | ファイル |",
+            "| ---: | ---: | ---: | ---: | ---: | ---: | --- |",
+            files,
+            limit,
+        ),
+        "",
+        *_size_table(
+            "大きいクラス",
+            "| 行数 | メソッド | 変更 | 順位 | クラス |",
+            "| ---: | ---: | ---: | ---: | --- |",
+            classes,
+            limit,
+        ),
+    ]
+
+
 def _by_category(report: Report, categories: list[str] | None, limit: int) -> list[str]:
     rank = {h.path: i for i, h in enumerate(report.files)}
     order = [c for c in CATEGORIES if c != "intentional-copy"] + ["intentional-copy"]
@@ -180,6 +286,10 @@ def _by_category(report: Report, categories: list[str] | None, limit: int) -> li
             continue
         items = [f for f in report.findings if f.category == category]
         if not items:
+            continue
+        if category == "size":
+            if categories:
+                lines += ["", "`size` は上の「大きいファイル」「大きいクラス」の表に出す。"]
             continue
         items.sort(key=lambda f: (rank.get(f.path, len(rank)), f.path, f.line or 0))
         lines += ["", f"### {category}（{len(items)}）", ""]
@@ -202,6 +312,7 @@ def render_markdown(
     lines = ["# 静的解析レポート（リファクタ候補）", ""]
     lines += _overview(report)
     lines += [""] + _hotspots(report, top)
+    lines += [""] + _sizes(report, category_limit)
     lines += [""] + _by_category(report, categories, category_limit)
     return "\n".join(lines) + "\n"
 
@@ -231,6 +342,9 @@ def to_json(report: Report, *, top: int = 20, categories: list[str] | None = Non
         "not_analysed": report.not_analysed(),
         "files": [h.to_dict() for h in cut([h for h in report.files if h.score > 0])],
         "functions": [h.to_dict() for h in cut([h for h in report.functions if h.score > 0])],
+        # null when not measured; never cut by --top or --category.
+        "large_files": report.large_files() if report.sizes is not None else None,
+        "large_classes": report.large_classes() if report.sizes is not None else None,
         "findings": findings,
     }
 
