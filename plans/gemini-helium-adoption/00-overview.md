@@ -9,7 +9,7 @@ blocks:
 ## 実装ステータス
 
 - [x] [Step 1: 検査で helium の ID を拾えるようにし、agy で実行して確かめる](01-check-and-verify.md)
-- [ ] [Step 2: SSOT と参照を helium に替える](02-adopt-helium.md)
+- [x] [Step 2: SSOT と参照を helium に替える](02-adopt-helium.md)
 - [ ] [Step 3: 下がった指数に合わせて役割の下限を見直す](03-recalibrate-floors.md)
 
 # Gemini Helium の採用とモデル選定の見直し

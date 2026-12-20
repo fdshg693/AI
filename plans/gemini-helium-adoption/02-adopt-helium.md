@@ -1,6 +1,6 @@
 ---
 type: Plan Step
-status: ready
+status: implementing-done
 ---
 
 # Step 2: SSOT と参照を helium に替える
@@ -71,3 +71,4 @@ status: ready
 ## 計画との差分
 
 - Step 1 の結果（2026-12-20）を反映した。採用する effort は `medium` だけ。比較の記録（`model-comparison.md`）は Step 1 で書いたので、このステップから外した。
+- 見本の `options.agy` は `minimal_agent` だけにあったので、ほかのコンポーネントの `limits.agy` の下にも `medium` の例を足した（書かないと既定の `high` になるため）。

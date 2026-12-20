@@ -65,11 +65,9 @@ models:
     roles: [simple]
     openrouter: google/gemini-3.8-flash
     evaluated: { at: 2026-12-17, intelligence: 31, input: 0.83, output: 4.1, pareto: [] }
-    exception: Below the simple floor (35). Kept by user decision as the cheapest Gemini model for places that pick a Google model (agy).
+    exception: Below the simple floor (35). Kept by user decision as the cheapest Gemini model for places that call the Google API directly.
     surfaces:
-      - { core: agy, id: gemini-3.8-flash, how: not yet run through the agy CLI }
       - { core: google-api, id: gemini-3.8-flash, verified_at: 2026-12-17, how: Gemini API models page }
-    note: Google login for agy.
 
   # --- daily ----------------------------------------------------------------
   - name: kimi-k3.1-pro
@@ -89,14 +87,20 @@ models:
       - { core: anthropic-api, id: claude-sonnet-5-5, verified_at: 2026-12-17, how: claude-api skill model table }
       - { core: copilot, id: claude-sonnet-5.5, how: copilot-cli-docs config model list only }
     note: agentflow's models.default and dogfood plan/split model.
-  - name: gemini-4-hydrogen
+  - name: gemini-helium
     roles: [daily]
-    openrouter: google/gemini-4-hydrogen
-    evaluated: { at: 2026-12-17, intelligence: 54, input: 1.5, output: 7.5, pareto: [input, output] }
+    openrouter: google/gemini-helium
+    evaluated: { at: 2026-12-20, intelligence: 55, input: 1.5, output: 7.5, pareto: [input, output] }
     surfaces:
-      - { core: agy, id: gemini-4-hydrogen, verified_at: 2026-12-20, how: "agy CLI runs: agentflow todo_runner on Linux with effort low and medium (2026-12-20); Windows on 2026-12-04 (also gemini-4-hydrogen-low)" }
-      - { core: google-api, id: gemini-4-hydrogen, verified_at: 2026-12-17, how: Gemini API models page }
-    note: Google login for agy.
+      - { core: openrouter, id: google/gemini-helium, verified_at: 2026-12-20, how: OpenRouter catalog }
+      - { core: google-api, id: gemini-helium, verified_at: 2026-12-20, how: Gemini API model page }
+      - { core: agy, id: gemini-helium, verified_at: 2026-12-20, how: "agentflow minimal_agent (effort low) and todo_runner (effort low and medium) on Linux, agy 1.6.1; recorded as gemini-helium in agent.jsonl" }
+    note: >-
+      Google login for agy. Replaced Gemini 4 Hydrogen at the same price: intelligence is 5 higher,
+      but the coding agent index is 2 lower (50 vs 52), so both were run on the same agentflow task
+      on 2026-12-20. Helium was no worse at the same effort
+      (workflow/agentflow/dogfood/model-comparison.md). Use effort medium on agy; low missed the
+      complexity condition, and the CLI default is high.
   - name: gpt-6.1-terra
     roles: [simple, daily]
     openrouter: openai/gpt-6.1-terra
@@ -123,7 +127,7 @@ models:
     evaluated: { at: 2026-12-17, intelligence: 62, input: 3.0, output: 15, pareto: [input, output] }
     surfaces:
       - { core: openrouter, id: google/gemini-4-neon, verified_at: 2026-12-17, how: OpenRouter catalog }
-      - { core: agy, id: gemini-4-neon, how: not yet run through the agy CLI }
+      - { core: agy, id: gemini-4-neon, how: listed by `agy models` (agy 1.6.1) on 2026-12-20; not yet run }
       - { core: copilot, id: gemini-4-neon, how: copilot-cli-docs config model list only }
   - name: claude-opus-5-5
     roles: [complex]
@@ -258,13 +262,13 @@ allow:
   - path: workflow/agentflow/dogfood/findings/**
     reason: Dated per-run records; they state the model ID the run actually resolved to.
   - path: workflow/agentflow/AGENTS.md
-    ids: [claude-haiku-4.5, cline-pass/minimax-m3, cline-pass/minimax-m3.1-flash, gemini-4-hydrogen-low]
-    reason: Dated real-API verification records per core (2026-12-04 / 2026-12-16); they state what was run then.
+    ids: [claude-haiku-4.5, cline-pass/minimax-m3, cline-pass/minimax-m3.1-flash, gemini-4-hydrogen, gemini-4-hydrogen-low, gemini-helium-low]
+    reason: Dated real-API verification records per core (2026-12-04 / 2026-12-16 / 2026-12-20), which state what was run then, and an effort-suffixed agy slug as a syntax example.
   - path: workflow/agentflow/config.example.toml
-    ids: [cline-pass/minimax-m3.1-flash, gemini-4-hydrogen-low]
+    ids: [cline-pass/minimax-m3.1-flash, gemini-helium-low]
     reason: Comments cite the dated Cline bridge verification and an effort-suffixed agy slug as a syntax example, not as a recommendation.
   - path: workflow/agentflow/dogfood/model-comparison.md
-    ids: [claude-haiku-4.5, gpt-5.6-luna, gpt-6-luna, cline-pass/minimax-m3.1-flash]
+    ids: [claude-haiku-4.5, gpt-5.6-luna, gpt-6-luna, cline-pass/minimax-m3.1-flash, gemini-4-hydrogen]
     reason: Dated comparison (2026-12-20); it states which models were run then, not recommendations.
   - path: maintenance/docs/model-selection.md
     ids: [o4-mini, claude-opus-4-8]

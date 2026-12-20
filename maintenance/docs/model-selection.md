@@ -37,7 +37,7 @@ status: draft
 
 下限を満たさないモデルを採るとき、または OpenRouter の物差しで測れないモデルを採るときは、そのモデルに `exception` を理由付きで書く（検査がこれを見て誤検知しない）。現在の例外は次のとおり。
 
-- `gemini-3.8-flash` — simple の下限未満。Google のモデルを選ぶ場面（agy）での最安として採る
+- `gemini-3.8-flash` — simple の下限未満。Google API を直接使う場所（aim2 の見本、apify-docs の要約スクリプト）での最安として残す。agy では使わない（個人プランの `agy models` の一覧に無い）
 - `gpt-6.2-sol` — complex の下限未満。Codex・Cursor の complex の基本。`gpt-6.3-astra` は単価が 4 倍なので、まれに使う高額枠として別に持つ
 - `composer-2.5`・`grok-4.7-medium` — Cursor の自社モデルで、別料金枠かつ OpenRouter に無いので下限を当てはめない。Cursor の Gemini 系は不具合報告があるので採らない
 
@@ -112,6 +112,7 @@ allow:
 2. 使うコア／ツールで実際に指定できる ID を確かめ、`surfaces` に `verified_at` と `how` を付けて足す。確かめられないなら `verified_at` を付けずに理由を `how` に書く
 3. 置き換える古い ID の参照を直す（全サブモジュール）。日付付きの記録・上流の引用は直さず `allow` に `ids` 付きで足す
 4. 古い ID を `retired` に後継付きで足し、`just models-check` が 0 で終わることを確かめてから同じ回でコミットする。先に `retired` に足すと、置き換えが済むまで CI と、その ID を含むファイルのコミットが止まる
+   - 提供が続いていて、使うのを禁じる理由も無いモデルは、`retired` に入れず `models` から外すだけでよい。日付付きの記録に残る ID は `allow` に `ids` 付きで書く
 
 ## 定期更新
 
@@ -136,7 +137,7 @@ Pareto 外の採用モデル（`claude-opus-5-5` など）の現在の単価は�
 1. レポートを読み、入れ替え候補・消えたモデル・新世代を確かめる
 2. [選定基準](#選定基準)と同じ手順で再判定する（`openrouter-models compare --json`、必要なら `--price completion`・`--domains engineering`）。下限そのものを変えるなら `roles` を直す
 3. `registry/models.yaml` を更新する。採用を変えたモデルは `evaluated` を写し直す。変更が無くても `reviewed_at` を今日にする
-4. 置き換える古い ID の参照を直してから `retired` に後継付きで足し、`just models-check` が 0 で終わることを確かめる（[新しいモデル・ツールを足すとき](#新しいモデルツールを足すとき)の 3・4 と同じ順）
+4. 置き換える古い ID の参照を直してから `retired` に後継付きで足し（禁じる理由の無いモデルは `models` から外すだけ）、`just models-check` が 0 で終わることを確かめる（[新しいモデル・ツールを足すとき](#新しいモデルツールを足すとき)の 3・4 と同じ順）
 5. issue を閉じる
 
 ### 手元で確かめる ID
@@ -146,7 +147,8 @@ ClinePass・Copilot・Cursor・agy の ID と Claude Code のエイリアスの�
 - Claude Code のエイリアス: claude コアで `haiku` などを指す agentflow のモデルエイリアス（`config.toml` の `[models.*]`）で `agentflow minimal_agent --model <エイリアス>` を 1 回動かし、`result.json` の `model` に出る解決後の ID を見る
 - Codex: `codex debug models`
 - Cursor: `agent --list-models`
-- Copilot・ClinePass・agy: 各 CLI でそのモデルを指定して 1 回動かす（モデル一覧のコマンドが無いもの）。そのコアを指す agentflow のエイリアスで `minimal_agent` を動かしてもよい
+- agy: `agy models`。一覧に出るのは effort 付きの ID（`<モデル>-medium` など）だけなので、effort を付けない ID は、agy を指す agentflow のエイリアスで `minimal_agent` を 1 回動かして確かめる
+- Copilot・ClinePass: 各 CLI でそのモデルを指定して 1 回動かす（モデル一覧のコマンドが無いもの）。そのコアを指す agentflow のエイリアスで `minimal_agent` を動かしてもよい
 
 ## 関連
 
