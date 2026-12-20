@@ -54,7 +54,7 @@ status: ready
 - ハーネスの上書き（overlay）は `git diff -- lefthook.yml maintenance` だけを写す。サブモジュールの変更は、clone 元でコミットし、アンブレラのポインタも更新してから流す（上書きに足すなら、サブモジュールの差分も写す形にする）
 - `test_precommit_boundary.py`・`test_build_skill_tools_help.py`・`test_skills_plugin_index*.py` は、Windows では子プロセスの出力の文字コード（cp932 と UTF-8）で落ちる（02 より前からの問題。WSL では通る）。ハーネスの Windows 対応と合わせて直すかを決める
 - 02 の後は、`snap()` で `uv.lock` を不変の確認から外している扱いをやめ、「サブモジュールのコミットで `uv.lock` が変わらない」ことを確かめる
-- 05 のケースはラッパー（`commit.py`）経由で流す必要がある。ほかのケースは生の `git commit` なので、ケースの書き方が違う
+- 05 のケースはラッパー（`commit.py`）経由で流す必要がある（終了コード 2 と `コミットに入るサブモジュールが汚れている` を確かめる）。既存の `umbrella_pointer_dirty_submodule` は生の `git commit` のまま残す。ほかのケースは生の `git commit` なので、ケースの書き方が違う
 
 ## ルール更新ポイント
 

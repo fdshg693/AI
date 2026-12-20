@@ -1,6 +1,6 @@
 ---
 type: Plan Step
-status: ready
+status: implementing-done
 ---
 
 # Step 5: 汚れたサブモジュールの gitlink を lefthook より前に止める
@@ -47,6 +47,12 @@ status: ready
 - 検出の条件は lefthook が実際に止まる条件に合わせる。広すぎると、lefthook なら通るコミットをラッパーが止めてしまう（未追跡ファイルだけのとき、などを上の実行で確かめる）
 - `git commit -a`・`git commit -- <path>` のときは、ステージ済みの gitlink ではなく、コミットに入る gitlink が対象になる。`-a` なら変更のある gitlink も入る。ラッパーが受け取る引数から判定できる範囲に限り、判定できないときは止めずに lefthook に任せる
 - ラッパーはアンブレラ以外のリポジトリでも使われる。gitlink が無ければ何もしない
+
+## 実行中に判明した変更
+
+- lefthook は、サブモジュールに未追跡ファイルがあるだけでも止まる。検出の条件に含めた。gitlink をステージしていなければ、サブモジュールが汚れていても止まらない
+- 判定は `git status --porcelain=v2` の XY とサブモジュールの状態で行う。`-a` は gitlink が入る場合だけ判定し、パス指定・`-o`・`-i`・`-p` は lefthook に任せる
+- 詳細: [progress/05-implementation-notes.md](progress/05-implementation-notes.md)
 
 ## ルール更新ポイント
 

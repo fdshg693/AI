@@ -9,7 +9,7 @@ status: implementing-in-progress
 - [x] [02-uv-lock-ownership.md](02-uv-lock-ownership.md) — `uv.lock` をフックで再ロックさせず、ポインタ更新のコミットで作ってステージする
 - [x] [03-stage-catalog-md.md](03-stage-catalog-md.md) — 再生成した `CATALOG.md` を同じコミットにステージする
 - [x] [04-local-configs-deinit.md](04-local-configs-deinit.md) — 未 checkout のサブモジュールを `local-configs-check` の対象から外す
-- [ ] [05-dirty-gitlink-precheck.md](05-dirty-gitlink-precheck.md) — 汚れたサブモジュールの gitlink を、コミットラッパーが lefthook より前に止める
+- [x] [05-dirty-gitlink-precheck.md](05-dirty-gitlink-precheck.md) — 汚れたサブモジュールの gitlink を、コミットラッパーが lefthook より前に止める
 - [ ] [06-real-hooks-harness.md](06-real-hooks-harness.md) — 本物のフックのハーネスを常設し、02〜05 のケースを足して Linux・Windows で流す
 
 # pre-commit の境界まわりの残課題 実装プラン - 概要
@@ -44,7 +44,7 @@ status: implementing-in-progress
 | フックが保証するのは「フック自身が `uv.lock` を作業ツリーに残さない」ことまで。手の `uv run` が書き換えた `uv.lock` は、次のポインタ更新のコミットで上書きしてステージする                                                      | `uv.lock` は純粋な生成物。手の `uv run` に `--frozen` を強いるのは範囲外                                                                                                                                    |
 | パス指定コミット（一時 index）で上の生成物が変わるときは preflight で止める                                                                                                                                                     | 一時 index に `git add` しても本物の index に残らない。SKILL.md の補完・版上げと同じ扱いにする                                                                                                              |
 | 集約生成の鮮度検査（gitlink のコミットから読む形への作り直し）は対象外                                                                                                                                                          | 全生成器の入力層を作り直す規模。止まるのが煩わしくなったら別プランにする（ラフプランのとおり）                                                                                                              |
-| 汚れた gitlink の検出は lefthook の外（committing の `commit.py`）に置く                                                                                                                                                        | lefthook は最初のジョブより前に未ステージの変更を退避し、そこで止まる。lefthook の中には差し込めない（05 で lefthook の設定を確認してから確定する）                                                         |
+| 汚れた gitlink の検出は lefthook の外（committing の `commit.py`）に置く                                                                                                                                                        | lefthook は最初のジョブより前に未ステージの変更を退避し、そこで止まる。lefthook の中には差し込めない（05 で確認済み。退避だけを無効にする設定は無い）                                                       |
 
 ## 変更/新規ファイル一覧
 
@@ -84,4 +84,5 @@ status: implementing-in-progress
 - 01 は完了（2026-12-20）。Windows で 23 ケースすべて通過し、02〜05 の範囲は変わらない。`aim`・`icw` の失敗は Windows・WSL では再現せず、macOS での確認だけが残っている（後続ステップの前提ではない）。
 - 02 は完了（2026-12-20）。Windows のハーネスで、サブモジュールのコミットが `uv.lock` に触れず、ポインタ更新のコミットに入ることを確認した。
 - 03 は完了（2026-12-20）。Windows のハーネスで、SKILL.md のコミットが 1 回で通り、`CATALOG.md` が同じコミットに入ることを確認した。
+- 05 は完了（2026-12-20）。`commit.py` が `git commit` の前に止め、判定が lefthook 2.1.9 の止まる条件と一致することを使い捨てのリポジトリで確認した。
 - 06 の Windows での実行は実機が要る。WSL からは進められない。

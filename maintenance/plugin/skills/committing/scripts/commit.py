@@ -11,6 +11,7 @@ import os
 import re
 import subprocess
 import sys
+import tempfile
 from dataclasses import dataclass, field
 from pathlib import Path
 
@@ -391,6 +392,118 @@ def _refuse_forbidden(git_args: list[str]) -> str | None:
     return None
 
 
+# git commit options that take their value from the next argument.
+_VALUE_SHORT = "mFCct"
+_VALUE_LONG = (
+    "--message",
+    "--file",
+    "--reuse-message",
+    "--reedit-message",
+    "--template",
+    "--fixup",
+    "--squash",
+    "--author",
+    "--date",
+    "--cleanup",
+    "--trailer",
+)
+# These choose the committed content in a way the index alone does not show.
+_PARTIAL_LONG = ("--only", "--include", "--patch", "--interactive", "--pathspec-from-file")
+
+
+def _commit_scope(git_args: list[str]) -> str | None:
+    """What the commit records: ``"index"``, ``"all"`` (``-a``), or None if unclear (paths etc.)."""
+    scope = "index"
+    i = 0
+    while i < len(git_args):
+        arg = git_args[i]
+        i += 1
+        if arg.startswith("--"):
+            name, has_value, _ = arg.partition("=")
+            if arg == "--" and i == len(git_args):
+                break
+            if arg == "--" or name in _PARTIAL_LONG:
+                return None
+            if name == "--all":
+                scope = "all"
+            elif name in _VALUE_LONG and not has_value:
+                i += 1
+        elif arg.startswith("-") and arg != "-":
+            for pos, char in enumerate(arg[1:], start=1):
+                if char in "oip":
+                    return None
+                if char == "a":
+                    scope = "all"
+                elif char in _VALUE_SHORT:
+                    if pos == len(arg) - 1:
+                        i += 1
+                    break
+                elif char in "uS":  # the rest of the argument is an optional value
+                    break
+        else:
+            return None
+    return scope
+
+
+def dirty_gitlinks(repo_root: Path, scope: str) -> list[tuple[str, list[str]]]:
+    """Gitlinks to be committed whose submodule makes lefthook stop before its first job.
+
+    lefthook hides unstaged changes of every path that is changed both in the
+    index and in the working tree, which fails for a submodule. For git that
+    includes untracked files in the submodule and a HEAD other than the staged
+    gitlink. Returns ``(path, reasons)``.
+    """
+    proc = _run_git(["status", "--porcelain=v2", "--no-renames", "-z"], repo_root, check=False)
+    if proc.returncode != 0:
+        return []
+    found: list[tuple[str, list[str]]] = []
+    for entry in proc.stdout.decode("utf-8", errors="replace").split("\0"):
+        # 1 <XY> <S<c><m><u>> <mH> <mI> <mW> <hH> <hI> <path>
+        fields = entry.split(" ", 8)
+        if fields[0] != "1" or len(fields) != 9 or fields[4] != "160000":
+            continue
+        xy, sub, path = fields[1], fields[2], fields[8]
+        moved, modified, untracked = sub[1] == "C", sub[2] == "M", sub[3] == "U"
+        staged = xy[0] != "."
+        if scope == "all":
+            # `git commit -a` stages the submodule's HEAD first, so only its own changes remain.
+            staged = staged or moved
+            moved = False
+        reasons = [
+            text
+            for hit, text in (
+                (modified, "未コミットの変更がある"),
+                (untracked, "未追跡のファイルがある"),
+                (moved, "HEAD がステージした gitlink と違う"),
+            )
+            if hit
+        ]
+        if staged and reasons:
+            found.append((path, reasons))
+    return found
+
+
+def _refuse_dirty_gitlinks(git_args: list[str], repo_root: Path) -> str | None:
+    scope = _commit_scope(git_args)
+    if scope is None or not hooks_use_lefthook(repo_root):
+        return None
+    dirty = dirty_gitlinks(repo_root, scope)
+    if not dirty:
+        return None
+    lines = ["拒否: コミットに入るサブモジュールが汚れている（git commit は起動していない）。"]
+    lines.extend(f"  - {path}: {'、'.join(reasons)}" for path, reasons in dirty)
+    lines.append(
+        "fix: 変更・未追跡ファイルはサブモジュールの中でコミットするか退避する。"
+        "HEAD が違うときは `git add <サブモジュール>` でステージし直す。"
+        "そのあとこのスクリプトを再実行する。"
+    )
+    lines.append(
+        "理由: このまま進めると lefthook が `Failed to save unstaged changes` で止まる。"
+        " 詳細: maintenance/docs/lefthook-automation.md の「止まったときの対処」"
+    )
+    return "\n".join(lines)
+
+
 def commit(git_args: list[str], cwd: Path | None = None) -> tuple[int, str, str]:
     repo_root = find_repo_root(cwd or Path.cwd())
     refused = _refuse_forbidden(git_args)
@@ -398,6 +511,9 @@ def commit(git_args: list[str], cwd: Path | None = None) -> tuple[int, str, str]
         return 2, refused + "\n", ""
     if not _has_message_arg(git_args):
         return 2, "拒否: `-m`（または `-F` / `--fixup` 等）が必要。エディタは開かない。\n", ""
+    refused = _refuse_dirty_gitlinks(git_args, repo_root)
+    if refused:
+        return 2, refused + "\n", ""
 
     env = os.environ.copy()
     # lefthook 2.1.12+ respects this. 2.1.9 still prints execution logs;
@@ -424,7 +540,73 @@ def commit(git_args: list[str], cwd: Path | None = None) -> tuple[int, str, str]
     return proc.returncode, report, raw
 
 
+def _self_test_gitlinks() -> None:
+    for args, scope in (
+        (["-m", "x"], "index"),
+        (["-m", "-a"], "index"),
+        (["-ma"], "index"),
+        (["--message=x", "--amend"], "index"),
+        (["-m", "x", "-a"], "all"),
+        (["-am", "x"], "all"),
+        (["--all", "-m", "x"], "all"),
+        (["-m", "x", "--", "sub"], None),
+        (["-m", "x", "sub"], None),
+        (["-o", "-m", "x", "sub"], None),
+    ):
+        assert _commit_scope(args) == scope, (args, scope)
+
+    with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tmp:
+        root = Path(tmp) / "top"
+        sub = root / "sub"
+
+        def git(cwd: Path, *args: str) -> None:
+            identity = ["-c", "user.name=t", "-c", "user.email=t@example.com"]
+            safe = ["-c", "commit.gpgsign=false", "-c", "core.hooksPath=/dev/null"]
+            _run_git([*identity, *safe, *args], cwd)
+
+        for repo in (root, sub):
+            repo.mkdir()
+            git(repo, "init", "-q")
+            (repo / "f").write_text("1\n", encoding="utf-8")
+            git(repo, "add", "f")
+            git(repo, "commit", "-q", "-m", "init")
+        # A bare gitlink (no .gitmodules) is enough for git status.
+        git(root, "add", "sub")
+        git(root, "commit", "-q", "-m", "add sub")
+
+        def reasons(scope: str) -> list[int]:
+            return [len(found) for _, found in dirty_gitlinks(root, scope)]
+
+        # A dirty submodule whose gitlink is not committed does not stop lefthook.
+        (sub / "new").write_text("1\n", encoding="utf-8")
+        assert reasons("index") == [] and reasons("all") == []
+        (sub / "new").unlink()
+
+        git(sub, "commit", "-q", "--allow-empty", "-m", "next")
+        assert reasons("index") == [] and reasons("all") == []
+        (sub / "new").write_text("1\n", encoding="utf-8")
+        assert reasons("index") == [] and reasons("all") == [1]
+
+        git(root, "add", "sub")
+        assert reasons("index") == [1] and reasons("all") == [1]
+        (sub / "f").write_text("2\n", encoding="utf-8")
+        assert reasons("index") == [2]
+        git(sub, "add", "-A")
+        git(sub, "commit", "-q", "-m", "more")
+        assert reasons("index") == [1] and reasons("all") == []
+
+        hook = root / ".git" / "hooks" / "pre-commit"
+        hook.parent.mkdir(exist_ok=True)
+        hook.write_text("#!/bin/sh\n# lefthook\nexit 1\n", encoding="utf-8")
+        _run_git(["config", "core.hooksPath", str(hook.parent)], root)
+        code, report, _ = commit(["-m", "x"], root)
+        assert code == 2 and "- sub: HEAD" in report, report
+        git(root, "add", "sub")
+        assert _refuse_dirty_gitlinks(["-m", "x"], root) is None
+
+
 def self_test() -> int:
+    _self_test_gitlinks()
     sample = """
 ╭──────────────────────────────────────╮
 │ lefthook  v2.1.9   hook:  pre-commit │
