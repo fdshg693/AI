@@ -37,7 +37,7 @@ pre-commit:
   piped: true
   jobs:
     - name: preflight
-      glob: &g ["registry/*.yaml", "site", "tools", "notes/**"]
+      glob: &g ["registry/*.yaml", "site", "tools", "notes/**", "pyproject.toml"]
       run: cd maintenance/scripts && {py} -m precommit preflight --origin "$OLDPWD"
     - name: fix
       group:
@@ -47,6 +47,9 @@ pre-commit:
             glob: *g
             run: cd maintenance/scripts && {py} -m precommit fix --origin "$OLDPWD"
             stage_fixed: true
+    - name: uv lock
+      glob: ["pyproject.toml", "tools"]
+      run: cd maintenance/scripts && {py} -m precommit lock --origin "$OLDPWD"
 """
 
 SUB_HOOK = """\
@@ -402,3 +405,42 @@ def test_umbrella_generators_run_when_submodules_are_fresh(root: Path) -> None:
     assert result.returncode == 0, result.stdout + result.stderr
     assert "registry-compat: ok" in result.stdout + result.stderr
     assert (root / "repo-workflows.yaml").is_file()
+
+
+# --- uv.lock is relocked and staged by the umbrella commit ----------------
+
+
+WORKSPACE = '[tool.uv.workspace]\nmembers = ["tools/x"]\n'
+# Valid but without the member, like a leftover of a manual `uv run`.
+STALE_LOCK = 'version = 1\nrequires-python = ">=3.13"\n'
+
+
+def stage_workspace(root: Path) -> None:
+    # The root pyproject.toml selects only uv-lock here; a gitlink would also start
+    # the marketplace generators.
+    (root / "pyproject.toml").write_text(WORKSPACE)
+    git(root, "add", "pyproject.toml")
+
+
+def test_uv_lock_goes_into_the_umbrella_commit(root: Path) -> None:
+    stage_workspace(root)
+    (root / "uv.lock").write_text(STALE_LOCK)
+
+    result = commit(root)
+
+    assert result.returncode == 0, result.stdout + result.stderr
+    assert '= "tools/x" }' in git(root, "show", "HEAD:uv.lock")
+    assert status(root) == ""
+
+
+def test_uv_lock_stops_when_a_member_submodule_is_not_checked_out(root: Path) -> None:
+    stage_workspace(root)
+    git(root, "submodule", "deinit", "-q", "-f", "tools")
+    head = git(root, "rev-parse", "HEAD")
+
+    result = commit(root)
+
+    assert result.returncode != 0
+    assert "tools: not checked out" in result.stdout + result.stderr
+    assert git(root, "rev-parse", "HEAD") == head
+    assert not (root / "uv.lock").exists()

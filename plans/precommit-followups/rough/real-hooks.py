@@ -62,9 +62,16 @@ def setup(root: Path) -> None:
     for s in SUBS:
         git(root, "config", f"submodule.{s}.url", str(AI / s))
     git(root, "submodule", "update", "--init", "-q")
-    patch = git(AI, "diff", "--binary", "--", "lefthook.yml", "maintenance")
+    # Bytes: text mode would turn the patch's LF into CRLF on Windows.
+    patch = subprocess.run(
+        ["git", "diff", "--binary", "--", "lefthook.yml", "maintenance"],
+        cwd=AI,
+        env=ENV,
+        capture_output=True,
+        check=True,
+    ).stdout
     if patch:
-        subprocess.run(["git", "apply"], cwd=root, input=patch, text=True, check=True)
+        subprocess.run(["git", "apply"], cwd=root, input=patch, check=True)
     for rel in git(AI, "ls-files", "--others", "--exclude-standard", "--", "maintenance").split():
         (root / rel).parent.mkdir(parents=True, exist_ok=True)
         shutil.copy2(AI / rel, root / rel)
@@ -157,7 +164,8 @@ def unchanged(before: dict[str, str], after: dict[str, str], *except_: str) -> N
 
 def touch_tool(root: Path, tool: str = TOOL, name: str = "touch.py") -> Path:
     p = root / "tools" / tool / name
-    p.write_text("x = 1\n")
+    # Differs per HEAD: a pointer-update case leaves the previous touch committed.
+    p.write_text(f'x = "{git(root / "tools", "rev-parse", "HEAD").strip()}"\n')
     return p
 
 
@@ -521,6 +529,67 @@ def case_submodule_skill_commit(root: Path) -> None:
     print("      umbrella status after pointer commit:", left.replace("\n", " | ") or "(clean)")
     if left:
         NOTES.append(f"submodule_skill_commit: pointer commit leaves {left.replace(chr(10), ', ')}")
+
+
+def _commit_tool_bump(root: Path) -> None:
+    """A tool bump in tools (the umbrella lock is stale afterwards), staged as a pointer."""
+    touch_tool(root)
+    git(root / "tools", "add", f"{TOOL}/touch.py")
+    r = commit(root / "tools")
+    expect("tools commit succeeds", r.returncode == 0, tail(r))
+    expect("uv.lock untouched by the tools commit", git(root, "diff", "--", "uv.lock") == "")
+    git(root, "add", "tools")
+
+
+def _expect_locked_pointer(root: Path) -> None:
+    expect("uv.lock in the pointer commit", "uv.lock" in git(root, "show", "--name-only", "HEAD"))
+    expect(
+        "umbrella clean afterwards",
+        git(root, "status", "--porcelain") == "",
+        git(root, "status", "--porcelain"),
+    )
+    r = run(root, "uv", "lock", "--check", check=False)
+    expect("uv lock --check passes", r.returncode == 0, tail(r))
+
+
+def case_pointer_uv_lock(root: Path) -> None:
+    _commit_tool_bump(root)
+    r = commit(root)
+    expect("pointer commit succeeds", r.returncode == 0, tail(r))
+    _expect_locked_pointer(root)
+
+
+def case_pointer_uv_lock_left_by_uv_run(root: Path) -> None:
+    _commit_tool_bump(root)
+    run(root, "uv", "lock")  # what a manual `uv run` leaves unstaged
+    r = commit(root)
+    expect("pointer commit succeeds", r.returncode == 0, tail(r))
+    _expect_locked_pointer(root)
+
+
+def case_pointer_uv_lock_paths(root: Path) -> None:
+    _commit_tool_bump(root)
+    h, before = heads(root), snap(root)
+    r = commit(root, "--", "tools")
+    expect("stops", r.returncode != 0)
+    expect("message names path-limited commit", "path-limited commit" in tail(r), tail(r))
+    expect("no commit, nothing written", heads(root) == h and snap(root) == before)
+
+
+def case_pointer_uv_lock_partially_staged(root: Path) -> None:
+    """uv.lock staged (stale) with further unstaged changes: lefthook hides the latter."""
+    _commit_tool_bump(root)
+    lock = root / "uv.lock"
+    lock.write_text(lock.read_text(encoding="utf-8") + "# staged\n", encoding="utf-8")
+    git(root, "add", "uv.lock")
+    lock.write_text(lock.read_text(encoding="utf-8") + "# unstaged\n", encoding="utf-8")
+    r = commit(root)
+    expect("pointer commit succeeds", r.returncode == 0, tail(r))
+    expect("unstaged part kept", "# unstaged" in lock.read_text(encoding="utf-8"))
+    expect("unstaged part not committed", "# unstaged" not in git(root, "show", "HEAD:uv.lock"))
+    git(root, "checkout", "-q", "--", "uv.lock")
+    r = run(root, "uv", "lock", "--check", check=False)
+    expect("the committed uv.lock is up to date", r.returncode == 0, tail(r))
 
 
 def case_umbrella_pointer_dirty_submodule(root: Path) -> None:

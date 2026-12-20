@@ -75,6 +75,12 @@ _REMEDIATIONS: tuple[tuple[tuple[str, ...], str], ...] = (
         " 出力のエラーを直し、git status を見て再ステージしてから再コミット。",
     ),
     (
+        ("uv-lock: failed",),
+        "`uv lock` が失敗している（uv.lock は元のまま）。原因を直し、`uv lock` と"
+        " `git add uv.lock` をしてから再コミット。"
+        " 対処: maintenance/docs/lefthook-automation.md の「止まったときの対処」",
+    ),
+    (
         ("precommit preflight",),
         "フックは何も書かずに止めている（未ステージのマニフェスト変更、パス指定コミット、"
         "gitlink とずれた／未コミットのサブモジュール）。"

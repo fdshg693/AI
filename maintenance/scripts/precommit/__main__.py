@@ -11,6 +11,9 @@ in-process instead, in a fixed dependency order:
                 skill-tools CLI reference page (when its version changed) ->
                 maintenance/docs/index.md list (all write files; lefthook
                 re-stages them)
+    lock      — relock and stage the umbrella's uv.lock after a pointer update or a
+                root pyproject.toml change (its own piped job after the fix stage;
+                does nothing with --all, where CI runs `uv lock --check` instead)
     check     — read-only checks (SKILL.md version bump, repo-tools consistency,
                 local config files tracked/ignored, retired model IDs in staged
                 files, device-setup.yaml coverage, duplicate YAML keys and
@@ -27,7 +30,7 @@ Each task still runs only when a staged path matches its globs (the same globs
 lefthook used per job). `--all` ignores the staged list and the origin and runs
 every task over every repository, e.g. for CI or a manual regeneration.
 
-Run via `just --justfile maintenance/scripts/justfile precommit-preflight|precommit-fix|precommit-check`.
+Run via `just --justfile maintenance/scripts/justfile precommit-preflight|precommit-fix|precommit-lock|precommit-check`.
 """
 
 from __future__ import annotations
@@ -43,6 +46,7 @@ from dataclasses import dataclass
 from pathlib import Path, PurePosixPath
 
 import repo_git
+from release import sync_uv_lock
 
 REPO_ROOT = Path(__file__).resolve().parents[3]
 
@@ -167,6 +171,15 @@ FIX_TASKS = (
     ),
 )
 
+LOCK_TASKS = (
+    Task(
+        "uv-lock",
+        "release.sync_uv_lock",
+        ("pyproject.toml", *sync_uv_lock.member_submodules(REPO_ROOT)),
+        umbrella_only=True,
+    ),
+)
+
 CHECK_TASKS = (
     Task(
         "skill-version-bump-check",
@@ -249,7 +262,12 @@ CHECK_TASKS = (
     ),
 )
 
-PHASES = {"preflight": FIX_TASKS, "fix": FIX_TASKS, "check": CHECK_TASKS}
+PHASES = {
+    "preflight": FIX_TASKS + LOCK_TASKS,
+    "fix": FIX_TASKS,
+    "lock": LOCK_TASKS,
+    "check": CHECK_TASKS,
+}
 SKILL_FIXERS = ("skill-versions", "skill-descriptions", "skill-tags")
 
 
@@ -305,21 +323,31 @@ def _skill_fixes_needed() -> list[str]:
 
 
 def preflight(selected: list[Task]) -> list[str]:
-    """Reasons the selected fix tasks must not write (empty when they may).
+    """Reasons the selected fix and lock tasks must not write (empty when they may).
 
     Runs before any fix task writes, so a refusal leaves every index and
     working tree as it was. Expects ``PRECOMMIT_ORIGIN`` to be set.
     """
     names = {task.name for task in selected}
     errors: list[str] = []
-    if any(task.umbrella_only for task in selected):
-        stale = repo_git.submodule_freshness_errors(REPO_ROOT, GITLINKS)
+    inputs: set[str] = set()
+    if any(task.umbrella_only and task.name != "uv-lock" for task in selected):
+        inputs.update(GITLINKS)
+    if "uv-lock" in names:
+        inputs.update(sync_uv_lock.member_submodules(REPO_ROOT))
+    if inputs:
+        stale = repo_git.submodule_freshness_errors(REPO_ROOT, tuple(sorted(inputs)))
         if stale:
             errors.extend(stale)
             errors.append(
-                "umbrella generators read the submodules' working trees: commit or stash "
+                "umbrella generators and uv lock read the submodules' working trees: commit or stash "
                 "the submodule changes, `git add <submodule>` in the umbrella, then commit again"
             )
+    if "uv-lock" in names:
+        try:
+            errors.extend(sync_uv_lock.preflight_errors(REPO_ROOT))
+        except RuntimeError as exc:
+            errors.append(str(exc))
     if names.intersection(("tool-version-bump", "skill-tools-help-doc")):
         from release import build_skill_tools_help, bump_tool_versions
 
@@ -399,7 +427,7 @@ def main(argv: list[str] | None = None) -> int:
     )
     args = parser.parse_args(argv)
     if args.all:
-        return 0 if args.phase == "preflight" else run(select(PHASES[args.phase], None))
+        return 0 if args.phase in ("preflight", "lock") else run(select(PHASES[args.phase], None))
 
     try:
         origin = repo_git.resolve_origin(REPO_ROOT, args.origin or Path.cwd())
@@ -410,7 +438,7 @@ def main(argv: list[str] | None = None) -> int:
     os.environ[repo_git.ORIGIN_ENV] = origin
     try:
         selected = select(PHASES[args.phase], staged_files(origin), origin)
-        if args.phase in ("preflight", "fix"):
+        if args.phase in ("preflight", "fix", "lock"):
             errors = preflight(selected)
             if errors:
                 for error in errors:

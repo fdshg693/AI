@@ -55,12 +55,13 @@ ORIGIN_ENV = "PRECOMMIT_ORIGIN"
 UMBRELLA = "."
 
 
-def _clean_env() -> dict[str, str]:
+def clean_env() -> dict[str, str]:
+    """The environment without the repository-local variables a git hook exports."""
     return {k: v for k, v in os.environ.items() if k not in _LOCAL_GIT_ENV}
 
 
 def _git_dir(repo: Path) -> Path | None:
-    clean = _clean_env()
+    clean = clean_env()
     result = subprocess.run(
         ["git", "rev-parse", "--absolute-git-dir"],
         cwd=repo,
@@ -88,7 +89,7 @@ def _env_for(repo: Path) -> dict[str, str] | None:
     git_dir = _git_dir(repo)
     if git_dir is not None and index_path.resolve().parent == git_dir:
         return None
-    return _clean_env()
+    return clean_env()
 
 
 def temporary_hook_index() -> bool:
@@ -158,7 +159,7 @@ def resolve_origin(root: Path, directory: Path) -> str:
     result = subprocess.run(
         ["git", "rev-parse", "--show-toplevel"],
         cwd=directory,
-        env=_clean_env(),
+        env=clean_env(),
         capture_output=True,
         text=True,
         encoding="utf-8",

@@ -1,7 +1,8 @@
 # Stages run in order (piped); jobs inside a stage run in parallel.
 #   1. fix      — files regenerated/patched from staged sources
-#   2. format   — prettier/ruff over the staged files (after fixers touched them)
-#   3. check    — read-only checks and secret scan over the final staged content
+#   2. uv lock  — relock and stage uv.lock when a pointer update made it stale
+#   3. format   — prettier/ruff over the staged files (after fixers touched them)
+#   4. check    — read-only checks and secret scan over the final staged content
 # maintenance/scripts Python jobs are one in-process entry per stage
 # (maintenance/scripts/precommit), which applies each task's own staged-path globs.
 pre-commit:
@@ -39,6 +40,9 @@ pre-commit:
         - "tools"
         - "agent-compat"
         - "workflow"
+        # uv workspace: the root definition and the remaining submodule with members
+        - "mcps"
+        - "pyproject.toml"
       run: just --justfile maintenance/scripts/justfile precommit-preflight
     - name: fix
       group:
@@ -59,6 +63,18 @@ pre-commit:
             glob: ".github/workflows/*.md"
             run: just --justfile .github/workflows/justfile compile
             stage_fixed: true
+    # Its own piped job: `uv lock` takes seconds and stages uv.lock, which would race
+    # with the parallel fix jobs for index.lock. The glob lists the submodules that
+    # hold uv workspace members (tests/test_sync_uv_lock.py compares it with pyproject.toml).
+    - name: uv lock
+      glob:
+        - "pyproject.toml"
+        - "skills"
+        - "tools"
+        - "agent-compat"
+        - "workflow"
+        - "mcps"
+      run: just --justfile maintenance/scripts/justfile precommit-lock
     - name: format
       group:
         parallel: true
@@ -73,14 +89,14 @@ pre-commit:
             glob:
               - "*.py"
               - "**/*.py"
-            run: uv run ruff format {staged_files}
+            run: uv run --frozen ruff format {staged_files}
             stage_fixed: true
     - name: check
       group:
         parallel: true
         jobs:
           - name: validate skills plugin index
-            run: uv run python maintenance/scripts/precommit/skills_plugin_index.py umbrella
+            run: uv run --frozen python maintenance/scripts/precommit/skills_plugin_index.py umbrella
           - name: maintenance/scripts precommit check
             # No glob: local-configs-check runs on every commit (including
             # deletion-only ones, which lefthook's glob would skip). Per-task
