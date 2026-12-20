@@ -60,7 +60,7 @@ status: draft
 
 `roles` の下限は文章生成の intelligence なので、埋め込みや画像生成には当てはまらない。
 
-- **埋め込み**（`text-embedding-3-small`。skills-site と skill-tools のスキル検索）は `roles: []` と `exception` で `models` に載せる。OpenRouter のモデルカタログ（`/api/v1/models`）には埋め込みが無く、`openrouter` キーに書くと月次レポートが「カタログから消えた」と誤報するので、ID は `surfaces`（`core: openrouter`）にだけ書く
+- **埋め込み**（`text-embedding-3-small`。skills-site のスキル検索と skill-tools の横断検索）は `roles: []` と `exception` で `models` に載せる。OpenRouter のモデルカタログ（`/api/v1/models`）には埋め込みが無く、`openrouter` キーに書くと月次レポートが「カタログから消えた」と誤報するので、ID は `surfaces`（`core: openrouter`）にだけ書く
 - **画像生成**（imagegen の組み込み表）は `models` に載せず、`allow` に `ids` 限定で書く。選定の物差しが無く、採用の判断をこの SSOT で持たないため
 
 ### エイリアスとフル ID

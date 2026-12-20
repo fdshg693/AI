@@ -1,6 +1,6 @@
 ---
 type: Plan Step
-status: ready
+status: implementing-done
 ---
 
 # 03. 文書と利用側の追随
@@ -45,6 +45,11 @@ status: ready
 - **`--kind` は 0.21.0 以前の CLI ではエラーになる**。この端末は editable で入れているのですぐ反映されるが、他の端末は pull が要る。`skill-search` の変更は `tools/` のポインタ更新と同じコミットに入れる。このエラーも終了コード 2 で「インデックス未生成」と同じなので、`skill-search` の手順 3 に、メッセージが未知の引数なら build せず CLI の更新を案内する、と足す。
 - GitHub source ではツールを検索できても `tools install` はできないことを、`index-and-search.md` とコンパニオンスキルに書く。
 - 生成物（`tools/_plugin/my-tools/skills/CATALOG.md`・`docs/cli-reference.md` など）は手で直さず、pre-commit に任せる。
+
+## 計画との差分
+
+- `maintenance/docs/model-selection.md` の「skill-tools のスキル検索」という説明も直した。
+- GitHub source での build は未認証の API 上限では終わらないと分かったので、`index-and-search.md` に `GITHUB_TOKEN` が要ることを足した（[検証結果](progress/03-docs-and-completion.md)）。
 
 ## ルール更新ポイント
 
