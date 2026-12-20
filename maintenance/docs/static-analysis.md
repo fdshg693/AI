@@ -1,7 +1,7 @@
 ---
 type: Design Decision
 title: 静的解析によるリファクタ候補のホットスポット
-description: Explains how `just analyze` finds refactoring candidates across the umbrella and every submodule — which tools it runs and why (ruff analysis profile, lizard, vulture, jscpd, grimp import cycles, knip, and a size collector for long files and classes), how targets come from `git ls-files` with path exclusions, how findings are ranked as hotspots (git change count x cognitive complexity), why large files and classes are listed in separate tables, how to read temp/static-analysis/report.md and report.json, how to add exclusions or vulture whitelist entries, and why it is a report rather than a lefthook/CI gate. Use when looking for what to refactor next, looking for oversized files or classes, reading or re-generating the static-analysis report, adding or tuning a collector, or when a finding looks like a false positive.
+description: Explains how `just analyze` finds refactoring candidates across the umbrella and every submodule — which tools it runs and why (ruff analysis profile, lizard, vulture, jscpd, grimp import cycles, knip, and a size collector for long files and classes), how targets come from `git ls-files` with path exclusions, how findings are ranked as hotspots (git change count x cognitive complexity), why large files and classes are listed in separate tables and which ones were reviewed and left as they are, how to read temp/static-analysis/report.md and report.json, how to add exclusions or vulture whitelist entries, and why it is a report rather than a lefthook/CI gate. Use when looking for what to refactor next, looking for oversized files or classes, checking or recording why a large one is left unsplit, reading or re-generating the static-analysis report, adding or tuning a collector, or when a finding looks like a false positive.
 tags: [maintenance, repo-wide]
 generated: { by: reference_agent/claude-opus-5-5, at: 2026-12-17T00:00:00Z }
 status: draft
@@ -65,6 +65,19 @@ just analyze --report-only --top 50   # collector を回さず、レポートだ
 - テスト（`tests/`・`__tests__/` の下、`test_*.py`・`*_test.py`・`conftest.py`・`*.test.*`・`*.spec.*`）は測らない。場合の列挙で長くなりやすく、責務が混ざっているかとは別の問題のため。
 - TS/JS はファイルの行数だけを測る。クラスを測るには構文解析の依存が要り、500 行を超えるファイルも少ない。
 - 構文エラーのファイルはクラスを測らず、行数だけを残す。
+
+### 大きくてもそのままにするもの
+
+読んだうえで分けないと決めたものを残し、次に同じものを調べ直さないようにする。判定の手順は [finding-refactor-targets](../plugin/skills/finding-refactor-targets/SKILL.md) の「大きいファイル・クラスを読んで判定する」。
+
+- 書くのは「そのまま」だけ。対象・判定日・そのときの行数（クラスはクラスの行数）・理由を 1 行で書く。「分ける」はプランに残る。「関数だけ直す」は、直した後もしきい値を超えていればここに書く。
+- 記録してもレポートからは消えない。行数が記録の 1.25 倍以上に増えたら判定し直し、行を書き換える。分けた・消えた・しきい値を下回ったら行を消す。
+
+| 対象                                                                               | 判定日     | 行数 | 理由                                                                                                                                                                             |
+| ---------------------------------------------------------------------------------- | ---------- | ---: | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `skills/plugins/no-code/skills/interactive-learning/scripts/storage.py` の `Store` | 2026-12-20 |  499 | 役割は教材と学習の進み具合の保存 1 つ。状態は DB のパスだけで、ごみ箱・検索・回答のどれも同じトランザクションと行の取得を使う。`search_materials` は絞り込み条件が平らに並ぶだけ |
+| `templates/core/practice-review/lint_practice_review.py`                           | 2026-12-20 |  627 | 検査と、`practice.py` も使う状態・索引の規則を持つが、両者がずれないよう同じファイルに置く設計。フォルダごとコピーして使い、`guides/formats.md` もこのファイルの定数と同期する   |
+| `agent-compat/hooks/agent-tooling/agent_tooling/notify/windows.py`                 | 2026-12-20 |  569 | 役割は Windows の通知 1 つで、OS ごとに 1 ファイルの構成。フックの成果物に 1 つの名前空間でインライン化される。複雑な関数は無く、Win32 の宣言と窓の組み立てで長い                |
 
 ## スコアとレポート
 

@@ -1,12 +1,12 @@
 ---
 type: Plan
-status: implementing-in-progress
+status: implementing-done
 ---
 
 ## 実装ステータス
 
 - [x] [01-size-collector-and-report.md](01-size-collector-and-report.md) — `just analyze` でファイルとクラスの大きさを測り、レポートに専用の表を出す
-- [ ] [02-review-procedure.md](02-review-procedure.md) — 大きいものを読んで判定する手順をスキルに足し、5 件で試す
+- [x] [02-review-procedure.md](02-review-procedure.md) — 大きいものを読んで判定する手順をスキルに足し、5 件で試す
 
 # 大きすぎるファイル・クラスを見つけて判定する - 概要
 
