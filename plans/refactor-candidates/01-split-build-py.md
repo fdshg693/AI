@@ -1,6 +1,6 @@
 ---
 type: Plan Step
-status: ready
+status: implementing-done
 ---
 
 # Step 1: `build.py` を役割ごとに分ける
@@ -71,6 +71,11 @@ status: ready
 - `agent_tooling/hooks/AGENTS.md`: フックを足す手順の `build/build.py` の `ENTRIES` を `build/entries.py` に直す。`build/` の 4 モジュールの役割を 1 行ずつと、worktree で流すときの `PYTHONPATH` の注意を足す。
 - `maintenance/docs/hook-distribution.md`・`maintenance/docs/skill-tools-contract.md`・`writing-hooks/SKILL.md`: 同じ参照を直す。
 - `inliner.py` が 500 行を超えていれば、`maintenance/docs/static-analysis.md` の「大きくてもそのままにするもの」に書く。
+
+## 計画との差分
+
+- 2026-12-21: 古い生成物の削除・検査と、スクリプトの差分検出・一時ファイルの掃除がテストで固定されていなかったので、`tests/test_builder.py` に 2 件足した。分割前の `build_all` でも通る。コミットは 1 つ増えて 3 つ。
+- 結果: `just test` の失敗は着手前と同じ 5 件、`generated/` の差分は 0。行数は `build.py` 296・`entries.py` 181・`hook_specs.py` 282・`inliner.py` 530。
 
 ## 進め方
 

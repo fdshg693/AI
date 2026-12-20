@@ -79,6 +79,7 @@ just analyze --report-only --top 50   # collector を回さず、レポートだ
 | `templates/core/practice-review/lint_practice_review.py`                           | 2026-12-20 |  627 | 検査と、`practice.py` も使う状態・索引の規則を持つが、両者がずれないよう同じファイルに置く設計。フォルダごとコピーして使い、`guides/formats.md` もこのファイルの定数と同期する                           |
 | `agent-compat/hooks/agent-tooling/agent_tooling/notify/windows.py`                 | 2026-12-20 |  569 | 役割は Windows の通知 1 つで、OS ごとに 1 ファイルの構成。フックの成果物に 1 つの名前空間でインライン化される。複雑な関数は無く、Win32 の宣言と窓の組み立てで長い                                        |
 | `skills/plugins/cicd/skills/diagnosing-actions/actions_report.py`                  | 2026-12-20 | 1197 | 役割は失敗した Actions の報告 1 つで、取得 → 整形 → 出力の段階が順に並ぶ。複雑だった `classify_rollup` は小さくした。残る `split_markdown`（20）と `render_job_markdown`（18）はしきい値を少し超えるだけ |
+| `agent-compat/hooks/agent-tooling/agent_tooling/hooks/build/inliner.py`            | 2026-12-21 |  530 | 役割は 1 モジュールのインライン化 1 つ。`build.py` から分けた後の大きさで、import の解決・衝突の検査・組み立てが同じ構文木の判定を使う。個々の関数は場合分けが平らに並ぶだけ                             |
 
 ## スコアとレポート
 
