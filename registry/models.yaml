@@ -28,18 +28,18 @@
 #   (tests, dated verification records). `ids` limits the entry to those IDs; without it every
 #   ID in the matching files is skipped. Give the reason.
 version: 1
-reviewed_at: 2026-12-17
+reviewed_at: 2026-12-20
 review_interval_days: 31
 
 roles:
   simple:
-    min_intelligence: 35
+    min_intelligence: 32
     description: Summaries, classification, templated edits; one-shot text tasks (aim etc.).
   daily:
-    min_intelligence: 45
+    min_intelligence: 42
     description: Ordinary code changes; agentflow's models.default and todo_runner workers. Also covers 1M-context work (nearly every candidate is 1M-class).
   complex:
-    min_intelligence: 58
+    min_intelligence: 56
     description: Planning, task splitting, design and hard debugging.
 
 models:
@@ -47,7 +47,7 @@ models:
   - name: deepseek-v4.1-flash
     roles: [simple]
     openrouter: deepseek/deepseek-v4.1-flash-1214
-    evaluated: { at: 2026-12-17, intelligence: 41, input: 0.034, output: 0.46, pareto: [input, output] }
+    evaluated: { at: 2026-12-20, intelligence: 38, input: 0.034, output: 0.60, pareto: [input, output] }
     surfaces:
       - { core: openrouter, id: deepseek/deepseek-v4.1-flash-1214, verified_at: 2026-12-17, how: OpenRouter catalog }
       - { core: cline, id: cline-pass/deepseek-v4.1-flash, how: ClinePass table in cline-docs only; unknown whether it is the 1214 build }
@@ -55,7 +55,7 @@ models:
   - name: claude-haiku-5-5
     roles: [simple]
     openrouter: anthropic/claude-haiku-5.5
-    evaluated: { at: 2026-12-17, intelligence: 37, input: 0.50, output: 2.5, pareto: [] }
+    evaluated: { at: 2026-12-20, intelligence: 34, input: 0.50, output: 2.5, pareto: [] }
     surfaces:
       - { core: claude, id: claude-haiku-5-5, verified_at: 2026-12-18, how: full ID in agentflow config (claude-agent-sdk 0.2.199 bundling Claude Code 2.1.352) recorded as claude-haiku-5-5 in minimal_agent result.json; the alias haiku also works but resolves by the bundled Claude Code version }
       - { core: anthropic-api, id: claude-haiku-5-5, verified_at: 2026-12-17, how: claude-api skill model table }
@@ -65,15 +65,16 @@ models:
     roles: [simple]
     openrouter: google/gemini-3.8-flash
     evaluated: { at: 2026-12-17, intelligence: 31, input: 0.83, output: 4.1, pareto: [] }
-    exception: Below the simple floor (35). Kept by user decision as the cheapest Gemini model for places that call the Google API directly.
+    exception: Below the simple floor (32). Kept by user decision as the cheapest Gemini model for places that call the Google API directly.
     surfaces:
       - { core: google-api, id: gemini-3.8-flash, verified_at: 2026-12-17, how: Gemini API models page }
+    note: OpenRouter no longer reports an intelligence index for it (checked 2026-12-20), so `evaluated` keeps the 2026-12-17 numbers, which are on the index scale before the floors were lowered.
 
   # --- daily ----------------------------------------------------------------
   - name: kimi-k3.1-pro
     roles: [daily]
     openrouter: moonshotai/kimi-k3.1-pro
-    evaluated: { at: 2026-12-17, intelligence: 47, input: 0.21, output: 8.1, pareto: [input] }
+    evaluated: { at: 2026-12-20, intelligence: 43, input: 0.21, output: 8.1, pareto: [input] }
     surfaces:
       - { core: openrouter, id: moonshotai/kimi-k3.1-pro, verified_at: 2026-12-17, how: OpenRouter catalog }
       - { core: cline, id: cline-pass/kimi-k3.1-pro, how: ClinePass table in cline-docs only }
@@ -81,12 +82,12 @@ models:
   - name: claude-sonnet-5-5
     roles: [daily]
     openrouter: anthropic/claude-sonnet-5.5
-    evaluated: { at: 2026-12-17, intelligence: 55, input: 2.0, output: 10, pareto: [input, output] }
+    evaluated: { at: 2026-12-20, intelligence: 52, input: 2.0, output: 10, pareto: [] }
     surfaces:
       - { core: claude, id: claude-sonnet-5-5, verified_at: 2026-12-18, how: full ID in agentflow config (claude-agent-sdk 0.2.199 bundling Claude Code 2.1.352) recorded as claude-sonnet-5-5 in todo_runner result.json; the alias sonnet resolved to the retired claude-sonnet-5 under SDK 0.2.134 (Claude Code 2.1.226); 1M context (464K-token input) ok via claude -p }
       - { core: anthropic-api, id: claude-sonnet-5-5, verified_at: 2026-12-17, how: claude-api skill model table }
       - { core: copilot, id: claude-sonnet-5.5, how: copilot-cli-docs config model list only }
-    note: agentflow's models.default and dogfood plan/split model.
+    note: agentflow's models.default and dogfood plan/split model. Off the Pareto front since gemini-helium (55, $1.5/$7.5); kept as the Claude Code default because it runs on the Claude login and its coding agent index is higher (56 vs 50).
   - name: gemini-helium
     roles: [daily]
     openrouter: google/gemini-helium
@@ -104,7 +105,7 @@ models:
   - name: gpt-6.1-terra
     roles: [simple, daily]
     openrouter: openai/gpt-6.1-terra
-    evaluated: { at: 2026-12-17, intelligence: 51, input: 2.0, output: 7.5, pareto: [] }
+    evaluated: { at: 2026-12-20, intelligence: 47, input: 2.0, output: 7.5, pareto: [] }
     surfaces:
       - { core: codex, id: gpt-6.1-terra, verified_at: 2026-12-18, how: listed by `codex debug models` (codex-cli 0.178.0) }
       - { core: openai-api, id: gpt-6.1-terra, verified_at: 2026-12-17, how: OpenAI model page; tool calling needs the Responses API }
@@ -124,7 +125,7 @@ models:
   - name: gemini-4-neon
     roles: [complex]
     openrouter: google/gemini-4-neon
-    evaluated: { at: 2026-12-17, intelligence: 62, input: 3.0, output: 15, pareto: [input, output] }
+    evaluated: { at: 2026-12-20, intelligence: 59, input: 3.0, output: 15, pareto: [input, output] }
     surfaces:
       - { core: openrouter, id: google/gemini-4-neon, verified_at: 2026-12-17, how: OpenRouter catalog }
       - { core: agy, id: gemini-4-neon, how: listed by `agy models` (agy 1.6.1) on 2026-12-20; not yet run }
@@ -132,17 +133,18 @@ models:
   - name: claude-opus-5-5
     roles: [complex]
     openrouter: anthropic/claude-opus-5.5
-    evaluated: { at: 2026-12-17, intelligence: 59, input: 4.0, output: 20, pareto: [] }
+    evaluated: { at: 2026-12-20, intelligence: 55, input: 4.0, output: 20, pareto: [] }
+    exception: One point below the complex floor (56). Kept as the complex model for Claude Code; a floor of 55 would make gemini-helium the cheapest complex model despite its lower coding agent index.
     surfaces:
       - { core: claude, id: claude-opus-5-5, verified_at: 2026-12-18, how: full ID in agentflow config (claude-agent-sdk 0.2.199 bundling Claude Code 2.1.352) recorded as claude-opus-5-5 in minimal_agent result.json; the alias opus also works but resolves by the bundled Claude Code version }
       - { core: anthropic-api, id: claude-opus-5-5, verified_at: 2026-12-17, how: claude-api skill model table }
       - { core: cursor, id: claude-opus-5-5-high, how: listed by `agent --list-models` on 2026-12-17; not yet run }
-    note: Cheapest complex model among Claude models (just dominated by gemini-4-carbon on OpenRouter). claude-fable-5-2 (65) costs twice as much and is not a default.
+    note: On OpenRouter gemini-helium has the same index (55) for less, but a lower coding agent index (50 vs 58). claude-fable-5-2 (62) costs twice as much and is not a default.
   - name: gpt-6.2-sol
     roles: [complex]
     openrouter: openai/gpt-6.2-sol
-    evaluated: { at: 2026-12-17, intelligence: 57, input: 4.0, output: 15, pareto: [] }
-    exception: Below the complex floor (58). Kept by user decision as the default complex model for Codex and Cursor; gpt-6.3-astra costs four times as much.
+    evaluated: { at: 2026-12-20, intelligence: 54, input: 4.0, output: 15, pareto: [] }
+    exception: Below the complex floor (56). Kept by user decision as the default complex model for Codex and Cursor; gpt-6.3-astra costs four times as much.
     surfaces:
       - { core: codex, id: gpt-6.2-sol, verified_at: 2026-12-18, how: listed by `codex debug models` (codex-cli 0.178.0) }
       - { core: openai-api, id: gpt-6.2-sol, verified_at: 2026-12-17, how: OpenAI model page; rejects reasoning.effort none }
@@ -151,7 +153,7 @@ models:
   - name: gpt-6.3-astra
     roles: [complex]
     openrouter: openai/gpt-6.3-astra
-    evaluated: { at: 2026-12-17, intelligence: 64, input: 16, output: 60, pareto: [] }
+    evaluated: { at: 2026-12-20, intelligence: 61, input: 16, output: 60, pareto: [] }
     surfaces:
       - { core: codex, id: gpt-6.3-astra, verified_at: 2026-12-18, how: listed by `codex debug models` (codex-cli 0.178.0) }
     note: Rarely used high-cost tier for Codex; not a default anywhere.

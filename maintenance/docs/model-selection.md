@@ -27,9 +27,9 @@ status: draft
 
 | 役割      | intelligence 下限 | 用途                                                                   |
 | --------- | ----------------- | ---------------------------------------------------------------------- |
-| `simple`  | 35                | 要約・分類・定型の書き換え（aim などの単発テキスト処理）               |
-| `daily`   | 45                | 通常のコード修正。agentflow の `models.default`、todo_runner の worker |
-| `complex` | 58                | 計画・タスク分割・設計・難しいデバッグ                                 |
+| `simple`  | 32                | 要約・分類・定型の書き換え（aim などの単発テキスト処理）               |
+| `daily`   | 42                | 通常のコード修正。agentflow の `models.default`、todo_runner の worker |
+| `complex` | 56                | 計画・タスク分割・設計・難しいデバッグ                                 |
 
 役割ごとに「下限を満たす Pareto 上の最安」を採る。下限さえ決めれば最安は機械的に決まり、定期的な見直しでも同じ手順で再判定できる。long-context は候補がほぼ 1M 級になったので独立の役割にせず、`daily` に含める。
 
@@ -38,6 +38,7 @@ status: draft
 下限を満たさないモデルを採るとき、または OpenRouter の物差しで測れないモデルを採るときは、そのモデルに `exception` を理由付きで書く（検査がこれを見て誤検知しない）。現在の例外は次のとおり。
 
 - `gemini-3.8-flash` — simple の下限未満。Google API を直接使う場所（aim2 の見本、apify-docs の要約スクリプト）での最安として残す。agy では使わない（個人プランの `agy models` の一覧に無い）
+- `claude-opus-5-5` — complex の下限に 1 足りない。Claude Code の complex として残す。下限を 55 にすれば例外は要らないが、coding agent の指数が低い `gemini-helium` が complex の最安になるので採らない
 - `gpt-6.2-sol` — complex の下限未満。Codex・Cursor の complex の基本。`gpt-6.3-astra` は単価が 4 倍なので、まれに使う高額枠として別に持つ
 - `composer-2.5`・`grok-4.7-medium` — Cursor の自社モデルで、別料金枠かつ OpenRouter に無いので下限を当てはめない。Cursor の Gemini 系は不具合報告があるので採らない
 
@@ -136,6 +137,8 @@ Pareto 外の採用モデル（`claude-opus-5-5` など）の現在の単価は�
 
 1. レポートを読み、入れ替え候補・消えたモデル・新世代を確かめる
 2. [選定基準](#選定基準)と同じ手順で再判定する（`openrouter-models compare --json`、必要なら `--price completion`・`--domains engineering`）。下限そのものを変えるなら `roles` を直す
+   - 採用モデルの intelligence が一律に同じくらい動いていたら、モデルの優劣ではなく指数の目盛りが変わったとみて、入れ替えより先に、動いた分に合わせて下限を直す（2026-12-20 に 3〜4 下がり、35 / 45 / 58 を 32 / 42 / 56 にした）。下限を変えたら、採用モデルの `evaluated` をすべて同じ日の値に写し直す（取り直せないモデルは前の値と評価日を残し、`note` に書く）。新旧の目盛りが混ざると、下限割れの検査が意味を失う
+   - 下限の候補は、役割ごとの最安と例外の数がどう変わるかをレポートで確かめてから決める
 3. `registry/models.yaml` を更新する。採用を変えたモデルは `evaluated` を写し直す。変更が無くても `reviewed_at` を今日にする
 4. 置き換える古い ID の参照を直してから `retired` に後継付きで足し（禁じる理由の無いモデルは `models` から外すだけ）、`just models-check` が 0 で終わることを確かめる（[新しいモデル・ツールを足すとき](#新しいモデルツールを足すとき)の 3・4 と同じ順）
 5. issue を閉じる
