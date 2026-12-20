@@ -1,6 +1,9 @@
 ---
 type: Plan
 status: ready
+order: 2/2
+depends_on:
+  - gemini-helium-adoption/00-overview.md # Step 1 の比較と差分の取り込みが終わっていること
 ---
 
 ## 実装ステータス
@@ -76,6 +79,7 @@ status: ready
 
 ## 進め方
 
-- **実行主体**: メインのエージェント。
+- **実行主体**: コードとテストは、[gemini-helium-adoption の Step 1](gemini-helium-adoption/01-check-and-verify.md) の比較で agentflow（agy コア）が書いた差分から、メインのエージェントが 1 つ選び、手直しして取り込む。使える差分が無ければメインのエージェントが書く。記録と「完了の確認」はメインのエージェントが行う。
+- 比較の 4 回が終わるまで、このプランのコードの変更を先に入れない（題材が無くなる）。
 - **TODO化**: テスト・整理・`PENDING` の修正を、まとめて `skills` の中で 1 コミット。記録は、アンブレラのポインタ更新と同じコミットに入れる。
 - [cline-adapter-split.md](cline-adapter-split.md) とは独立で、どちらを先にしてもよい。

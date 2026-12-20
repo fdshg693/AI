@@ -1,6 +1,9 @@
 ---
 type: Plan
-status: ready
+status: implementing-started
+order: 1/2
+blocks:
+  - ../classify-rollup-cleanup.md # Step 1 の比較と差分の取り込みが終わったら着手可
 ---
 
 ## 実装ステータス
@@ -49,20 +52,22 @@ Step 2 は Step 3 を待たない。helium（55）は daily の下限を、今�
 
 ## 主要な決定事項
 
-| 決定                                                             | 理由                                                                                                                                   |
-| ---------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
-| Google の daily を hydrogen から helium に替える                 | 選定基準（下限を満たす Pareto 上の最安）どおり。coding agent の指数だけは逆なので、Step 1 の実行で hydrogen に劣らないことを条件にする |
-| hydrogen は `models` から外すが、`retired` には入れない          | 提供は続いていて、coding agent の指数では上。エラーにする理由が無い。残る日付付きの記録は `allow` に書く                               |
-| agy の軽い作業にも helium を effort `low` で使う                 | flash は個人プランの agy で選べない。hydrogen は `low` で足りた。helium は Step 1 で `low` が通ることを条件にする                      |
-| 役割の下限を 32 / 42 / 56 に下げる（ユーザーの決定）             | 指数の目盛りが動いた分だけを直す。根拠は Step 3                                                                                        |
-| `gemini-3.8-flash` は Google API 用として残す                    | aim2 の見本と apify-docs の要約スクリプトが使っている。agy の surface と採用理由だけを直す                                             |
-| complex の `gemini-4-neon` は替えない                            | 指数が 59 で、helium（55）は complex の下限に届かない                                                                                  |
-| `models.default`（sonnet）と OpenRouter のツールの既定は替えない | sonnet は Claude Code のログインで使う別枠。aim などの既定は helium よりずっと安いモデルで、役割も違う                                 |
+| 決定                                                             | 理由                                                                                                                                               |
+| ---------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 比較の題材は、実在の不具合を含む `classify_rollup` の修正にする  | 仕様と変えてはいけない動作が決まっていて同じ基準で採点でき、選んだ差分をそのまま使える。不具合の洗い出しは採点の正解が無いので、動作確認だけに使う |
+| Google の daily を hydrogen から helium に替える                 | 選定基準（下限を満たす Pareto 上の最安）どおり。coding agent の指数だけは逆なので、Step 1 の実行で hydrogen に劣らないことを条件にする             |
+| hydrogen は `models` から外すが、`retired` には入れない          | 提供は続いていて、coding agent の指数では上。エラーにする理由が無い。残る日付付きの記録は `allow` に書く                                           |
+| agy の軽い作業にも helium を effort `low` で使う                 | flash は個人プランの agy で選べない。hydrogen は `low` で足りた。helium は Step 1 で `low` が通ることを条件にする                                  |
+| 役割の下限を 32 / 42 / 56 に下げる（ユーザーの決定）             | 指数の目盛りが動いた分だけを直す。根拠は Step 3                                                                                                    |
+| `gemini-3.8-flash` は Google API 用として残す                    | aim2 の見本と apify-docs の要約スクリプトが使っている。agy の surface と採用理由だけを直す                                                         |
+| complex の `gemini-4-neon` は替えない                            | 指数が 59 で、helium（55）は complex の下限に届かない                                                                                              |
+| `models.default`（sonnet）と OpenRouter のツールの既定は替えない | sonnet は Claude Code のログインで使う別枠。aim などの既定は helium よりずっと安いモデルで、役割も違う                                             |
 
 ## 変更/新規ファイル一覧
 
+- `skills` サブモジュール: `diagnosing-actions` の `actions_report.py` とテスト（Step 1 の比較の題材。[classify-rollup-cleanup.md](../classify-rollup-cleanup.md) のコードの変更）
 - アンブレラ: `maintenance/scripts/check/check_model_refs.py`、`maintenance/scripts/tests/test_check_model_refs.py`、`registry/models.yaml`、`maintenance/docs/model-selection.md`
-- `workflow` サブモジュール: `agentflow/config.example.toml`、`agentflow/src/agentflow/common/test_config.py`、`agentflow/AGENTS.md`、`agentflow/dogfood/model-comparison.md`
+- `workflow` サブモジュール: `agentflow/config.example.toml`、`agentflow/src/agentflow/common/test_config.py`、`agentflow/AGENTS.md`、`agentflow/dogfood/model-comparison.md`、`agentflow/dogfood/findings/`
 
 ## ルール更新ポイント
 
@@ -71,4 +76,4 @@ Step 2 は Step 3 を待たない。helium（55）は daily の下限を、今�
 ## 進め方
 
 - **実行主体**: メインエージェント。ステップどうしが前の結果に依存するので委任しない。
-- **TODO化**: 1 ステップ 1 項目。`workflow` の変更はサブモジュールでコミットしてから、アンブレラのポインタを更新する。
+- **TODO化**: 1 ステップ 1 項目。`workflow`・`skills` の変更はサブモジュールでコミットしてから、アンブレラのポインタを更新する。
