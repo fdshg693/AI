@@ -1,6 +1,6 @@
 ---
 type: Plan
-status: ready
+status: implementing-in-progress
 ---
 
 ## 実装ステータス
