@@ -1,6 +1,6 @@
 ---
 type: Plan Step
-status: implementing-in-progress
+status: implementing-done
 ---
 
 # Step 1: 検査で helium の ID を拾えるようにし、agy で実行して確かめる
@@ -91,5 +91,5 @@ helium が `low` か `medium` のどちらかで次をすべて満たせば採�
 
 - **採用の判定: 採用。effort は `medium`**（2026-12-20）。`medium` の helium が条件をすべて満たした。`low` は認知的複雑度 17 で条件を外した（hydrogen の `low` も 18 で、検証にも落ちた）。[Step 2](02-adopt-helium.md) に反映した。数値は [progress/01-comparison.md](progress/01-comparison.md)。
 - 比較の表は、worktree を消す前に残すため、Step 2 ではなくこのステップで `model-comparison.md` に書いた。
-- **残り**: 差分の取り込み。候補は helium の `medium`（`dogfood/rollup-helium-medium`）。ユーザーの同意を得てから取り込み、4 つの worktree を消す。
+- 差分は、ユーザーの同意を得て helium の `medium` を手直し無しで取り込んだ（`skills` の cac8f4b）。比較用の worktree とブランチは 4 つとも消した。
 - `minimal_agent` は、設定にある claude・codex の extra が venv に無いと起動前に止まる。`uv run --package agentflow --extra claude --extra codex` で入れた。

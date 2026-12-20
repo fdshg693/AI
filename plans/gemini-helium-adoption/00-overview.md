@@ -1,6 +1,6 @@
 ---
 type: Plan
-status: implementing-started
+status: implementing-in-progress
 order: 1/2
 blocks:
   - ../classify-rollup-cleanup.md # Step 1 の比較と差分の取り込みが終わったら着手可
@@ -8,7 +8,7 @@ blocks:
 
 ## 実装ステータス
 
-- [ ] [Step 1: 検査で helium の ID を拾えるようにし、agy で実行して確かめる](01-check-and-verify.md)
+- [x] [Step 1: 検査で helium の ID を拾えるようにし、agy で実行して確かめる](01-check-and-verify.md)
 - [ ] [Step 2: SSOT と参照を helium に替える](02-adopt-helium.md)
 - [ ] [Step 3: 下がった指数に合わせて役割の下限を見直す](03-recalibrate-floors.md)
 

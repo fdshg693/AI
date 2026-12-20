@@ -83,3 +83,8 @@ depends_on:
 - 比較の 4 回が終わるまで、このプランのコードの変更を先に入れない（題材が無くなる）。
 - **TODO化**: テスト・整理・`PENDING` の修正を、まとめて `skills` の中で 1 コミット。記録は、アンブレラのポインタ更新と同じコミットに入れる。
 - [cline-adapter-split.md](cline-adapter-split.md) とは独立で、どちらを先にしてもよい。
+
+## 計画との差分
+
+- コードとテストは取り込み済み（2026-12-20、`skills` の cac8f4b。agentflow の helium `medium` の差分を手直し無しで使った）。テスト 14 件が成功し、`classify_rollup` と切り出した関数の認知的複雑度は最大 14、ファイルは 1,197 行。
+- 残りは `maintenance/docs/static-analysis.md` への記録と、`just analyze` での確認。コードは先にコミットしたので、記録は単独のコミットにする。
