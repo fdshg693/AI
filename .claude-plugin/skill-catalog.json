@@ -580,7 +580,7 @@
     {
       "path": "tools/_plugin/my-tools/skills/agent-mailbox-cli",
       "name": "agent-mailbox-cli",
-      "description": "Sends and receives work requests between AI coding sessions on other devices, worktrees and repositories with the `agent-mailbox` CLI. Covers when a request may be sent, what its body must contain for a reader who has not seen this conversation, reporting an arrived request and getting the user's approval before claiming it, and returning results. Use when the user asks to hand work to another device, branch or repository, when a session starts with a notice of mailbox requests or replies, or when asked to check, claim, answer, finish or cancel such a request."
+      "description": "Sends and receives work requests between AI coding sessions on other devices, worktrees and repositories with the `agent-mailbox` CLI. Covers when a request may be sent, what its body must contain for a reader who has not seen this conversation, reporting an arrived request and getting the user's approval before claiming it, returning results, leaving a timed reminder for a later session of the same environment, and passing work among three or more environments. Use when the user asks to hand work to another device, branch or repository, when work remains that can only be done after a certain time, when a session starts with a notice of mailbox requests or replies, or when asked to check, claim, answer, finish or cancel such a request."
     },
     {
       "path": "tools/_plugin/my-tools/skills/aim-cli",
@@ -655,7 +655,7 @@
     {
       "path": "tools/_plugin/my-tools/skills/skill-tools-cli",
       "name": "skill-tools-cli",
-      "description": "ai-tools.yamlに登録済みのAgent Skillを一覧・他プロジェクトへ配置・本文ハイブリッド検索し、目的別workflowを確認し、repo-hooks.yamlのエージェントフックを配置・登録する`skill-tools` CLIの使い方を説明する。手元のプロジェクトへスキルやフックを導入したい、配布対象やworkflowを確認したい、自然文や本文語彙でスキルを検索したい、source（local clone / GitHub）やindexの解決結果を確認したい、入れたスキルやフックが黙って動かない・端末に足りない設定を`skill-tools doctor`で調べたい、スキル・ツール・workflow・フックの使い方フィードバックを`skill-tools feedback add`で残したい場合に使う。スキルの新規作成・SKILL.mdの編集自体は対象外。"
+      "description": "ai-tools.yamlに登録済みのAgent Skillを一覧・他プロジェクトへ配置し、スキル・フック・CLIツールを横断検索し、目的別workflowを確認し、repo-hooks.yamlのエージェントフックを配置・登録する`skill-tools` CLIの使い方を説明する。手元のプロジェクトへスキルやフックを導入したい、配布対象やworkflowを確認したい、自然文や本文語彙でスキル・フック・ツールを検索したい、source（local clone / GitHub）やindexの解決結果を確認したい、入れたスキルやフックが黙って動かない・端末に足りない設定を`skill-tools doctor`で調べたい、スキル・ツール・workflow・フックの使い方フィードバックを`skill-tools feedback add`で残したい場合に使う。スキルの新規作成・SKILL.mdの編集自体は対象外。"
     },
     {
       "path": "tools/_plugin/my-tools/skills/task-tracker",

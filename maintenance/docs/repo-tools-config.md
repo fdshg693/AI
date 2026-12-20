@@ -54,7 +54,7 @@ status: stable
 
 ## 消費側5: skill-toolsの列挙・インストール
 
-`tools/skill-tools`の`tools list`/`tools install`も、設定中のsource（local cloneまたはGitHub）の`repo-tools.yaml`を`skill_tools/repo_tools/load.py`経由で読む。`tools list`は全エントリを`name`/`path`/`install`/`description`で列挙し、`description`は`description` locatorを解決した1行概要（locator未指定なら空文字、解決失敗はエラー）。`--json`は同じ4フィールドの配列を返す。`tools install`は選択したツール（無指定なら全件）の`install`文字列をsourceルートで実行する。**`release`は参照せず**、全エントリが対象。実行はリポジトリ相対パスに依存するためlocal sourceが必須で、GitHub sourceではエラーになる。このCLIは`repo-tools.yaml`を書き換えず、登録・検証は従来どおり消費側1のチェックが担う。
+`tools/skill-tools`の`tools list`/`tools install`も、設定中のsource（local cloneまたはGitHub）の`repo-tools.yaml`を`skill_tools/repo_tools/load.py`経由で読む。`tools list`は全エントリを`name`/`path`/`install`/`description`で列挙し、`description`は`description` locatorを解決した1行概要（locator未指定なら空文字、解決失敗はエラー）。`--json`は同じ4フィールドの配列を返す。`index build`も同じlocatorを解決し、概要とツール直下の`README.md`を`index search`の対象にする（解決失敗は警告になり、ツールが全件インデックスから外れる）。`tools install`は選択したツール（無指定なら全件）の`install`文字列をsourceルートで実行する。**`release`は参照せず**、全エントリが対象。実行はリポジトリ相対パスに依存するためlocal sourceが必須で、GitHub sourceではエラーになる。このCLIは`repo-tools.yaml`を書き換えず、登録・検証は従来どおり消費側1のチェックが担う。
 
 ## 実行方法
 

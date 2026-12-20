@@ -39,7 +39,7 @@ tav search "Microsoft Fabric overview" --topic msfabric_overview
 
 ## 3. skill-tools
 
-`skill-tools` は、`ai-tools.yaml` に登録された plugin / workspace root の `SKILL.md` bundle の一覧・配置・検索をまとめて扱う CLI です。`maintenance/plugin/` のような未登録領域は対象外です。
+`skill-tools` は、`ai-tools.yaml` に登録された plugin / workspace root の `SKILL.md` bundle の一覧・配置と、スキル・エージェントフック・CLI ツールの横断検索をまとめて扱う CLI です。`maintenance/plugin/` のような未登録領域は対象外です。
 
 - 詳細なコマンド・設定形式・安全性は [tools/skill-tools/docs/](../../tools/skill-tools/docs/)（入口は [README](../../tools/skill-tools/README.md)）を参照。
 - インストール: リポジトリルートから `just -f docs/integrations/justfile skill-tools-local`（clone済み）または `just -f docs/integrations/justfile skill-tools-git`（clone不要）。
@@ -48,8 +48,8 @@ tav search "Microsoft Fabric overview" --topic msfabric_overview
 - 既定ではプロジェクトの `.claude/skills/<skill-name>/` に展開する。`skill-tools.yaml` にリポジトリ相対 canonical ID ごとの `destination` を指定すれば `.agents/skills/` や `Docs/` などへ変更できる。
 - 全プロジェクト共通で使うスキルは `skill-tools skills install --global <skill>` でユーザー全体の場所（既定は `~/.claude/skills/`、target ごとに `global_destination` で変更）へ入れる。`--global` ではプロジェクトの `skill-tools.yaml` を読まず、`skills installed` / `skills update` / `skills remove` にも `--global` を付けて管理する。ホームをプロジェクトにした `skills install` / `skills update` は止まるので、ユーザー全体へは `--global` を使う。
 - ローカル source の `skills install` はスキル同梱の生成物（`.venv`、`__pycache__`、`node_modules` 等）を同梱しない。除外/包含は source の `tools/skill-tools/.gitignore` と `tools/skill-tools/.skill-tools` の `include:` で決まり、`.env` は既定除外（コピーさせたい場合だけ利用者が追記する）。優先順位は [tools/skill-tools/docs/bundle-policy.md](../../tools/skill-tools/docs/bundle-policy.md) を参照。
-- `skill-tools index build` は CLI 専用のグローバルキャッシュを作成し、`skill-tools index search --query "<検索語>"` は CWD に依存せずその snapshot を検索する。GitHub source は build 時に解決済み commit SHA へ固定する。
-- インデックスは既定で7日間キャッシュされ、その間の `index build` は再生成せずスキップする。強制的に作り直すなら `skill-tools index build --force`（日数を変えるなら `--max-age-days N`、`0` は常に再生成）。再生成時も `name` / `description` が変わっていないスキルは前回のベクトルを再利用し、`embedded: N, reused: M` として件数が出る。
+- `skill-tools index build` は CLI 専用のグローバルキャッシュを作成し、`skill-tools index search --query "<検索語>"` は CWD に依存せずその snapshot を検索する。対象はスキル・配布するフック・`repo-tools.yaml` のツールで、`--kind skill|hook|tool` で絞れる（0.23.0 以降）。GitHub source は build 時に解決済み commit SHA へ固定する。
+- インデックスは既定で7日間キャッシュされ、その間の `index build` は再生成せずスキップする。強制的に作り直すなら `skill-tools index build --force`（日数を変えるなら `--max-age-days N`、`0` は常に再生成）。再生成時も `name` / `description` が変わっていない項目は前回のベクトルを再利用し、`embedded: N, reused: M` として件数が出る。
 - `index search` は fingerprint 不一致やインデックスの古さでは失敗せず、stderr の警告にとどめる。別 source のインデックス・未作成・APIキー未設定は従来どおり非ゼロ終了。
 - APIキーはプロセス環境変数を優先し、ソース checkout から実行する場合は `tools/skill-tools/.env` に `OPENROUTER_API_KEY` を置けます。`site/skills-site/.env` は参照しません。
 - 新規に追加した skill が AI ツールに表示されない場合は、セッションまたは IDE を再起動する。
@@ -105,6 +105,7 @@ Claude・Codex・Cursor・Copilot・Cline・Antigravity を別セッションで
 - 詳細は [tools/agent-mailbox/README.md](../../tools/agent-mailbox/README.md) を参照。
 - インストール: リポジトリルートから `just -f docs/integrations/justfile agent-mailbox-local`（clone済み）または `just -f docs/integrations/justfile agent-mailbox-git`（clone不要）。
 - 実行前に、サーバー（[infra/agent-mailbox](../../infra/agent-mailbox/README.md)）に端末を登録し、自分の端末で `agent-mailbox init` を実行する。
+- CLI が古いと表示されたら、[更新](../../tools/agent-mailbox/README.md#更新)の手順で上げる。
 
 ## 10. Cline プラグイン
 
