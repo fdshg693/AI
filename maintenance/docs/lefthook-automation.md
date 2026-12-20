@@ -42,21 +42,35 @@ status: stable
 
 ### 止まったときの対処
 
-| メッセージ                                                  | 原因と対処                                                                                                                                       |
-| ----------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `has unstaged changes`                                      | 版上げが要るマニフェストに、ステージしていない変更がある。その変更をステージするか退避して再コミットする。フックは何も書いていない               |
-| `CATALOG.md must be regenerated`                            | 再生成が要る`CATALOG.md`に、手で直した未ステージの変更がある。生成物なので`git restore <path>`で捨てて再コミットする。フックは何も書いていない   |
-| `path-limited commit`                                       | `git commit -- <path>`で版上げ・`SKILL.md`の補完・`CATALOG.md`の再生成・`uv.lock`の更新が要る。対象をステージして、パスを付けずにコミットする    |
-| `<sub>: HEAD is not the gitlink staged`                     | アンブレラのコミットで、サブモジュールのコミットがまだ gitlink に入っていない。`git add <sub>`してから再コミットする                             |
-| `<sub>: has uncommitted or untracked changes`               | 集約生成が読むサブモジュールに未コミットの変更がある。サブモジュールでコミットするか退避する                                                     |
-| `<sub>: not checked out`                                    | ワークスペースのメンバーを持つサブモジュールが未 checkout で、`uv lock`がそのメンバーを落としてしまう。`just sub-init`してから再コミットする     |
-| `uv lock failed`                                            | ネットワーク不通や依存の解決の失敗。`uv.lock`は元に戻してある。原因を直して`uv lock`と`git add uv.lock`をしてから再コミットする                  |
-| `Failed to save unstaged changes`（lefthook）               | ステージした gitlink のサブモジュールに未コミットの変更がある。lefthook がジョブの前に止める。上と同じく、サブモジュールでコミットするか退避する |
-| `unstaged or untracked index inputs`（skills plugin index） | `README.md`・`plugins/`の下に未ステージか未追跡のファイルがある。`git status`を見てステージするか退避し、再コミットする                          |
+| メッセージ                                                  | 原因と対処                                                                                                                                                                                                                                                                                                                                                                    |
+| ----------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `has unstaged changes`                                      | 版上げが要るマニフェストに、ステージしていない変更がある。その変更をステージするか退避して再コミットする。フックは何も書いていない                                                                                                                                                                                                                                            |
+| `CATALOG.md must be regenerated`                            | 再生成が要る`CATALOG.md`に、手で直した未ステージの変更がある。生成物なので`git restore <path>`で捨てて再コミットする。フックは何も書いていない                                                                                                                                                                                                                                |
+| `path-limited commit`                                       | `git commit -- <path>`で版上げ・`SKILL.md`の補完・`CATALOG.md`の再生成・`uv.lock`の更新が要る。対象をステージして、パスを付けずにコミットする                                                                                                                                                                                                                                 |
+| `<sub>: HEAD is not the gitlink staged`                     | アンブレラのコミットで、サブモジュールのコミットがまだ gitlink に入っていない。`git add <sub>`してから再コミットする                                                                                                                                                                                                                                                          |
+| `<sub>: has uncommitted or untracked changes`               | 集約生成が読むサブモジュールに未コミットの変更がある。サブモジュールでコミットするか退避する                                                                                                                                                                                                                                                                                  |
+| `<sub>: not checked out`                                    | ワークスペースのメンバーを持つサブモジュールが未 checkout で、`uv lock`がそのメンバーを落としてしまう。`just sub-init`してから再コミットする                                                                                                                                                                                                                                  |
+| `uv lock failed`                                            | ネットワーク不通や依存の解決の失敗。`uv.lock`は元に戻してある。原因を直して`uv lock`と`git add uv.lock`をしてから再コミットする                                                                                                                                                                                                                                               |
+| `Failed to save unstaged changes`（lefthook）               | ステージした gitlink のサブモジュールに、未コミットの変更・未追跡ファイルがあるか、`HEAD`が gitlink と違う。lefthook がジョブの前に止める。サブモジュールでコミットするか退避し、`HEAD`が違えば`git add <sub>`する。committing のラッパーは`git commit`の前に`コミットに入るサブモジュールが汚れている`と対象を挙げて止める（パス指定のコミットは判定せず lefthook に任せる） |
+| `unstaged or untracked index inputs`（skills plugin index） | `README.md`・`plugins/`の下に未ステージか未追跡のファイルがある。`git status`を見てステージするか退避し、再コミットする                                                                                                                                                                                                                                                       |
 
 fix 段まで成功して check 段で止まったときは、fix 段が書いてステージした内容（版上げなど）が index に残る。原因を直して再コミットすれば、版上げは二重にならない（index の版数が`HEAD`と違うため）。
 
 各ジョブは`glob`で対象を絞り、関係するファイルがステージされたときだけ走る。多くは`stage_fixed: true`のため、再生成・整形後の内容は通常同じコミットへ自動で再ステージされる。成功後に生成物または整形結果が残留した場合は、残留ファイルをステージしてフック付きの追加コミットに含める。追加コミットを省略して作業ツリーへ残さない。
+
+### フックを変えたときの確認
+
+`lefthook.yml`・`maintenance/lefthook/submodule.yml`・フックから呼ぶスクリプト・committing のラッパーを変えたら、[`real_hooks.py`](../scripts/tests/real_hooks.py)で本物の設定のままコミットを流して確かめる。リポジトリ外の作業場所にアンブレラと全サブモジュールを clone し、未コミットの`lefthook.yml`・`maintenance/`の変更を上書きしてから、境界のケースを 1 つずつ`git commit`する。全ケースで 6〜10 分ほどかかるので CI では流さず、CI の境界は、削った設定で流す`test_precommit_boundary.py`が受け持つ。
+
+```sh
+uv run --frozen python maintenance/scripts/tests/real_hooks.py <リポジトリ外の絶対パス> --setup  # 全ケース
+uv run --frozen python maintenance/scripts/tests/real_hooks.py <同じパス> pointer_uv_lock       # 個別（--setup を付けなければ clone を使い回す）
+```
+
+- フックを直したら`--setup`で clone を作り直す。付けないと前の内容のまま流れる。
+- サブモジュールの変更は上書きされない。サブモジュールでコミットし、アンブレラのポインタもコミットしてから流す。
+- Windows では`C:/rh`のような短い作業場所を使う（長いと clone が`Filename too long`で落ちる）。
+- `pnpm install --offline`を使うので、その OS で一度`pnpm install`を済ませておく。`uv lock`が走るケースはネットワークが要ることがある。
 
 ## 「手で実行して」ではなく「フックに任せる」
 

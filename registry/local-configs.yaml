@@ -3,7 +3,8 @@
 # Checked by maintenance/scripts/check/check_local_configs.py against the index
 # (`git ls-files`) of the umbrella and every checked-out submodule, at pre-commit
 # (`precommit check`) and in CI (umbrella-check.yml). Paths are umbrella-relative,
-# also for files inside submodules. Globs use PurePosixPath.full_match semantics.
+# also for files inside submodules; entries inside a submodule that is not checked
+# out are skipped locally and checked in CI. Globs use PurePosixPath.full_match semantics.
 # See maintenance/docs/repo-layout.md ("ローカル設定ファイル").
 #
 # - local_configs: the real file must be untracked and gitignored; the example

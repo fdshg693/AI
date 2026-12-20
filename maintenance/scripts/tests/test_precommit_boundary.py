@@ -21,7 +21,7 @@ import pytest
 
 SCRIPTS = Path(__file__).resolve().parents[1]
 AI = SCRIPTS.parents[1]
-PY = sys.executable
+PY = Path(sys.executable).as_posix()  # the hooks run it through sh
 
 pytestmark = pytest.mark.skipif(shutil.which("lefthook") is None, reason="lefthook not installed")
 
@@ -74,6 +74,8 @@ def git(cwd: Path, *args: str, check: bool = True) -> str:
         cwd=cwd,
         capture_output=True,
         text=True,
+        encoding="utf-8",
+        errors="replace",
         env=ENV,
     )
     if check and result.returncode != 0:
@@ -169,6 +171,8 @@ def commit(repo: Path, *args: str) -> subprocess.CompletedProcess[str]:
         cwd=repo,
         capture_output=True,
         text=True,
+        encoding="utf-8",
+        errors="replace",
         env=ENV,
     )
 

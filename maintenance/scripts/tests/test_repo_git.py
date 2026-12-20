@@ -74,6 +74,14 @@ def test_uninitialized_submodule_is_skipped(tmp_path: Path) -> None:
     (root / "sub").mkdir()
     assert repo_git.submodule_paths(root) == []
     assert repo_git.staged_files(root) == []
+    assert repo_git.missing_submodules(root) == {"sub"}
+
+
+def test_under_any_matches_whole_path_segments() -> None:
+    assert repo_git.under_any("sub", {"sub", "other"})
+    assert repo_git.under_any("sub/a.txt", {"sub", "other"})
+    assert not repo_git.under_any("subx/a.txt", {"sub", "other"})
+    assert not repo_git.under_any("sub/a.txt", set())
 
 
 def _umbrella_with_staged_sub(tmp_path: Path) -> tuple[Path, Path]:
