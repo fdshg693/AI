@@ -58,7 +58,7 @@ status: implementing-done
 - Step 2（2026-12-20）: 11 分あけた最初の 1 回の応答は 1.17 秒、続けて送ると 0.17 秒（合成データ、`mac` から各 1 回）。Step 1 で欠けが無かった 3 秒の範囲内。
 - Step 4（2026-12-20）: Codex の出力は送らないと決まり（`max_bytes = 0`）、実装した。`mac` を切り替え、コマンドラインからの到達は欠け無しを確認した（[記録](progress/04-mac-verification.md)）。終了待ちの変数は足さない。
 - Step 4（2026-12-20）: 約 17 時間の普段使いで確認を終え、`registry/device-setup.yaml` を新しい期待値にした。丸 1 日は待っていない。VS Code 拡張は `terminal_type` が `non-interactive` になり、`vscode` では引けない。
-- Step 4（2026-12-20）: 設定変更前から動いている Codex の app-server デーモンは、再起動するまで VM 宛てのまま。`mac` でも再起動が残っているので、Step 5 の実行順 1 に足した。
+- Step 4（2026-12-20）: 設定変更前から動いている Codex の app-server デーモンは、再起動するまで VM 宛てのまま。`mac` は再起動し、TUI の対話が届くのを確認した。ほかの端末の分は Step 5 の実行順 1 に足した。
 
 ## ルール更新ポイント
 

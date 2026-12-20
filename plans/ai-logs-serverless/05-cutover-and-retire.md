@@ -45,7 +45,7 @@ status: ready
 
 ## 実行順
 
-1. **端末の切り替え**: `.env` を移し、`env-install`（必要なら `managed`）と `codex-install` を実行し、開いているセッションを開き直す。Codex を使う端末では `codex app-server daemon restart` も実行する（**`mac` もこれが残っている**）。Windows と WSL は別々に確かめる。各端末で `skill-tools doctor` を通す。
+1. **端末の切り替え**: `.env` を移し、`env-install`（必要なら `managed`）と `codex-install` を実行し、開いているセッションを開き直す。Codex を使う端末では `codex app-server daemon restart` も実行する（`mac` は済み）。Windows と WSL は別々に確かめる。各端末で `skill-tools doctor` を通す。
 2. **VM に届かなくなったことの確認**: 最後の端末を切り替えた翌日以降、VM の Loki に丸 1 日（UTC）新しいログが無いことを確かめる。SSH 鍵の無い端末では、その日の分を `just archive-pull` し、行数が 0 であることで確かめる（`archive-list` は件数を出さない）。
 3. **最終日の書き出し**: VM の日次書き出しが最後のログの日まで済み、`just archive-list` で日付と `_status` がそろっていることを確かめる。欠けた日の書き出し直しには SSH 鍵が要り、Loki の保持は 14 日なので、その間に済ませる。
 4. **過去ログの移設**: 全日付を S3 の `archive/` に写し、日付の数、各日の行数（`_status` の `entries`）、ハッシュを照合する。`just search` で VM 時代のログを引く。
