@@ -5,7 +5,7 @@ status: implementing-in-progress
 
 ## 実装ステータス
 
-- [ ] 本番の `/api/suggest` が 200 を返すようにする
+- [x] 本番の `/api/suggest` が 200 を返すようにする
 
 # スキル公開サイトの AI 提案（`/api/suggest`）の 403 解消 実装プラン
 
@@ -113,5 +113,11 @@ status: implementing-in-progress
 | `qwen/qwen3-embedding-8b`（4096）      | 20 / 17             | 20 / 20           |
 | `qwen/qwen3-embedding-8b`（1024 指定） | 20 / 17             | 20 / 18           |
 
-- 次: 案 B・C をユーザーに選んでもらう。推奨は案 B の `qwen/qwen3-embedding-8b`（1024 次元）。
-- 修正と一緒に必ず行うこと: `/api/suggest-diag`（`suggest-diag.js`・`upstream-diag.js`・`upstream-diag.test.mjs`）の削除、効果の無かった Azure 固定とそのテストの削除、`site/skills-site/AGENTS.md` の 403 の項を確定した原因に直すこと。
+- ユーザーが案 B（`qwen/qwen3-embedding-8b`・1024 次元）を選んだ。提供元 4 社のベクトルはほぼ同じ（コサイン類似度 0.998 以上）なので、提供元は固定しない。
+
+## 完了記録
+
+- **完了範囲**: 埋め込みモデルの変更、Azure 固定と一時的な `/api/suggest-diag` の削除、`registry/models.yaml`・`site/skills-site/AGENTS.md`・`maintenance/docs/model-selection.md` の更新（AI-site#14・AI#24）。
+- **検証結果**: 本番のビルド `7120459` で、`/api/suggest` は日本語 5 問・英語 1 問がすべて 200。日本語 4 問と英語 1 問は、質問に合うスキルを 1 件以上返した。残る 1 問（コミットの手順）は 0 件。`/api/suggest-diag` は 404。サイトのテスト 42 件と CI も成功。
+- **計画との差分**: 案 A では直らず、案 B で解決した。
+- **残り**: mac への追記（ユーザーの了承待ち）。送ったらこのファイルを削除する。
