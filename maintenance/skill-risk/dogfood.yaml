@@ -50,8 +50,9 @@ entries:
     fix: skills@58696b9
   skills/plugins/ai-tools-knowledge/skills/github-copilot-sdk-docs/SKILL.md:
     date: 2026-12-22
-    verdict: needs-fix
+    verdict: fixed
     fb: 20261221-155513-fb.md
+    fix: skills@dbde4f6
   skills/plugins/ai-tools-knowledge/skills/vscode-copilot-docs/SKILL.md:
     date: 2026-11-19
     verdict: fixed
