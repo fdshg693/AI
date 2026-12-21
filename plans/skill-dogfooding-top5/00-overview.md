@@ -1,6 +1,6 @@
 ---
 type: Plan
-status: implementing-in-progress
+status: implementing-done
 ---
 
 ## 実装ステータス
@@ -10,7 +10,7 @@ status: implementing-in-progress
 - [x] [03-github-copilot-sdk-docs.md](03-github-copilot-sdk-docs.md) — github-copilot-sdk-docs の周回
 - [x] [04-writing-copilot-instructions.md](04-writing-copilot-instructions.md) — writing-copilot-instructions の周回
 - [x] [05-claude-cli-use.md](05-claude-cli-use.md) — claude-cli-use の周回
-- [ ] [06-downstream-stale-docs.md](06-downstream-stale-docs.md) — 周回中に見つけた対象外の古い記述をまとめて直す
+- [x] [06-downstream-stale-docs.md](06-downstream-stale-docs.md) — 周回中に見つけた対象外の古い記述をまとめて直す
 
 # skill-risk 上位 5 件のドッグフーディング周回 - 概要
 
@@ -82,3 +82,4 @@ status: implementing-in-progress
 
 - Step 2 で `cline-docs/output/` が追跡されていると分かり、スナップショットの決定事項を直した。
 - Step 6 を追加した。Step 1 で対象外の古い記述（`agent-compat/docs/differences/antigravity.md`・`.agents/README.md`）が見つかり、ついでの修正を周回に混ぜずに最後にまとめて直すため。
+- Step 6 で Grep により `agent-compat/docs/differences/index.md` を対象に足した。完了記録と持ち越し（skill-dogfooding 自体の不具合）は [progress/06-downstream-stale-docs.md](progress/06-downstream-stale-docs.md)。
