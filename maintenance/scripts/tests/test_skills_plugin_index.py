@@ -13,7 +13,9 @@ class SkillsPluginIndexTest(unittest.TestCase):
         self.root = Path(self.temp.name)
         (self.root / "skills/plugins").mkdir(parents=True)
         self.readme = self.root / "skills/README.md"
-        self.readme.write_text(f"before\n{BEGIN}\nold\n{END}\nafter\n", encoding="utf-8")
+        self.readme.write_text(
+            f"before\n{BEGIN}\nold\n{END}\nafter\n", encoding="utf-8", newline="\n"
+        )
         self.tool = {
             "skills_plugin_index": {"root": "skills/plugins", "output_path": "skills/README.md"},
             "plugins": [{"path": "tools/_plugin/ignored"}],
@@ -37,7 +39,7 @@ class SkillsPluginIndexTest(unittest.TestCase):
         self.assertLess(result.index("[a\\[name"), result.index("[z]"))
         self.assertTrue(result.startswith("before\n"))
         self.assertTrue(result.endswith("\nafter\n"))
-        self.readme.write_text(result, encoding="utf-8")
+        self.readme.write_text(result, encoding="utf-8", newline="\n")
         self.assertEqual(render(self.root, self.tool)[1], result)
 
     def test_registration_and_manifest_errors(self):

@@ -22,6 +22,7 @@ from __future__ import annotations
 import os
 import re
 import subprocess
+import time
 from pathlib import Path, PurePosixPath
 
 _PATH_LINE_RE = re.compile(r"^\s*path\s*=\s*(.+?)\s*$")
@@ -54,13 +55,17 @@ _LOCAL_GIT_ENV = (
 ORIGIN_ENV = "PRECOMMIT_ORIGIN"
 UMBRELLA = "."
 
+# Waits before retrying a `git add` that lost the race for index.lock to a parallel hook job.
+INDEX_LOCK_RETRY_SECONDS = (0.1, 0.2, 0.4, 0.8)
 
-def _clean_env() -> dict[str, str]:
+
+def clean_env() -> dict[str, str]:
+    """The environment without the repository-local variables a git hook exports."""
     return {k: v for k, v in os.environ.items() if k not in _LOCAL_GIT_ENV}
 
 
 def _git_dir(repo: Path) -> Path | None:
-    clean = _clean_env()
+    clean = clean_env()
     result = subprocess.run(
         ["git", "rev-parse", "--absolute-git-dir"],
         cwd=repo,
@@ -88,7 +93,7 @@ def _env_for(repo: Path) -> dict[str, str] | None:
     git_dir = _git_dir(repo)
     if git_dir is not None and index_path.resolve().parent == git_dir:
         return None
-    return _clean_env()
+    return clean_env()
 
 
 def temporary_hook_index() -> bool:
@@ -158,7 +163,7 @@ def resolve_origin(root: Path, directory: Path) -> str:
     result = subprocess.run(
         ["git", "rev-parse", "--show-toplevel"],
         cwd=directory,
-        env=_clean_env(),
+        env=clean_env(),
         capture_output=True,
         text=True,
         encoding="utf-8",
@@ -192,10 +197,7 @@ def in_origin(root: Path, origin: str, rel_posix: str) -> bool:
 
 def staged_in_origin(root: Path, origin: str, *, include_deleted: bool = False) -> list[str]:
     """Staged paths of one repository, umbrella-relative (submodule path as prefix)."""
-    paths = _staged_in(repo_dir(root, origin), include_deleted=include_deleted)
-    if origin == UMBRELLA:
-        return paths
-    return [f"{origin}/{path}" for path in paths]
+    return _with_prefix(origin, _staged_in(repo_dir(root, origin), include_deleted=include_deleted))
 
 
 def scoped_staged_files(root: Path, *, include_deleted: bool = False) -> list[str]:
@@ -221,9 +223,10 @@ def staged_files(root: Path, *, include_deleted: bool = False) -> list[str]:
     return paths
 
 
-def _tracked_in(repo: Path) -> list[str]:
+def _list_paths(repo: Path, *args: str) -> list[str]:
+    """Paths printed by a git command that separates them with NUL (``-z``)."""
     result = subprocess.run(
-        ["git", "ls-files", "-z"],
+        ["git", *args, "-z"],
         cwd=repo,
         env=_env_for(repo),
         capture_output=True,
@@ -235,6 +238,27 @@ def _tracked_in(repo: Path) -> list[str]:
     if result.returncode != 0:
         raise RuntimeError(result.stderr.strip() or result.stdout.strip())
     return [path for path in result.stdout.split("\0") if path]
+
+
+def _tracked_in(repo: Path) -> list[str]:
+    return _list_paths(repo, "ls-files")
+
+
+def _with_prefix(origin: str, paths: list[str]) -> list[str]:
+    return paths if origin == UMBRELLA else [f"{origin}/{path}" for path in paths]
+
+
+def tracked_in_origin(root: Path, origin: str) -> list[str]:
+    """Index entries of one repository, umbrella-relative (submodule path as prefix)."""
+    return _with_prefix(origin, _tracked_in(repo_dir(root, origin)))
+
+
+def unstaged_in_origin(root: Path, origin: str) -> list[str]:
+    """Tracked paths of one repository whose working tree differs from the index.
+
+    Untracked files are not listed. Umbrella-relative, like :func:`tracked_in_origin`.
+    """
+    return _with_prefix(origin, _list_paths(repo_dir(root, origin), "diff", "--name-only"))
 
 
 def tracked_files(root: Path) -> list[str]:
@@ -378,7 +402,8 @@ def add_paths(root: Path, rel_paths: list[str]) -> list[tuple[list[str], str]]:
     """``git add`` the paths, one call per owning repository.
 
     Returns ``(paths, error)`` for each repository whose ``git add`` failed;
-    a failed call leaves that repository's index unchanged.
+    a failed call leaves that repository's index unchanged. A call that fails on
+    ``index.lock`` (a parallel hook job is staging) is retried for a moment.
     """
     by_repo: dict[Path, list[tuple[str, str]]] = {}
     for rel in rel_paths:
@@ -386,16 +411,20 @@ def add_paths(root: Path, rel_paths: list[str]) -> list[tuple[list[str], str]]:
         by_repo.setdefault(repo, []).append((rel, inner))
     failures: list[tuple[list[str], str]] = []
     for repo, pairs in by_repo.items():
-        result = subprocess.run(
-            ["git", "add", "--", *(inner for _, inner in pairs)],
-            cwd=repo,
-            env=_env_for(repo),
-            capture_output=True,
-            text=True,
-            encoding="utf-8",
-            errors="replace",
-            check=False,
-        )
+        for delay in (*INDEX_LOCK_RETRY_SECONDS, None):
+            result = subprocess.run(
+                ["git", "add", "--", *(inner for _, inner in pairs)],
+                cwd=repo,
+                env=_env_for(repo),
+                capture_output=True,
+                text=True,
+                encoding="utf-8",
+                errors="replace",
+                check=False,
+            )
+            if result.returncode == 0 or delay is None or "index.lock" not in result.stderr:
+                break
+            time.sleep(delay)
         if result.returncode != 0:
             failures.append(
                 ([rel for rel, _ in pairs], result.stderr.strip() or result.stdout.strip())
@@ -431,3 +460,8 @@ def submodule_urls(root: Path) -> dict[str, str]:
 def missing_submodules(root: Path) -> set[str]:
     """Submodules in ``.gitmodules`` that are not checked out (never initialized or deinit)."""
     return set(submodule_urls(root)) - set(submodule_paths(root))
+
+
+def under_any(rel_posix: str, submodules: set[str]) -> bool:
+    """Whether the umbrella-relative path is one of ``submodules`` or inside one."""
+    return any(rel_posix == sub or rel_posix.startswith(f"{sub}/") for sub in submodules)

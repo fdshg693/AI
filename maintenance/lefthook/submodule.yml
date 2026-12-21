@@ -54,14 +54,14 @@ pre-commit:
             glob:
               - "*.py"
               - "**/*.py"
-            run: uv run --project .. ruff format {staged_files}
+            run: uv run --frozen --project .. ruff format {staged_files}
             stage_fixed: true
     - name: check
       group:
         parallel: true
         jobs:
           - name: validate skills plugin index
-            run: uv run --project .. python ../maintenance/scripts/precommit/skills_plugin_index.py submodule
+            run: uv run --frozen --project .. python ../maintenance/scripts/precommit/skills_plugin_index.py submodule
           - name: maintenance/scripts precommit check
             run: just --justfile ../maintenance/scripts/justfile precommit-check
           - name: scan staged files for secrets

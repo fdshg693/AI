@@ -161,3 +161,41 @@ def test_check_reads_submodule_index_with_prefix(tmp_path: Path) -> None:
     (sub / ".gitignore").write_text("models.json\n", encoding="utf-8")
     git(sub, "add", ".gitignore")
     assert clc.check(root, config) == []
+
+
+def test_check_skips_submodules_that_are_not_checked_out(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    upstream = tmp_path / "upstream"
+    init_repo(upstream)
+    (upstream / "models.json.example").write_text("{}\n", encoding="utf-8")
+    (upstream / "settings.json").write_text("{}\n", encoding="utf-8")
+    git(upstream, "add", ".")
+    git(upstream, "commit", "-q", "-m", "init")
+
+    root = tmp_path / "umbrella"
+    init_repo(root)
+    git(root, "submodule", "add", "-q", str(upstream), "tools")
+    git(root, "commit", "-q", "-m", "init")
+
+    config = Config(
+        local_configs=(
+            LocalConfig("local.json", None),
+            LocalConfig("tools/models.json", "tools/models.json.example"),
+        ),
+        deny_patterns=("**/settings.json",),
+        allow_tracked=("tools/settings.json",),
+    )
+    umbrella_only = ["local.json: local config is not gitignored"]
+    everything = [*umbrella_only, "tools/models.json: local config is not gitignored"]
+    assert clc.check(root, config) == everything
+    assert capsys.readouterr().err == ""
+
+    # The umbrella's own entries are still checked.
+    git(root, "submodule", "deinit", "-q", "-f", "tools")
+    assert clc.check(root, config) == umbrella_only
+    assert "skipped 2 entries" in capsys.readouterr().err
+
+    git(root, "submodule", "update", "-q", "--init", "tools")
+    assert clc.check(root, config) == everything
+    assert capsys.readouterr().err == ""

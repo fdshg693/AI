@@ -1,7 +1,7 @@
 ---
 type: Design Decision
 title: tools/llm/aimファミリーによる軽量AI自動化
-description: Explains this repository's preference for automating repetitive, judgment-light text tasks (summarizing files, batch-answering the same question across many files, filling in SKILL.md metadata) with the lightweight tools/llm/aim family (aim) instead of a full AI coding tool session, and when fanning a prompt out across many paths in parallel is the right lever. Use when a task is "run the same simple prompt over N files/dirs" or "pick a model tier for a one-shot text task" and a full agentic session would be overkill.
+description: Explains this repository's preference for automating repetitive, judgment-light text tasks (summarizing files, batch-answering the same question across many files, filling in SKILL.md metadata) with the lightweight tools/llm/aim family (aim) instead of a full AI coding tool session, and when fanning a prompt out across many paths in parallel is the right lever. Use when a task is "run the same simple prompt over N files/dirs" or "choose an aim model for a one-shot text task" and a full agentic session would be overkill.
 tags: [tools, repo-wide]
 generated: { by: reference_agent/cline-glm-5.2, at: 2026-08-09T14:39:30Z }
 status: stable
@@ -13,7 +13,7 @@ status: stable
 
 ## 役割分担
 
-- **`aim`**（[tools/_plugin/my-tools/skills/aim-cli](../../tools/_plugin/my-tools/skills/aim-cli/SKILL.md)） — systemプロンプトもマルチターンも扱わない単発CLI。`--prompt`内の`@path`でファイル/ディレクトリ内容を取り込む。`--parallel`で複数`--prompt`を並列に投げ、プロンプトごとの応答を返す（ステートレス、1回きり。例: `ms-learn`スキルの`digest.md`が`mslearn`の大量検索結果を並列にAI抽出する）。略記のSSOTは`tools/llm/aim/models.json`（`aim --list-models`で確認）。モデル選択は`ds-flash`を基本線に、`ds-flash`で不十分なら`kimi`へエスカレーションする（既定はアンブレラの`registry/models.yaml`の役割に従う。判断基準は当該スキル参照）
+- **`aim`**（[tools/_plugin/my-tools/skills/aim-cli](../../tools/_plugin/my-tools/skills/aim-cli/SKILL.md)） — systemプロンプトもマルチターンも扱わない単発CLI。`--prompt`内の`@path`でファイル/ディレクトリ内容を取り込む。`--parallel`で複数`--prompt`を並列に投げ、プロンプトごとの応答を返す（ステートレス、1回きり。例: `ms-learn`スキルの`digest.md`が`mslearn`の大量検索結果を並列にAI抽出する）。略記の正本は各PCの`tools/llm/aim/models.json`（gitignore。`aim --list-models`で確認）。省略時はその`default`。特定略記をリポジトリの基本線にしない。どの略記を選ぶかは`aim --ai-help`の description と当該スキルを見る
 
 ## このリポジトリ自身も実際に使っている
 
@@ -26,11 +26,11 @@ status: stable
 
 ## モデル階層の選び方
 
-固定のデフォルトではなくコスト/精度のトレードオフとして選ぶ。`ds-flash`から始め、`ds-flash`の応答が明らかに不十分な場合にのみ`kimi`へ上げる。使える略記は`aim --list-models`、判断基準は[aim-cli](../../tools/_plugin/my-tools/skills/aim-cli/SKILL.md)を参照。
+省略時は、その PC の `models.json` の `default` に任せる。別の略記が要るときだけ `--model` に渡す。使える略記は `aim --list-models`。コストと精度の使い分けは各モデルの `description`（`aim --ai-help`）を見て決める。特定の略記を、どの PC でも使える基本線として書かない。判断の入口は [aim-cli](../../tools/_plugin/my-tools/skills/aim-cli/SKILL.md)。
 
 ## 関連
 
-- [tools/_plugin/my-tools/skills/aim-cli](../../tools/_plugin/my-tools/skills/aim-cli/SKILL.md) — `aim`自体の使い方・`@path`/`--parallel`・モデル選択方針
+- [tools/_plugin/my-tools/skills/aim-cli](../../tools/_plugin/my-tools/skills/aim-cli/SKILL.md) — `aim`自体の使い方・`@path`/`--parallel`。略記は `aim --ai-help` と各 PC の `models.json`
 - [skill-meta-fields](./skill-meta-fields.md) — このリポジトリ自身がaimを使っている例
 
 ## このドキュメントの位置づけ

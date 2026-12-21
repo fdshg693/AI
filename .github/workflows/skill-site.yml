@@ -94,7 +94,7 @@ jobs:
         id: key
         env:
           # OPENROUTER_API_KEY は catalog:build のskill embeddings生成
-          # (openai/text-embedding-3-small, via OpenRouter) に必須。
+          # (qwen/qwen3-embedding-8b, via OpenRouter) に必須。
           #
           # 未設定ならジョブを落とさず、警告だけ出して以降のビルド・検証・アップロードと deploy ジョブをスキップする。
           # - fork PR は GitHub Actions の仕様でシークレットを読めず空になる（pull_request_target を使わない限り）

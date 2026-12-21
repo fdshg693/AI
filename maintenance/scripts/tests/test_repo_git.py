@@ -74,6 +74,14 @@ def test_uninitialized_submodule_is_skipped(tmp_path: Path) -> None:
     (root / "sub").mkdir()
     assert repo_git.submodule_paths(root) == []
     assert repo_git.staged_files(root) == []
+    assert repo_git.missing_submodules(root) == {"sub"}
+
+
+def test_under_any_matches_whole_path_segments() -> None:
+    assert repo_git.under_any("sub", {"sub", "other"})
+    assert repo_git.under_any("sub/a.txt", {"sub", "other"})
+    assert not repo_git.under_any("subx/a.txt", {"sub", "other"})
+    assert not repo_git.under_any("sub/a.txt", set())
 
 
 def _umbrella_with_staged_sub(tmp_path: Path) -> tuple[Path, Path]:
@@ -217,7 +225,7 @@ def test_submodule_freshness_errors(tmp_path: Path) -> None:
     ]
 
 
-def test_has_unstaged_change_and_add_paths(tmp_path: Path) -> None:
+def test_has_unstaged_change_and_add_paths(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     root, sub = _umbrella_with_staged_sub(tmp_path)
     assert not repo_git.has_unstaged_change(root, "sub/a.txt")
     (sub / "a.txt").write_text("v3\n", encoding="utf-8")
@@ -239,6 +247,24 @@ def test_has_unstaged_change_and_add_paths(tmp_path: Path) -> None:
         / "index.lock"
     )
     lock.write_text("", encoding="utf-8")
+    waits: list[float] = []
+    monkeypatch.setattr(repo_git.time, "sleep", waits.append)
     failures = repo_git.add_paths(root, ["sub/a.txt"])
-    lock.unlink()
     assert [paths for paths, _ in failures] == [["sub/a.txt"]]
+    assert waits == list(repo_git.INDEX_LOCK_RETRY_SECONDS)
+
+    # The lock holder finishes while we wait.
+    monkeypatch.setattr(repo_git.time, "sleep", lambda _: lock.unlink())
+    assert repo_git.add_paths(root, ["sub/a.txt"]) == []
+    assert not repo_git.has_unstaged_change(root, "sub/a.txt")
+
+
+def test_tracked_and_unstaged_in_origin(tmp_path: Path) -> None:
+    root, sub = _umbrella_with_staged_sub(tmp_path)
+    (sub / "a.txt").write_text("v3\n", encoding="utf-8")
+    (sub / "untracked.txt").write_text("x\n", encoding="utf-8")
+    tracked = repo_git.tracked_in_origin(root, "sub")
+    assert "sub/a.txt" in tracked and "sub/untracked.txt" not in tracked
+    assert "sub/a.txt" not in repo_git.tracked_in_origin(root, ".")
+    assert repo_git.unstaged_in_origin(root, "sub") == ["sub/a.txt"]
+    assert "sub/a.txt" not in repo_git.unstaged_in_origin(root, ".")
