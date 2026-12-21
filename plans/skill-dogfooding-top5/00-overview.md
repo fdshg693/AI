@@ -1,6 +1,6 @@
 ---
 type: Plan
-status: ready
+status: implementing-started
 ---
 
 ## 実装ステータス

@@ -1,6 +1,6 @@
 ---
 type: Plan Step
-status: ready
+status: implementing-started
 ---
 
 # Step 1: antigravity-memory の周回

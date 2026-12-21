@@ -33,6 +33,10 @@ entries:
     verdict: fixed
     note: 3 live runs (claude-cli/claude-code/codex-cli) + first runs of 12 targets; fixed output size, model choice, 'needs check'/'existing error' categories, time-only revert, notation matching
     fix: umbrella@611231c
+  skills/plugins/ai-tools-knowledge/skills/antigravity-memory/SKILL.md:
+    date: 2026-12-22
+    verdict: needs-fix
+    fb: 20261221-153010-fb.md
   skills/plugins/ai-tools-knowledge/skills/cursor-memory/SKILL.md:
     date: 2026-11-19
     verdict: fixed
