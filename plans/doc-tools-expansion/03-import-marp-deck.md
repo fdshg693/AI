@@ -1,6 +1,6 @@
 ---
 type: Plan Step
-status: ready
+status: implementing-done
 ---
 
 # Step 03: marp-deck を一般化して取り込み、出力形式を広げる
@@ -48,3 +48,8 @@ status: ready
 
 - **実行主体**: メインエージェントが直接進める。
 - **TODO化**: (1) writing-mermaid-diagrams に描画手順、(2) marp-deck 本体、(3) 小さな OUTLINE.md → slides.md を 1 組作り、WSL 上で pptx・PDF・HTMLまで変換できるかを実際に確認（出力は `temp/`、コミットしない）、(4) `skills/` でコミット → アンブレラで `volatility.yaml` とポインタを更新。
+
+## 実行中に判明した変更
+
+- marp-cli は標準入力が端末でないと標準入力の Markdown を待ち、Bash ツールでは止まる。marp-deck の全コマンドに `--no-stdin` を付けた（SKILL.md・README.md）。詳細は [progress/03-implementation-notes.md](progress/03-implementation-notes.md)。
+- writing-mermaid-diagrams の description に「mermaid-cli で SVG/PNG 化・構文検証するとき」を足し、版は 1.2.0 にした（手順の追加のため minor を上げた）。
