@@ -1,6 +1,6 @@
 ---
 type: Plan Step
-status: ready
+status: implementing-done
 ---
 
 # Step 6: 文書とエージェント向けの使い方
@@ -49,3 +49,7 @@ status: ready
 
 - **実行主体**: メインエージェント。docs の記述と `--help` の照合だけサブエージェントに任せてもよい（差分の採否はメインが決める）。
 - **TODO化**: 「skill-tools の docs・README」「skill-tools-cli スキル」の 2 項目。後者は `tools/` の中の別コミットにする。
+
+## 実行中に判明した変更
+
+- `tools/skill-tools/AGENTS.md` の docs 一覧にも `docs/upstream.md` を足し、スキルの link 方式の「編集しない」の記述を `upstream` と書き分けた（[progress](progress/06-implementation-notes.md)）

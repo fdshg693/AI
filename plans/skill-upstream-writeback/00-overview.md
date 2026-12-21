@@ -1,6 +1,6 @@
 ---
 type: Plan
-status: implementing-in-progress
+status: implementing-done
 ---
 
 ## 実装ステータス
@@ -10,7 +10,7 @@ status: implementing-in-progress
 - [x] [03-hook-source-map.md](03-hook-source-map.md) — フックの配布ファイル → 元のソースの対応表をビルドで出す（agent-tooling 側）
 - [x] [04-hooks-upstream.md](04-hooks-upstream.md) — 配置先で直したフックを元のソースへ書き戻し、再ビルドで確かめる `hooks upstream`
 - [x] [05-tools-direct-edit.md](05-tools-direct-edit.md) — ツールを source で直接直す流れ（`tools list --json` の `editable`、`tools reinstall`）
-- [ ] [06-docs-and-agent-guide.md](06-docs-and-agent-guide.md) — 文書と、エージェント向けの使い方（FB より先に直すことを検討させる）
+- [x] [06-docs-and-agent-guide.md](06-docs-and-agent-guide.md) — 文書と、エージェント向けの使い方（FB より先に直すことを検討させる）
 
 # 別リポジトリで直したスキル・フック・ツールを元のソースへ反映する（`skill-tools ... upstream`）実装プラン - 概要
 
@@ -89,3 +89,4 @@ status: implementing-in-progress
 - Step 3: 区間の種類を増やし（import の印は `imports`）、整形で増減する空行を difflib で写す（[03 の「実行中に判明した変更」](03-hook-source-map.md#実行中に判明した変更)）
 - Step 4: コマンド本体を `cli/hooks_upstream.py` に分け、区間をまたぐ同じ行数の置き換えは境目で分けて対応させる（[04 の「実行中に判明した変更」](04-hooks-upstream.md#実行中に判明した変更)）
 - Step 5: `tools reinstall` に `--dry-run` を足し、`git status` はリポジトリのルートからツールのパスに絞って出す（[05 の「実行中に判明した変更」](05-tools-direct-edit.md#実行中に判明した変更)）
+- Step 6: AGENTS.md の docs 一覧への追加と、スキルの link 方式の記述の書き分け（[06 の「実行中に判明した変更」](06-docs-and-agent-guide.md#実行中に判明した変更)）
