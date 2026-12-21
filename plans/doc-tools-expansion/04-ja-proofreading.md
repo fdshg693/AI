@@ -1,6 +1,6 @@
 ---
 type: Plan Step
-status: ready
+status: implementing-done
 ---
 
 # Step 04: 日本語文書の機械校正スキル（textlint）を作る
@@ -41,3 +41,8 @@ status: ready
 
 - **実行主体**: メインエージェントが直接進める。
 - **TODO化**: (1) SKILL.md・設定・README、(2) このリポジトリの docs 1 本に実際に当てて、指摘の量と誤検知を確認して規則を調整、(3) `skills/` でコミット → アンブレラでポインタ更新。
+
+## 実行中に判明した変更
+
+- 実行は `pnpm --dir <tl> exec textlint` にした（`--rules-base-directory` 不要、許可ルールは `Bash(mkdir -p *), Bash(pnpm --dir *)`）。対象と設定は絶対パスで渡す。設定ファイル名は `textlintrc.json`。
+- `ja-spacing` は入れない、`max-ten`・`no-doubled-joshi` は残す、`ja-no-mixed-period` に `:` を許可。`--fix` は直せない指摘が残っても終了コード 0 なので再実行を必須にした。根拠は [progress/04-implementation-notes.md](progress/04-implementation-notes.md)。
