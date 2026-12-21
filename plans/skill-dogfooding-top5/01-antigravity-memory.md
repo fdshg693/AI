@@ -57,4 +57,4 @@ status: implementing-done
 
 - 判定 `needs-fix` → `fixed`（`skills@bb44328`、1.1.1）。シナリオ 2 件とも自動起動したが、公式の現行版（`docs/rules`・`docs/customization-discovery`）と食い違っていた。ネストと再読込は「未文書」とされていたが現行版には記載がある。ほかにグローバルの `AGENTS.md`、上限 24 KB + 20k tokens、Workflows の非推奨も現行版と合わず、出典の `docs/rules-workflows`・`docs/ide/rules` は 404 だった。修正後にシナリオ 2 を再実行して解消を確認した。
 - 隔離セッションが公式の再取得に `curl` を使い、`dontAsk` で拒否された（`WebFetch` は許可済み）。スキルの不具合ではないので直していない。
-- このスキルの範囲外だが、同じ古い記述が `agent-compat/docs/differences/antigravity.md`（12,000 文字・ネスト未文書）と `.agents/README.md`（frontmatter キーは公式未記載）に残っている。別作業として扱う。
+- このスキルの範囲外だが、同じ古い記述が `agent-compat/docs/differences/antigravity.md`（12,000 文字・ネスト未文書）と `.agents/README.md`（frontmatter キーは公式未記載）に残っている。[Step 6](06-downstream-stale-docs.md) の対象一覧に載せた。

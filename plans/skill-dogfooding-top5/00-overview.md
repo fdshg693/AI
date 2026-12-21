@@ -10,6 +10,7 @@ status: implementing-in-progress
 - [ ] [03-github-copilot-sdk-docs.md](03-github-copilot-sdk-docs.md) — github-copilot-sdk-docs の周回
 - [ ] [04-writing-copilot-instructions.md](04-writing-copilot-instructions.md) — writing-copilot-instructions の周回
 - [ ] [05-claude-cli-use.md](05-claude-cli-use.md) — claude-cli-use の周回
+- [ ] [06-downstream-stale-docs.md](06-downstream-stale-docs.md) — 周回中に見つけた対象外の古い記述をまとめて直す
 
 # skill-risk 上位 5 件のドッグフーディング周回 - 概要
 
@@ -28,6 +29,7 @@ status: implementing-in-progress
 3. [03-github-copilot-sdk-docs.md](03-github-copilot-sdk-docs.md) — `skills/plugins/ai-tools-knowledge/skills/github-copilot-sdk-docs/SKILL.md`
 4. [04-writing-copilot-instructions.md](04-writing-copilot-instructions.md) — `skills/plugins/ai-tools-knowledge/skills/writing-copilot-instructions/SKILL.md`
 5. [05-claude-cli-use.md](05-claude-cli-use.md) — `skills/plugins/cc-knowledge/skills/claude-cli-use/SKILL.md`
+6. [06-downstream-stale-docs.md](06-downstream-stale-docs.md) — Step 1〜5 で見つけた、対象スキルの外の古い記述（他のドキュメント・サンプル）を最後にまとめて直す
 
 ## 主要な決定事項
 
@@ -56,6 +58,8 @@ status: implementing-in-progress
 - `maintenance/skill-risk/dogfood.yaml` — 5 件ぶんのエントリ（`record_dogfood.py` で書く。手編集しない）
 - 対象 5 スキルの `SKILL.md`（と同じディレクトリの参照ファイル）— `needs-fix` のときだけ。`meta.version` を上げる
 - `skills`（サブモジュールのポインタ）— 改善コミットがあったとき
+- Step 6 の対象一覧に載ったファイル（`agent-compat/docs/differences/antigravity.md`・`.agents/README.md` など）
+- `agent-compat`（サブモジュールのポインタ）— Step 6 で中を直したとき
 - `skills/plugins/<plugin>/skills/CATALOG.md`・`.claude-plugin/skill-catalog.json` など — `SKILL.md` のコミット時に pre-commit が再生成するもの（description を変えたとき特に）
 
 ## ルール更新ポイント
@@ -70,4 +74,9 @@ status: implementing-in-progress
 - **TODO化**: ステップ一覧の各項目を 1 TODO にする。各ステップ内は「シナリオ作成 → 実行 → 記録 → 改善 → 台帳 fixed」を 1 周として追う。
 - **中断と再開**: 台帳がそのまま進捗になる（`dogfood.yaml` にエントリがあるスキルは周回済み）。再開時は台帳と各ステップの `status` を見る。
 - **前提確認（Step 1 の前に 1 回）**: アンブレラと `skills` が作業ブランチ（この端末は `wsl`）にいること（detached HEAD なら `wsl` に戻す。`main` には切り替えない）、`claude --version`、`skill-tools --version`、`just --justfile maintenance/scripts/justfile skill-risk --top 5` で上位 5 件の顔ぶれが変わっていないこと（点数は日ごとに上がるので比べない）。
+- **対象外の発見**: 周回中に対象スキルの外で古い記述・食い違いを見つけたら直さず、[06-downstream-stale-docs.md](06-downstream-stale-docs.md) の対象一覧に根拠と一緒に追記する。
 - **各周回の TODO の共通部分**: シナリオ作成 / 実行 / 記録（feedback add + 台帳 + 台帳コミット）/ 改善とコミット（needs-fix のみ）/ 台帳 fixed + コミット / `skill-tools feedback resolve`（feedback add したとき）。ステップ側には固有の TODO だけを書く。
+
+## 実行中に判明した変更
+
+- Step 6 を追加した。Step 1 で対象外の古い記述（`agent-compat/docs/differences/antigravity.md`・`.agents/README.md`）が見つかり、ついでの修正を周回に混ぜずに最後にまとめて直すため。
