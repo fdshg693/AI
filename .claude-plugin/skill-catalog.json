@@ -454,9 +454,14 @@
       "description": "Extracts selectable text from one local PDF or PowerPoint (.pptx) file into a Markdown file and prints that file's path. Use when the text of a PDF or pptx should be taken out before reading the file, including テキスト抽出."
     },
     {
+      "path": "skills/plugins/doc-tools/skills/marp-deck",
+      "name": "marp-deck",
+      "description": "Use only when the user explicitly asks to make a slide deck or presentation (pptx, PDF or HTML slides) from Markdown with Marp, including パワーポイント・スライド・プレゼン資料の作成. Writes an outline (OUTLINE.md) first and waits for the user's OK, then writes slides.md and converts it. Do not propose or make a deck unasked."
+    },
+    {
       "path": "skills/plugins/doc-tools/skills/writing-mermaid-diagrams",
       "name": "writing-mermaid-diagrams",
-      "description": "Use when writing or editing Mermaid diagrams (flowchart, sequence, class, state, ER, etc.) in Markdown files, SKILL.md docs, PR descriptions, or Claude Artifacts. Covers two failure modes that plain Mermaid knowledge misses — diagrams that render differently (or break) across VS Code preview / Mermaid Live Editor / GitHub / Claude Artifacts, and diagrams that are technically valid but hard to read (crossing edges, unlabeled arrows, oversized graphs) or hard to maintain (unstable node IDs, no comments)."
+      "description": "Use when writing or editing Mermaid diagrams (flowchart, sequence, class, state, ER, etc.) in Markdown files, SKILL.md docs, PR descriptions, or Claude Artifacts, or rendering them to SVG/PNG or checking their syntax with mermaid-cli. Covers two failure modes that plain Mermaid knowledge misses — diagrams that render differently (or break) across VS Code preview / Mermaid Live Editor / GitHub / Claude Artifacts, and diagrams that are technically valid but hard to read (crossing edges, unlabeled arrows, oversized graphs) or hard to maintain (unstable node IDs, no comments)."
     }
   ],
   "skills/plugins/no-code": [
