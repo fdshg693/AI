@@ -1,6 +1,6 @@
 ---
 type: Plan Step
-status: ready
+status: implementing-done
 ---
 
 # Step 4: writing-copilot-instructions の周回
@@ -51,3 +51,11 @@ status: ready
 
 - **実行主体**: メインのエージェント。
 - **TODO化**: vscode-copilot-docs の前回修正との突き合わせ + 概要「進め方」の共通 TODO。
+
+## 実行中に判明した変更
+
+- 判定 `needs-fix` → `fixed`（`skills@ee04675`、1.0.3）。シナリオ 2 件とも自動起動した。シナリオ 1 は `.github/instructions/typescript.instructions.md` と `applyTo` を正しく案内した。シナリオ 2 では、どのホストが `AGENTS.md`・path-specific instructions を読むかが本文に無く、docs.github.com を取りに行った。公式の対応表（`/en/copilot/reference/custom-instructions-support`）で裏を取り、ホスト別の取り違えやすい点を 1 節に足した。あわせて、5 節の「GitHub.com の Chat に添付して確認」では path-specific instructions・`AGENTS.md` を確かめられないため、code review は PR の head ブランチで試す確認手段に直した。
+- 修正後の再実行で、公式ドキュメント自体の食い違いが見つかった。GitHub.com の Chat は対応表では repository-wide だけだが、`concepts/response-customization` の優先順位の説明には path-specific と `AGENTS.md` も並ぶ。本文は食い違いを明記し、Chat に効く前提にしない書き方にした。もう一度走らせ、ホスト別の説明が対応表どおりで、食い違いの指摘も出ないことを確かめた。
+- `vscode-copilot-docs` の前回修正（skills@006d4b4、抜粋の作り直し）と本文の記述に食い違いは無かった。`github-copilot-docs/output/llms.txt`（2026-12-17 取得）は instructions の個別ページを載せていないため比較に使わず、`upstream-docs-sync` は走らせていない。
+- 隔離セッションの `curl` が拒否されたのは既定の許可によるもので、スキルの不具合ではない（web-fetch で代用した）。
+- 対象外の古い記述は見つからなかった。
