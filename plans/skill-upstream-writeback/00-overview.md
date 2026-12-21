@@ -1,11 +1,11 @@
 ---
 type: Plan
-status: ready
+status: implementing-in-progress
 ---
 
 ## 実装ステータス
 
-- [ ] [01-upstream-copy-entries.md](01-upstream-copy-entries.md) — copy 方式のスキルを local source へ書き戻す `skills upstream`
+- [x] [01-upstream-copy-entries.md](01-upstream-copy-entries.md) — copy 方式のスキルを local source へ書き戻す `skills upstream`
 - [ ] [02-link-and-patch.md](02-link-and-patch.md) — link 方式（ストア）の書き戻しと、書き戻せない source 向けの `--patch`
 - [ ] [03-hook-source-map.md](03-hook-source-map.md) — フックの配布ファイル → 元のソースの対応表をビルドで出す（agent-tooling 側）
 - [ ] [04-hooks-upstream.md](04-hooks-upstream.md) — 配置先で直したフックを元のソースへ書き戻し、再ビルドで確かめる `hooks upstream`
@@ -64,7 +64,6 @@ status: ready
 ### 変更
 
 - `tools/skill-tools/skill_tools/cli/skills_cmd.py`・`tools/skill-tools/skill_tools/cli/hooks.py`・`tools/skill-tools/skill_tools/cli/tools_cmd.py`
-- `tools/skill-tools/skill_tools/projects/events.py`（操作 `upstream` の記録。古い版との互換性を Step 1 で確認）
 - `tools/skill-tools/skill_tools/install/store.py`（Step 2）
 - `tools/skill-tools/README.md`・`tools/skill-tools/docs/hooks.md`・`tools/skill-tools/docs/cli-reference.md`（生成）
 - `tools/skill-tools/pyproject.toml`・`tools/skill-tools/CHANGELOG.md`（挙動を変えるコミットごとに版と見出し）
@@ -81,3 +80,7 @@ status: ready
 - **TODO化**: ステップ一覧の各項目を 1 つの TODO にする。各ステップの実行主体・TODO 粒度は各ステップファイルの「進め方」節を見る。
 - Step 3 は agent-compat、それ以外は `tools/` サブモジュールの中。各ステップのコミットはそのサブモジュールの中で行い、最後にアンブレラでポインタを更新する（`maintenance/plugin/skills/committing/SKILL.md`）。
 - Step 4 は Step 1（共通部品）と Step 3（対応表）の完了後。Step 5 は独立していて、いつでも着手できる。
+
+## 実行中に判明した変更
+
+- Step 1: `upstream` は events に記録しないことにしたため、変更ファイル一覧から `projects/events.py` を外した（[01 の「実行中に判明した変更」](01-upstream-copy-entries.md#実行中に判明した変更)）

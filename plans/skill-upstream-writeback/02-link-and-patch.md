@@ -54,3 +54,8 @@ status: ready
 
 - **実行主体**: メインエージェント。
 - **TODO化**: 「link entry の書き戻し」「`--patch`」の 2 項目。それぞれ挙動を変えるので、各コミットで版と CHANGELOG を上げる。
+
+## 実行中に判明した変更
+
+- Step 1 の時点で、link 方式の entry は `skills_upstream.py` の `_targets` が拒否している（名前指定は終了コード 4、`--all` は `skip:`）。ここで書き戻しに置き換える。B は `plan_entry` の引数 `base_hashes`、配置先のディレクトリは `install_dir` で差し替えられる
+- GitHub source は `_command_upstream` の先頭で `SourceError`（終了コード 3）にしている。`--patch` の案内はここに足す

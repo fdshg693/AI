@@ -1,6 +1,6 @@
 ---
 type: Plan Step
-status: ready
+status: implementing-done
 ---
 
 # Step 1: copy 方式のスキルを local source へ書き戻す `skills upstream`
@@ -89,3 +89,9 @@ status: ready
 
 - **実行主体**: メインエージェント。判定表のテストを先に書いてから `upstream.py` を実装する。
 - **TODO化**: 「events 互換性の確認」「計画（判定）とテスト」「書き込み・退避と manifest の付け直し」「CLI と記録（版・CHANGELOG を含む）」の 4 項目。挙動が外から見える変更は最後の 1 コミットにまとめ、そこで版と CHANGELOG を上げる。
+
+## 実行中に判明した変更
+
+- events には `upstream` を書かない（run log だけ）。古い skill-tools の `read_events` は未知の operation で例外を出し `projects` 系が止まるため（注意点の分岐どおり）。`events.py`・`report.py`・telemetry は変更なし。詳細は [progress/01-implementation-notes.md](progress/01-implementation-notes.md)
+- link 方式の entry は、名前で指定すると終了コード 4、`--all` では `skip:` で飛ばす（Step 2 で書き戻しに置き換える）。配置先が無い entry・source の違う entry も `--all` では飛ばし、名前で指定したときだけ止まる
+- 対象の指定は `skills adopt` と同じく「スキル名か `--all` のどちらか一方」（どちらも無い・両方は終了コード 2）
