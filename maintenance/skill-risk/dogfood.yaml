@@ -63,6 +63,10 @@ entries:
     verdict: fixed
     fb: 20261221-160901-fb.md
     fix: skills@ee04675
+  skills/plugins/cc-knowledge/skills/claude-cli-use/SKILL.md:
+    date: 2026-12-22
+    verdict: needs-fix
+    fb: 20261221-163034-fb.md
   skills/plugins/cc-knowledge/skills/claude-code-openai-gateway/SKILL.md:
     date: 2026-11-19
     verdict: fixed
