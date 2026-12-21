@@ -7,7 +7,7 @@ status: ready
 
 ## やること
 
-- `infra/agent-mailbox/README.md` の API の表（新経路・新しい本文の項目）と Web UI の画面表を更新する。
+- `infra/agent-mailbox/README.md` の API の表（新経路・新しい本文の項目）と Web UI の画面表を更新する。Step1 の分（`inbox` の `scope`・応答の `scope`、`read` の `force`、`done` が端末でも `open` からできること、403 `not_allowed` を返さなくなったこと、「Web UI 用」の節の「`done` は未着手の依頼にも使える」の書き分け）も含む。
 - `tools/agent-mailbox/README.md`・`AI_HELP_NOTES` は Step1・3 で更新済みのものを、読み直して食い違いが無いかだけ見る。
 - `tools/_plugin/my-tools/skills/agent-mailbox-cli/SKILL.md` と同じフォルダの `README.md`（設計意図）を直し、`meta.version` を上げる。プラグインの `plugin.json` の版を上げる必要があるかは `changing-skills-and-tools` の手順で確かめる。
 - `tools/agent-mailbox/pyproject.toml` の minor を手で上げる。

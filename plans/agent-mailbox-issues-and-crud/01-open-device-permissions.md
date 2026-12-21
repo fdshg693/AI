@@ -1,6 +1,6 @@
 ---
 type: Plan Step
-status: ready
+status: implementing-done
 ---
 
 # Step 1: 端末の操作制限を外し、ほかの環境宛も扱えるようにする
@@ -70,3 +70,9 @@ status: ready
 
 - **実行主体**: メインのエージェント。
 - **TODO化**: 「サーバーの規則とテスト（infra でコミット）」「CLI とテスト（tools でコミット）」の 2 項目。
+
+## 実行中に判明した変更
+
+- 着手者のリポジトリは、宛先のリポジトリがセッションに無ければ `None` ではなく着手したセッションの `origin` になる（`Actor.party`）。着手したリポジトリの `inbox` に出続けるので `origin` を入れる修正は不要で、`test_claim_outside_the_addressed_repository` で固定した。`infra/agent-mailbox/AGENTS.md` の「状態遷移」にも書いた。
+- 古いサーバーの見分けは、`inbox` の応答に `scope`（`session`／`all`）、`force` 付きの `read` の応答に `force: true` を返して行う。CLI はこれが無ければ警告する。
+- `tools/agent-mailbox/README.md` のコマンド表・使い方も、CLI と同じコミットで直した（Step6 は読み直しだけ）。`infra/agent-mailbox/README.md` の API の表（`scope`・`force`、`done` の `open` から、403 `not_allowed`）は Step6 のまま。
