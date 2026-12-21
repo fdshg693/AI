@@ -1,6 +1,6 @@
 ---
 type: Plan Step
-status: ready
+status: implementing-done
 ---
 
 # Step 4: 配置先で直したフックを元のソースへ書き戻す `hooks upstream`
@@ -72,3 +72,5 @@ status: ready
 ## 実行中に判明した変更
 
 - Step 3 の結果: `sourcemap.json` の `files[].path` は `catalog.json` の `files[].path` と同じ（`generated/` 相対）、`source` は source ルート相対。元の行を持つ区間は `sourceStart`..`sourceEnd` が配布ファイルの `start`..`end` と 1 行ずつ対応する。形式は `agent-compat/hooks/agent-tooling/agent_tooling/hooks/generated/README.md`
+- コマンドの組み立ては `cli/hooks_upstream.py`（新規）に置き、`cli/hooks.py` は登録と `--help` だけにした（`skills upstream` と同じ分け方）。`--patch` の出力は `cli/skills_upstream.py` の `emit_patch` を共有する。
+- 差分器は隣り合う変更行を 1 つのハンクにまとめるので、出入りの行数が同じ置き換えは区間の境目で分けてから対応させる。それ以外で区間をまたぐハンクは対応不可。詳細は [progress/04-implementation-notes.md](progress/04-implementation-notes.md)
