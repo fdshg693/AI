@@ -35,8 +35,9 @@ entries:
     fix: umbrella@611231c
   skills/plugins/ai-tools-knowledge/skills/antigravity-memory/SKILL.md:
     date: 2026-12-22
-    verdict: needs-fix
+    verdict: fixed
     fb: 20261221-153010-fb.md
+    fix: skills@bb44328
   skills/plugins/ai-tools-knowledge/skills/cursor-memory/SKILL.md:
     date: 2026-11-19
     verdict: fixed

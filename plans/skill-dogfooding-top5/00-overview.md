@@ -1,11 +1,11 @@
 ---
 type: Plan
-status: implementing-started
+status: implementing-in-progress
 ---
 
 ## 実装ステータス
 
-- [ ] [01-antigravity-memory.md](01-antigravity-memory.md) — antigravity-memory の周回
+- [x] [01-antigravity-memory.md](01-antigravity-memory.md) — antigravity-memory の周回
 - [ ] [02-cline-plugin-writer.md](02-cline-plugin-writer.md) — cline-plugin-writer の周回
 - [ ] [03-github-copilot-sdk-docs.md](03-github-copilot-sdk-docs.md) — github-copilot-sdk-docs の周回
 - [ ] [04-writing-copilot-instructions.md](04-writing-copilot-instructions.md) — writing-copilot-instructions の周回
