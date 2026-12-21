@@ -6,7 +6,7 @@ status: implementing-in-progress
 ## 実装ステータス
 
 - [x] [01-upstream-copy-entries.md](01-upstream-copy-entries.md) — copy 方式のスキルを local source へ書き戻す `skills upstream`
-- [ ] [02-link-and-patch.md](02-link-and-patch.md) — link 方式（ストア）の書き戻しと、書き戻せない source 向けの `--patch`
+- [x] [02-link-and-patch.md](02-link-and-patch.md) — link 方式（ストア）の書き戻しと、書き戻せない source 向けの `--patch`
 - [ ] [03-hook-source-map.md](03-hook-source-map.md) — フックの配布ファイル → 元のソースの対応表をビルドで出す（agent-tooling 側）
 - [ ] [04-hooks-upstream.md](04-hooks-upstream.md) — 配置先で直したフックを元のソースへ書き戻し、再ビルドで確かめる `hooks upstream`
 - [ ] [05-tools-direct-edit.md](05-tools-direct-edit.md) — ツールを source で直接直す流れ（`tools list --json` の `editable`、`tools reinstall`）
@@ -84,3 +84,4 @@ status: implementing-in-progress
 ## 実行中に判明した変更
 
 - Step 1: `upstream` は events に記録しないことにしたため、変更ファイル一覧から `projects/events.py` を外した（[01 の「実行中に判明した変更」](01-upstream-copy-entries.md#実行中に判明した変更)）
+- Step 2: コピーの entry とストアの書き込みを別々のロックで行い、書く前に計画し直す。`--patch` は entry ごとに記録した source と比べる（[02 の「実行中に判明した変更」](02-link-and-patch.md#実行中に判明した変更)）

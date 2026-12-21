@@ -1,6 +1,6 @@
 ---
 type: Plan Step
-status: ready
+status: implementing-done
 ---
 
 # Step 2: link 方式の書き戻しと `--patch`
@@ -59,3 +59,6 @@ status: ready
 
 - Step 1 の時点で、link 方式の entry は `skills_upstream.py` の `_targets` が拒否している（名前指定は終了コード 4、`--all` は `skip:`）。ここで書き戻しに置き換える。B は `plan_entry` の引数 `base_hashes`、配置先のディレクトリは `install_dir` で差し替えられる
 - GitHub source は `_command_upstream` の先頭で `SourceError`（終了コード 3）にしている。`--patch` の案内はここに足す
+- 計画と書き込みを、コピーの entry はプロジェクトのロック、link の entry はストアごとのロックで別々に行う。まず全部を計画して衝突があれば何も書かず、書くときはロックを取り直して計画し直し、最初の計画と同じときだけ書く（[02 の実装メモ](progress/02-implementation-notes.md)）
+- manifest の検証が GitHub の entry に `commit` を必須にしているので、「commit の記録が無い GitHub entry」は起こらない。代わりに local の clone が消えた entry を `base unavailable` として外す
+- `--patch` は設定中の source を使わず、entry ごとに記録した source（local の clone、GitHub は記録した commit）から元の中身を取る。版は link の書き戻しが 0.25.0、`--patch` が 0.26.0
