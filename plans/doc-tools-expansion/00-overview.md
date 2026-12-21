@@ -1,11 +1,11 @@
 ---
 type: Plan
-status: ready
+status: implementing-in-progress
 ---
 
 ## 実装ステータス
 
-- [ ] [01-move-mermaid.md](01-move-mermaid.md) — writing-mermaid-diagrams を topics から doc-tools へ移動
+- [x] [01-move-mermaid.md](01-move-mermaid.md) — writing-mermaid-diagrams を topics から doc-tools へ移動
 - [ ] [02-research-outputs.md](02-research-outputs.md) — Marp の出力形式（PDF・HTML・編集できる pptx）と textlint の事前調査
 - [ ] [03-import-marp-deck.md](03-import-marp-deck.md) — temp/marp-deck を一般化して取り込み、出力形式を広げる
 - [ ] [04-ja-proofreading.md](04-ja-proofreading.md) — 日本語文書の機械校正スキル（textlint）を新規作成

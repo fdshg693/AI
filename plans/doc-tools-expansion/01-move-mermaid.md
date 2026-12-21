@@ -1,6 +1,6 @@
 ---
 type: Plan Step
-status: ready
+status: implementing-done
 ---
 
 # Step 01: writing-mermaid-diagrams を doc-tools へ移動

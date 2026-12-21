@@ -64,6 +64,6 @@ overrides:
   skills/plugins/coding/skills/gh-pr/SKILL.md:
     level: medium
     reason: Depends on the gh CLI's commands and flags.
-  skills/plugins/topics/skills/writing-mermaid-diagrams/SKILL.md:
+  skills/plugins/doc-tools/skills/writing-mermaid-diagrams/SKILL.md:
     level: low
     reason: General diagram-writing guidance, not tied to a service's docs.
