@@ -1,6 +1,6 @@
 ---
 type: Plan Step
-status: ready
+status: implementing-done
 ---
 
 # Step 3: github-copilot-sdk-docs の周回
@@ -51,3 +51,11 @@ status: ready
 
 - **実行主体**: メインのエージェント。URL の現行確認は `web-lookup` スキルのページ取得で行う（判断はメイン）。
 - **TODO化**: 本文 URL の現行確認 + 概要「進め方」の共通 TODO。
+
+## 実行中に判明した変更
+
+- 判定 `needs-fix` → `fixed`（`skills@dbde4f6`、1.0.3）。シナリオ 2 件とも自動起動した。本文の URL 34 件はすべて現行で開けたが、現行の索引（`/api/pagelist`）にある `auth/server-to-server-tokens`・`setup/in-process-runtime`・`features/changing-tools`・`features/client-info`・`features/customization-locations` が一覧に無く、シナリオ 1 の認証方式の選び方に server-to-server が出なかった。Bundled CLI の注記に Python（`python -m copilot download-runtime`）が無く、シナリオ 1 が Python で CLI が要るかを迷った。修正後にシナリオ 1 を再実行して両方の解消を確認した（残る「CLI 同梱」と「CLI 導入が前提」の併存は公式ドキュメント側の記述）。
+- `hooks/`・`troubleshooting/` の子ページは本文が案内する索引ページから辿れるので足していない。
+- `github-copilot-docs/output/llms.txt`（2026-12-17 取得）には copilot-sdk の項目が無く（本文の注記どおり）、比較に使えないため `upstream-docs-sync` は走らせていない。Step 4 で使うなら取得日時を見て判断する。
+- 隔離セッションの `curl` が拒否されたのは既定の許可によるもので、スキルの不具合ではない（web-fetch で代用した）。
+- 対象外の古い記述は見つからなかった。

@@ -7,7 +7,7 @@ status: implementing-in-progress
 
 - [x] [01-antigravity-memory.md](01-antigravity-memory.md) — antigravity-memory の周回
 - [x] [02-cline-plugin-writer.md](02-cline-plugin-writer.md) — cline-plugin-writer の周回
-- [ ] [03-github-copilot-sdk-docs.md](03-github-copilot-sdk-docs.md) — github-copilot-sdk-docs の周回
+- [x] [03-github-copilot-sdk-docs.md](03-github-copilot-sdk-docs.md) — github-copilot-sdk-docs の周回
 - [ ] [04-writing-copilot-instructions.md](04-writing-copilot-instructions.md) — writing-copilot-instructions の周回
 - [ ] [05-claude-cli-use.md](05-claude-cli-use.md) — claude-cli-use の周回
 - [ ] [06-downstream-stale-docs.md](06-downstream-stale-docs.md) — 周回中に見つけた対象外の古い記述をまとめて直す
