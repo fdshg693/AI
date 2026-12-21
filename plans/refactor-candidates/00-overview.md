@@ -1,6 +1,6 @@
 ---
 type: Plan
-status: implementing-in-progress
+status: implementing-done
 ---
 
 ## 実装ステータス
@@ -9,7 +9,7 @@ status: implementing-in-progress
 - [x] [02-transaction-frame.md](02-transaction-frame.md) — skill-tools のトランザクションの枠を 1 つにする
 - [x] [03-run-target-stages.md](03-run-target-stages.md) — upstream-docs-sync の `run_target` を段階ごとに分ける
 - [x] [04-core-views.md](04-core-views.md) — agentflow の `runs.py` からコアごとの読み方を切り出す
-- [ ] [05-agy-process-event.md](05-agy-process-event.md) — agy コアの `_process_event` をイベントごとに分ける
+- [x] [05-agy-process-event.md](05-agy-process-event.md) — agy コアの `_process_event` をイベントごとに分ける
 
 # リファクタ候補 5 件 実装プラン - 概要
 

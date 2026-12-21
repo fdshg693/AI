@@ -1,6 +1,6 @@
 ---
 type: Plan Step
-status: ready
+status: implementing-done
 ---
 
 # Step 5: agy の `_process_event` をイベントごとに分ける
@@ -64,6 +64,11 @@ status: ready
 
 - 挙動も設定も変わらないので、`AGENTS.md` は変えない。
 - `core.py` が直した後も 500 行を超えていれば、`maintenance/docs/static-analysis.md` の「大きくてもそのままにするもの」に書く。
+
+## 計画との差分
+
+- 2026-12-21: 差分なし。テストは 11 件足した（`_process_event` 8 件・`to_result` 3 件）。11 件とも分割前のコードで通る。`step_update` の振り分けに使う値は小さな `_Step` にまとめた。
+- 結果: 586 → 597 成功。`_process_event` は 67 → 3、`to_result` は 34 → 3、分けた関数の最大は `_result_extra`・`_status_and_reason` の 8。`core.py` は 558 → 629 行で、`maintenance/docs/static-analysis.md` に書いた。実 CLI の確認はしていない。
 
 ## 進め方
 

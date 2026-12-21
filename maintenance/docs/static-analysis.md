@@ -82,6 +82,7 @@ just analyze --report-only --top 50   # collector を回さず、レポートだ
 | `agent-compat/hooks/agent-tooling/agent_tooling/hooks/build/inliner.py`            | 2026-12-21 |  530 | 役割は 1 モジュールのインライン化 1 つ。`build.py` から分けた後の大きさで、import の解決・衝突の検査・組み立てが同じ構文木の判定を使う。個々の関数は場合分けが平らに並ぶだけ                             |
 | `maintenance/plugin/skills/upstream-docs-sync/scripts/refresh_and_diff.py`         | 2026-12-21 |  713 | スキルに同梱し、`python <path>` で直接起動する 1 ファイルのスクリプト。`run_target` は段階ごとの関数に分けた。取得 → 比較 → 基準の更新 → 束と索引 → 表示が順に並ぶだけ                                   |
 | `workflow/agentflow/src/agentflow/runs.py`                                         | 2026-12-21 |  650 | 役割は実行記録の表示 1 つ。コアごとに違う記録の読み方は `core_views.py` に分けた。一覧・実行・反復の表示の関数が順に並び、どれも複雑度はしきい値以下                                                     |
+| `workflow/agentflow/src/agentflow/cores/agy/core.py`                               | 2026-12-21 |  629 | コア 1 つを `core.py` 1 ファイルに置く、ほかのコアと同じ構成。`_process_event`・`to_result` はイベント・段階ごとの関数に分けた（分けた分だけ 558 行から増えた）。残る `run` もしきい値以下               |
 
 ## スコアとレポート
 
