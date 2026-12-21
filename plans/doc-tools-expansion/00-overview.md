@@ -1,6 +1,6 @@
 ---
 type: Plan
-status: implementing-in-progress
+status: implementing-done
 ---
 
 ## 実装ステータス
@@ -9,7 +9,7 @@ status: implementing-in-progress
 - [x] [02-research-outputs.md](02-research-outputs.md) — Marp の出力形式（PDF・HTML・編集できる pptx）と textlint の事前調査
 - [x] [03-import-marp-deck.md](03-import-marp-deck.md) — temp/marp-deck を一般化して取り込み、出力形式を広げる
 - [x] [04-ja-proofreading.md](04-ja-proofreading.md) — 日本語文書の機械校正スキル（textlint）を新規作成
-- [ ] [05-doc-tools-readme.md](05-doc-tools-readme.md) — doc-tools の README・plugin.json を 4 責務で整理
+- [x] [05-doc-tools-readme.md](05-doc-tools-readme.md) — doc-tools の README・plugin.json を 4 責務で整理
 
 # doc-tools 拡充 実装プラン - 概要
 
