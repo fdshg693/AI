@@ -6,7 +6,7 @@ status: implementing-in-progress
 ## 実装ステータス
 
 - [x] [01-move-mermaid.md](01-move-mermaid.md) — writing-mermaid-diagrams を topics から doc-tools へ移動
-- [ ] [02-research-outputs.md](02-research-outputs.md) — Marp の出力形式（PDF・HTML・編集できる pptx）と textlint の事前調査
+- [x] [02-research-outputs.md](02-research-outputs.md) — Marp の出力形式（PDF・HTML・編集できる pptx）と textlint の事前調査
 - [ ] [03-import-marp-deck.md](03-import-marp-deck.md) — temp/marp-deck を一般化して取り込み、出力形式を広げる
 - [ ] [04-ja-proofreading.md](04-ja-proofreading.md) — 日本語文書の機械校正スキル（textlint）を新規作成
 - [ ] [05-doc-tools-readme.md](05-doc-tools-readme.md) — doc-tools の README・plugin.json を 4 責務で整理
@@ -18,7 +18,7 @@ status: implementing-in-progress
 ## 要件
 
 - `skills/plugins/topics/skills/writing-mermaid-diagrams` を `skills/plugins/doc-tools/skills/` へ移す。存在しない `artifact-diagramming` スキルへの言及を消す。
-- `temp/marp-deck` をこのリポジトリのスキルとして取り込む。元リポジトリ固有の前提（`reading/`・`workspace/`・design-practice、Windows の Edge パス）と「anthropic-skills:pptx より優先する」の記述は外す。PDF・HTML・編集できる pptx の出力にも対応する。
+- `temp/marp-deck` をこのリポジトリのスキルとして取り込む。元リポジトリ固有の前提（`reading/`・`workspace/`・design-practice、Windows の Edge パス）と「anthropic-skills:pptx より優先する」の記述は外す。PDF・HTML・編集できる pptx の出力にも対応する（編集できる pptx は Step 02 の結果、LibreOffice が要り WSL で未確認のため「実験的で未対応」と一行だけ書く）。
 - 日本語文書の機械校正スキル（textlint）を doc-tools に足す。
 - doc-tools を「読む / 描く / 見せる / 整える」の 4 責務で整理する（読む: doc-transcription、描く: writing-mermaid-diagrams、見せる: marp-deck、整える: ja-proofreading）。`temp/design-practice` は取り込まない。
 
@@ -34,20 +34,20 @@ status: implementing-in-progress
 
 ## 主要な決定事項
 
-| 決定                                                                                                                                                 | 理由                                                                                                                                   |
-| ---------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
-| スキル名 `writing-mermaid-diagrams` は変えない（パスだけ移す）                                                                                       | 名前で参照している所（`requires_skills`・カタログ・`skill-tools.example.yaml`）を壊さない                                              |
-| doc-tools はプラグインを分割せず、README で「読む / 描く / 見せる / 整える」に区分する（A1。整える は B1 採用で追加）                                | スキル数が 4 で、分割は登録の手間だけが増える                                                                                          |
-| Mermaid の SVG/PNG 化と構文検証は writing-mermaid-diagrams が持ち、marp-deck は参照するだけ（A2）                                                    | 描画は「図」の責務。README 用の図の検証にも使える                                                                                      |
-| ブラウザは環境変数で OS ごとに指定し、Windows 絶対パスの設定ファイルは同梱しない（A3）                                                               | WSL・Linux で動かない                                                                                                                  |
-| marp-deck の出力先は「元資料の隣の `deliverables/<資料名>/`、特定できなければ聞く」（A4）                                                            | 元リポジトリのフォルダ構造に依存しない                                                                                                 |
-| design-practice は取り込まない                                                                                                                       | ユーザー判断。文書処理ではない学習ループのため（A5）                                                                                   |
-| 外部 CLI（marp-cli・mermaid-cli・textlint）は `pnpm dlx` で都度実行し、`tools/` の CLI にはしない                                                    | [置き場所の判定基準](../../maintenance/docs/repo-layout.md#置き場所の判定基準)の「CLI を任意で使うだけ」に当たり、汎用スキル側に置ける |
-| 取り込み・新規のスキルは `status: experimental`・`version: 1.0.0` から始める                                                                         | 元リポジトリの版数は引き継がない                                                                                                       |
-| `pnpm dlx` を使う手順では、環境変数は前の行で `export` し、`cd … &&` で連結せず 1 コマンドで書く                                                     | `allowed-tools: Bash(pnpm dlx *)` の許可ルールに一致させるため（Step 02 で照合の挙動を確認する）                                       |
-| 新しいスキルの description は英語で書き、日本語のトリガー語を添える（doc-transcription と同じ形）                                                    | [writing-skill](../../skills/plugins/cc-knowledge/skills/writing-skill/) の規約と同じプラグイン内の統一                                |
-| volatility は marp-deck・ja-proofreading とも doc-tools の prefix（`medium`）のまま。writing-mermaid-diagrams の `low` の override は Step 03 で外す | CLI のフラグ・プリセットに依存する手順を持つため                                                                                       |
-| 見送り: A6（docx/xlsx 抽出）、B2（pandoc）、B4（発表原稿連携）、B5（imagegen 参照）、B6、B7                                                          | ユーザー判断（推奨度どおり）                                                                                                           |
+| 決定                                                                                                                                                                                                           | 理由                                                                                                                                                                |
+| -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| スキル名 `writing-mermaid-diagrams` は変えない（パスだけ移す）                                                                                                                                                 | 名前で参照している所（`requires_skills`・カタログ・`skill-tools.example.yaml`）を壊さない                                                                           |
+| doc-tools はプラグインを分割せず、README で「読む / 描く / 見せる / 整える」に区分する（A1。整える は B1 採用で追加）                                                                                          | スキル数が 4 で、分割は登録の手間だけが増える                                                                                                                       |
+| Mermaid の SVG/PNG 化と構文検証は writing-mermaid-diagrams が持ち、marp-deck は参照するだけ（A2）                                                                                                              | 描画は「図」の責務。README 用の図の検証にも使える                                                                                                                   |
+| ブラウザは CLI のフラグ（marp-cli `--browser-path`、mermaid-cli `-p` の `executablePath`）で OS ごとに指定し、Windows 絶対パスの設定ファイルは同梱しない（A3。Step 02 で環境変数から変更）                     | WSL・Linux で動かない                                                                                                                                               |
+| marp-deck の出力先は「元資料の隣の `deliverables/<資料名>/`、特定できなければ聞く」（A4）                                                                                                                      | 元リポジトリのフォルダ構造に依存しない                                                                                                                              |
+| design-practice は取り込まない                                                                                                                                                                                 | ユーザー判断。文書処理ではない学習ループのため（A5）                                                                                                                |
+| 外部 CLI は `tools/` の CLI にしない。marp-cli・mermaid-cli は `pnpm dlx` で都度実行し、textlint は workspace の外の使い捨てフォルダに `pnpm add` して実行する（Step 02: `pnpm dlx` ではプリセットを読めない） | [置き場所の判定基準](../../maintenance/docs/repo-layout.md#置き場所の判定基準)の「CLI を任意で使うだけ」に当たり、汎用スキル側に置ける                              |
+| 取り込み・新規のスキルは `status: experimental`・`version: 1.0.0` から始める                                                                                                                                   | 元リポジトリの版数は引き継がない                                                                                                                                    |
+| コマンド例では環境変数の前置・`export`・`cd … &&` を使わず、ブラウザはフラグ、入出力はパスで渡す（Step 02 で変更）                                                                                             | 許可ルールは既知の安全な変数以外の前置代入や複合コマンドに一致せず、別呼び出しの `export` は引き継がれない（[Step 02 の調査結果](02-research-outputs.md#調査結果)） |
+| 新しいスキルの description は英語で書き、日本語のトリガー語を添える（doc-transcription と同じ形）                                                                                                              | [writing-skill](../../skills/plugins/cc-knowledge/skills/writing-skill/) の規約と同じプラグイン内の統一                                                             |
+| volatility は marp-deck・ja-proofreading とも doc-tools の prefix（`medium`）のまま。writing-mermaid-diagrams の `low` の override は Step 03 で外す                                                           | CLI のフラグ・プリセットに依存する手順を持つため                                                                                                                    |
+| 見送り: A6（docx/xlsx 抽出）、B2（pandoc）、B4（発表原稿連携）、B5（imagegen 参照）、B6、B7                                                                                                                    | ユーザー判断（推奨度どおり）                                                                                                                                        |
 
 ## 変更/新規ファイル一覧
 

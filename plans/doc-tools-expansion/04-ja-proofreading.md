@@ -7,7 +7,7 @@ status: ready
 
 ## やること
 
-`skills/plugins/doc-tools/skills/ja-proofreading/` を新規に作る。Markdown の日本語文書に textlint を `pnpm dlx` で当て、指摘を読んで直す手順のスキル。自動修正（`--fix`）できる指摘と、人（エージェント）が判断して直す指摘を分けて扱う。
+`skills/plugins/doc-tools/skills/ja-proofreading/` を新規に作る。Markdown の日本語文書に textlint（workspace の外の使い捨てフォルダに `pnpm add` したもの）を当て、指摘を読んで直す手順のスキル。自動修正（`--fix`）できる指摘と、人（エージェント）が判断して直す指摘を分けて扱う。
 
 ## 読むべきファイル
 
@@ -27,7 +27,10 @@ status: ready
 - 対象は Markdown とプレーンテキスト。コードブロック・frontmatter は校正しない（調査結果に従って設定）。
 - 対象リポジトリの設定ファイルがあればそれを使い、無いときだけ同梱の既定設定を `--config` で渡す。対象リポジトリに設定ファイルを勝手に作らない。
 - 自動修正は差分をユーザーに見せられる形（git 管理下など）でだけ行う。
-- `allowed-tools: Bash(pnpm dlx *)`。プリセットが `pnpm dlx` で解決できなかった場合（Step 02）は、`temp/` 配下に使い捨てで `pnpm add` して実行する手順に切り替え、`allowed-tools` もそれに合わせる。`meta.requires_install` は `pnpm`。`requires_env` は無し。
+- **実行方法**（Step 02 で確認）: `pnpm dlx` ではプリセットを読めない（`Failed to load packages`）。workspace の外の使い捨てフォルダ（例: OS の一時フォルダ下の `ja-proofreading-textlint/`）に `pnpm --dir <dir> add textlint textlint-rule-preset-ja-technical-writing` し、`<dir>/node_modules/.bin/textlint --rules-base-directory <dir>/node_modules --config <設定> <file>` で実行する。**対象リポジトリの中（`temp/` を含む）で `pnpm add` しない**（pnpm workspace だとルートの lockfile が書き換わる。避けられなければ `--ignore-workspace`）。フォルダの場所は OS ごとに書き、Windows でも動く形にする。
+- `allowed-tools` は `Bash(pnpm --dir *)` と textlint の実行（パスの書き方に合わせたルール）にする。`meta.requires_install` は `pnpm`。`requires_env` は無し。
+- 自動修正できる規則（`ja-no-abusage`・`ja-no-mixed-period`・`ja-no-redundant-expression`・`no-hankaku-kana`・`no-nfd`・`no-zero-width-spaces`・jtf-style の一部）は `--fix --dry-run --format diff` で差分を見せてから `--fix`。文体の混在・ら抜き・助詞の連続などは読んで直す。
+- 既定設定ではまず `sentence-length`・`max-kanji-continuous-len` を外す。`max-ten`・`no-doubled-joshi`・`ja-spacing` 系は (2) の指摘量を見て決める。frontmatter とコードブロックは既定で校正されない（追加設定は不要）。
 - 注意: 規則によってはこのリポジトリの既存文書に大量の指摘が出る。スキルは「依頼された文書だけを対象にする」と明記し、リポジトリ全体に当てない。
 
 ## ルール更新ポイント
