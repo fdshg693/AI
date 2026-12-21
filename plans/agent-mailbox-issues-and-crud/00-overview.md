@@ -6,7 +6,7 @@ status: implementing-in-progress
 ## 実装ステータス
 
 - [x] [01-open-device-permissions.md](01-open-device-permissions.md) — 端末の操作制限を外し、AI がほかの環境宛の依頼も読む・既読にする・操作できるようにする
-- [ ] [02-message-crud-api.md](02-message-crud-api.md) — 依頼本体（全状態）とメッセージ 1 件ずつの編集・削除の API
+- [x] [02-message-crud-api.md](02-message-crud-api.md) — 依頼本体（全状態）とメッセージ 1 件ずつの編集・削除の API
 - [ ] [03-issues.md](03-issues.md) — イシューのデータ・API・CLI（依頼スレッドを束ねる）
 - [ ] [04-web-ui-crud-and-issues.md](04-web-ui-crud-and-issues.md) — Web UI でメッセージの編集・削除とイシュー画面
 - [ ] [05-human-tab.md](05-human-tab.md) — Web UI の「人間宛」タブと件数の表示

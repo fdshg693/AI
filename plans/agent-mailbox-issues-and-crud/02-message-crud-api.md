@@ -1,6 +1,6 @@
 ---
 type: Plan Step
-status: ready
+status: implementing-done
 ---
 
 # Step 2: 依頼本体とメッセージ 1 件ずつの編集・削除の API
@@ -67,3 +67,8 @@ status: ready
 
 - **実行主体**: メインのエージェント。
 - **TODO化**: 「store.commit の拡張」「依頼編集の緩和」「メッセージの編集・削除と通知」の 3 項目。infra の中で 1 コミットにまとめてよい。
+
+## 実行中に判明した変更
+
+- `released` メッセージの `target`・`not_before` の編集は記録の訂正だけにし、最後のメッセージでも通知を作らない（`write` も解放では通知を作らず、依頼の宛先で知らせ直すため）。`infra/agent-mailbox/AGENTS.md`「宛先と通知」に反映。
+- 応答の形: 編集は `request` と `message`、削除は `request` と `deleted`。端末 API にはこの経路が無いので 404（405 ではない）。README の API 表は Step6 で更新する。
