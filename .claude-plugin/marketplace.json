@@ -126,8 +126,8 @@
         "url": "https://github.com/fdshg693/AI-skills.git",
         "path": "plugins/topics"
       },
-      "description": "Topic-specific documentation skills for AI services, developer tools and Mermaid diagrams",
-      "version": "0.1.0",
+      "description": "Topic-specific documentation skills for AI services and developer tools",
+      "version": "0.2.0",
       "strict": true
     },
     {
