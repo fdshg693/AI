@@ -454,6 +454,11 @@
       "description": "Extracts selectable text from one local PDF or PowerPoint (.pptx) file into a Markdown file and prints that file's path. Use when the text of a PDF or pptx should be taken out before reading the file, including テキスト抽出."
     },
     {
+      "path": "skills/plugins/doc-tools/skills/ja-proofreading",
+      "name": "ja-proofreading",
+      "description": "Proofreads Japanese Markdown or plain-text documents with textlint (preset-ja-technical-writing), auto-fixes what textlint can fix after showing the diff, and fixes the rest by reading each message. Use when the user asks to proofread or lint specific Japanese documents, including 日本語の校正・文章校正・表記揺れのチェック・textlint. Only the documents the user names; never the whole repository."
+    },
+    {
       "path": "skills/plugins/doc-tools/skills/marp-deck",
       "name": "marp-deck",
       "description": "Use only when the user explicitly asks to make a slide deck or presentation (pptx, PDF or HTML slides) from Markdown with Marp, including パワーポイント・スライド・プレゼン資料の作成. Writes an outline (OUTLINE.md) first and waits for the user's OK, then writes slides.md and converts it. Do not propose or make a deck unasked."
