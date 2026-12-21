@@ -9,7 +9,7 @@ status: implementing-in-progress
 - [x] [02-cline-plugin-writer.md](02-cline-plugin-writer.md) — cline-plugin-writer の周回
 - [x] [03-github-copilot-sdk-docs.md](03-github-copilot-sdk-docs.md) — github-copilot-sdk-docs の周回
 - [x] [04-writing-copilot-instructions.md](04-writing-copilot-instructions.md) — writing-copilot-instructions の周回
-- [ ] [05-claude-cli-use.md](05-claude-cli-use.md) — claude-cli-use の周回
+- [x] [05-claude-cli-use.md](05-claude-cli-use.md) — claude-cli-use の周回
 - [ ] [06-downstream-stale-docs.md](06-downstream-stale-docs.md) — 周回中に見つけた対象外の古い記述をまとめて直す
 
 # skill-risk 上位 5 件のドッグフーディング周回 - 概要
@@ -68,6 +68,7 @@ status: implementing-in-progress
 - 周回の進め方そのものに不具合（`run_dogfood.py` の引数、本文の手順の古さ、WSL で通らない例など）を見つけたら、このプランでは直さない。完了記録（`progress/`）に書き残し、`skill-dogfooding` 自体を対象にした別の周回として扱う。既知のもの:
   - 本文の `--add-dir C:/C/ai` が Windows のパス
   - `run_dogfood.py` の拒否リストが入れ子の `claude`（`--dangerously-skip-permissions` など）を止めない。`--max-budget-usd` は内側の `claude -p` に効かない（Step 5）
+  - `disable-model-invocation: true` のスキルをスラッシュコマンドで起動すると、`run_dogfood.py` は Skill ツールの呼び出しが無いので `NOT INVOKED` と出す（Step 5）
 
 ## 進め方
 
