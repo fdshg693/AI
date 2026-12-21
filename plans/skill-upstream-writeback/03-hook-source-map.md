@@ -1,6 +1,6 @@
 ---
 type: Plan Step
-status: ready
+status: implementing-done
 ---
 
 # Step 3: フックの配布ファイルから元のソースへの対応表を出す（agent-tooling 側）
@@ -54,3 +54,9 @@ status: ready
 
 - **実行主体**: メインエージェント。
 - **TODO化**: 「区間の記録とテスト」「sourcemap.json の書き出しと `--check`」の 2 項目、agent-compat の中の 1 コミットにまとめてよい。
+
+## 実行中に判明した変更
+
+- 区間の種類は `inlined`・`adapter`・`docstring`・`metadata`（PEP 723）・`copy`・`seed` が元の行を持ち、`imports`（まとめた import。これが「import を書き換えた行」の印）・`build`（shebang・区切り・Copilot の判定・整形で増えた空行）・`formatted`（整形で書き換わった行）は持たない。ビルドが落とした元の行（import・インライン先の docstring・`__main__` 節）は区間の間の飛びとして表れる
+- Ruff の整形で空行の数が変わる（空行以外の差分は 0 件）。整形前に数えた行の出どころを、整形後の行へ difflib で写す（`map_formatted`）
+- source ルート相対のパスとコマンドは、`build.py` の定数（`SOURCE_ROOT_PREFIX`・`BUILD_COMMAND`・`CHECK_COMMAND`）で持つ。UTF-8 でない seed・copy は載せない（今は無い）。詳細は [03 の実装メモ](progress/03-implementation-notes.md)
