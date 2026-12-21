@@ -1,6 +1,6 @@
 ---
 type: Plan Step
-status: ready
+status: implementing-done
 ---
 
 # Step 5: ツールを他リポジトリから直接直せるようにする
@@ -52,3 +52,7 @@ status: ready
 
 - **実行主体**: メインエージェント。
 - **TODO化**: 「`editable` と `reinstall`（版・CHANGELOG を含む）」の 1 項目・1 コミット。
+
+## 実行中に判明した変更
+
+- `tools reinstall` に `--dry-run` を足した（`tools install` と揃える）。`git status --short` はツールのパスが属するリポジトリのルートから実行し、パスをルートからの相対で出す（[progress](progress/05-implementation-notes.md)）
