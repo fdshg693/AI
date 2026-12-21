@@ -31,7 +31,7 @@
     {
       "path": "skills/plugins/ai-tools-knowledge/skills/antigravity-memory",
       "name": "antigravity-memory",
-      "description": "Guides placement and authoring of persistent Agent context in Google Antigravity — GEMINI.md, AGENTS.md, workspace Rules (.agents/rules), global Rules (~/.gemini/GEMINI.md), and Workflows. Use when deciding what belongs in each mechanism, explaining how/when Antigravity reads these files (including what is and isn't officially documented about nested directories and reload timing), or troubleshooting why a rule isn't applied. Not for Agent Skills (use antigravity-skills) or general Antigravity features (use antigravity-docs)."
+      "description": "Guides placement and authoring of persistent Agent context in Google Antigravity — AGENTS.md / GEMINI.md, workspace Rules (.agents/rules), global rules (~/.gemini/), rules.json manifests, legacy Workflows, and the /learn command. Use when deciding what belongs in each mechanism, explaining how/when Antigravity reads these files (parent-folder discovery, subfolders, reload timing, size limits), or troubleshooting why a rule isn't applied. Not for Agent Skills (use antigravity-skills) or general Antigravity features (use antigravity-docs)."
     },
     {
       "path": "skills/plugins/ai-tools-knowledge/skills/antigravity-skills",
