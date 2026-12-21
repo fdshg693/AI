@@ -38,6 +38,10 @@ entries:
     verdict: fixed
     fb: 20261221-153010-fb.md
     fix: skills@bb44328
+  skills/plugins/ai-tools-knowledge/skills/cline-plugin-writer/SKILL.md:
+    date: 2026-12-22
+    verdict: needs-fix
+    fb: 20261221-154715-fb.md
   skills/plugins/ai-tools-knowledge/skills/cursor-memory/SKILL.md:
     date: 2026-11-19
     verdict: fixed
