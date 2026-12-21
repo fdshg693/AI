@@ -295,7 +295,7 @@
     {
       "path": "skills/plugins/cc-knowledge/skills/claude-cli-use",
       "name": "claude-cli-use",
-      "description": "Use when delegating a coding, analysis, or research task to the Claude Code CLI (`claude`) as a one-shot non-interactive worker, including choosing Sonnet, Haiku, or Fable by task difficulty. Do not use for interactive Claude Code sessions or for answering detailed CLI option questions."
+      "description": "Use when delegating a coding, analysis, or research task to the Claude Code CLI (`claude`) as a one-shot non-interactive worker, including choosing Sonnet, Haiku, or Opus by task difficulty. Do not use for interactive Claude Code sessions or for answering detailed CLI option questions."
     },
     {
       "path": "skills/plugins/cc-knowledge/skills/claude-code-debugging",
