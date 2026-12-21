@@ -1,6 +1,6 @@
 ---
 type: Plan Step
-status: implementing-in-progress
+status: implementing-done
 ---
 
 # Step 2: cline-plugin-writer の周回
@@ -53,3 +53,10 @@ status: implementing-in-progress
 
 - **実行主体**: メインのエージェント。
 - **TODO化**: 依存先の変化と cline-docs スナップショットの確認 + 概要「進め方」の共通 TODO。
+
+## 実行中に判明した変更
+
+- 判定 `needs-fix` → `fixed`（`skills@9b1d8ed`、1.0.1）。シナリオ 2 件とも自動起動した。`plugin-reference.md` の Hook stages（`tool_call_before` など）と Hook policies（`failureMode` など）は公式の現行版（`sdk/plugins`）にも 2026-12-17 のスナップショットにも無く、シナリオ 1 が `failureMode: fail_open` を勧めた。hook の戻り値（`skip`・`appendContext`・`result` など）、セッションの `hookErrorMode`、worker 実行（`ctx.logger`・`ctx.cwd`・`ctx.onDispose`）、タイムアウトと状態確認も欠けていた。修正後にシナリオ 1 を再実行して解消を確認した。
+- `cline-docs/output/` は gitignore ではなく `skills` で追跡されている（プランの前提と違う）。比較のため `--force` で取り直した差分は、改善コミットに混ぜないよう `git checkout` で戻した。
+- 隔離セッションは `Bash` が無いため `cline-docs` の取得スクリプトを走らせられず、既存の `output/temp/` で代用した。スキルの不具合ではないので直していない。
+- 対象外の古い記述は見つからなかった（`.cline/skills/` は `just agent-compat-sync` で作る gitignore 済みのコピー）。
