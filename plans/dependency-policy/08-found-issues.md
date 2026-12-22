@@ -17,6 +17,7 @@ Step 1〜7 の途中で見つかり、その場で直さなかったものを直
 | 4   | `model-refresh.yml` が、新しい Node・pnpm で動くことを確かめる                                          | Step 4                           | 2027-01-01 以降    |
 | 5   | `pr-agent.yml` が、固定したイメージで動くことを確かめる                                                 | Step 4                           | 次に PR を出した時 |
 | 6   | `workflow/claude-docker` のイメージの Python を 3.12 から 3.13 へ上げる（`just versions-check` の警告） | [Step 5](05-policy-and-check.md) | いつでも           |
+| 7   | `pyproject.toml` の `exclude-newer-package` から `fastmcp`・`fastmcp-slim` を消し、`uv lock` する       | [Step 6](06-monthly-report.md)   | 2026-12-29 以降    |
 
 ## 読むべきファイル
 
@@ -31,6 +32,7 @@ Step 1〜7 の途中で見つかり、その場で直さなかったものを直
 - 3: `pyproject.toml` の `required-version`、`mise.toml`、`.devcontainer/Dockerfile`、`tools/.github/workflows/tool-release.yml` の 2 か所、`mcps/dynamic_prompt/infra/Dockerfile`
 - 6: `workflow/claude-docker/Dockerfile`
 - 4・5: 失敗したときだけ、そのワークフロー
+- 7: `pyproject.toml`、`uv.lock`
 
 ## 決定事項・注意点／落とし穴
 

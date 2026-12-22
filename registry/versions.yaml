@@ -19,6 +19,10 @@
 #   version. Limited to `tool`, `version` (a prefix: "22" covers 22.x) and `paths`
 #   (PurePosixPath.full_match globs, umbrella-relative). `reason` and `review_by` are required;
 #   past `review_by` the check warns.
+# - advisories: known vulnerabilities (GHSA / CVE / PYSEC IDs) whose fix is out of reach for now.
+#   The monthly report (`just deps-refresh-report`) stops raising an issue for them until
+#   `review_by`. This file is public: give the reason the update is blocked, never whether the
+#   repository is exploitable.
 # - monthly_hold: direct dependencies the monthly update leaves alone because nothing that uses
 #   them is tested in CI. They still move for security fixes and end of life.
 version: 1
@@ -78,6 +82,8 @@ exceptions:
       they do not have to match the workspace. Lambda deprecates python3.14 on 2029-06-30; the
       date is 6 months before that.
     review_by: 2028-12-31
+
+advisories: []
 
 monthly_hold:
   npm:

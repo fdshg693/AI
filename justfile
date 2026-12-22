@@ -159,6 +159,15 @@ models-refresh-report *args:
 versions-check *args:
     just --justfile maintenance/scripts/justfile versions-check {{args}}
 
+# Monthly dependency report (end of life, vulnerabilities, pending updates), and the
+# batch update of uv.lock / pnpm-lock.yaml without majors: just locks-update python|npm
+# [--dry-run]. See maintenance/docs/dependency-policy.md.
+deps-refresh-report *args:
+    just --justfile maintenance/scripts/justfile deps-refresh-report {{args}}
+
+locks-update ecosystem *args:
+    just --justfile maintenance/scripts/justfile locks-update {{ecosystem}} {{args}}
+
 # Junctions declared in .links.yaml. Never delete a junction with rm -rf /
 # Remove-Item -Recurse; use links-clean. See maintenance/docs/repo-layout.md.
 links-sync *args:

@@ -48,6 +48,7 @@
 ## 依存と版の更新方針
 
 - 言語・ツール・ライブラリの版を足す・変える前に `maintenance/docs/dependency-policy.md` を見る。使わない版・例外・月次から外す依存は `registry/versions.yaml` に置く。
+- ロックファイルの更新は `just locks-update python|npm` で行う。`uv lock --upgrade` は使わない（メジャー更新が混ざる）。
 - 言語・ツールの版を変えたら `just versions-check` で、使わない版と不一致が無いことを確かめる。
 
 ## コマンド

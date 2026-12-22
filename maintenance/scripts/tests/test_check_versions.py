@@ -294,6 +294,8 @@ banned:
   - { tool: python, up_to: "3.10", reason: old }
 exceptions:
   - { tool: node, version: "22", paths: [a], reason: cloud, review_by: 2027-01-31 }
+advisories:
+  - { id: GHSA-1, reason: pinned, review_by: 2027-02-28 }
 monthly_hold:
   npm:
     - { names: [ai], used_by: [a], reason: no tests }
@@ -310,6 +312,13 @@ def test_load_config(tmp_path: Path) -> None:
     config = load(tmp_path, VALID)
     assert config.banned == (Banned("python", (3, 10), "old"),)
     assert config.exceptions == (ExceptionEntry("node", (22,), ("a",), dt.date(2027, 1, 31)),)
+    assert config.advisories == (cv.AcceptedAdvisory("GHSA-1", dt.date(2027, 2, 28)),)
+
+
+def test_advisory_past_review_is_only_a_warning() -> None:
+    config = Config((), (), (cv.AcceptedAdvisory("GHSA-1", TODAY),))
+    assert check({}, config).warnings == []
+    assert "GHSA-1 was due" in check({}, config, TODAY + dt.timedelta(days=1)).warnings[0]
 
 
 @pytest.mark.parametrize(
@@ -323,6 +332,8 @@ def test_load_config(tmp_path: Path) -> None:
         ("cooldown_days: 7, ", "", "policy.cooldown_days"),
         ("names: [ai]", "names: ai", "names: expected a non-empty list"),
         (", reason: no tests", "", "reason is required"),
+        ("reason: pinned, ", "", "id and reason are required"),
+        (", review_by: 2027-02-28", "", "review_by must be a date"),
     ],
 )
 def test_load_config_rejects(tmp_path: Path, old: str, new: str, message: str) -> None:

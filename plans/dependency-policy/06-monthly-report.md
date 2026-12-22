@@ -1,6 +1,6 @@
 ---
 type: Plan Step
-status: ready
+status: implementing-in-progress
 ---
 
 # Step 6: 月次の仕組み
@@ -20,7 +20,7 @@ status: ready
 - `pyproject.toml`・`uv.lock` — `exclude-newer`
 - `pnpm-workspace.yaml` — `minimumReleaseAge`
 - `maintenance/scripts/check/dependency_refresh_report.py` とテスト（新規）
-- `maintenance/scripts/check/update_python_lock.py` とテスト（新規）
+- `maintenance/scripts/check/update_locks.py` とテスト（新規。Python と npm の両方）
 - `.github/workflows/dependency-refresh.yml`（新規）
 - `maintenance/scripts/justfile`・`justfile`・`umbrella-check.yml`
 - `maintenance/docs/dependency-policy.md` — 月次の手順
@@ -43,7 +43,7 @@ status: ready
 ### Python のまとめ更新
 
 - `uv lock --upgrade` は使わない。間接依存のメジャー更新まで入る。
-- `update_python_lock.py` は、`--dry-run` の結果から、メジャー・0.x のマイナー・月次から外す依存を除き、残りだけを上げる。上げなかったものは一覧で出す。共有する依存に引かれてメジャーが上がったら、失敗にする。
+- `update_locks.py python` は、`--dry-run` の結果から、メジャー・0.x のマイナー・月次から外す依存を除き、残りだけを上げる。上げなかったものは一覧で出す。共有する依存に引かれてメジャーが上がったら、失敗にする。
 - npm は `^` の範囲の中で上げる。サブモジュールの `package.json` を書き換えない方法を使い、アンブレラの PR だけで済ませる。
 
 ### 月次レポート
@@ -53,13 +53,25 @@ status: ready
 - 期限は、言語の終了日とクラウドの廃止日の早い方で見る。endoflife.date に無いもの（Static Web Apps）は、例外の見直し日で扱う。
 - 情報源の 1 つが取れなくても、残りは出す。取れなかったことを必ず書く（「問題なし」と読ませない）。
 - issue は公開される。載せるのはパッケージ名・版・公開済みのアドバイザリの ID まで。**このリポジトリで突けるかどうかの判断は書かない。**
-- `uv audit` は実験的な機能で、Step 1 の調査では `pip-audit` と件数が合わなかった（77 件と 46 件）。差の理由を調べてから、どちらを使うか決める。
+- 脆弱性は `uv audit` で調べる。今の版では `pip-audit` の検出を全部含み、件数の差は数え方だけだった（[記録](progress/06-monthly-report.md)）。実験的な機能なので、出力を読めなければ「調べられなかった」と書く。
 
 ### Dependabot alerts
 
 - **有効にする前にユーザーに確認する。** 更新 PR の機能は有効にしない。
 - 有効にしたら、アンブレラで `uv.lock` の分が出るかを最初に確かめる。出なければ、Python は月次レポートだけで見ることを文書に書く。
 - サブモジュールの中にだけあるロックは、そのサブモジュールでしか検知できない。
+
+## 残っていること
+
+- `main` に入れたあと、`gh workflow run dependency-refresh.yml` を 2 回動かし、issue が立つことと、同じ issue が更新されることを確かめる。済んだら、このステップを完了にする。
+
+## 計画との差分
+
+詳細は [progress/06-monthly-report.md](progress/06-monthly-report.md)。
+
+- 更新のスクリプトは、npm も扱う `update_locks.py` にした。月次から外す依存の読み取りを共用するため。
+- 当面直せない脆弱性を登録する `advisories` を `registry/versions.yaml` に足した。無いと、直せないものが毎月 issue を立てる。
+- `fastmcp` 4.2.11 を待機期間から外した。外す設定は Step 8 で消す。
 
 ## ルール更新ポイント
 

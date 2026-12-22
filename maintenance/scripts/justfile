@@ -145,6 +145,17 @@ models-refresh-report *args:
 versions-check *args:
     uv run python -m check.check_versions {{ args }}
 
+# Report end-of-life dates, known vulnerabilities and pending compatible updates as
+# Markdown (endoflife.date, uv audit, pnpm audit; no credentials). Writes nothing.
+# The monthly run is .github/workflows/dependency-refresh.yml.
+deps-refresh-report *args:
+    uv run --frozen python -m check.dependency_refresh_report {{ args }}
+
+# Update uv.lock (python) or pnpm-lock.yaml (npm) without major versions or
+# monthly_hold. Pass --dry-run to only list the updates.
+locks-update ecosystem *args:
+    uv run --frozen python -m check.update_locks {{ ecosystem }} {{ args }}
+
 # Run pytest for every uv workspace member (one member at a time) and for
 # maintenance/scripts. Pass member paths to test only those. CI runs this on Ubuntu.
 workspace-test *paths:

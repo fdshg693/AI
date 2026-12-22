@@ -10,7 +10,8 @@ Reads ``registry/versions.yaml`` and the version declarations in the tracked fil
   ``[tool.uv] required-version`` for uv)
 - warning: a version that cannot be read (``latest``, an unresolved expression) or a
   file that cannot be parsed
-- warning: an exception past its ``review_by``, or one that matches nothing
+- warning: an exception past its ``review_by``, or one that matches nothing; an entry of
+  ``advisories`` past its ``review_by``
 
 ``exceptions`` silence the first two. A lower bound is only compared with ``banned``:
 ``>=22`` allows Node 26 as well, so it is not a mismatch.
@@ -93,9 +94,16 @@ class ExceptionEntry:
 
 
 @dataclass(frozen=True)
+class AcceptedAdvisory:
+    id: str
+    review_by: dt.date
+
+
+@dataclass(frozen=True)
 class Config:
     banned: tuple[Banned, ...]
     exceptions: tuple[ExceptionEntry, ...]
+    advisories: tuple[AcceptedAdvisory, ...] = ()
 
 
 @dataclass(frozen=True)
@@ -145,6 +153,13 @@ def _tool_version(item: dict, key: str, where: str) -> tuple[str, Version]:
     return item["tool"], parse_version(value) or ()
 
 
+def _review_by(item: dict, where: str) -> dt.date:
+    review_by = item.get("review_by")
+    if type(review_by) is not dt.date:
+        raise ValueError(f"{where}: review_by must be a date (YYYY-MM-DD)")
+    return review_by
+
+
 def load_config(path: Path = CONFIG_PATH) -> Config:
     data = _mapping(yaml.safe_load(path.read_text(encoding="utf-8")), str(path))
     policy = _mapping(data.get("policy"), "policy")
@@ -161,11 +176,15 @@ def load_config(path: Path = CONFIG_PATH) -> Config:
         where = f"exceptions[{index}]"
         item = _mapping(raw, where)
         tool, version = _tool_version(item, "version", where)
-        review_by = item.get("review_by")
-        if type(review_by) is not dt.date:
-            raise ValueError(f"{where}: review_by must be a date (YYYY-MM-DD)")
         paths = _strings(item.get("paths"), f"{where}.paths")
-        exceptions.append(ExceptionEntry(tool, version, paths, review_by))
+        exceptions.append(ExceptionEntry(tool, version, paths, _review_by(item, where)))
+    advisories = []
+    for index, raw in enumerate(data.get("advisories") or []):
+        where = f"advisories[{index}]"
+        item = _mapping(raw, where)
+        if not isinstance(item.get("id"), str) or not item.get("reason"):
+            raise ValueError(f"{where}: id and reason are required")
+        advisories.append(AcceptedAdvisory(item["id"], _review_by(item, where)))
     for ecosystem, entries in _mapping(data.get("monthly_hold") or {}, "monthly_hold").items():
         if ecosystem not in ("npm", "pypi"):
             raise ValueError(f"monthly_hold.{ecosystem}: expected npm or pypi")
@@ -176,7 +195,7 @@ def load_config(path: Path = CONFIG_PATH) -> Config:
             _strings(item.get("used_by"), f"{where}.used_by")
             if not item.get("reason"):
                 raise ValueError(f"{where}: reason is required")
-    return Config(tuple(banned), tuple(exceptions))
+    return Config(tuple(banned), tuple(exceptions), tuple(advisories))
 
 
 # --- Reading declarations -----------------------------------------------------
@@ -537,7 +556,7 @@ def mismatch(truth: Truth, item: Declaration) -> str | None:
     return show(expected[: ALIGNED_COMPONENTS[item.tool]])
 
 
-def _covers(entry: ExceptionEntry, item: Declaration) -> bool:
+def covers(entry: ExceptionEntry, item: Declaration) -> bool:
     return (
         entry.tool == item.tool
         and item.version is not None
@@ -552,7 +571,7 @@ def check(
     report = Report()
     used: set[tuple[int, str]] = set()
     for item in declarations:
-        covering = [i for i, entry in enumerate(config.exceptions) if _covers(entry, item)]
+        covering = [i for i, entry in enumerate(config.exceptions) if covers(entry, item)]
         for index in covering:
             used.update(
                 (index, glob)
@@ -580,6 +599,11 @@ def check(
             for glob in entry.paths
             if (index, glob) not in used
         )
+    report.warnings.extend(
+        f"{SSOT_REL}: advisory {item.id} was due for review by {item.review_by}"
+        for item in config.advisories
+        if today > item.review_by
+    )
     return report
 
 
