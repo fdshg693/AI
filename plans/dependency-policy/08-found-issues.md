@@ -9,24 +9,27 @@ status: ready
 
 Step 1〜7 の途中で見つかり、その場で直さなかったものを直す。新しく見つかったら、下の表に足す。
 
-| #   | 直すもの                                                                             | 見つけた所                      | 着手できる時期     |
-| --- | ------------------------------------------------------------------------------------ | ------------------------------- | ------------------ |
-| 1   | `task cloud:admin:deploy` を実行しても、`admin-web` が新しいイメージに切り替わらない | [Step 4](04-align-toolchain.md) | いつでも           |
-| 2   | `task cloud:admin:check` が、Windows の端末で `curl` を見つけられず失敗した          | Step 4                          | いつでも           |
-| 3   | uv を 0.13.15 から 0.14 系へ上げる                                                   | Step 4                          | 2026-12-25 以降    |
-| 4   | `model-refresh.yml` が、新しい Node・pnpm で動くことを確かめる                       | Step 4                          | 2027-01-01 以降    |
-| 5   | `pr-agent.yml` が、固定したイメージで動くことを確かめる                              | Step 4                          | 次に PR を出した時 |
+| #   | 直すもの                                                                                                | 見つけた所                       | 着手できる時期     |
+| --- | ------------------------------------------------------------------------------------------------------- | -------------------------------- | ------------------ |
+| 1   | `task cloud:admin:deploy` を実行しても、`admin-web` が新しいイメージに切り替わらない                    | [Step 4](04-align-toolchain.md)  | いつでも           |
+| 2   | `task cloud:admin:check` が、Windows の端末で `curl` を見つけられず失敗した                             | Step 4                           | いつでも           |
+| 3   | uv を 0.13.15 から 0.14 系へ上げる                                                                      | Step 4                           | 2026-12-25 以降    |
+| 4   | `model-refresh.yml` が、新しい Node・pnpm で動くことを確かめる                                          | Step 4                           | 2027-01-01 以降    |
+| 5   | `pr-agent.yml` が、固定したイメージで動くことを確かめる                                                 | Step 4                           | 次に PR を出した時 |
+| 6   | `workflow/claude-docker` のイメージの Python を 3.12 から 3.13 へ上げる（`just versions-check` の警告） | [Step 5](05-policy-and-check.md) | いつでも           |
 
 ## 読むべきファイル
 
 - 1・2: `mcps/dynamic_prompt/taskfiles/cloud/admin.yml` と、手本の `taskfiles/cloud/mcp.yml`。`Taskfile.yml` の `ADMIN_IMAGE_TAG`、`docs/INFRA.md` の「Image versions」「Admin web」
 - 3: uv 0.14.0 以降のリリースノート
+- 6: `workflow/claude-docker/` の `Dockerfile` と、テスト・README
 - 4・5: [gh-actions-lifecycle](../../maintenance/docs/gh-actions-lifecycle.md)
 
 ## 触るファイル
 
 - 1・2: `taskfiles/cloud/admin.yml`、`Taskfile.yml`、`infra/terraform/terraform.tfvars.example`、`docs/INFRA.md`（どれも `mcps/dynamic_prompt/` の中）
 - 3: `pyproject.toml` の `required-version`、`mise.toml`、`.devcontainer/Dockerfile`、`tools/.github/workflows/tool-release.yml` の 2 か所、`mcps/dynamic_prompt/infra/Dockerfile`
+- 6: `workflow/claude-docker/Dockerfile`
 - 4・5: 失敗したときだけ、そのワークフロー
 
 ## 決定事項・注意点／落とし穴
@@ -37,6 +40,7 @@ Step 1〜7 の途中で見つかり、その場で直さなかったものを直
 - 3 の `required-version` は `>=0.14,<0.15` にする。`main` に入れたら、全端末で `mise install` が要る。
 - 3 で変わる uv 0.14 の既定: キャッシュの形式、Windows・macOS でのシステム証明書の利用、`UV_LOCKED`・`UV_FROZEN` を付けたときのスクリプトのロックの扱い。
 - 3 で MCP のイメージが変わる。デプロイは、1 の確認と一緒にすると 1 回で済む。ユーザーの了承を得てから行う。
+- 6 は、イメージをビルドし直し、`claude-agent-sdk` が 3.13 で動くことを確かめる。
 - 5 は、PR に `/review` などをコメントすると動く。OpenAI の API の料金がかかる。
 
 ## ルール更新ポイント

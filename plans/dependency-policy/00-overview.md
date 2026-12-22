@@ -12,7 +12,7 @@ depends_on:
 - [x] [02-fastmcp-4.md](02-fastmcp-4.md) — `fastmcp` を 4 系へ上げ、4 系で壊れる学習言語の保持を直す
 - [x] [03-pin-artifacts.md](03-pin-artifacts.md) — `dynamic_prompt` のイメージと Python 製 CLI の版を固定する
 - [x] [04-align-toolchain.md](04-align-toolchain.md) — Node・pnpm・uv などの版をそろえる
-- [ ] [05-policy-and-check.md](05-policy-and-check.md) — 方針の文書、例外と禁止版の登録、検査を作る
+- [x] [05-policy-and-check.md](05-policy-and-check.md) — 方針の文書、例外と禁止版の登録、検査を作る
 - [ ] [06-monthly-report.md](06-monthly-report.md) — 待機期間、月次レポート、Dependabot alerts、更新コマンドを用意する
 - [ ] [07-first-monthly-update.md](07-first-monthly-update.md) — npm のまとめ更新を 1 回行い、手順を直す
 - [ ] [08-found-issues.md](08-found-issues.md) — 途中のステップで見つかった問題をまとめて直す

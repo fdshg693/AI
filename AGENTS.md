@@ -24,7 +24,7 @@
 
 ## AIツール/プラグイン設定のSSOT
 
-- AIツール・プラグイン・マーケットプレイス・スキルカタログの所在は `registry/ai-tools.yaml` がSSOT。SSOT yaml（`ai-tools` / `repo-tools` / `meta_field` / `skill-tags` / `repo-workflows` / `repo-hooks` / `local-configs` / `models` / `device-setup`）は `registry/` に置く。ルート直下の同名 yaml 4 本は旧 skill-tools 向けの生成コピーで、手編集しない。
+- AIツール・プラグイン・マーケットプレイス・スキルカタログの所在は `registry/ai-tools.yaml` がSSOT。SSOT yaml（`ai-tools` / `repo-tools` / `meta_field` / `skill-tags` / `repo-workflows` / `repo-hooks` / `local-configs` / `models` / `device-setup` / `versions`）は `registry/` に置く。ルート直下の同名 yaml 4 本は旧 skill-tools 向けの生成コピーで、手編集しない。
 - 新しいプラグインを追加・削除したら、先に `registry/ai-tools.yaml` を更新する。
 - `./README.md` の `<!-- BEGIN: ai-tools-section -->`〜`<!-- END: ai-tools-section -->` は `maintenance/scripts/plugin_meta/generate/generate_readme_tools_section.py` が `ai-tools.yaml` の `readme` ブロックから生成する。手編集しない。
 
@@ -44,6 +44,11 @@
 
 - リポジトリ内で使う AI モデルは `registry/models.yaml` がSSOT。モデル ID を書く・変える前にここを見て、役割（simple / daily / complex）に合うモデルの、そのコア／ツール向けの ID（`surfaces`）を使う。`verified_at` の無い ID は未確認なので推奨しない。
 - `retired` の ID は使わない。モデル ID を変えたら `just models-check` で残る古い参照を確かめる。選定基準と書き方は `maintenance/docs/model-selection.md`。
+
+## 依存と版の更新方針
+
+- 言語・ツール・ライブラリの版を足す・変える前に `maintenance/docs/dependency-policy.md` を見る。使わない版・例外・月次から外す依存は `registry/versions.yaml` に置く。
+- 言語・ツールの版を変えたら `just versions-check` で、使わない版と不一致が無いことを確かめる。
 
 ## コマンド
 

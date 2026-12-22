@@ -139,6 +139,12 @@ models-check *args:
 models-refresh-report *args:
     uv run python -m check.model_refresh_report {{ args }}
 
+# Compare declared Node/pnpm/Python/Terraform/uv versions in every repository with
+# registry/versions.yaml: banned versions fail, mismatches and overdue exceptions
+# warn. Pass --warn-only to always exit 0.
+versions-check *args:
+    uv run python -m check.check_versions {{ args }}
+
 # Run pytest for every uv workspace member (one member at a time) and for
 # maintenance/scripts. Pass member paths to test only those. CI runs this on Ubuntu.
 workspace-test *paths:

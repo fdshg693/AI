@@ -22,6 +22,7 @@ status: stable
 | [`local-configs.yaml`](../../registry/local-configs.yaml) | コミットしないローカル設定ファイルと example の対応、追跡を禁じる名前のパターンと例外（生成ではなく検査の入力） | [repo-layout](./repo-layout.md#ローカル設定ファイル) |
 | [`models.yaml`](../../registry/models.yaml)               | 役割ごとの採用モデル、コア／ツールごとの指定 ID、退役 ID（生成ではなく検査の入力）                              | [model-selection](./model-selection.md)              |
 | [`device-setup.yaml`](../../registry/device-setup.yaml)   | 端末ごとに要る設定、確かめ方、直し方。設定が要らないと確かめたものと理由                                        | [device-setup](./device-setup.md)                    |
+| [`versions.yaml`](../../registry/versions.yaml)           | 版と依存の更新の基準、使わない版、例外と見直し日、月次から外す依存（生成ではなく検査の入力）                    | [dependency-policy](./dependency-policy.md)          |
 
 SSOT yaml は `registry/` にまとめる（サブモジュール単体で開いたときも Junction 1 本で参照できるように）。ルート直下の `ai-tools.yaml`・`repo-tools.yaml`・`repo-workflows.yaml`・`repo-hooks.yaml` は旧 skill-tools 向けの生成コピーで、SSOT ではない（[skill-tools-contract](./skill-tools-contract.md)参照）。
 
@@ -39,7 +40,7 @@ SSOT yaml は `registry/` にまとめる（サブモジュール単体で開い
 - `repo-tools.yaml` の `tools`（キー名の順）
 - `local-configs.yaml` の `local_configs`（`path` の順）
 
-記載順に意味がある一覧は並べ替えない。見出しコメントで分類しているもの（`device-setup.yaml`・`models.yaml`）、記載順が生成物の表示順になるもの（`ai-tools.yaml`・`meta_field.yaml`）、手順や実行順を表すもの（`repo-workflows.yaml`・`lefthook.yml`・CI の YAML）がこれに当たる。項目の中のフィールド順も検査しない。
+記載順に意味がある一覧は並べ替えない。見出しコメントで分類しているもの（`device-setup.yaml`・`models.yaml`・`versions.yaml`）、記載順が生成物の表示順になるもの（`ai-tools.yaml`・`meta_field.yaml`）、手順や実行順を表すもの（`repo-workflows.yaml`・`lefthook.yml`・CI の YAML）がこれに当たる。項目の中のフィールド順も検査しない。
 
 ## 気づいたときにやること
 
@@ -59,6 +60,7 @@ SSOT yaml は `registry/` にまとめる（サブモジュール単体で開い
 - [lefthook-automation](./lefthook-automation.md) — 再生成をコミット時に強制する仕組み
 - [model-selection](./model-selection.md) — `models.yaml`というSSOTの詳細（生成ではなく検査の入力）
 - [device-setup](./device-setup.md) — `device-setup.yaml`というSSOTの詳細（表の生成と、書き漏れの検査）
+- [dependency-policy](./dependency-policy.md) — `versions.yaml`というSSOTの詳細（生成ではなく検査の入力）
 - [skill-improving-meta-skills](./skill-improving-meta-skills.md) — 同じ「ドリフト防止」の発想をスキル・ドキュメントの品質側に適用したもの
 
 ## このドキュメントの位置づけ

@@ -1,6 +1,6 @@
 ---
 type: Plan Step
-status: ready
+status: implementing-done
 ---
 
 # Step 5: 方針の文書・登録・検査
@@ -8,6 +8,15 @@ status: ready
 ## やること
 
 更新の基準を文書にし、禁止版・例外・月次から外す依存を `registry/versions.yaml` に置く。実際の指定と突き合わせる `just versions-check` を作る。
+
+## 計画との差分
+
+- **完了。** `just versions-check` は 116 か所を読み、エラー 0 件、警告 1 件。`node:20` に戻すと失敗することをテストで確かめた。CI での実行は、PR を出したときに確かめる。
+- **警告の 1 件は `workflow/claude-docker` の Python 3.12。** 理由の記録が無く、直すにはイメージの確認が要るので、[Step 8](08-found-issues.md) に足した。
+- **例外を 2 つ足した。** Lambda の Node 24（`openrouter-site`、見直し 2027-10-31）と Python 3.14（`infra`、同 2028-12-31）。クラウドの版に合わせているもので、登録しないと毎回警告が出る。見直し日は廃止日の 6 か月前。
+- **使わない版は「その系列以前すべて」で登録する形（`up_to`）にした。** 1 つずつ並べると、`>=18` のような下限や、さらに古い版を見逃す。
+- **`pywinpty` は月次から外し、`pyte` は外さない。** `interactive-cli-wrapper` のテストのうち、`pywinpty` を使うものは CI（Ubuntu）で飛ばされる。`pyte` を使うものは動く。
+- `latest` のように版を読み取れない指定、解析できないファイル、どこにも当たらない例外も、警告にした。
 
 ## 読むべきファイル
 
