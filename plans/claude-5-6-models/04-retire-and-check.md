@@ -16,14 +16,14 @@ status: ready
 
 ## 触るファイル
 
-- `registry/models.yaml`（変更）— `retired` に 4 件（`claude-opus-5-5`・`claude-sonnet-5-5`・`anthropic/claude-opus-5.5`・`anthropic/claude-sonnet-5.5`）、`allow` に Step 3 で残した記録（すべて `ids` 付き）
+- `registry/models.yaml`（変更）— `retired` に 6 件（`claude-opus-5-5`・`claude-sonnet-5-5`・`anthropic/claude-opus-5.5`・`anthropic/claude-sonnet-5.5`・`claude-opus-5-5-high`・`claude-sonnet-5.5`）、`allow` に Step 3 で残した記録（すべて `ids` 付き）
 - サブモジュールのポインタ（`workflow`・`skills`）
 
 ## 決定事項・注意点／落とし穴
 
 - **退役は参照の置き換えが終わってから足す。** 先に入れると、CI と、その ID を含むファイルのコミットが止まる。
-- **Copilot の `claude-sonnet-5.5` も退役に足せる。** Step 1 で 5.6 を確認できた。足すなら、残る参照を先に確かめる。
-- **パターンに `*` を付けない。** `claude-opus-5-5*` は、残す可能性がある Cursor の `claude-opus-5-5-high` にも当たる。退役の判定は登録済みかどうかより先なので、surface に残した ID でもエラーになる。ドット区切りも `anthropic/` 付きで書き、Copilot の ID に当てない。
+- **Cursor の `claude-opus-5-5-high` と Copilot の `claude-sonnet-5.5` も退役に足す。** Step 1 で 5.6 の ID を確認できた。足す前に、残る参照を確かめる。
+- **パターンに `*` を付けない。** 退役にする ID だけを完全一致で書き、記録や例にある別の接尾辞の ID を巻き込まない。
 - **既存の `allow` と重なる箇所がある。** `workflow/agentflow/AGENTS.md` には既に項目があるので、残す ID があれば `ids` に足す。
 - **退役はこのリポジトリでの不採用を表す。** 5.5 は提供が続いていて、5.6 が拒否したときの代替先にもなる。`reason` を「提供終了」と書かない。
 
@@ -41,4 +41,4 @@ status: ready
 
 - **実行主体**: メインエージェント。
 - **TODO化**: 「退役と検査」「2 段階コミット」の 2 項目。push と PR はユーザーの指示を待つ。
-- **残件**: Cursor・Copilot・agy（helium）が未確認のまま終わるなら、`how` に理由を残し、完了記録に書く。
+- **残件**: agy（helium）が未確認のまま終わるなら、`how` に理由を残し、完了記録に書く。

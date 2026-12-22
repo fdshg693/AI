@@ -50,7 +50,7 @@ status: implementing-done
 | openrouter                | `anthropic/claude-opus-5.6`・`anthropic/claude-sonnet-5.6`・`google/gemini-helium` | 2026-12-22 確認済み。カタログに掲載                                                                                                                                                                      |
 | agentflow（claude コア）  | `claude-opus-5-6`・`claude-sonnet-5-6`                                             | 2026-12-22 確認済み。claude-agent-sdk 0.2.201（同梱の Claude Code 2.1.354）、claude CLI のログイン。`minimal_agent` で両方、`todo_runner` で Sonnet の `result.json` の `model` に完全な ID が出た       |
 | claude-docker（コンテナ） | `claude-opus-5-6`・`claude-sonnet-5-6`                                             | 2026-12-22 確認済み。SDK 0.2.201（同梱 2.1.354）のイメージで、両方とも実 API で 1 か所の修正に成功し、`run.log` の `init_model`・`canonical_models` に完全な ID が出た。API を差し替えた結合テストも通る |
-| cursor                    | 5.6 の ID                                                                          | 未確認（未ログイン。`agent --list-models` が認証エラー）                                                                                                                                                 |
+| cursor                    | `claude-opus-5-6-high`・`claude-sonnet-5-6-high`                                   | 2026-12-22 確認済み。`agent --list-models` に両方が載る（effort は low〜max）。Opus は `agent -p --mode ask` で 1 回実行して成功。実行時の表示は `Claude Opus 5.6 300K High`。Sonnet は一覧だけ          |
 | copilot                   | `claude-sonnet-5.6`                                                                | 2026-12-22 確認済み。Copilot CLI 1.0.120 で `copilot --model` を 1 回実行。`claude-opus-5.6` は `not available` で使えない                                                                               |
 
 ## 実行中に判明した変更
@@ -62,7 +62,7 @@ status: implementing-done
 
 Opus 5.6 が 400 にならなかったので、確認に使った API キーはデータ保持の条件に当たらない。別の組織のキーを使う端末では改めて確かめる。
 
-残り: Cursor だけ未確認。ログイン後に `agent --list-models` で確かめる。Step 2 の着手は妨げない。
+Cursor の Opus 5.6 は表示が 300K で、一覧で 1M と出る 5.5 より文脈が短い。1M が要る作業には Cursor の Opus 5.6 を使わない。
 
 ## 進め方
 

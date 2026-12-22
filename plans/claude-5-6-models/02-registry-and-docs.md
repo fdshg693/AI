@@ -31,7 +31,8 @@ status: ready
 - **旧尺度の値を混ぜない。** 一部だけ取り直すと下限割れの検査が意味を失う。`gemini-3.8-flash` は値が無くなったので、`exception` に「v5.1 では未計測」と書く。
 - **`gpt-6.2-sol`（54）の例外は残す。** 換算後の下限 55 にも届かない。`exception` の数値と、単価の倍率の説明を新しい値に直す。
 - **Copilot の Sonnet は `claude-sonnet-5.6` にする**（Step 1 で確認済み）。Opus 5.6 は Copilot で使えないので surface を書かない。
-- **Cursor の surface は未確認なので、5.6 の項目に 5.5 の ID（`claude-opus-5-5-high`）を残す。** `how` と `note` の両方に「5.6 は未確認で、評価値は 5.6 のもの」と書く。外すと、その ID が未登録として警告される。
+- **Cursor の surface は `claude-opus-5-6-high` にする**（Step 1 で一覧と実行を確認済み）。`how` か `note` に、Cursor では 300K 表示であることを書く。`claude-sonnet-5-6-high` も一覧にあるが、今の SSOT に Cursor の Sonnet は無いので足さない。
+- `model-selection.md` の Cursor と Copilot の ID の例（`claude-opus-5-5-high`・`claude-sonnet-5.5`）も 5.6 に替える。
 - Opus 5.6 の `note` に、30 日のデータ保持が必須であることを書く。
 - **Opus の `note` は書き直す。** 「Claude で最安の complex」と「gemini-4-carbon に僅差で負ける」はどちらも成り立たなくなる。Sonnet 5.6 も下限を満たすが、計画・設計の手戻りを避けるため Opus を採る、と書く。Fable 5.2 の指標も 65 から 62 に直し、Opus 5.6 より低いことを書く。
 - **`model-selection.md` は ID の置換だけでは誤りになる箇所がある。** Pareto 外の例に挙げた `claude-opus-5-5` は haiku などに替える。`gpt-6.2-sol` の例外にある「astra は 4 倍」も新しい単価で見直す。

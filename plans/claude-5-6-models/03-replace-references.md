@@ -41,7 +41,7 @@ status: ready
 
 - **`generated.by` は書き換えない。** 文書を作ったモデルの記録で、推奨ではない。
 - **`model-comparison.md` の結論は Sonnet 5.5 のもの。** 5.6 での再測定は本プランに含めない。
-- **Cursor の `claude-opus-5-5-high`** は、Step 1 で 5.6 の ID を確認できたときだけ替える。
+- **Cursor の `claude-opus-5-5-high`** は `claude-opus-5-6-high` に替える（Step 1 で確認済み。`agentflow/config.example.toml` のコメント）。
 - **issue triage は `main` に入るまで本番で確かめられない。** 5.6 は既定の effort が下がるので、マージ後の最初の実行で結果を見る。
 - **手元の `config.toml` は gitignore 済みで、example を直しても変わらない。** `claude-docker`・`issue-to-pr` を使っている端末では各自の更新が要る。完了報告で伝える。
 
