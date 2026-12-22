@@ -5,7 +5,12 @@
 ## 1. `admin-web` のイメージのタグ
 
 - `gcloud` を偽物に差し替えたコピーで `task cloud:admin:build` を実行した。渡したタグと、`admin_image.auto.tfvars` に書かれたタグが一致した。
-- 本物の Cloud Build と `terraform apply` は実行していない。
+- ユーザーの了承を得て、`task cloud:admin:deploy` を実行した。`plan` の差分は `admin-web` のイメージ 1 件だけで、適用後は差分なし。
+  - リビジョンは `dynamic-prompt-admin-00004-nlf` から `dynamic-prompt-admin-00005-c6m` へ切り替わり、通信の 100% を受けている。
+  - タグは `20261222-211202-4658f43`。ダイジェストは Cloud Build の出力と一致（`sha256:54675426…`）。
+  - 新しいリビジョンのログに警告・エラーは無い。`cloud:admin:check` と `cloud:mcp:health` も成功した。
+  - サインイン後の画面は見ていない。
+- `terraform plan` の実行中は state がロックされ、Windows では `terraform output` を使うタスク（`cloud:mcp:health` など）が失敗する。同時に実行しない。
 
 ## 2. `task cloud:admin:check`
 
