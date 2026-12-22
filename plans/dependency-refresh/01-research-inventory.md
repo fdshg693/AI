@@ -1,6 +1,6 @@
 ---
 type: Plan Step
-status: ready
+status: implementing-done
 ---
 
 # Step 1: リポジトリ内の棚卸し
@@ -64,7 +64,22 @@ status: ready
 
 ## 調査結果
 
-（実行時に、種類ごとの要約と、Step 3 の判断に効く事実を書く。一覧表は `progress/01-inventory.md` に置く）
+2026-12-22 に調査。一覧表と根拠は [progress/01-inventory.md](progress/01-inventory.md)。
+
+- **公開中のものから実際に突ける脆弱性は見つからなかった。** critical の `astro`・`vite`・`cross-spawn` は、どれも成立する条件に当てはまらない。`fastmcp`・`mcp` は、稼働中の版では修正済み。
+- **テストした版と動いている版が違う。** `dynamic_prompt` のテストは `uv.lock` の `fastmcp` 3.4.6 で動くが、公開中のサービスは 4.2.6 で動いている。`uv tool install` で入れた CLI も同じ。`uv.lock` の検査や更新だけでは、これらの安全も動作も確かめられない。
+- **Node 製 CLI の配布物は問題ない。** 対象は `tools/openrouter` だけで、配布物に第三者のコードが入らない。
+- **更新しても壊れたことに気づけないものが多い。** 7 つはテストが無く、`aim2`・`bridge`・`admin-web`・`infra/`・同梱ロックを持つスキル・`claude-docker` は、テストがあっても CI で動かない。
+- **版を固定していない指定がある。** `uv` はどこも固定していない。単体スクリプト 59 個のうち 29 個に、版の指定が無い依存がある。`pr-agent.yml` は `@main` の Action に書き込み権限と API キーを渡す。
+- **そろえるべき重複**は pnpm（6 か所）と Node（手元 26、CI 22・24、`admin-web` 22）。`requires-python`・`engines` の下限と Lambda の `runtime` は、違っていてよい。
+- **メジャー更新を止めている理由の記録は無い。** `openai`・`fastmcp`・`typescript`・`@linear/sdk` は、単に上げていないだけと見られる。`mcp` は `fastmcp` に付いて上がる。
+- GitHub Actions は 10 個でメジャーが遅れ、gh-aw は v0.82.13（最新は v1.4.8）で版の宣言が無い。Terraform のプロバイダでメジャーが遅れているのは `google` だけ。
+- `mise.toml` の `uv = "latest"` に理由の記録は無い。`tools/textgraph/uv.lock` は不要と見られる。
+- **未確認**: `skills-site` の API に実際に入っている版、VM が今も動いているか、イメージの OS パッケージ。
+
+### 後続への反映
+
+- [00-overview.md](00-overview.md) の「今わかっていること」を直し、[03-proposal.md](03-proposal.md) に「Step 1 からの前提」を足した。
 
 ## 進め方
 

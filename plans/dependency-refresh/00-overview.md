@@ -1,11 +1,11 @@
 ---
 type: Plan
-status: ready
+status: implementing-in-progress
 ---
 
 ## 実装ステータス
 
-- [ ] [01-research-inventory.md](01-research-inventory.md) — リポジトリ内のバージョン指定の棚卸しと、古さ・脆弱性・影響範囲の調査
+- [x] [01-research-inventory.md](01-research-inventory.md) — リポジトリ内のバージョン指定の棚卸しと、古さ・脆弱性・影響範囲の調査
 - [ ] [02-research-mechanisms.md](02-research-mechanisms.md) — サポート期限の情報源と、更新・検査の仕組みの調査
 - [ ] [03-proposal.md](03-proposal.md) — どこまでやるかの案を出し、ユーザーと決める
 
@@ -24,19 +24,19 @@ status: ready
 
 ## 今わかっていること（2026-12-22 に実測）
 
-| 事実                                                                                                                                                                                                                          | 確かめ方                                                                             |
-| ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------ |
-| 更新を促す仕組みが無い。Renovate・Dependabot の設定は無く、Dependabot alerts は全 10 リポジトリで無効                                                                                                                         | 追跡ファイルの検索、`gh api`                                                         |
-| npm の脆弱性は critical 4・high 48・moderate 51・low 20（アドバイザリ数。`--prod` でも critical 3・high 35）。critical は `astro` 7.1.3、`vite` 5.4.21 と 8.1.5、間接依存の `cross-spawn` 7.0.6。**実際に影響するかは未確認** | `pnpm audit`                                                                         |
-| Python の脆弱性は 12 パッケージに 50 件（ID の重複を含む）。`fastmcp`・`mcp`・`authlib`・`pyjwt` など                                                                                                                         | `uv export` + `pip-audit`                                                            |
-| **公開中の `skills-site` の API が、2026-04-30 に終了した Node 20 を指定している**                                                                                                                                            | `site/skills-site/public/staticwebapp.config.json` の `apiRuntime`                   |
-| Node の版が場所ごとに違う。手元と devcontainer は 26、CI は 22（`tool-release.yml` は 24）、Lambda は 24、`admin-web` の Docker は 22。`engines` には 20 を許すものが 4 つある                                                | `mise.toml` などの実ファイル、endoflife.date                                         |
-| Python も違う。手元は 3.13.9、Lambda は 3.14、Docker は 3.12 と 3.13。`pyproject.toml` の `requires-python` は `>=3.11`（3.11 は 2027-10 に終了）だが、単体スクリプトには終了済みの 3.9・3.10 を許すものがある                | 同上                                                                                 |
-| Terraform は 1.15.8 に固定。1.15 系は 2026-10-21 に終了し、最新は 1.17.3                                                                                                                                                      | 同上                                                                                 |
-| Python の依存はほぼ下限だけの指定。`uv lock --upgrade` は 92 件を更新し、`openai` 2→3・`mcp` 1→2・`fastmcp` 3→4 などのメジャー更新も一度に入る                                                                                | `uv lock --upgrade --dry-run`                                                        |
-| npm でメジャーが遅れているのは `typescript` 5→7、`@linear/sdk` 89→104、`secretlint` 13→15、`@astrojs/react` 6→7 など                                                                                                          | `pnpm outdated -r`                                                                   |
-| ロックファイルの多くはアンブレラにあるが、依存の宣言はサブモジュールにある。1 つの更新が 2 つのリポジトリにまたがる                                                                                                           | [repo-layout](../../maintenance/docs/repo-layout.md)                                 |
-| **ロックファイルを使わずに作られる成果物がある。** Cloud Run の `dynamic_prompt` と、`tools` の Node 製 CLI の配布物。再ビルドしただけで、範囲内の最新（メジャー更新を含みうる）が入る                                        | `mcps/dynamic_prompt/infra/Dockerfile`、`tool-release.yml` の `--no-frozen-lockfile` |
+| 事実                                                                                                                                                                                                                                                     | 確かめ方                                                             |
+| -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------- |
+| 更新を促す仕組みが無い。Renovate・Dependabot の設定は無く、Dependabot alerts は全 10 リポジトリで無効                                                                                                                                                    | 追跡ファイルの検索、`gh api`                                         |
+| npm の脆弱性は critical 4・high 48・moderate 51・low 20（アドバイザリ数。`--prod` でも critical 3・high 35）。critical は `astro` 7.1.3、`vite` 5.4.21 と 8.1.5、間接依存の `cross-spawn` 7.0.6。critical はどれも成立する条件に当てはまらない（Step 1） | `pnpm audit`                                                         |
+| Python の脆弱性は `uv.lock` の 12 パッケージに 46 件（ID の重複を除く）。`fastmcp`・`mcp`・`authlib`・`pyjwt` など。公開中の `dynamic_prompt` は別の版で動いていて、検出なし（Step 1）                                                                   | `uv export` + `pip-audit`                                            |
+| **公開中の `skills-site` の API が、2026-04-30 に終了した Node 20 を指定している**                                                                                                                                                                       | `site/skills-site/public/staticwebapp.config.json` の `apiRuntime`   |
+| Node の版が場所ごとに違う。手元と devcontainer は 26、CI は 22（`tool-release.yml` は 24）、Lambda は 24、`admin-web` の Docker は 22。`engines` には 20 を許すものが 4 つある                                                                           | `mise.toml` などの実ファイル、endoflife.date                         |
+| Python も違う。手元は 3.13.9、Lambda は 3.14、Docker は 3.12 と 3.13。`pyproject.toml` の `requires-python` は `>=3.11`（3.11 は 2027-10 に終了）だが、単体スクリプトには終了済みの 3.9・3.10 を許すものがある                                           | 同上                                                                 |
+| Terraform は 1.15.8 に固定。1.15 系は 2026-10-21 に終了し、最新は 1.17.3                                                                                                                                                                                 | 同上                                                                 |
+| Python の依存はほぼ下限だけの指定。`uv lock --upgrade` は 92 件を更新し、`openai` 2→3・`mcp` 1→2・`fastmcp` 3→4 などのメジャー更新も一度に入る                                                                                                           | `uv lock --upgrade --dry-run`                                        |
+| npm でメジャーが遅れているのは `typescript` 5→7、`@linear/sdk` 89→104、`secretlint` 13→15、`@astrojs/react` 6→7 など                                                                                                                                     | `pnpm outdated -r`                                                   |
+| ロックファイルの多くはアンブレラにあるが、依存の宣言はサブモジュールにある。1 つの更新が 2 つのリポジトリにまたがる                                                                                                                                      | [repo-layout](../../maintenance/docs/repo-layout.md)                 |
+| **ロックファイルで版が決まらない成果物がある。** Cloud Run の `dynamic_prompt` と、`uv tool install` で入れる Python 製 CLI。作った時点の最新が入り、`fastmcp` はテストが 3.4.6、公開中が 4.2.6 と、メジャーから違う                                     | `mcps/dynamic_prompt/infra/Dockerfile`、Cloud Build のログ（Step 1） |
 
 ## 実装ステップ
 
