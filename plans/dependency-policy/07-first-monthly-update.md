@@ -19,7 +19,6 @@ Step 6 の手順どおりに npm のまとめ更新を 1 回行う。手順に�
 - `pnpm-lock.yaml`
 - `skills/plugins/web-lookup/skills/web-lookup/uv.lock` — `lxml-html-clean`・`certifi` を上げる
 - `maintenance/docs/dependency-policy.md`、`registry/versions.yaml` — 試して分かったこと
-- 完了時に `plans/dependency-policy/`・`plans/dependency-refresh/` を削除
 
 ## 決定事項・注意点／落とし穴
 
@@ -38,5 +37,5 @@ Step 6 の手順どおりに npm のまとめ更新を 1 回行う。手順に�
 ## 進め方
 
 - **実行主体**: メイン。
-- **TODO化**: 「更新と検証」「方針の見直し」「完了記録と後片付け」の 3 つ。
+- **TODO化**: 「更新と検証」「方針の見直し」「記録」の 3 つ。
 - **完了条件**: 全ワークフローが通り、公開サイトが動く。月次の issue に、済んだものと残り（Python の初回のまとめ更新）を書いてある。issue は Python の更新が済むまで開いたままでよい。
