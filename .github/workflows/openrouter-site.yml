@@ -33,7 +33,8 @@ concurrency:
   cancel-in-progress: false
 
 env:
-  NODE_VERSION: '22'
+  # The refresher runs on Lambda (nodejs24.x), so everything here is tested on the same version.
+  NODE_VERSION: '24'
 
 jobs:
   build:

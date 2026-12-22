@@ -41,6 +41,7 @@ concurrency:
   cancel-in-progress: true
 
 env:
+  # Same version as the Azure Functions API (apiRuntime in staticwebapp.config.json).
   NODE_VERSION: '22'
 
 jobs:
