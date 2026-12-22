@@ -1,6 +1,6 @@
 ---
 type: Plan Step
-status: ready
+status: implementing-done
 ---
 
 # Step 4: 5.5 を退役にし、検査を通す
@@ -32,6 +32,13 @@ status: ready
 - `just models-check` が警告なし・終了コード 0（2027-01-05 以降は `gemini-4-hydrogen` の agy の確認期限切れが別に出る。本プランの不備ではない）
 - `just models-refresh-report` に、Claude の入れ替え候補・新世代の通知が出ない
 - 検査スクリプトのテスト（`test_check_model_refs.py`・`test_model_refresh_report.py`）と agentflow のテストが通る
+
+## 実行中に判明した変更
+
+- ポインタは Step 3 のコミットで更新済みなので、このステップではアンブレラだけをコミットした。
+- `openrouter-models` が PATH に無く、レポートは `tools/openrouter/dist/cli.js` を指定して実行した。`just` 経由では `--cli` の空白を含む値の引用符が外れて失敗するので、`maintenance/scripts` で `python -m check.model_refresh_report` を直接呼んだ。
+
+検証結果と残件は [progress/99-completion.md](progress/99-completion.md)。
 
 ## ルール更新ポイント
 

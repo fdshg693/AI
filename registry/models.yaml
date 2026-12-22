@@ -191,6 +191,25 @@ models:
       - { core: openrouter, id: qwen/qwen3-embedding-8b, verified_at: 2026-12-20, how: "embeddings calls from the skills-site production API (Hong Kong) and, with dimensions=1024, from a local machine" }
 
 retired:
+  # Exact IDs only, so that dated records with other suffixes are not caught.
+  - pattern: claude-opus-5-5
+    successor: claude-opus-5-6
+    reason: Replaced here by 5.6, which scores higher at the same price. Still offered by the provider.
+  - pattern: claude-sonnet-5-5
+    successor: claude-sonnet-5-6
+    reason: Replaced here by 5.6, which scores higher at the same price. Still offered by the provider.
+  - pattern: anthropic/claude-opus-5.5
+    successor: anthropic/claude-opus-5.6
+    reason: Replaced here by 5.6, which scores higher at the same price. Still offered by the provider.
+  - pattern: anthropic/claude-sonnet-5.5
+    successor: anthropic/claude-sonnet-5.6
+    reason: Replaced here by 5.6, which scores higher at the same price. Still offered by the provider.
+  - pattern: claude-opus-5-5-high
+    successor: claude-opus-5-6-high
+    reason: Replaced here by 5.6, which scores higher at the same price. Still offered by the provider.
+  - pattern: claude-sonnet-5.5
+    successor: claude-sonnet-5.6
+    reason: Replaced here by 5.6, which scores higher at the same price. Still offered by the provider.
   - pattern: gpt-5.6-luna
     successor: gpt-6.1-terra (codex) / deepseek/deepseek-v4.1-flash-1214 (OpenRouter)
     reason: Dominated by gpt-6-luna on price and intelligence; below every role floor.
@@ -321,3 +340,12 @@ allow:
   - path: skills/plugins/ai-tools-knowledge/skills/codex-sdk-use/SKILL.md
     ids: [gpt-5.4]
     reason: Excerpts of the official SDK samples; the skill says not to use this model.
+  - path: agent-compat/docs/differences/*.md
+    ids: [claude-opus-5-5]
+    reason: The `generated.by` field records which model wrote the document.
+  - path: workflow/agentflow/dogfood/model-comparison.md
+    ids: [claude-sonnet-5-5]
+    reason: Dated comparison (2026-12-18); it states which model was measured.
+  - path: skills/plugins/cc-knowledge/skills/claude-logs-investigate/log-format.md
+    ids: [claude-opus-5-5]
+    reason: Sample log lines showing the format.
