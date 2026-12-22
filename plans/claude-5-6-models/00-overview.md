@@ -1,11 +1,11 @@
 ---
 type: Plan
-status: implementing-started
+status: implementing-in-progress
 ---
 
 ## 実装ステータス
 
-- [ ] [01-verify-ids.md](01-verify-ids.md) — 5.6 の ID を各コアで確かめ、agentflow の SDK を上げる
+- [x] [01-verify-ids.md](01-verify-ids.md) — 5.6 の ID を各コアで確かめ、agentflow の SDK を上げる
 - [ ] [02-registry-and-docs.md](02-registry-and-docs.md) — 下限の換算・`models.yaml` の再評価・選定文書の更新
 - [ ] [03-replace-references.md](03-replace-references.md) — 5.5 の参照を置き換える（workflow・skills・Actions）
 - [ ] [04-retire-and-check.md](04-retire-and-check.md) — 5.5 を退役にし、検査を通してコミットする
