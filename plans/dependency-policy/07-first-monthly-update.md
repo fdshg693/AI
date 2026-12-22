@@ -1,6 +1,6 @@
 ---
 type: Plan Step
-status: ready
+status: implementing-in-progress
 ---
 
 # Step 7: 最初の月次更新（npm）
@@ -19,6 +19,9 @@ Step 6 の手順どおりに npm のまとめ更新を 1 回行う。手順に�
 - `pnpm-lock.yaml`（`just locks-update npm`）
 - `skills/plugins/web-lookup/skills/web-lookup/uv.lock` — `lxml-html-clean`・`certifi` を上げる
 - `maintenance/docs/dependency-policy.md`、`registry/versions.yaml` — 試して分かったこと
+- `mcps/dynamic_prompt/admin-web/package.json`・`pnpm-lock.yaml` — `@types/node` と `js-yaml`
+- `skills/` の `web-lookup`・`doc-transcription` の `pyproject.toml` — 空の `[tool.uv]`
+- `maintenance/scripts/check/update_locks.py` とテスト — 非推奨のパッケージの誤検出
 
 ## 決定事項・注意点／落とし穴
 
@@ -29,6 +32,15 @@ Step 6 の手順どおりに npm のまとめ更新を 1 回行う。手順に�
 - `skills-site` は、CI のビルド・検証・テストに加えて、画面を開いて検索とスキルの表示を見る。検証の対象外の見た目の崩れは、CI では分からない。
 - `prettier` を上げて整形の結果が変わったら、整形だけのコミットに分ける。
 - 脆弱性の件数を更新の前後で比べる。`tools-site` の `vite` 5 系（`vitepress` 経由）のように、範囲の中では消えないものが残る。残ったものは、`registry/versions.yaml` の `advisories` に登録するか決める。
+
+## 実行中に判明した変更
+
+詳細は [progress/07-first-monthly-update.md](progress/07-first-monthly-update.md)。
+
+- 更新・手元の検証・方針の見直しは済んだ。**残りは、PR を出して CI と公開サイトを確かめ、issue #29 に結果を書くこと。**
+- `admin-web` の `js-yaml` は版を完全に固定していて脆弱性が残っていたので、同じ 4 系の 4.3.3 へ上げた。デプロイは Step 8 の 1 と一緒に行う。
+- Step 6 の待機期間の設定が、下位の `web-lookup`・`doc-transcription` にも効き、実行するだけでロックが書き換わっていた。空の `[tool.uv]` で止めた。
+- 残った脆弱性のうち、上流の版指定で上げられない 19 件の ID を `advisories` に登録した。`@cline/agents` と `zod` は [Step 8](08-found-issues.md) の 8 に移した。
 
 ## ルール更新ポイント
 
