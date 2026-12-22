@@ -11,7 +11,7 @@ Step 6 の手順どおりに npm のまとめ更新を 1 回行う。手順に�
 
 ## 読むべきファイル
 
-- `maintenance/docs/dependency-policy.md` の月次の手順、Step 6 で立った issue
+- `maintenance/docs/dependency-policy.md` の月次の手順、Step 6 で立った issue（[#29](https://github.com/fdshg693/AI/issues/29)）
 - 上げる対象の変更点。画面や出力に関わる `astro`・`react`・`marked`・`sanitize-html`・`vite` を優先する
 
 ## 触るファイル

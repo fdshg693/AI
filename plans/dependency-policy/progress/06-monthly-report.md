@@ -1,6 +1,6 @@
 # Step 6 の実施記録（2026-12-22、Windows）
 
-`main` に入れたあとのワークフローの実行だけが残っている。
+すべて完了。[PR #28](https://github.com/fdshg693/AI/pull/28) で `main` に入れ、`dependency-refresh.yml` を 2 回動かした。1 回目で [issue #29](https://github.com/fdshg693/AI/issues/29) が立ち、2 回目は同じ issue が更新された。CI でも全部の情報源を読めた。
 
 ## 待機期間
 
