@@ -24,8 +24,8 @@ status: implementing-in-progress
 
 ファイルを消す前に、その端末のユーザーの確認を取る。
 
-- `lenovo-windows`: `infra/ai-logs/terraform/` と `terraform/archive/` の `terraform.tfstate`（`.backup` を含む）・`terraform.tfvars`・`.terraform/`、VM の SSH 鍵。`terraform/ingest/` には触れない
-- 全端末: `.env` の `SERVER_IP`・`OTLP_AUTH_TOKEN`・`AZURE_STORAGE_*`、`~/.claude/settings.json.ai-logs.bak`・`~/.codex/config.toml.ai-logs.bak`（あれば）
+- `lenovo-windows`（`agent-mailbox` の依頼 `ce1093fc-06a8-4f30-a44e-7597e34c397f` で依頼済み。次の行の `.env` の旧キーも含む）: `infra/ai-logs/terraform/` と `terraform/archive/` の `terraform.tfstate`（`.backup` を含む）・`terraform.tfvars`・`.terraform/`、VM の SSH 鍵。`terraform/ingest/` には触れない
+- `lenovo-windows`・`lenovo-wsl`（`mac` は 2026-12-23 に済み。`.bak` は上の依頼に含めていない）: `.env` の `SERVER_IP`・`OTLP_AUTH_TOKEN`・`AZURE_STORAGE_*`、`~/.claude/settings.json.ai-logs.bak`・`~/.codex/config.toml.ai-logs.bak`（あれば）
 - 消し終えたら、`infra/ai-logs/.gitignore` の VM・Azure 用の行と、README の「既知の注意点」のその説明を消す
 
 **実行中に判明した変更**: `.gitignore` の VM・Azure 用の行は残した。先に消すと、`lenovo-windows` に残る鍵入りの state が未追跡ファイルとして見え、公開リポジトリに入りうる。書き出し済みの日は 1〜3 を待たずに移せるので、4 を先に始めた。`just archive-import`（`scripts/import_archive.py`）は繰り返し実行でき、S3 に無い日だけを写して全日付を照合する。
