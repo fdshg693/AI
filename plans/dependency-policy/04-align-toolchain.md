@@ -20,7 +20,8 @@ status: implementing-in-progress
 
 詳細は [progress/04-align-toolchain.md](progress/04-align-toolchain.md)。
 
-- **残りは次の 3 つ。** ① push して、変えたワークフローを CI で確かめる。② `admin-web` のデプロイと確認（ユーザーの了承が要る）。③ uv を 0.14 系へ上げる。
+- **残りは「uv を 0.14 系へ上げる」と「`model-refresh.yml`・`pr-agent.yml` の動作確認」。** CI・マージ・`admin-web` のデプロイは済んだ。`model-refresh.yml` は 2027-01-01 の定期実行で、`pr-agent.yml` は次に PR へ `/review` などをコメントしたときに確かめる。
+- **`admin-web` のイメージは、タグが `latest` のままだと terraform に差分が出ず切り替わらない。** 今回は `task cloud:admin:build ADMIN_IMAGE_TAG=<タグ>` でビルドし、そのタグを `infra/terraform/admin_image.auto.tfvars`（gitignore）に書いて適用した。`cloud:admin:build` は、MCP のように自動でそうする形にはまだなっていない。
 - **uv は 0.13.15 で固定した（ユーザーが決定）。** 0.14.0 は公開から 5 日で、待機期間に足りない。2026-12-25 以降に上げる。直す場所は `pyproject.toml` の `required-version`、`mise.toml`、`.devcontainer/Dockerfile`、`tool-release.yml` の 2 か所、`mcps/dynamic_prompt/infra/Dockerfile`。最後の 1 つを変えたら、MCP のデプロイも要る。
 - **`pnpm/action-setup` を v4 から v6 へ上げた。** pnpm 12 への対応が v6.1 で入ったため。`version: 12` では古い版が入る不具合があるので、`tool-release.yml` には完全な版を書く。
 - Node のイメージとワークフローは `26` の指定のままで、パッチは自動で上がる。`mise.toml` だけ 26.15.0 と書く。
