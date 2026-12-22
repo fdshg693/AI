@@ -1,6 +1,6 @@
 ---
 type: Plan Step
-status: ready
+status: implementing-done
 ---
 
 # Step 3: 5.5 の参照を置き換える
@@ -22,6 +22,7 @@ status: ready
 - `.github/workflows/claude-issue-triage.yml` — `--model claude-sonnet-5-6`
 - `workflow/agentflow/config.example.toml` — `[models.sonnet]`・`[models.opus]` の `id`、コメントの例。`[models.fable]` の `note` も直す（今の「opus でも難しい作業に使う」は、Opus 5.6 の方が指標が高く安いので成り立たない。planner に見せる説明なので誤誘導になる）。`effort` は足さない（Step 1）
 - `workflow/claude-docker/config.example.toml`・`workflow/issue-to-pr/config.example.toml` — `haiku`・`sonnet`・`opus` の `id` を完全な ID にする（`fable` は SSOT に無いのでエイリアスのまま）
+- `workflow/issue-to-pr/tests/test_config.py` — 設定例の既定モデルの ID を直書きしている 1 行
 - `workflow/agentflow/dogfood/model-comparison.md` — 冒頭に「5.6 では未測定」と 1 行足す（表の ID は記録なので替えない）
 - `workflow/agentflow/AGENTS.md` — ID の一覧と、SDK の版・確認日の記録
 - `workflow/docs/coding-conventions.md` — 本文と設定例の ID
@@ -44,6 +45,13 @@ status: ready
 - **Cursor の `claude-opus-5-5-high`** は `claude-opus-5-6-high` に替える（Step 1 で確認済み。`agentflow/config.example.toml` のコメント）。
 - **issue triage は `main` に入るまで本番で確かめられない。** 5.6 は既定の effort が下がるので、マージ後の最初の実行で結果を見る。
 - **手元の `config.toml` は gitignore 済みで、example を直しても変わらない。** `claude-docker`・`issue-to-pr` を使っている端末では各自の更新が要る。完了報告で伝える。
+
+## 実行中に判明した変更
+
+- **`issue-to-pr/tests/test_config.py` も直した。** 設定例を読み、既定モデルの ID が `sonnet` であることを確かめていた。
+- **思考を無効化できないことは、Opus 5.6・Sonnet 5.6 の公式の移行ガイドで確認した**（2026-12-22）。
+- **5.5 の参照の残りは 8 ファイル・9 件。** 退役を足したコピーで確かめ、すべて「残す」のもの。`workflow/agentflow/AGENTS.md` には残っていない。
+- **テストの失敗は Step 1 に書いた既存の件数と同じ**（agentflow 19 件・issue-to-pr 1 件）。claude-docker は通る（Docker を使う 3 件はスキップ）。
 
 ## ルール更新ポイント
 

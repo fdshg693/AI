@@ -40,4 +40,4 @@ jobs:
           prompt: "/github-action:issue-triage REPO: ${{ github.repository }} ISSUE_NUMBER: ${{ github.event.issue.number }}"
 
           github_token: ${{ secrets.GITHUB_TOKEN }}
-          claude_args: "--model claude-sonnet-5-5 --max-turns 10"
+          claude_args: "--model claude-sonnet-5-6 --max-turns 10"

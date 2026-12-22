@@ -7,7 +7,7 @@ status: implementing-in-progress
 
 - [x] [01-verify-ids.md](01-verify-ids.md) — 5.6 の ID を各コアで確かめ、agentflow の SDK を上げる
 - [x] [02-registry-and-docs.md](02-registry-and-docs.md) — 下限の換算・`models.yaml` の再評価・選定文書の更新
-- [ ] [03-replace-references.md](03-replace-references.md) — 5.5 の参照を置き換える（workflow・skills・Actions）
+- [x] [03-replace-references.md](03-replace-references.md) — 5.5 の参照を置き換える（workflow・skills・Actions）
 - [ ] [04-retire-and-check.md](04-retire-and-check.md) — 5.5 を退役にし、検査を通してコミットする
 
 # Claude Opus / Sonnet 5.6 に伴うモデル選定の見直し - 概要
@@ -72,7 +72,7 @@ status: implementing-in-progress
 ## 変更/新規ファイル一覧
 
 - アンブレラ: `registry/models.yaml`、`maintenance/docs/model-selection.md`、`maintenance/scripts/tests/test_check_model_refs.py`、`.github/workflows/claude-issue-triage.yml`、`uv.lock`、サブモジュールのポインタ
-- `workflow/`: `agentflow/pyproject.toml`、`agentflow/config.example.toml`、`agentflow/AGENTS.md`、`docs/coding-conventions.md`、`.claude/skills/agentflow-dogfood/references/findings-template.md`、`agentflow/dogfood/backlog.md`、`agentflow/dogfood/model-comparison.md`（1 行追記）、`claude-docker/Dockerfile`、`claude-docker/claude_docker/container.py`、`claude-docker/config.example.toml`、`issue-to-pr/config.example.toml`
+- `workflow/`: `agentflow/pyproject.toml`、`agentflow/config.example.toml`、`agentflow/AGENTS.md`、`docs/coding-conventions.md`、`.claude/skills/agentflow-dogfood/references/findings-template.md`、`agentflow/dogfood/backlog.md`、`agentflow/dogfood/model-comparison.md`（1 行追記）、`claude-docker/Dockerfile`、`claude-docker/claude_docker/container.py`、`claude-docker/config.example.toml`、`issue-to-pr/config.example.toml`、`issue-to-pr/tests/test_config.py`
 - `skills/`: `plugins/cc-knowledge/skills/` の `claude-code-debugging/logs-and-settings.md`、`claude-settings/settings.md`、`writing-subagents/subagent.md`、`writing-hooks/hooks.md`と、各スキルの `SKILL.md`（バージョン）
 
 対象外: 上流ドキュメントのミラー（`**/output/**`）、テストのダミー ID、過去の findings、haiku・Codex・Cline・埋め込みのモデルの入れ替え。

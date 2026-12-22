@@ -24,7 +24,7 @@ status: ready
 - **退役は参照の置き換えが終わってから足す。** 先に入れると、CI と、その ID を含むファイルのコミットが止まる。
 - **Cursor の `claude-opus-5-5-high` と Copilot の `claude-sonnet-5.5` も退役に足す。** Step 1 で 5.6 の ID を確認できた。足す前に、残る参照を確かめる。
 - **パターンに `*` を付けない。** 退役にする ID だけを完全一致で書き、記録や例にある別の接尾辞の ID を巻き込まない。
-- **既存の `allow` と重なる箇所がある。** `workflow/agentflow/AGENTS.md` には既に項目があるので、残す ID があれば `ids` に足す。
+- **既存の `allow` と重なる箇所がある。** `skills/plugins/cc-knowledge/skills/claude-code-debugging/logs-and-settings.md` などには既に項目がある。Step 3 の後に残る 5.5 の参照は、`agent-compat/docs/differences/*.md`・`model-comparison.md`・`log-format.md` の 8 ファイルだけで、`workflow/agentflow/AGENTS.md` への追加は要らない。
 - **退役はこのリポジトリでの不採用を表す。** 5.5 は提供が続いていて、5.6 が拒否したときの代替先にもなる。`reason` を「提供終了」と書かない。
 
 検証:
