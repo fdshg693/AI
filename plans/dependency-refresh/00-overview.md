@@ -1,6 +1,9 @@
 ---
 type: Plan
 status: implementing-done
+order: 1/2
+blocks:
+  - ../dependency-policy/00-overview.md # 範囲の決定（Step 3）を前提に、整備と試験適用を行う
 ---
 
 ## 実装ステータス
@@ -67,4 +70,4 @@ status: implementing-done
 
 - **TODO化**: 各ステップを 1 TODO にする。
 - **公開範囲**: このリポジトリは公開されている。実際に突けると分かった脆弱性の詳細は、直すまでプランにも `progress/` にも書かず、ユーザーに直接伝える。
-- **後続プランへの引き渡し**: 後続プランは Step 3 の「決定内容」を前提に書く。作るときに、両方のプランへ `order` と `depends_on`／`blocks` を対で書く。このフォルダは後続プランが終わるまで消さない。
+- **後続プランへの引き渡し**: 後続プランは [dependency-policy](../dependency-policy/00-overview.md)。Step 3 の「決定内容」を前提にしている。このフォルダは後続プランが終わるまで消さない。
