@@ -23,7 +23,9 @@ jobs:
     steps:
       - name: PR Agent action step
         id: pragent
-        uses: the-pr-agent/pr-agent@main
+        # 0.51.0-github_action。Action の SHA を固定しても中のイメージは動くタグなので、イメージを直接固定する。
+        # 上げ方: maintenance/docs/gh-actions-lifecycle.md（pr-agent のイメージを上げる）
+        uses: docker://pragent/pr-agent@sha256:94c7134dc1d6addde4e3d62738d6076996e3cf0ef561fc5e15eb72d46667e2dd
         env:
           OPENAI_KEY: ${{ secrets.OPENAI_KEY }}
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

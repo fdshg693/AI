@@ -53,6 +53,19 @@ just --justfile .github/workflows/justfile compile        # 全ワークフロ�
 
 `agentics-maintenance.yml`も同じくgh-awが自動生成したファイル（ヘッダに`DO NOT EDIT`と明記）で、期限切れのsafe outputs掃除や`activity_report`/`forecast`等の手動保守操作を提供する。設定を変えたい場合はこのファイルを直接編集せず、`.github/workflows/aw.json`側の設定を変更して`gh aw compile`で再生成する。
 
+### gh-aw の版
+
+コンパイルに使う版は`.github/workflows/justfile`の`gh_aw_version`に宣言する。端末には`just --justfile .github/workflows/justfile install`でこの版を入れる。版が違うと、`.md`を変えていないワークフローの`.lock.yml`まで書き換わる。上げるときは、宣言の変更・`install`・`compile`を 1 つのコミットにまとめる。
+
+### pr-agent のイメージを上げる
+
+`pr-agent.yml`は、書き込み権限と API キーを渡すので、コンテナイメージのダイジェストで固定する。Action の SHA を固定しても、中で使うイメージは動くタグ（`pragent/pr-agent:github_action`）なので足りない。
+
+1. [リリース](https://github.com/The-PR-Agent/pr-agent/releases)から、公開後 7 日以上たった版を選ぶ。
+2. ダイジェストを調べる: `docker buildx imagetools inspect pragent/pr-agent:<版>-github_action`
+3. 上流のビルドであることを確かめる: `gh attestation verify "oci://index.docker.io/pragent/pr-agent@sha256:<digest>" --repo The-PR-Agent/pr-agent`
+4. `pr-agent.yml`の`uses`と、上のコメントの版を書き換える。
+
 ### 誰が起動できるか（author_associationによる制限）
 
 このリポジトリはpublicなため、issueやPRコメントは書き込み権限の無い第三者でも作成できる。それだけで課金や書き込み権限込みのエージェントが起動しないよう、`claude-issue-triage.yml` / `codex-issue-triage.yml` / `pr-agent.yml`はいずれもジョブの`if`条件で`github.event.issue.author_association` / `github.event.comment.author_association`を`OWNER`または`COLLABORATOR`に制限している。`gaw-issue-triage.md`（gh-aw）は`pre_activation`ジョブの`is_team_member`チェックで同等の制限を自前実装済みのため、追加のガードは不要。
