@@ -721,8 +721,6 @@ no_setup:
     names:
       - infra/agent-log-archive/terraform/terraform.tfvars
       - infra/agent-mailbox/terraform/terraform.tfvars
-      - infra/ai-logs/terraform/terraform.tfvars
-      - infra/ai-logs/terraform/archive/terraform.tfvars
       - infra/ai-logs/terraform/ingest/terraform.tfvars
       - infra/azure-speech/terraform/terraform.tfvars
       - infra/skill-tools-telemetry/terraform/terraform.tfvars
