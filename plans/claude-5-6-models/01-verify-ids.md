@@ -57,7 +57,7 @@ status: implementing-in-progress
 
 - **コンテナの遅延ツール読み込みを切った。** 0.2.201 は、許可した 5 つのほかに `DeferredToolPlaceholder`（呼ばれない空の枠）を API に送り、許可リストを確かめる結合テストが落ちた。MCP を使わず不要な機能なので、テストは緩めず `ENABLE_TOOL_SEARCH=false` を渡した。
 - **`effort` は明記しない。** 同じ小さい課題（2 タスク）を `todo_runner` で 1 回ずつ動かし、5.6 は 14 ターン・$0.123、5.5 は 12 ターン・$0.103 で、どちらも完了しテストも通った。1 回だけの比較なので、差の大小は判断できない。
-- **`uv.lock` の無関係な差分は戻した。** `uv lock` が `zipp`・`cryptography`・`jeepney` のマーカーを外したが、戻しても `uv lock --check` は通る。
+- **`uv.lock` に無関係な差分が 3 行入った。** `uv lock`（0.11.32）が `zipp`・`cryptography`・`jeepney` のマーカーを外す。手で戻しても、コミット時のフックの `uv lock` が同じ形に書き直すので、そのまま入れた。パッケージの版は変わらない。
 - **テストの既存の失敗。** Windows では agentflow の 19 件と issue-to-pr の 1 件（`test_runs_as_module_without_automation_configuration`）が失敗する。SDK 0.2.199 でも同じ件が失敗するので、更新とは無関係。
 
 残り: `ANTHROPIC_API_KEY` のある端末で、`claude-docker` を `--model` に 5.6 を指定して 1 回動かす。そのとき、キーの組織がゼロデータ保持でないこと（Opus 5.6 の条件）も確かめる。Cursor はログイン後に `agent --list-models`。どちらも Step 2 の着手は妨げない。
