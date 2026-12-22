@@ -199,6 +199,8 @@ def npm_plan(root: Path, held: list[str]) -> Plan:
         # A package locked at two versions is listed as name@version.
         name = key[: key.rindex("@")] if key.rfind("@") > 0 else key
         change = Change(name, str(row["current"]), str(row["latest"]))
+        if change.old == change.new:
+            continue  # pnpm also lists deprecated packages that have nothing newer
         if is_held(name, held):
             plan.skipped.append(Skipped(change, "monthly_hold"))
         else:

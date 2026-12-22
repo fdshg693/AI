@@ -136,6 +136,7 @@ def test_npm_plan_splits_held_packages(tmp_path: Path, monkeypatch: pytest.Monke
         "react": {"current": "19.2.8", "latest": "19.3.1"},
         "ai@7.0.1": {"current": "7.0.1", "latest": "7.1.0"},
         "@ai-sdk/openai": {"current": "4.0.1", "latest": "4.0.2"},
+        "deprecated": {"current": "1.0.0", "latest": "1.0.0", "isDeprecated": True},
     }
     monkeypatch.setattr(
         ul, "run", lambda c, cwd: subprocess.CompletedProcess(c, 1, json.dumps(data), "")

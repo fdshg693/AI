@@ -72,6 +72,9 @@ status: draft
 
 直した版へ上げられない脆弱性は、`advisories` に ID（GHSA・CVE・PYSEC のどれでもよい）・理由・見直し日を書く。月次レポートは、見直し日まで、それだけを理由に issue を立てない。理由には、上げられない事情（どの依存が古い版を求めているか）を書く。突けるかどうかの判断は書かない。
 
+- 登録するのは、上流の版指定が理由で上げられないものだけ。自分のマニフェストの固定を直せば上がるものは登録せず、直す。
+- 効き目は ID ごとで、版やロックファイルを区別しない。同じ ID が別の場所に出ても知らせないので、登録する前に、ほかの場所の分を直しておく。
+
 ### 月次から外す依存
 
 `monthly_hold` には、直接使っているものがどれも CI でテストされていない依存を書く。ロックファイルは全体で共有しているので、テストの有るものも使う依存（`openai`・`uvicorn` など）は外せない。CI にテストを足したら、ここから消す。
@@ -84,9 +87,12 @@ status: draft
 2. ロックを上げる。先に `--dry-run` を付けると、一覧だけを出す。
    - `just locks-update python` — `uv.lock`。続けて `uv sync --all-packages`
    - `just locks-update npm` — `pnpm-lock.yaml`。続けて `pnpm install --frozen-lockfile`
-3. テストする: `just --justfile maintenance/scripts/justfile workspace-test` と、npm の各パッケージのビルド・テスト。
+3. テストする。
+   - Python: `just --justfile maintenance/scripts/justfile workspace-test`
+   - npm: 上がった依存を使う各パッケージの `typecheck`・`test`・`build`（`skills-site` は `pnpm run skills-site:check`）。CI の Node が正本と違うサイト（[例外](#例外)）は、`mise x node@<版> -- node --test ...` でその版でも試す。
+   - 公開サイトは、更新の前にもビルドして出力を取っておき、画面と HTML を比べる。ビルド時刻とハッシュのほかに差が無ければ、見た目の確認は代表のページだけでよい。
 4. アンブレラの PR を出す。どちらもサブモジュールのマニフェストは変えない。
-5. 残った脆弱性を[対応の期限](#脆弱性)で分ける。ルートとは別のロック（`admin-web`・`web-lookup`・`doc-transcription`）は `locks-update` の対象外なので、必要なものだけ、そのサブモジュールで上げる。
+5. 残った脆弱性を[対応の期限](#脆弱性)で分ける。ルートとは別のロック（`admin-web`・`web-lookup`・`doc-transcription`）は `locks-update` の対象外なので、必要なものだけ、そのサブモジュールで上げる。`admin-web` を手元でビルドすると `next-env.d.ts` が書き換わるので、コミットせずに戻す。
 6. 期限の近い言語・ツール、見直し日を過ぎた例外を片付け、issue に結果を書いて閉じる。
 
 `uv lock --upgrade` は使わない。Python の依存は下限だけなので、メジャー更新まで入る。`locks-update python` は、ロックにある全部に上限を付けて上げ、メジャーに当たるものが混ざれば何も書かずに失敗する。日付の版（`certifi` など）には上限を付けない。
@@ -104,7 +110,7 @@ issue は公開される。載るのは、パッケージ名・版・公開済�
 - uv の待機期間を**コマンドの引数で付けない**（[uv-workspace](./uv-workspace.md#落とし穴)）。
 - 公開から 7 日未満の版を下限にした依存は、外さないと解決できず、コミット時の `uv lock` も失敗する。
 - `exclude-newer-package` に書いた依存には待機期間が効かないので、`locks-update` は上げない。上げるときは、公開日を見て `uv lock --upgrade-package <name>` で個別に上げる。
-- ルートとは別のロックには効かない。上げるときに自分で 7 日を守る。
+- ルートとは別のロックには効かせない。上げるときに自分で 7 日を守る。Python のプロジェクトは、`pyproject.toml` に `[tool.uv]` を置く（空でよい）。無いと、uv が親フォルダのルートの設定を読み、実行するだけで `uv.lock` が書き換わる。
 - CI の uv 自体は `required-version` の範囲の最新が入り、待機期間は効かない。
 
 ### 急ぐ修正

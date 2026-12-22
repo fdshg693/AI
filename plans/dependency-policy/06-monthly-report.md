@@ -1,6 +1,6 @@
 ---
 type: Plan Step
-status: implementing-in-progress
+status: implementing-done
 ---
 
 # Step 6: 月次の仕組み
@@ -60,10 +60,6 @@ status: implementing-in-progress
 - **有効にする前にユーザーに確認する。** 更新 PR の機能は有効にしない。
 - 有効にしたら、アンブレラで `uv.lock` の分が出るかを最初に確かめる。出なければ、Python は月次レポートだけで見ることを文書に書く。
 - サブモジュールの中にだけあるロックは、そのサブモジュールでしか検知できない。
-
-## 残っていること
-
-- `main` に入れたあと、`gh workflow run dependency-refresh.yml` を 2 回動かし、issue が立つことと、同じ issue が更新されることを確かめる。済んだら、このステップを完了にする。
 
 ## 計画との差分
 

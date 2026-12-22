@@ -83,7 +83,64 @@ exceptions:
       date is 6 months before that.
     review_by: 2028-12-31
 
-advisories: []
+advisories:
+  - id: GHSA-ghv9-86vm-4v8m
+    reason: "cross-spawn: @opencode-ai/sdk (via @cline/agents) pins 7.0.6."
+    review_by: 2027-03-31
+  - id: GHSA-m6qr-m48x-3xhh
+    reason: "cross-spawn: @opencode-ai/sdk (via @cline/agents) pins 7.0.6."
+    review_by: 2027-03-31
+  - id: GHSA-w3gc-668g-rf8f
+    reason: "cross-spawn: @opencode-ai/sdk (via @cline/agents) pins 7.0.6."
+    review_by: 2027-03-31
+  - id: GHSA-2xp8-p559-r942
+    reason: "css-what: svgo 4.1.0 and css-select 6 (via astro) require ^7."
+    review_by: 2027-03-31
+  - id: GHSA-4x64-245j-54h4
+    reason: "css-what: svgo 4.1.0 and css-select 6 (via astro) require ^7."
+    review_by: 2027-03-31
+  - id: GHSA-9j36-46c5-8qff
+    reason: "css-what: svgo 4.1.0 and css-select 6 (via astro) require ^7."
+    review_by: 2027-03-31
+  - id: GHSA-hrxw-jjj6-2g2j
+    reason: "dompurify: monaco-editor 0.58.0 (via @monaco-editor/react) pins 3.4.17."
+    review_by: 2027-03-31
+  - id: GHSA-qm7q-q8h9-jg8q
+    reason: "dompurify: monaco-editor 0.58.0 (via @monaco-editor/react) pins 3.4.17."
+    review_by: 2027-03-31
+  - id: GHSA-g7r4-m6w7-qqqr
+    reason: "esbuild: tsup 8 requires ^0.27; the fix needs tsup 9, a major update."
+    review_by: 2027-03-31
+  - id: GHSA-67mh-4wv8-2f99
+    reason: "esbuild: vitepress 1.6 requires vite 5, which requires esbuild 0.21."
+    review_by: 2027-03-31
+  - id: GHSA-4w7w-66w2-5vf9
+    reason: "vite: vitepress 1.6 requires vite 5; only the vitepress 2 alpha moves on."
+    review_by: 2027-03-31
+  - id: GHSA-587h-7wmj-h5pm
+    reason: "vite: vitepress 1.6 requires vite 5; only the vitepress 2 alpha moves on."
+    review_by: 2027-03-31
+  - id: GHSA-698v-4r3x-3vcv
+    reason: "vite: vitepress 1.6 requires vite 5; only the vitepress 2 alpha moves on."
+    review_by: 2027-03-31
+  - id: GHSA-9jrq-w75r-8gcw
+    reason: "vite: vitepress 1.6 requires vite 5; only the vitepress 2 alpha moves on."
+    review_by: 2027-03-31
+  - id: GHSA-fx2h-pf6j-xcff
+    reason: "vite: vitepress 1.6 requires vite 5; only the vitepress 2 alpha moves on."
+    review_by: 2027-03-31
+  - id: GHSA-p4f5-76q4-ffq7
+    reason: "vite: vitepress 1.6 requires vite 5; only the vitepress 2 alpha moves on."
+    review_by: 2027-03-31
+  - id: GHSA-r825-w8mm-5pxw
+    reason: "vite: vitepress 1.6 requires vite 5; only the vitepress 2 alpha moves on."
+    review_by: 2027-03-31
+  - id: GHSA-rq7h-c2jc-7f22
+    reason: "vite: vitepress 1.6 requires vite 5; only the vitepress 2 alpha moves on."
+    review_by: 2027-03-31
+  - id: GHSA-v6wh-96g9-6wx3
+    reason: "vite: vitepress 1.6 requires vite 5; only the vitepress 2 alpha moves on."
+    review_by: 2027-03-31
 
 monthly_hold:
   npm:
