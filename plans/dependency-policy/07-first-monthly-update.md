@@ -1,6 +1,6 @@
 ---
 type: Plan Step
-status: implementing-in-progress
+status: implementing-done
 ---
 
 # Step 7: 最初の月次更新（npm）
@@ -37,7 +37,7 @@ Step 6 の手順どおりに npm のまとめ更新を 1 回行う。手順に�
 
 詳細は [progress/07-first-monthly-update.md](progress/07-first-monthly-update.md)。
 
-- 更新・手元の検証・方針の見直しは済んだ。**残りは、PR を出して CI と公開サイトを確かめ、issue #29 に結果を書くこと。**
+- 完了した。[PR #30](https://github.com/fdshg693/AI/pull/30) で `main` に入れ、CI と公開サイトを確かめ、issue #29 に結果を書いた。issue は Python の更新が済むまで開いておく。
 - `admin-web` の `js-yaml` は版を完全に固定していて脆弱性が残っていたので、同じ 4 系の 4.3.3 へ上げた。デプロイは Step 8 の 1 と一緒に行う。
 - Step 6 の待機期間の設定が、下位の `web-lookup`・`doc-transcription` にも効き、実行するだけでロックが書き換わっていた。空の `[tool.uv]` で止めた。
 - 残った脆弱性のうち、上流の版指定で上げられない 19 件の ID を `advisories` に登録した。`@cline/agents` と `zod` は [Step 8](08-found-issues.md) の 8 に移した。
