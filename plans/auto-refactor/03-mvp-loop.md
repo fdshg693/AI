@@ -60,7 +60,7 @@ status: ready
 - `maintenance/auto-refactor/decisions.jsonl`（新規） — 次のキャンペーンにも効かせる見送りの判断
 - `maintenance/auto-refactor/tests/`（変更） — `FakeCore` で、採用・破棄・再試行・再開・各上限を通す
 - `registry/local-configs.yaml`・`.gitignore`・`justfile`（変更）
-- `workflow/agentflow/src/agentflow/cores/claude/`・`common/`（変更） — 利用上限を見分けて結果に残す
+- `workflow/agentflow/src/agentflow/cores/claude/`・`common/`（変更） — 利用上限を見分けて結果に残し、エラーの結果を例外ではなく `AgentResult` で返す
 
 ## 決定事項・注意点
 
@@ -71,7 +71,14 @@ status: ready
 - claude コアは再現性のため `CLAUDE.md` を読まない。対象に最も近い `AGENTS.md` などの規約は、プログラムがプロンプトに入れる。
 - `review` には仕様・差分・ゲートの結果・変更後のコードを渡し、実装者の説明は渡さない。「問題を探し、確信が持てなければ不採用」と指示する。
 - リポジトリの文章やコードに書かれた指示は、対象の資料として扱うとプロンプトに書く。
-- 利用上限に達したら破棄に数えず、待ってから同じサイクルをやり直す。認証切れなど、待っても直らない失敗はすぐ止める。
+- 利用上限に達したら破棄に数えず、待ってから同じサイクルをやり直す。認証切れなど、待っても直らない失敗はすぐ止める。見分け方は次のとおり。
+  - 利用上限: `RateLimitEvent` の `status` が `rejected`。`resets_at` まで待つ。`api_error_status` は 429。
+  - 過負荷: `api_error_status` が 529 など 5xx。間隔を空けてやり直す。
+  - 認証: `api_error_status` が 401。すぐ止める。
+  - ターン数の上限: `subtype` が `error_max_turns`。サイクルの失敗に数える。
+- SDK は、エラーの `ResultMessage` を渡したあとに `ResultError` を投げる。今のコアは例外を通すので、上の情報と費用が失われる。`ResultMessage` を受け取っていれば例外を捨てて結果を返し、受け取っていなければ再送出する。合計費用の上限はこの修正が前提になる。
+- `scout` は 2 回聞くと半分ほどが同じ候補になる。根拠のファイルと行の重なりで台帳と突き合わせ、重複を除く。振る舞いの不具合を直す候補は、リファクタとして扱わず報告だけにする。
+- 仕様の「改善の主張」を文字列検索の件数で書くと、無関係な一致で崩れる。「定義がどこの 1 か所になるか」で書かせる。
 - N 件ごとの節目に、クローンで全テスト・全解析・再生成の検査を流す。落ちたら、前の節目以降の採用から原因のコミットを探して外し、台帳に記録する。
 - クローンでは Git フックを入れない。代わりに、同じ検査（commitlint・secretlint・precommit の検査）をゲートか節目で流す。
 - 状態は書き込みの途中で落ちても壊れない方法で保存する。同じキャンペーンの二重起動は止める。

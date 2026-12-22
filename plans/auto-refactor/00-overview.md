@@ -1,11 +1,11 @@
 ---
 type: Plan
-status: ready
+status: implementing-in-progress
 ---
 
 ## 実装ステータス
 
-- [ ] [調査: 前提を実測で確かめる](01-research.md)
+- [x] [調査: 前提を実測で確かめる](01-research.md)
 - [ ] [作業用クローンと機械判定（ゲート）を作る](02-workspace-and-gate.md)
 - [ ] [MVP: 1 コマンドで候補を選び、直し、採否を決めるループ](03-mvp-loop.md)
 - [ ] [ドッグフード: 合格基準を満たすまで繰り返す](04-dogfood.md)
@@ -76,7 +76,7 @@ flowchart TD
 ## 主要な決定事項
 
 - **agentflow は部品として使い、`todo_runner` には載せない。** `run_loop` は検証に失敗しても進み、破棄して戻す手順も無い。候補ごとに採否を決めるこの仕組みとは制御が違う。`common` の `load_config(workflows=)`・`Config.resolve_component()`・`run_agent()`・`RunRecorder` を呼び、ループは `maintenance/auto-refactor/` に持つ。これなら agentflow の登録表を変えずに済み、`agentflow runs show --log-dir` で記録も読める。
-- **agentflow の claude コアは 2 点だけ拡張する。** 今のコアは書き込み先を制限せず、クローンの外へ書いても差分に出ない。利用上限を示すイベントも捨てている。「書き込みを指定した範囲に限る」と「利用上限を見分ける」を汎用の機能として足す。
+- **agentflow の claude コアは 3 点だけ直す。** 今のコアは書き込み先を制限せず、クローンの外へ書いても差分に出ない。利用上限を示すイベントも捨てている。さらに、上限到達や API エラーの結果のあとに SDK が投げる `ResultError` をそのまま通すので、`limit_exceeded` も費用も返らない（[調査結果](progress/01-research-results.md#e-大量に回すときの制約)）。「書き込みを指定した範囲に限る」「利用上限を見分ける」「エラーの結果を例外ではなく `AgentResult` で返す」を汎用の機能として直す。
 - **worktree ではなく、サブモジュール込みの使い捨てクローンで動かす。** 既存の `dogfood.py` の worktree では、editable インストールとコンソールスクリプトがメインのチェックアウトを指し、CLI を呼ぶテストが変更前のコードを試してしまう。アンブレラの worktree にはサブモジュールも入らない。専用の `.venv` を持つクローンなら、変更後のコードを本当に試せて、作業中のツリーにも触れない。
 - **採否はエージェントの自己申告で決めない。** ゲートを通り、かつ実装者の説明を見せない別セッションのレビューを通ったものだけを採用する。迷ったら破棄する。採用率より、採用したものの正しさを優先する。
 - **テストは変更前のコードで先に通す。** 守りの薄い対象には先にテストだけを足して別コミットにし、リファクタ中はテストを変更禁止にする。足したテストは、対象にわざと不具合を入れて落ちることも確かめる。
@@ -95,7 +95,7 @@ flowchart TD
 | `justfile`                                                               | 変更 | `just auto-refactor ...`                                                                                                                                             |
 | `registry/models.yaml`                                                   | 変更 | Sonnet 5.6 の登録と確認日                                                                                                                                            |
 | `registry/local-configs.yaml`                                            | 変更 | `config.toml` と example の宣言                                                                                                                                      |
-| `workflow/agentflow/`                                                    | 変更 | 書き込み範囲の制限（Step 02）、利用上限の判別（Step 03）。SDK の更新が要るなら `pyproject.toml` も                                                                   |
+| `workflow/agentflow/`                                                    | 変更 | 書き込み範囲の制限（Step 02）、利用上限の判別とエラーの結果の返し方（Step 03）。SDK の更新は不要                                                                     |
 | `maintenance/docs/auto-refactor.md`                                      | 新規 | 設計判断・ゲートの基準・限界                                                                                                                                         |
 | `maintenance/docs/static-analysis.md`・`maintenance/docs/repo-layout.md` | 変更 | 自動化との関係、置き場所                                                                                                                                             |
 | `maintenance/plugin/skills/running-auto-refactor/SKILL.md`               | 新規 | 起動・監査・取り込みの手順                                                                                                                                           |
@@ -113,3 +113,7 @@ flowchart TD
 ## 進め方
 
 メインのエージェントが Step 01 から順に進める。1 ステップを 1 つの TODO とし、Step 04 はラウンドごとに分ける。課金を伴う実行の前に、件数と費用の上限をユーザーに伝える。
+
+## 実行中に判明した変更
+
+- Step 01（2026-12-23）: 前提はほぼ成り立ち、方針は変えない。claude コアの修正を 1 点追加し、テストの流し方・不具合を入れる検査の手段・費用の見積もりを Step 02〜04 に反映した。

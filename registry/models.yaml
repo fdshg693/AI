@@ -80,6 +80,13 @@ models:
       - { core: openrouter, id: moonshotai/kimi-k3.1-pro, verified_at: 2026-12-17, how: OpenRouter catalog }
       - { core: cline, id: cline-pass/kimi-k3.1-pro, how: ClinePass table in cline-docs only }
     note: Cheapest daily model on the blended price (~14.8 input tokens per output token in agent use).
+  - name: claude-sonnet-5-6
+    roles: [daily]
+    openrouter: anthropic/claude-sonnet-5.6
+    evaluated: { at: 2026-12-23, intelligence: 59, input: 2.0, output: 10, pareto: [input, output] }
+    surfaces:
+      - { core: claude, id: claude-sonnet-5-6, verified_at: 2026-12-23, how: "full ID through agentflow run_agent (claude-agent-sdk 0.2.199 bundling Claude Code 2.1.352) returned model claude-sonnet-5-6, 1M context and list-price cost; that version prints an unrecognized_model warning, 0.2.202 (2.1.355) does not" }
+    note: Same price as claude-sonnet-5-5 with a higher index; used by the auto-refactor plan. Also meets the complex floor, but the complex role and retiring claude-sonnet-5-5 are left to the next full review.
   - name: claude-sonnet-5-5
     roles: [daily]
     openrouter: anthropic/claude-sonnet-5.5
