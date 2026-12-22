@@ -1,13 +1,13 @@
 ---
 type: Plan Step
-status: ready
+status: implementing-done
 ---
 
 # Step 3: イシュー（依頼スレッドを束ねる）のデータ・API・CLI
 
 ## やること
 
-- イシューを足す。項目は `id`（UUID、呼び出す側が作る）・`title`・`body`・`preview`（索引は `body` を射影しないので一覧用）・`status`（`open`/`closed`）・`sender`・`version`・`revision`・`member_count`・作成・更新日時。
+- イシューを足す。項目は `id`（UUID、呼び出す側が作る）・`title`・`body`・`preview`（索引は `body` を射影しないので一覧用）・`status`（`open`/`closed`）・`sender`・`version`・`member_count`・作成・更新日時。
 - 依頼はイシューに 0 か 1 つ属する。依頼の作成時（`POST /requests` の `issue_id`）か、後からの付け替えで紐づける。
 - API（UI・端末の両方。端末は `session` 付き）:
   - `GET /issues?status=&limit=&cursor=`・`POST /issues`
@@ -66,7 +66,7 @@ status: ready
 | イシューの削除は、メタを先に消してから各依頼の `issue_id` を外す                                                                                                                                                                                                                           | メタが無ければ新しい紐づけが `ConditionCheck` で失敗し、掃除の後ろから足されない（`delete_request` と同じ考え方） |
 | 依頼の削除（`DELETE /requests/{id}`）はイシュー側の紐づけも消す                                                                                                                                                                                                                            | 残っても読むときに除外されるが、件数の上限に数えられるため                                                        |
 | 1 イシューの依頼は 200 件まで（`thread_full` と同じ考え方で 409）。件数はイシューのメタの `member_count` に持ち、付け替えのトランザクションでメタを条件付き `Update`（`attribute_exists(pk) AND member_count < :max`。存在の確認も兼ね、同じ項目に `ConditionCheck` を重ねない）で増減する | `ConditionCheck` では数えられない。詳細の応答を Lambda の上限内に保つ                                             |
-| イシューのメタの編集（`PATCH /issues`）も `revision` を条件にし、`member_count` を上書きしない（変える項目だけの `Update` か、読み直した値での `Put`）                                                                                                                                     | 付け替えと編集が同時に走ると件数が壊れる                                                                          |
+| イシューのメタの編集（`PATCH /issues`）は `version` を条件にした、変える項目だけの `Update` にし、`member_count` を上書きしない                                                                                                                                                            | 付け替えと編集が同時に走ると件数が壊れる                                                                          |
 | 紐づけの項目には依頼の `expires_at` を写す（`sync_expiry` をイシュー側の項目にも広げる）。上限に達したときは、生きている依頼を数え直して `member_count` を直してから判定する                                                                                                               | 依頼が TTL で消えても紐づけと件数が残り、上限に誤って達するのを防ぐ                                               |
 | 端末もイシューを作る・付け替えられる。削除だけは UI                                                                                                                                                                                                                                        | 要望の「Claude は自由に」。削除は束ねを丸ごと失うので人の操作にする                                               |
 | 閉じたイシューにも紐づけられる                                                                                                                                                                                                                                                             | 閉じた後に関連の依頼が見つかることがある。状態は見出しの印にすぎない                                              |
@@ -76,7 +76,7 @@ status: ready
 
 - 付け替えの再送: 同じ `issue_id` への付け替えは、既に付いていれば成功として返す（ID を持たない操作なので冪等にする）。
 - イシューの `sender` は依頼と同じ `actor.party()`。
-- `POST /requests` の `issue_id` は作成と同じトランザクションで紐づけの項目も書く。`create_request` を `commit` 相当のトランザクションに変える必要がある点に注意（今は単独の `put_item`）。失敗の理由は `CancellationReasons` の位置で見分ける（依頼の `attribute_not_exists` なら今どおり ID の再送として扱い、イシューのメタなら 404 か `thread_full` 相当）。`issue_id` が無いときは今の `put_item` のままでよい。
+- `POST /requests` の `issue_id` は作成と同じトランザクションで紐づけの項目も書く。`create_request` を `commit` 相当のトランザクションに変える必要がある点に注意（今は単独の `put_item`）。失敗の理由は見分けず、読み直して判断し直す（依頼があれば ID の再送、イシューが無ければ 404、上限なら 409 `issue_full`）。`issue_id` が無いときは今の `put_item` のままでよい。
 
 ## ルール更新ポイント
 
@@ -87,3 +87,13 @@ status: ready
 
 - **実行主体**: サーバーはメインのエージェント。CLI は API が固まった後、サブエージェントに委任してよい。
 - **TODO化**: 「store とトランザクション」「API とテスト（infra でコミット）」「CLI とテスト（tools でコミット）」の 3 項目。
+
+## 実行中に判明した変更
+
+- イシューに `revision` は持たせない。付け替えは `member_count` だけ、編集はそれ以外の項目だけを更新するので、編集の条件は `version` で足りる。付け替えはイシューの `version`・`updated_at` を変えない（一覧は、イシュー自体の更新順）。
+- 作成と付け替えの失敗は `CancellationReasons` の位置で見分けず、`Conflict` として読み直す。
+- `DELETE /issues/{id}` は 5 秒で掃除を打ち切り、応答の `remaining` に残りの件数を返す（200 件だと Lambda の制限時間 10 秒に近づくため）。同じ削除をもう一度呼べば続きを外す。Step4 の UI で扱う。
+- `POST /requests/{id}/issue` は `issue_id` のキーを必須にする（書き忘れで外れないように、`null` を明示する）。イシューの `body` は任意。
+- イシューの詳細の `requests` は、依頼の一覧と同じ形・同じ順（UI では `unread` も付く）。
+- CLI の `issue edit` は、応答を失って送り直した編集が `version_conflict` になっても、最新の内容が指定どおりなら成功とみなす。
+- イシューの見本は `just dev` に入れた。`infra/agent-mailbox/README.md` の API の表は Step6 で更新する。
