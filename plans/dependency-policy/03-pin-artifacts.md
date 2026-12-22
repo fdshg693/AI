@@ -1,6 +1,6 @@
 ---
 type: Plan Step
-status: ready
+status: implementing-in-progress
 ---
 
 # Step 3: ロックで版が決まらない成果物の固定
@@ -8,6 +8,16 @@ status: ready
 ## やること
 
 `dynamic_prompt` のイメージに `uv.lock` と同じ版を入れる。Python 製 CLI の直接の依存に、「次のメジャー未満」の上限を書く。
+
+## 計画との差分
+
+詳細は [progress/03-pin-artifacts.md](progress/03-pin-artifacts.md)。
+
+- **残りは「デプロイと確認」だけ。** ユーザーの了承待ち。イメージと CLI の上限は済んだ。
+- uv のイメージは 0.14 系ではなく 0.13.15 にした。0.14.0 は公開から 5 日で、待機期間の 7 日に足りない。[Step 4](04-align-toolchain.md) で上げる。
+- ビルドごとのタグは `infra/terraform/mcp_image.auto.tfvars`（gitignore）で `terraform` に渡す。管理 Web だけをデプロイしても、ビルド済みで未適用の MCP イメージがあれば一緒に切り替わる。
+- 本体は、編集可能な形のままにした（`prompts/` をソースの場所から探すため）。
+- `tzdata` には上限を付けない（年が版の先頭に来るデータのため）。
 
 ## 読むべきファイル
 

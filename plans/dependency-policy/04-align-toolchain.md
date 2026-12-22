@@ -30,7 +30,7 @@ status: ready
 - `.github/workflows/model-refresh.yml`・`tools-site.yml`（Node 26）、`openrouter-site.yml`（24）、`umbrella-check.yml`（Node の指定を足して 26。今はランナーの既定の版で動く）
 - `tools/.github/workflows/tool-release.yml` — Node・pnpm・uv
 - `mcps/dynamic_prompt/admin-web/` — `Dockerfile`・`package.json`・`pnpm-lock.yaml`。`docs/INFRA.md` の「Node 22」も直す
-- `mcps/dynamic_prompt/infra/Dockerfile` — uv のタグ（Step 3 で書いた版と合わせる）
+- `mcps/dynamic_prompt/infra/Dockerfile` — uv のタグを 0.13.15 から 0.14 系へ上げる（Step 3 では待機期間に足りず、上げていない）
 - `.github/workflows/justfile`、`registry/device-setup.yaml` — gh-aw の版の宣言と、入れ方（新しい項目）。`docs/integrations/device-setup.md` が再生成される
 - `.github/workflows/pr-agent.yml` — ダイジェストでの固定
 - `tools/textgraph/uv.lock`（削除）
