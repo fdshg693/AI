@@ -5,7 +5,7 @@ FROM mcr.microsoft.com/devcontainers/base:2.0.4-noble
 RUN curl -fsSL https://deb.nodesource.com/setup_26.x | bash - \
 	&& apt-get install -y --no-install-recommends nodejs \
 	&& rm -rf /var/lib/apt/lists/* \
-	&& npm install -g pnpm@11.15.0
+	&& npm install -g pnpm@12.29.0
 
 # uv (Python tooling for tools/llm/aim, etc.; version matches mise.toml), installed system-wide.
 RUN curl -LsSf https://astral.sh/uv/0.13.15/install.sh | env UV_INSTALL_DIR=/usr/local/bin sh
