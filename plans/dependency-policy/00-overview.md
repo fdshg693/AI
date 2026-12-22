@@ -1,6 +1,6 @@
 ---
 type: Plan
-status: implementing-started
+status: implementing-in-progress
 order: 2/2
 depends_on:
   - ../dependency-refresh/00-overview.md # Step 3（範囲の決定）まで完了していること
@@ -8,7 +8,7 @@ depends_on:
 
 ## 実装ステータス
 
-- [ ] [01-end-of-life.md](01-end-of-life.md) — サポートが終わった Node 20・Terraform 1.15・Python 3.9／3.10 の指定を上げる
+- [x] [01-end-of-life.md](01-end-of-life.md) — サポートが終わった Node 20・Terraform 1.15・Python 3.9／3.10 の指定を上げる
 - [ ] [02-fastmcp-4.md](02-fastmcp-4.md) — `fastmcp` を 4 系へ上げ、4 系で壊れる学習言語の保持を直す
 - [ ] [03-pin-artifacts.md](03-pin-artifacts.md) — `dynamic_prompt` のイメージと Python 製 CLI の版を固定する
 - [ ] [04-align-toolchain.md](04-align-toolchain.md) — Node・pnpm・uv などの版をそろえる

@@ -1,6 +1,6 @@
 ---
 type: Plan Step
-status: implementing-in-progress
+status: implementing-done
 ---
 
 # Step 1: サポートが終わった版の更新
@@ -49,5 +49,5 @@ status: implementing-in-progress
 ## 計画との差分
 
 - 版の変更と手元の検証は済んだ（2026-12-22）。詳細は [progress/01-end-of-life.md](progress/01-end-of-life.md)。
-- **残り**: push 後に CI が通ることと、デプロイ後に公開中の `skills-site` のスキル提案（API）が応答することを確かめ、このステップを完了にする。
+- `main` に入れてデプロイし、CI と公開中の `skills-site` の API を確かめた（2026-12-22）。
 - Terraform の `plan` は、この端末に state と `terraform.tfvars` がある 3 ルートだけで行った（差分なし）。残り 5 ルートは `validate` まで。

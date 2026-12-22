@@ -31,3 +31,10 @@
 | Terraform 1.17.3 の `plan`                   | `agent-log-archive`・`ai-logs/terraform/archive`・`dynamic_prompt` は差分なし。state も変わっていない。`apply` は未実施 |
 
 `plan` をしなかったのは、`agent-mailbox`・`ai-logs/terraform/ingest`・`skill-tools-telemetry`・`openrouter-site`（この端末に AWS CLI と `terraform.tfvars` が無い）と、`azure-speech`（state と `terraform.tfvars` が無い）。
+
+## デプロイ後の確認（2026-12-22）
+
+- [AI#26](https://github.com/fdshg693/AI/pull/26) を `main` に入れた（`ced3551`）。PR と `main` の CI はすべて成功。
+- 公開中の `skills-site` は `ced3551` のビルドになり、API は Node 22.24.0 でビルドされた。
+- `/api/suggest` と `/api/search` は 200 を返した。提案は 4 種類の質問のうち 3 つで妥当な候補が出た。残り 1 つ（コミットメッセージの書き方）は候補なしで、該当するスキルを公開していないためとみられる。応答は 4〜23 秒とばらつく（デプロイ前は 1 回だけ測って 12 秒）。
+- `openrouter-models` 0.1.3 の Release は、アンブレラではなく `tools` の `main` に入った時点で出た。
