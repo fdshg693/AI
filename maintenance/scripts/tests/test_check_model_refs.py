@@ -178,4 +178,4 @@ allow:
 def test_real_ssot_loads_without_floor_warnings() -> None:
     config = cmr.load_config()
     assert config.floor_warnings == ()
-    assert "claude-sonnet-5-5" in config.known
+    assert "claude-sonnet-5-6" in config.known
