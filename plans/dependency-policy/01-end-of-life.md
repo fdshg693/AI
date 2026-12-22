@@ -1,6 +1,6 @@
 ---
 type: Plan Step
-status: ready
+status: implementing-in-progress
 ---
 
 # Step 1: サポートが終わった版の更新
@@ -45,3 +45,9 @@ status: ready
 - **実行主体**: メイン。Terraform の `validate` は、ルートごとに独立しているので並列に流してよい。
 - **TODO化**: 「Node」「Python のスクリプト」「Terraform」の 3 つ。
 - **完了条件**: 上の検索で対象が残っていない。CI が通る。デプロイ後に、公開中の `skills-site` のスキル提案（API）が応答する。
+
+## 計画との差分
+
+- 版の変更と手元の検証は済んだ（2026-12-22）。詳細は [progress/01-end-of-life.md](progress/01-end-of-life.md)。
+- **残り**: push 後に CI が通ることと、デプロイ後に公開中の `skills-site` のスキル提案（API）が応答することを確かめ、このステップを完了にする。
+- Terraform の `plan` は、この端末に state と `terraform.tfvars` がある 3 ルートだけで行った（差分なし）。残り 5 ルートは `validate` まで。

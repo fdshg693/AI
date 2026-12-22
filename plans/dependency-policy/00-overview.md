@@ -1,6 +1,6 @@
 ---
 type: Plan
-status: ready
+status: implementing-started
 order: 2/2
 depends_on:
   - ../dependency-refresh/00-overview.md # Step 3（範囲の決定）まで完了していること
