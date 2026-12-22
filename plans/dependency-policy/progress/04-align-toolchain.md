@@ -33,4 +33,21 @@
 | gh-aw                                         | 再コンパイルしても `.lock.yml` に差分なし                                                             |
 | `pr-agent` のダイジェスト                     | `gh attestation verify` に合格。PR のコメントからの起動は未確認                                       |
 
-ワークフロー自体は、push していないので動かしていない。
+## CI とマージ
+
+- [AI-tools#20](https://github.com/fdshg693/AI-tools/pull/20)・[AI-mcps#7](https://github.com/fdshg693/AI-mcps/pull/7)・[AI-workflow#16](https://github.com/fdshg693/AI-workflow/pull/16)・[AI#27](https://github.com/fdshg693/AI/pull/27) を `main` に入れた。アンブレラの PR と `main` の CI はすべて成功し、3 つのサイトもデプロイされた。
+- Linux の CI では、手元（Windows）の既知の失敗 28 件は起きず、全メンバーが成功した。
+- CI が使った版: Node 26.15.0・24.24.0・22.24.0、pnpm 12.29.0、uv 0.13.17（範囲の最新なので、公開から 6 日の版が入った）。
+- `tool-release.yml` は成功し、Python 製 CLI の Release が 9 件出た。Node のパッケージは新しい版が無かったので、その手順は CI では動いていない。
+
+## admin-web のデプロイ
+
+`terraform plan` の差分は `admin-web` のイメージ 1 件だけで、適用後の `plan` は差分なし。
+
+| 確認         | 結果                                                                                                                                                                   |
+| ------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| リビジョン   | `dynamic-prompt-admin-00003-mmv` から `dynamic-prompt-admin-00004-nlf` へ切り替わり、通信の 100% を受けている                                                          |
+| ダイジェスト | Cloud Build の出力と一致（`sha256:f269cefd…`）。前のリビジョンは `sha256:1e4977fb…`                                                                                    |
+| 起動         | 新しいリビジョンのログにエラーは無い                                                                                                                                   |
+| IAP          | `/login`・`/dashboard`・`/api/vocab/1` とも、IAP がサインインを求めた。`task cloud:admin:check` は、この端末では `curl` を見つけられず失敗したので、手で同じ条件を見た |
+| 画面         | サインイン後の画面が問題なく開くことを、ユーザーが確かめた                                                                                                             |

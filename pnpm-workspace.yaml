@@ -11,6 +11,10 @@ packages:
   - "tools/llm/aim2"
   - "tools/browser/pwq"
   - "tools/browser/pwdo"
+# Adopt a release only after 7 days (policy.cooldown_days in registry/versions.yaml), in minutes.
+# For an urgent fix, list it in minimumReleaseAgeExclude and remove it later. See
+# maintenance/docs/dependency-policy.md.
+minimumReleaseAge: 10080
 allowBuilds:
   esbuild: true
   protobufjs: true
