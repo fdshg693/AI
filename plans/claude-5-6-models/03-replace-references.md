@@ -20,7 +20,7 @@ status: ready
 置き換える:
 
 - `.github/workflows/claude-issue-triage.yml` — `--model claude-sonnet-5-6`
-- `workflow/agentflow/config.example.toml` — `[models.sonnet]`・`[models.opus]` の `id`、コメントの例。`[models.fable]` の `note` も直す（今の「opus でも難しい作業に使う」は、Opus 5.6 の方が指標が高く安いので成り立たない。planner に見せる説明なので誤誘導になる）。Step 1 で必要と分かれば `effort` も
+- `workflow/agentflow/config.example.toml` — `[models.sonnet]`・`[models.opus]` の `id`、コメントの例。`[models.fable]` の `note` も直す（今の「opus でも難しい作業に使う」は、Opus 5.6 の方が指標が高く安いので成り立たない。planner に見せる説明なので誤誘導になる）。`effort` は足さない（Step 1）
 - `workflow/claude-docker/config.example.toml`・`workflow/issue-to-pr/config.example.toml` — `haiku`・`sonnet`・`opus` の `id` を完全な ID にする（`fable` は SSOT に無いのでエイリアスのまま）
 - `workflow/agentflow/dogfood/model-comparison.md` — 冒頭に「5.6 では未測定」と 1 行足す（表の ID は記録なので替えない）
 - `workflow/agentflow/AGENTS.md` — ID の一覧と、SDK の版・確認日の記録

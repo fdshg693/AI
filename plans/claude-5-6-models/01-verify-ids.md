@@ -1,6 +1,6 @@
 ---
 type: Plan Step
-status: ready
+status: implementing-in-progress
 ---
 
 # Step 1: 5.6 の ID を確かめ、agentflow の SDK を上げる
@@ -23,6 +23,7 @@ status: ready
 
 - `workflow/agentflow/pyproject.toml`（変更）— `claude-agent-sdk` の下限を、確認できた版にする
 - `workflow/claude-docker/Dockerfile`（変更）— 固定している `claude-agent-sdk` の版
+- `workflow/claude-docker/claude_docker/container.py`（変更）— `ENABLE_TOOL_SEARCH=false`（下の「実行中に判明した変更」）
 - `uv.lock`（変更）— アンブレラ側。`claude-agent-sdk` 以外の更新を混ぜない
 - `workflow/agentflow/config.toml`（ローカル、gitignore 済み）— 確認用。今は無いので example から作る
 
@@ -42,15 +43,24 @@ status: ready
 
 ## 確認結果
 
-| コア                      | ID                                                                                 | 結果                                                                 |
-| ------------------------- | ---------------------------------------------------------------------------------- | -------------------------------------------------------------------- |
-| Claude Code 2.1.354       | `claude-opus-5-6`・`claude-sonnet-5-6`・`opus`・`sonnet`                           | 2026-12-22 確認済み。`claude -p` の `modelUsage` に 5.6 の ID が出た |
-| anthropic-api             | `claude-opus-5-6`・`claude-sonnet-5-6`                                             | 2026-12-22 確認済み。claude-api スキルのモデル表（API は未実行）     |
-| openrouter                | `anthropic/claude-opus-5.6`・`anthropic/claude-sonnet-5.6`・`google/gemini-helium` | 2026-12-22 確認済み。カタログに掲載                                  |
-| agentflow（claude コア）  | `claude-opus-5-6`・`claude-sonnet-5-6`                                             | 未確認                                                               |
-| claude-docker（コンテナ） | `claude-opus-5-6`・`claude-sonnet-5-6`                                             | 未確認                                                               |
-| cursor                    | 5.6 の ID                                                                          | 未確認（要ログイン）                                                 |
-| copilot                   | 5.6 の ID                                                                          | 未確認                                                               |
+| コア                      | ID                                                                                 | 結果                                                                                                                                                                                                                                      |
+| ------------------------- | ---------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Claude Code 2.1.354       | `claude-opus-5-6`・`claude-sonnet-5-6`・`opus`・`sonnet`                           | 2026-12-22 確認済み。`claude -p` の `modelUsage` に 5.6 の ID が出た                                                                                                                                                                      |
+| anthropic-api             | `claude-opus-5-6`・`claude-sonnet-5-6`                                             | 2026-12-22 確認済み。claude-api スキルのモデル表（API は未実行）                                                                                                                                                                          |
+| openrouter                | `anthropic/claude-opus-5.6`・`anthropic/claude-sonnet-5.6`・`google/gemini-helium` | 2026-12-22 確認済み。カタログに掲載                                                                                                                                                                                                       |
+| agentflow（claude コア）  | `claude-opus-5-6`・`claude-sonnet-5-6`                                             | 2026-12-22 確認済み。claude-agent-sdk 0.2.201（同梱の Claude Code 2.1.354）、claude CLI のログイン。`minimal_agent` で両方、`todo_runner` で Sonnet の `result.json` の `model` に完全な ID が出た                                        |
+| claude-docker（コンテナ） | `claude-opus-5-6`・`claude-sonnet-5-6`                                             | 2026-12-22 一部確認。SDK 0.2.201（同梱 2.1.354）のイメージで、API を差し替えた結合テストが通り、両方の ID がそのまま要求に載る（エイリアス `sonnet`・`opus` も 5.6 に解決）。**実 API は未確認**（この端末に `ANTHROPIC_API_KEY` が無い） |
+| cursor                    | 5.6 の ID                                                                          | 未確認（未ログイン。`agent --list-models` が認証エラー）                                                                                                                                                                                  |
+| copilot                   | `claude-sonnet-5.6`                                                                | 2026-12-22 確認済み。Copilot CLI 1.0.120 で `copilot --model` を 1 回実行。`claude-opus-5.6` は `not available` で使えない                                                                                                                |
+
+## 実行中に判明した変更
+
+- **コンテナの遅延ツール読み込みを切った。** 0.2.201 は、許可した 5 つのほかに `DeferredToolPlaceholder`（呼ばれない空の枠）を API に送り、許可リストを確かめる結合テストが落ちた。MCP を使わず不要な機能なので、テストは緩めず `ENABLE_TOOL_SEARCH=false` を渡した。
+- **`effort` は明記しない。** 同じ小さい課題（2 タスク）を `todo_runner` で 1 回ずつ動かし、5.6 は 14 ターン・$0.123、5.5 は 12 ターン・$0.103 で、どちらも完了しテストも通った。1 回だけの比較なので、差の大小は判断できない。
+- **`uv.lock` の無関係な差分は戻した。** `uv lock` が `zipp`・`cryptography`・`jeepney` のマーカーを外したが、戻しても `uv lock --check` は通る。
+- **テストの既存の失敗。** Windows では agentflow の 19 件と issue-to-pr の 1 件（`test_runs_as_module_without_automation_configuration`）が失敗する。SDK 0.2.199 でも同じ件が失敗するので、更新とは無関係。
+
+残り: `ANTHROPIC_API_KEY` のある端末で、`claude-docker` を `--model` に 5.6 を指定して 1 回動かす。そのとき、キーの組織がゼロデータ保持でないこと（Opus 5.6 の条件）も確かめる。Cursor はログイン後に `agent --list-models`。どちらも Step 2 の着手は妨げない。
 
 ## 進め方
 

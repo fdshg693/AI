@@ -1,6 +1,6 @@
 ---
 type: Plan
-status: ready
+status: implementing-started
 ---
 
 ## 実装ステータス
@@ -67,12 +67,12 @@ status: ready
 | `gemini-helium` を `daily`・`complex` に足し、surface は OpenRouter だけにする                                                              | 換算後の complex の最安になる。載せないと次の月次レポートが入れ替え候補として issue を立てる                                                                                                                                                                 |
 | `gemini-4-hydrogen` と `gemini-4-neon` は残す                                                                                               | agy で helium が動くか未確認。neon は helium（下限ちょうど）より 4 点高い complex として残す                                                                                                                                                                 |
 | `claude-fable-5-2` は引き続き既定にしない                                                                                                   | Opus 5.6 より指標が低く、2 倍高い                                                                                                                                                                                                                            |
-| 退役は完全一致の `claude-opus-5-5`・`claude-sonnet-5-5` と、OpenRouter の `anthropic/claude-opus-5.5`・`anthropic/claude-sonnet-5.5` にする | Cursor（`claude-opus-5-5-high`）と Copilot（`claude-sonnet-5.5`）は 5.6 の ID を確認できていない。確認できた時点で退役に足す                                                                                                                                 |
+| 退役は完全一致の `claude-opus-5-5`・`claude-sonnet-5-5` と、OpenRouter の `anthropic/claude-opus-5.5`・`anthropic/claude-sonnet-5.5` にする | Cursor（`claude-opus-5-5-high`）は 5.6 の ID を確認できていない。確認できた時点で退役に足す。Copilot の Sonnet は Step 1 で 5.6 を確認できたので、Step 4 で扱う                                                                                              |
 
 ## 変更/新規ファイル一覧
 
 - アンブレラ: `registry/models.yaml`、`maintenance/docs/model-selection.md`、`.github/workflows/claude-issue-triage.yml`、`uv.lock`、サブモジュールのポインタ
-- `workflow/`: `agentflow/pyproject.toml`、`agentflow/config.example.toml`、`agentflow/AGENTS.md`、`docs/coding-conventions.md`、`.claude/skills/agentflow-dogfood/references/findings-template.md`、`agentflow/dogfood/backlog.md`、`agentflow/dogfood/model-comparison.md`（1 行追記）、`claude-docker/Dockerfile`、`claude-docker/config.example.toml`、`issue-to-pr/config.example.toml`
+- `workflow/`: `agentflow/pyproject.toml`、`agentflow/config.example.toml`、`agentflow/AGENTS.md`、`docs/coding-conventions.md`、`.claude/skills/agentflow-dogfood/references/findings-template.md`、`agentflow/dogfood/backlog.md`、`agentflow/dogfood/model-comparison.md`（1 行追記）、`claude-docker/Dockerfile`、`claude-docker/claude_docker/container.py`、`claude-docker/config.example.toml`、`issue-to-pr/config.example.toml`
 - `skills/`: `plugins/cc-knowledge/skills/` の `claude-code-debugging/logs-and-settings.md`、`claude-settings/settings.md`、`writing-subagents/subagent.md`、`writing-hooks/hooks.md`と、各スキルの `SKILL.md`（バージョン）
 
 対象外: 上流ドキュメントのミラー（`**/output/**`）、テストのダミー ID、過去の findings、haiku・Codex・Cline・埋め込みのモデルの入れ替え。
