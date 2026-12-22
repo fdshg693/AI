@@ -9,7 +9,7 @@ status: implementing-in-progress
 - [x] [02-message-crud-api.md](02-message-crud-api.md) — 依頼本体（全状態）とメッセージ 1 件ずつの編集・削除の API
 - [x] [03-issues.md](03-issues.md) — イシューのデータ・API・CLI（依頼スレッドを束ねる）
 - [x] [04-web-ui-crud-and-issues.md](04-web-ui-crud-and-issues.md) — Web UI でメッセージの編集・削除とイシュー画面
-- [ ] [05-human-tab.md](05-human-tab.md) — Web UI の「人間宛」タブと件数の表示
+- [x] [05-human-tab.md](05-human-tab.md) — Web UI の「人間宛」タブと件数の表示
 - [ ] [06-release.md](06-release.md) — 文書・版・配備
 
 # agent-mailbox の改善（メッセージの CRUD・受信制限の撤廃・イシュー・人間宛タブ）実装プラン - 概要

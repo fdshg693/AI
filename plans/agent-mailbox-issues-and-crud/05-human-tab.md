@@ -1,6 +1,6 @@
 ---
 type: Plan Step
-status: ready
+status: implementing-done
 ---
 
 # Step 5: 「人間宛」タブと件数の表示
@@ -41,6 +41,7 @@ status: ready
 - `infra/agent-mailbox/web/js/main.js` — `VIEWS`、件数の取り直しとナビ・タイトルへの反映
 - `infra/agent-mailbox/web/js/api.js`・`logic.js`（経路）
 - `infra/agent-mailbox/web/js/views/list.js` — ホームの案内
+- `infra/agent-mailbox/web/js/views/detail.js` — 既読・操作の後に件数を取り直す
 - `infra/agent-mailbox/web/styles.css` — 強調表示
 - `infra/agent-mailbox/web/tests/logic.test.js`・`api.test.js`
 
@@ -66,3 +67,10 @@ status: ready
 
 - **実行主体**: メインのエージェント。`just dev` で確かめる。
 - **TODO化**: 「attention の API とテスト」「タブ・バッジ・案内」の 2 項目。infra でコミット。
+
+## 実行中に判明した変更
+
+- `attention` の取得は `main.js` の 1 か所だけにし、同じ応答をバッジ・タブ名・開いている画面（人間宛・依頼一覧）へ渡す。画面ごとに取ると、件数が食い違い、要求も増える。
+- 詳細画面は、既読・返信・状態の変更・編集・メッセージの削除の後に `changed()` で件数を取り直す（`detail.js` を触るファイルに追加）。
+- 両方の理由に当たる依頼は、タブでは「対応待ち」にだけ「未読」の印付きで出す。行の数を件数と合わせるため。
+- 応答の各依頼には、一覧と同じ `unread` も付ける（行の描画を共用するため）。
