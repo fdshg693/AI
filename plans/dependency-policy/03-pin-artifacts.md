@@ -1,6 +1,6 @@
 ---
 type: Plan Step
-status: implementing-in-progress
+status: implementing-done
 ---
 
 # Step 3: ロックで版が決まらない成果物の固定
@@ -13,7 +13,8 @@ status: implementing-in-progress
 
 詳細は [progress/03-pin-artifacts.md](progress/03-pin-artifacts.md)。
 
-- **残りは「デプロイと確認」だけ。** ユーザーの了承待ち。イメージと CLI の上限は済んだ。
+- デプロイまで済み、Step 2 で見つけた「言語が消える不具合」は公開中のサービスでも直った。
+- プロンプトは `cloud:prompts:upload` を使わず、`instructions.yaml` だけを上げた。GCS にだけある `languages/de.yaml` が消えるため（ユーザーの決定）。**手元に取り込むまで、このタスクを使うと `de.yaml` が消える。**
 - uv のイメージは 0.14 系ではなく 0.13.15 にした。0.14.0 は公開から 5 日で、待機期間の 7 日に足りない。[Step 4](04-align-toolchain.md) で上げる。
 - ビルドごとのタグは `infra/terraform/mcp_image.auto.tfvars`（gitignore）で `terraform` に渡す。管理 Web だけをデプロイしても、ビルド済みで未適用の MCP イメージがあれば一緒に切り替わる。
 - 本体は、編集可能な形のままにした（`prompts/` をソースの場所から探すため）。
