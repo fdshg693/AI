@@ -1,6 +1,6 @@
 ---
 type: Plan Step
-status: ready
+status: implementing-done
 ---
 
 # Step 2: `fastmcp` 4 系への更新
@@ -8,6 +8,15 @@ status: ready
 ## やること
 
 `uv.lock` の `fastmcp` を 3.4.6 から 4 系へ上げ、テストする版を公開中の版とそろえる。4 系で失敗するテスト 2 件の原因を直す。
+
+## 計画との差分
+
+詳細は [progress/02-fastmcp-4.md](progress/02-fastmcp-4.md)。
+
+- 公開中のサービスで、言語が消える不具合が起きていた。直して、[Step 3](03-pin-artifacts.md) でデプロイした。
+- 直し方の候補 1（呼び出し方を変えずにセッション状態を使う）は成り立たなかった。ユーザーの決定で候補 2（言語を各ツールの引数にする）にした。
+- `memo` は「壊れていない」という見込みと違い、HTTP の新しいプロトコルで `switch_user` がエラーを返した。これも直した。
+- `grepapp`・`mslearn` の `tools` コマンドが、`mcp` 2 系の属性名の変更で落ちるので直した（計画に無かった `tools` の変更）。
 
 ## 読むべきファイル
 

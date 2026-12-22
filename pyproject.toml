@@ -6,6 +6,10 @@
 #     uv tool install --editable <path-to-package>
 # (B) Shared dev venv for running tests across all member packages:
 #     uv sync && uv run pytest
+# CI (setup-uv) installs the uv this range allows. mise.toml pins the exact local version.
+[tool.uv]
+required-version = ">=0.13.15,<0.14"
+
 [tool.uv.workspace]
 members = [
     "tools/llm/aim",

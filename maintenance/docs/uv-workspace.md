@@ -33,6 +33,8 @@ status: stable
 
 新しいパッケージは(1)だけ動作確認して満足せず、**必ず(2)のために`members`一覧へ明示的に追記する**。`ai-tools.yaml`と同様、`rglob`等の自動検出ではなく人が編集するリストに明示列挙する方針（[repo-ssot-pattern](./repo-ssot-pattern.md)参照）のため、追記漏れは検出されない。
 
+(1)は`uv.lock`を使わない。版は各パッケージの`pyproject.toml`の範囲だけで決まるので、CLIの依存には上限を書く（[tool-conventions](./tool-conventions.md#依存の範囲pythonツール)）。
+
 ## メンバーの対象は`tools/`だけではない
 
 現在のメンバーは`tools/llm/aim`、`tools/web-research/tav-cli`、`tools/skill-tools`（`skill-tools`パッケージ）等の`tools/`配下に加え、`skills/plugins/cc-knowledge/skills/writing-skill-web`（同梱スクリプトが本格的な依存を持つスキル）も含む。「独自の`pyproject.toml`を持ち、単発スクリプト以上の実体を持つディレクトリ」であれば`tools/`外でもメンバー候補になる。
