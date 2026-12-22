@@ -7,8 +7,8 @@ RUN curl -fsSL https://deb.nodesource.com/setup_26.x | bash - \
 	&& rm -rf /var/lib/apt/lists/* \
 	&& npm install -g pnpm@11.15.0
 
-# uv (Python tooling for tools/llm/aim, etc.), installed system-wide.
-RUN curl -LsSf https://astral.sh/uv/install.sh | env UV_INSTALL_DIR=/usr/local/bin sh
+# uv (Python tooling for tools/llm/aim, etc.; version matches mise.toml), installed system-wide.
+RUN curl -LsSf https://astral.sh/uv/0.13.15/install.sh | env UV_INSTALL_DIR=/usr/local/bin sh
 
 # AI agent CLIs (claude / codex).
 RUN npm install -g @anthropic-ai/claude-code @openai/codex
