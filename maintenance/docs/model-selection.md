@@ -40,7 +40,7 @@ Claude の complex は、最安の `claude-sonnet-5-6` ではなく `claude-opus
 
 下限を満たさないモデルを採るとき、または OpenRouter の物差しで測れないモデルを採るときは、そのモデルに `exception` を理由付きで書く（検査がこれを見て誤検知しない）。現在の例外は次のとおり。
 
-- `gemini-3.8-flash` — v5.1 では未計測（v5.0.2 では simple の下限未満）。Google のモデルを選ぶ場面（agy）での最安として採る
+- `gemini-3.8-flash` — v5.1 では未計測（v5.0.2 では simple の下限未満）。Google API を直接使う場所（aim2 の見本、apify-docs の要約スクリプト）での最安として残す。agy では使わない（個人プランの `agy models` の一覧に無い）
 - `gpt-6.2-sol` — complex の下限未満。Codex・Cursor の complex の基本。`gpt-6.3-astra` は単価が 4 倍なので、まれに使う高額枠として別に持つ
 - `composer-2.5`・`grok-4.7-medium` — Cursor の自社モデルで、別料金枠かつ OpenRouter に無いので下限を当てはめない。Cursor の Gemini 系は不具合報告があるので採らない
 
@@ -65,6 +65,7 @@ Claude の complex は、最安の `claude-sonnet-5-6` ではなく `claude-opus
 
 - **埋め込み**（`qwen3-embedding-8b`＝skills-site のスキル提案、`text-embedding-3-small`＝skill-tools の横断検索）は `roles: []` と `exception` で `models` に載せる。OpenRouter のモデルカタログ（`/api/v1/models`）には埋め込みが無く、`openrouter` キーに書くと月次レポートが「カタログから消えた」と誤報するので、ID は `surfaces`（`core: openrouter`）にだけ書く
 - **特定のツールで役割のモデルより実測が良い文章生成モデル**（`deepseek-v4-flash`。`pwdo` の既定）は `roles: []` と `exception` で `models` に載せ、`exception` に実測と根拠の文書を書く。カタログにあるので `openrouter` キーも書き、消えたら月次レポートに出す。役割のモデルに替えるのは、そのツールの実測を取り直してから
+- **特定のコアで動作と成果を確かめた選択肢**（`glm-5.3`。agentflow の cline コア）も `roles: []` と `exception` で載せる。役割の下限を満たすとも、役割のモデルより良いとも確かめていないので、既定のモデルにはしない
 - **画像生成**（imagegen の組み込み表）は `models` に載せず、`allow` に `ids` 限定で書く。選定の物差しが無く、採用の判断をこの SSOT で持たないため
 
 ### エイリアスとフル ID
@@ -86,7 +87,9 @@ Claude の complex は、最安の `claude-sonnet-5-6` ではなく `claude-opus
 | 下限割れ   | `evaluated.intelligence` が役割の `min_intelligence` 未満で `exception` が無いモデル（`evaluated` 自体が無いものも）。警告                  |
 | 古い allow | どの追跡ファイルにも当たらない `allow[].path`。警告                                                                                         |
 
-拾う ID はプロバイダ別のパターンで決めている。Anthropic（`claude-sonnet-5-6`・Copilot の `claude-sonnet-5.6`、世代が先に来る旧命名の `claude-<世代>-<ファミリー>`）、OpenAI（`gpt-*`・`o4-mini` など）、Google（`gemini-*`）、ClinePass（`cline-pass/*`）、Cursor（`composer-*`・`grok-*`）、OpenRouter の `<author>/<model>`（author は tools/openrouter の `DEFAULT_PROVIDERS` に限り、model 部分に数字を含むものだけ。`openai/codex-action` や `google/docs` のようなパスを拾わないため）。エイリアス（`sonnet` などの単語）は誤検出が多すぎるので拾わない。パターンはスクリプト側に置き、SSOT には置かない（ID の書式はプロバイダの命名規則で、モデルの採否とは別に変わるため）。
+拾う ID はプロバイダ別のパターンで決めている。Anthropic（`claude-sonnet-5-6`・Copilot の `claude-sonnet-5.6`、世代が先に来る旧命名の `claude-<世代>-<ファミリー>`）、OpenAI（`gpt-*`・`o4-mini` など）、Google（`gemini-<数字>*` と、数字を含まないファミリーの `gemini-helium*`）、ClinePass（`cline-pass/*`）、Cursor（`composer-*`・`grok-*`）、OpenRouter の `<author>/<model>`（author は tools/openrouter の `DEFAULT_PROVIDERS` に限り、model 部分に数字を含むものか、列挙したファミリー名のものだけ。`openai/codex-action` や `google/docs` のようなパスを拾わないため）。エイリアス（`sonnet` などの単語）は誤検出が多すぎるので拾わない。パターンはスクリプト側に置き、SSOT には置かない（ID の書式はプロバイダの命名規則で、モデルの採否とは別に変わるため）。
+
+数字を含まない ID のモデルを足すときは、スクリプトの `GEMINI_FAMILIES` にファミリー名も足す（Google 以外なら同じ形の列挙を作る）。`gemini-<英字>` をまとめて拾うと、`gemini-cli` や `gemini-api` を誤検出する。
 
 走査しないもの（スクリプトに固定）: 上流ドキュメントのミラー（`**/output/**`）・ロックファイル・`node_modules`・GitHub Agentic Workflows のコンパイル結果（`*.lock.yml`。元の `.md` を見る）・この SSOT 自身。
 
@@ -113,6 +116,7 @@ allow:
 2. 使うコア／ツールで実際に指定できる ID を確かめ、`surfaces` に `verified_at` と `how` を付けて足す。確かめられないなら `verified_at` を付けずに理由を `how` に書く
 3. 置き換える古い ID の参照を直す（全サブモジュール）。日付付きの記録・上流の引用は直さず `allow` に `ids` 付きで足す
 4. 古い ID を `retired` に後継付きで足し、`just models-check` が 0 で終わることを確かめてから同じ回でコミットする。先に `retired` に足すと、置き換えが済むまで CI と、その ID を含むファイルのコミットが止まる
+   - 提供が続いていて、使うのを禁じる理由も無いモデルは、`retired` に入れず `models` から外すだけでよい。日付付きの記録に残る ID は `allow` に `ids` 付きで書く
 
 ## 定期更新
 
@@ -136,8 +140,10 @@ Pareto 外の採用モデル（`claude-haiku-5-5` など）の現在の単価は
 
 1. レポートを読み、入れ替え候補・消えたモデル・新世代を確かめる
 2. [選定基準](#選定基準)と同じ手順で再判定する（`openrouter-models compare --json`、必要なら `--price completion`・`--domains engineering`）。下限そのものを変えるなら `roles` を直す
+   - 採用モデルの intelligence が一律に同じくらい動いていたら、モデルの優劣ではなく指数の目盛りが変わったとみて、入れ替えより先に、動いた分に合わせて下限を直す（Index v5.1 で約 3 下がり、35 / 45 / 58 を 32 / 42 / 55 にした）。下限を変えたら、採用モデルの `evaluated` をすべて同じ日の値に写し直す（取り直せないモデルは前の値と評価日を残し、`note` に書く）。新旧の目盛りが混ざると、下限割れの検査が意味を失う
+   - 下限の候補は、役割ごとの最安と例外の数がどう変わるかをレポートで確かめてから決める
 3. `registry/models.yaml` を更新する。採用を変えたモデルは `evaluated` を写し直す。変更が無くても `reviewed_at` を今日にする
-4. 置き換える古い ID の参照を直してから `retired` に後継付きで足し、`just models-check` が 0 で終わることを確かめる（[新しいモデル・ツールを足すとき](#新しいモデルツールを足すとき)の 3・4 と同じ順）
+4. 置き換える古い ID の参照を直してから `retired` に後継付きで足し（禁じる理由の無いモデルは `models` から外すだけ）、`just models-check` が 0 で終わることを確かめる（[新しいモデル・ツールを足すとき](#新しいモデルツールを足すとき)の 3・4 と同じ順）
 5. issue を閉じる
 
 ### 手元で確かめる ID
@@ -147,7 +153,8 @@ ClinePass・Copilot・Cursor・agy の ID と Claude Code のエイリアスの�
 - Claude Code のエイリアス: claude コアで `haiku` などを指す agentflow のモデルエイリアス（`config.toml` の `[models.*]`）で `agentflow minimal_agent --model <エイリアス>` を 1 回動かし、`result.json` の `model` に出る解決後の ID を見る
 - Codex: `codex debug models`
 - Cursor: `agent --list-models`
-- Copilot・ClinePass・agy: 各 CLI でそのモデルを指定して 1 回動かす（モデル一覧のコマンドが無いもの）。そのコアを指す agentflow のエイリアスで `minimal_agent` を動かしてもよい
+- agy: `agy models`。一覧に出るのは effort 付きの ID（`<モデル>-medium` など）だけなので、effort を付けない ID は、agy を指す agentflow のエイリアスで `minimal_agent` を 1 回動かして確かめる
+- Copilot・ClinePass: 各 CLI でそのモデルを指定して 1 回動かす（モデル一覧のコマンドが無いもの）。そのコアを指す agentflow のエイリアスで `minimal_agent` を動かしてもよい
 
 ## 関連
 
