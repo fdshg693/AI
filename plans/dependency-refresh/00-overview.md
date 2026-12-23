@@ -1,16 +1,12 @@
 ---
 type: Plan
-status: implementing-done
-order: 1/2
-blocks:
-  - ../dependency-policy/00-overview.md # 範囲の決定（Step 3）を前提に、整備と試験適用を行う
+status: implementing-in-progress
+steps:
+  01-research-inventory: done
+  02-research-mechanisms: done
+  03-proposal: done
+  99-wrap-up: paused
 ---
-
-## 実装ステータス
-
-- [x] [01-research-inventory.md](01-research-inventory.md) — リポジトリ内のバージョン指定の棚卸しと、古さ・脆弱性・影響範囲の調査
-- [x] [02-research-mechanisms.md](02-research-mechanisms.md) — サポート期限の情報源と、更新・検査の仕組みの調査
-- [x] [03-proposal.md](03-proposal.md) — どこまでやるかの案を出し、ユーザーと決める
 
 # ライブラリ・言語バージョンの更新方針 調査・提案プラン - 概要
 
@@ -70,4 +66,4 @@ blocks:
 
 - **TODO化**: 各ステップを 1 TODO にする。
 - **公開範囲**: このリポジトリは公開されている。実際に突けると分かった脆弱性の詳細は、直すまでプランにも `progress/` にも書かず、ユーザーに直接伝える。
-- **後続プランへの引き渡し**: 後続プランは [dependency-policy](../dependency-policy/00-overview.md)。Step 3 の「決定内容」を前提にしている。このフォルダは後続プランが終わるまで消さない。
+- **後続プランへの引き渡し**: 後続プランは [dependency-policy](../dependency-policy/00-overview.md)。要る知見は 2026-12-24 に書き写したので、このフォルダが無くても進められる。
