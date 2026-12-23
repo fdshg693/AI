@@ -12,7 +12,7 @@ from agentflow.common.fake_core import FakeCore, FakeStep
 from agentflow.common.interface import AgentResult, CoreCapabilities
 from agentflow.common.registry import Registry
 
-from auto_refactor import config, ledger
+from auto_refactor import config, ledger, measure
 from auto_refactor.campaign import Campaign
 from auto_refactor.proc import git
 from auto_refactor.settings import load_settings
@@ -425,6 +425,21 @@ def test_agent_limits_discard_the_candidate(start):
     core = Script(spec=[failure(status="limit_exceeded", terminal_reason="max_turns")])
     state = start(core, max_consecutive_discards=1).run()
     assert outcomes(state) == [("metric", DISCARDED)] and "max_turns" in state.cycles[0].reason
+
+
+def test_broken_environment_stops_without_blaming_the_candidate(start, tmp_path, monkeypatch):
+    """採用済みの状態でも解析が動かないなら、候補を破棄にせず止め、直したあとにやり直す。"""
+    broken = ["imports: not importable, skipped: x"]
+    monkeypatch.setattr(measure, "environment_problems", lambda ws, gate: broken)
+    limit = failure(status="limit_exceeded", terminal_reason="max_turns")
+    state = start(Script(spec=[limit])).run()
+    assert state.stop_reason == "environment" and "not importable" in state.stop_detail
+    assert state.current is not None and not list(tmp_path.rglob("decisions.jsonl"))
+    title = state.current.candidate["title"]
+
+    broken.clear()
+    state = start(Script(spec=[answer(SKIP)]), max_cycles=1).run()
+    assert outcomes(state) == [("metric", SKIPPED)] and state.cycles[0].candidate["title"] == title
 
 
 def test_resume_after_a_kill(ws, start, tmp_path):

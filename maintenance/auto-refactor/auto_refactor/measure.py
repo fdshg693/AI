@@ -59,6 +59,11 @@ def measure(ws: Workspace, gate: GateConfig) -> Measurement:
     return result
 
 
+def environment_problems(ws: Workspace, gate: GateConfig) -> list[str]:
+    """いまのツリーで解析が動かない理由。前回の結果を使わず、クローンの環境そのものを確かめる。"""
+    return _run_analysis(ws, gate.collectors).errors
+
+
 def _run_analysis(ws: Workspace, collectors: tuple[str, ...]) -> Measurement:
     scripts = ws.root / "maintenance" / "scripts"
     errors: list[str] = []

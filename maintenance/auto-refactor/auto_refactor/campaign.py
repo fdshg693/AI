@@ -185,6 +185,7 @@ class Campaign:
         try:
             self.runner.run(cycle)
         except CycleFailed as exc:
+            self._check_environment(str(exc))
             cycle.outcome, cycle.reason = DISCARDED, str(exc)
         if cycle.outcome == ADOPTED:
             state.heads = {**state.heads, cycle.repo: cycle.commits[-1]}
@@ -198,6 +199,15 @@ class Campaign:
         write_json(self.store.cycle_dir(cycle.number) / "result.json", asdict(cycle))
         self._save()
         print(f"  → {cycle.outcome}: {cycle.reason[:200]}", flush=True)
+
+    def _check_environment(self, failure: str) -> None:
+        """採用済みの状態でも解析が動かなければ、候補のせいではない。破棄にせず、再開でやり直す。"""
+        self.ws.reset(self.state.heads)
+        if problems := measure.environment_problems(self.ws, self.gate):
+            raise Stop(
+                "environment",
+                f"クローンが壊れている: {'; '.join(problems)}（起きたこと: {failure}）",
+            )
 
     def _note_side_effects(self, cycle: Cycle, origin: dict[str, str]) -> None:
         """元のチェックアウトの変化は、人の編集かもしれないので破棄にはせず、書いて残す。"""

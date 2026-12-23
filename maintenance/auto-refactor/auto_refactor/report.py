@@ -20,6 +20,7 @@ REASONS = {
     "max_minutes": "経過時間の上限",
     "no_candidates": "候補切れ",
     "consecutive_discards": "連続した破棄",
+    "environment": "クローンの環境の故障",
     "checkpoint_failed": "節目の検査の失敗が直らない",
     "auth": "認証の失敗",
     "overloaded": "過負荷が続いた",

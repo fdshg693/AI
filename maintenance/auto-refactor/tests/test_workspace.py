@@ -105,3 +105,8 @@ def test_origin_fingerprint_and_not_included(origin):
     finally:
         extra.unlink()
     assert workspace.fingerprint(origin) == clean
+
+
+def test_uv_run_does_not_touch_the_shared_venv(ws):
+    """写しの中の ``uv run`` が、共有する venv をその写しに向け直さないようにする。"""
+    assert ws.env()["UV_NO_SYNC"] == "1"

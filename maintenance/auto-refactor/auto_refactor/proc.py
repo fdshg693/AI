@@ -9,7 +9,7 @@ from pathlib import Path
 
 # 起動側の状態がクローンの中の処理へ漏れると、別の venv や別のリポジトリを見てしまう。
 _DROP_PREFIXES = ("CLAUDE", "GIT_", "COVERAGE_", "PYTEST_")
-_DROP_NAMES = frozenset({"VIRTUAL_ENV", "PYTHONPATH", "PYTHONHOME", "UV_PROJECT", "UV_NO_SYNC"})
+_DROP_NAMES = frozenset({"VIRTUAL_ENV", "PYTHONPATH", "PYTHONHOME", "UV_PROJECT"})
 
 
 class ProcError(RuntimeError):
@@ -24,6 +24,9 @@ def clean_env(extra: Mapping[str, str] | None = None) -> dict[str, str]:
     }
     # 変更前後のファイルを短時間で入れ替えるので、古い .pyc を読ませない。
     env["PYTHONDONTWRITEBYTECODE"] = "1"
+    # ``uv run`` は起動のたびに venv を同期し直す。venv を共有する写しの中で動くと、クローンの
+    # パッケージが、あとで消える写しを指すように入れ替わる。
+    env["UV_NO_SYNC"] = "1"
     env.update(extra or {})
     return env
 
