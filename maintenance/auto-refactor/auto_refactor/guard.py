@@ -11,6 +11,7 @@ import copy
 import json
 import queue
 import shutil
+import sys
 import tempfile
 from collections.abc import Iterator
 from concurrent.futures import ThreadPoolExecutor
@@ -236,6 +237,23 @@ def import_roots(ws: Workspace, package: str) -> list[str]:
     return list(dict.fromkeys(root.relative_to(ws.root).as_posix() for root in roots))
 
 
+def copy_venv(source: Path, target: Path) -> None:
+    """写しに venv のコピーを持たせる。
+
+    リンクで共有すると、写しの中の ``uv run`` が同期したときに、クローンのパッケージが、あとで消える
+    写しを指すように入れ替わる。``UV_NO_SYNC`` は ``uv version --frozen`` などと併用できない。
+    """
+    # ファイルの中身を共有できるファイルシステムなら、数秒で済み、容量もほとんど使わない。
+    fast = {"darwin": ["cp", "-cR"], "linux": ["cp", "-a", "--reflink=auto"]}.get(sys.platform)
+    if (
+        fast
+        and run([*fast, source / ".venv", target / ".venv"], source, check=False).returncode == 0
+    ):
+        return
+    shutil.rmtree(target / ".venv", ignore_errors=True)
+    shutil.copytree(source / ".venv", target / ".venv", symlinks=True)
+
+
 def _run_mutants(
     ws: Workspace,
     mutants: list[Mutant],
@@ -258,10 +276,11 @@ def _run_mutants(
                 symlinks=True,
                 ignore=shutil.ignore_patterns(".venv", "node_modules", "__pycache__", "temp"),
             )
-            # ``uv run --no-project`` は、上のフォルダの .venv にあるものも使う。
-            if (ws.root / ".venv").is_dir():
-                (target / ".venv").symlink_to(ws.root / ".venv")
             copies.put(target)
+        # ``uv run --no-project`` は、上のフォルダの .venv にあるものも使う。
+        if (ws.root / ".venv").is_dir():
+            with ThreadPoolExecutor(workers) as pool:
+                list(pool.map(lambda root: copy_venv(ws.root, root), list(copies.queue)))
 
         def run_with(mutated: dict[str, str], *, deselect: set[str], timeout: float, fast: bool):
             root = copies.get()

@@ -167,8 +167,10 @@ class Checkpoint:
     def settle(self, state: State, before: Snapshot) -> tuple[list[Cycle], Failures]:
         """いまの採用が節目の検査を通るまで、原因を外す。外したものと、残った失敗を返す。
 
-        通ったら ``state.good`` を進める。失敗が残るのは、採用をすべて外しても通らないとき。
+        通ったら ``state.good`` を進める。前に通った状態でも落ちるなら、採用のせいではない（環境か
+        この仕組みの故障）ので、何も外さずに失敗を返す。
         """
+        blamed = False
         removed: list[Cycle] = []
         only: set[str] | None = None
         failures = Failures()
@@ -185,6 +187,13 @@ class Checkpoint:
             if not pending:
                 return removed, failures
             only = failures.names
+            if not blamed:
+                self.ws.reset(state.good)
+                if broken := self.check(before, only):
+                    broken.problems.insert(0, "前に通った状態でも落ちるので、採用は外していない")
+                    self.ws.reset(state.heads)
+                    return removed, broken
+                blamed = True
             culprit = self._culprit(state, pending, before, only)
             if culprit is not None:
                 removed += self._remove(state, pending, culprit, failures)

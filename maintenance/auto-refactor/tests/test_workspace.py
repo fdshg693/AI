@@ -1,10 +1,11 @@
 from __future__ import annotations
 
 import json
+import sys
 
 import pytest
 
-from auto_refactor import workspace
+from auto_refactor import guard, workspace
 from auto_refactor.proc import git
 from auto_refactor.workspace import WorkspaceError
 
@@ -107,6 +108,23 @@ def test_origin_fingerprint_and_not_included(origin):
     assert workspace.fingerprint(origin) == clean
 
 
-def test_uv_run_does_not_touch_the_shared_venv(ws):
-    """写しの中の ``uv run`` が、共有する venv をその写しに向け直さないようにする。"""
-    assert ws.env()["UV_NO_SYNC"] == "1"
+def test_copied_venv_is_independent_of_the_clone(tmp_path):
+    """写しの中の ``uv run`` が venv を書き換えても、クローンの venv は変わらない。"""
+    clone, copy = tmp_path / "clone", tmp_path / "copy"
+    (clone / ".venv" / "bin").mkdir(parents=True)
+    copy.mkdir()
+    installed = clone / ".venv" / "package.pth"
+    installed.write_text("clone", encoding="utf-8")
+    (clone / ".venv" / "bin" / "python").symlink_to(sys.executable)
+    guard.copy_venv(clone, copy)
+    copied = copy / ".venv" / "package.pth"
+    assert copied.read_text(encoding="utf-8") == "clone"
+    assert (copy / ".venv" / "bin" / "python").is_symlink()
+    copied.write_text("copy", encoding="utf-8")
+    assert installed.read_text(encoding="utf-8") == "clone"
+
+
+def test_no_uv_setting_reaches_the_clone(ws, monkeypatch):
+    """``UV_NO_SYNC`` があると ``uv version --frozen`` が失敗し、無関係なテストが落ちる。"""
+    monkeypatch.setenv("UV_NO_SYNC", "1")
+    assert "UV_NO_SYNC" not in ws.env()

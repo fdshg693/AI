@@ -479,6 +479,33 @@ def test_resume_after_a_kill(ws, start, tmp_path):
     assert "上限の額で数えた" in (tmp_path / "evidence/report.md").read_text()
 
 
+def test_checkpoint_blames_no_cycle_for_a_broken_environment(ws, start, tmp_path):
+    """前に通った状態でも落ちる検査を、採用のせいにしない。直してから再開すると、採用が残る。"""
+    outage = tmp_path / "outage"
+    command = config.Command(
+        "outage",
+        ("{python}", "-c", f"import os, sys; sys.exit(os.path.exists({str(outage)!r}))"),
+    )
+
+    step = edits(CORE_PATH, CLASSIFY, GOOD_CLASSIFY)
+
+    def edit_and_break(request) -> None:
+        step.action(request)
+        outage.touch()
+
+    refactor = FakeStep(action=edit_and_break, result=step.result)
+    core = accepting(spec=[answer(plan())], refactor=[refactor])
+    state = start(core, checkpoints=(command,), max_cycles=1).run()
+    assert outcomes(state) == [("metric", ADOPTED)]
+    assert state.stop_reason == "checkpoint_failed" and "採用は外していない" in state.stop_detail
+    assert state.good != state.heads
+
+    outage.unlink()
+    state = start(accepting(), checkpoints=(command,), max_cycles=1).run()
+    assert outcomes(state) == [("metric", ADOPTED)]
+    assert state.stop_reason == "max_cycles" and state.good == state.heads
+
+
 def test_checkpoint_removes_only_the_culprit(ws, start):
     """ゲートでは分からない失敗を節目で見つけ、原因だけを外して、後の採用は積み直す。"""
     no_marker = config.Command(
