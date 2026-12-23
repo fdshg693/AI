@@ -73,11 +73,16 @@ just analyze --report-only --top 50   # collector を回さず、レポートだ
 - 書くのは「そのまま」だけ。対象・判定日・そのときの行数（クラスはクラスの行数）・理由を 1 行で書く。「分ける」はプランに残る。「関数だけ直す」は、直した後もしきい値を超えていればここに書く。
 - 記録してもレポートからは消えない。行数が記録の 1.25 倍以上に増えたら判定し直し、行を書き換える。分けた・消えた・しきい値を下回ったら行を消す。
 
-| 対象                                                                               | 判定日     | 行数 | 理由                                                                                                                                                                             |
-| ---------------------------------------------------------------------------------- | ---------- | ---: | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `skills/plugins/no-code/skills/interactive-learning/scripts/storage.py` の `Store` | 2026-12-20 |  499 | 役割は教材と学習の進み具合の保存 1 つ。状態は DB のパスだけで、ごみ箱・検索・回答のどれも同じトランザクションと行の取得を使う。`search_materials` は絞り込み条件が平らに並ぶだけ |
-| `templates/core/practice-review/lint_practice_review.py`                           | 2026-12-20 |  627 | 検査と、`practice.py` も使う状態・索引の規則を持つが、両者がずれないよう同じファイルに置く設計。フォルダごとコピーして使い、`guides/formats.md` もこのファイルの定数と同期する   |
-| `agent-compat/hooks/agent-tooling/agent_tooling/notify/windows.py`                 | 2026-12-20 |  569 | 役割は Windows の通知 1 つで、OS ごとに 1 ファイルの構成。フックの成果物に 1 つの名前空間でインライン化される。複雑な関数は無く、Win32 の宣言と窓の組み立てで長い                |
+| 対象                                                                               | 判定日     | 行数 | 理由                                                                                                                                                                                                     |
+| ---------------------------------------------------------------------------------- | ---------- | ---: | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `skills/plugins/no-code/skills/interactive-learning/scripts/storage.py` の `Store` | 2026-12-20 |  499 | 役割は教材と学習の進み具合の保存 1 つ。状態は DB のパスだけで、ごみ箱・検索・回答のどれも同じトランザクションと行の取得を使う。`search_materials` は絞り込み条件が平らに並ぶだけ                         |
+| `templates/core/practice-review/lint_practice_review.py`                           | 2026-12-20 |  627 | 検査と、`practice.py` も使う状態・索引の規則を持つが、両者がずれないよう同じファイルに置く設計。フォルダごとコピーして使い、`guides/formats.md` もこのファイルの定数と同期する                           |
+| `agent-compat/hooks/agent-tooling/agent_tooling/notify/windows.py`                 | 2026-12-20 |  569 | 役割は Windows の通知 1 つで、OS ごとに 1 ファイルの構成。フックの成果物に 1 つの名前空間でインライン化される。複雑な関数は無く、Win32 の宣言と窓の組み立てで長い                                        |
+| `skills/plugins/cicd/skills/diagnosing-actions/actions_report.py`                  | 2026-12-20 | 1197 | 役割は失敗した Actions の報告 1 つで、取得 → 整形 → 出力の段階が順に並ぶ。複雑だった `classify_rollup` は小さくした。残る `split_markdown`（20）と `render_job_markdown`（18）はしきい値を少し超えるだけ |
+| `agent-compat/hooks/agent-tooling/agent_tooling/hooks/build/inliner.py`            | 2026-12-21 |  530 | 役割は 1 モジュールのインライン化 1 つ。`build.py` から分けた後の大きさで、import の解決・衝突の検査・組み立てが同じ構文木の判定を使う。個々の関数は場合分けが平らに並ぶだけ                             |
+| `maintenance/plugin/skills/upstream-docs-sync/scripts/refresh_and_diff.py`         | 2026-12-21 |  713 | スキルに同梱し、`python <path>` で直接起動する 1 ファイルのスクリプト。`run_target` は段階ごとの関数に分けた。取得 → 比較 → 基準の更新 → 束と索引 → 表示が順に並ぶだけ                                   |
+| `workflow/agentflow/src/agentflow/runs.py`                                         | 2026-12-21 |  650 | 役割は実行記録の表示 1 つ。コアごとに違う記録の読み方は `core_views.py` に分けた。一覧・実行・反復の表示の関数が順に並び、どれも複雑度はしきい値以下                                                     |
+| `workflow/agentflow/src/agentflow/cores/agy/core.py`                               | 2026-12-21 |  629 | コア 1 つを `core.py` 1 ファイルに置く、ほかのコアと同じ構成。`_process_event`・`to_result` はイベント・段階ごとの関数に分けた（分けた分だけ 558 行から増えた）。残る `run` もしきい値以下               |
 
 ## スコアとレポート
 

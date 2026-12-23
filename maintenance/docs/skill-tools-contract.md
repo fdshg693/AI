@@ -122,16 +122,16 @@ skills-site と同じ除外設定を skill-tools も尊重する。`exclude.sour
 
 ## 変更時のチェック
 
-| 変更内容                                 | 確認すること                                                                                     |
-| ---------------------------------------- | ------------------------------------------------------------------------------------------------ |
-| プラグイン・スキルルートの追加/移動      | `ai-tools.yaml` の `path` / `skills_layout`、`skill-tools skills list`                           |
-| スキルの追加/移動/リネーム               | frontmatter の `name`/`description`、`repo-workflows.yaml` の参照                                |
-| スキルを外部に見せたくない               | `site/skills-site/site-overrides.yaml`                                                           |
-| `tools/` にCLIを追加                     | `repo-tools.yaml` の `path`/`install`/`description`、`tools list`                                |
-| スキルに同梱ファイル（lockfile等）を足す | `tools/skill-tools/.gitignore` と `.skill-tools` の `include:`                                   |
-| フックの追加/変更                        | `hook.yaml` と `build.py` の `ENTRIES`、`generate` 後の `catalog.json`、`skill-tools hooks list` |
-| 端末側の設定が要るものの追加/変更        | `registry/device-setup.yaml`、`skill-tools doctor --all`                                         |
-| これらのファイルの**形**を変える         | `tools/skill-tools/skill_tools/` の読み取り実装とテストも同時に直す                              |
+| 変更内容                                 | 確認すること                                                                                             |
+| ---------------------------------------- | -------------------------------------------------------------------------------------------------------- |
+| プラグイン・スキルルートの追加/移動      | `ai-tools.yaml` の `path` / `skills_layout`、`skill-tools skills list`                                   |
+| スキルの追加/移動/リネーム               | frontmatter の `name`/`description`、`repo-workflows.yaml` の参照                                        |
+| スキルを外部に見せたくない               | `site/skills-site/site-overrides.yaml`                                                                   |
+| `tools/` にCLIを追加                     | `repo-tools.yaml` の `path`/`install`/`description`、`tools list`                                        |
+| スキルに同梱ファイル（lockfile等）を足す | `tools/skill-tools/.gitignore` と `.skill-tools` の `include:`                                           |
+| フックの追加/変更                        | `hook.yaml` と `build/entries.py` の `ENTRIES`、`generate` 後の `catalog.json`、`skill-tools hooks list` |
+| 端末側の設定が要るものの追加/変更        | `registry/device-setup.yaml`、`skill-tools doctor --all`                                                 |
+| これらのファイルの**形**を変える         | `tools/skill-tools/skill_tools/` の読み取り実装とテストも同時に直す                                      |
 
 ローカルで確かめるには、source を local にした設定で次を流す。
 

@@ -33,16 +33,41 @@ entries:
     verdict: fixed
     note: 3 live runs (claude-cli/claude-code/codex-cli) + first runs of 12 targets; fixed output size, model choice, 'needs check'/'existing error' categories, time-only revert, notation matching
     fix: umbrella@611231c
+  skills/plugins/ai-tools-knowledge/skills/antigravity-memory/SKILL.md:
+    date: 2026-12-22
+    verdict: fixed
+    fb: 20261221-153010-fb.md
+    fix: skills@bb44328
+  skills/plugins/ai-tools-knowledge/skills/cline-plugin-writer/SKILL.md:
+    date: 2026-12-22
+    verdict: fixed
+    fb: 20261221-154715-fb.md
+    fix: skills@9b1d8ed
   skills/plugins/ai-tools-knowledge/skills/cursor-memory/SKILL.md:
     date: 2026-11-19
     verdict: fixed
     fb: 20261119-032120-fb.md
     fix: skills@58696b9
+  skills/plugins/ai-tools-knowledge/skills/github-copilot-sdk-docs/SKILL.md:
+    date: 2026-12-22
+    verdict: fixed
+    fb: 20261221-155513-fb.md
+    fix: skills@dbde4f6
   skills/plugins/ai-tools-knowledge/skills/vscode-copilot-docs/SKILL.md:
     date: 2026-11-19
     verdict: fixed
     fb: 20261119-032638-fb.md
     fix: skills@006d4b4
+  skills/plugins/ai-tools-knowledge/skills/writing-copilot-instructions/SKILL.md:
+    date: 2026-12-22
+    verdict: fixed
+    fb: 20261221-160901-fb.md
+    fix: skills@ee04675
+  skills/plugins/cc-knowledge/skills/claude-cli-use/SKILL.md:
+    date: 2026-12-22
+    verdict: fixed
+    fb: 20261221-163034-fb.md
+    fix: skills@5df2895
   skills/plugins/cc-knowledge/skills/claude-code-openai-gateway/SKILL.md:
     date: 2026-11-19
     verdict: fixed

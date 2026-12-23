@@ -31,7 +31,7 @@
     {
       "path": "skills/plugins/ai-tools-knowledge/skills/antigravity-memory",
       "name": "antigravity-memory",
-      "description": "Guides placement and authoring of persistent Agent context in Google Antigravity — GEMINI.md, AGENTS.md, workspace Rules (.agents/rules), global Rules (~/.gemini/GEMINI.md), and Workflows. Use when deciding what belongs in each mechanism, explaining how/when Antigravity reads these files (including what is and isn't officially documented about nested directories and reload timing), or troubleshooting why a rule isn't applied. Not for Agent Skills (use antigravity-skills) or general Antigravity features (use antigravity-docs)."
+      "description": "Guides placement and authoring of persistent Agent context in Google Antigravity — AGENTS.md / GEMINI.md, workspace Rules (.agents/rules), global rules (~/.gemini/), rules.json manifests, legacy Workflows, and the /learn command. Use when deciding what belongs in each mechanism, explaining how/when Antigravity reads these files (parent-folder discovery, subfolders, reload timing, size limits), or troubleshooting why a rule isn't applied. Not for Agent Skills (use antigravity-skills) or general Antigravity features (use antigravity-docs)."
     },
     {
       "path": "skills/plugins/ai-tools-knowledge/skills/antigravity-skills",
@@ -211,7 +211,7 @@
     {
       "path": "skills/plugins/ai-tools-knowledge/skills/github-copilot-sdk-docs",
       "name": "github-copilot-sdk-docs",
-      "description": "Use when answering questions about the GitHub Copilot SDK (`@github/copilot-sdk` and its Python/Go/Rust/Java/.NET equivalents) — installation, authentication (GitHub OAuth, BYOK, Azure managed identity), sending/streaming messages, custom tools, hooks, custom agents, MCP integration, fleet mode, cloud/remote sessions, session persistence/limits, skills, plugin directories, usage & billing, deployment/scaling/multi-tenancy, or troubleshooting. Grounds answers in the latest official docs (docs.github.com) instead of training-data memory, which may be stale."
+      "description": "Use when answering questions about the GitHub Copilot SDK (`@github/copilot-sdk` and its Python/Go/Rust/Java/.NET equivalents) — installation, authentication (GitHub OAuth, BYOK, Azure managed identity, server-to-server tokens), sending/streaming messages, custom tools (including replacing tools mid-session), hooks, custom agents, MCP integration, fleet mode, cloud/remote sessions, session persistence/limits, skills, plugin directories, customization discovery locations, client info, usage & billing, deployment/scaling/multi-tenancy, in-process runtime hosting, or troubleshooting. Grounds answers in the latest official docs (docs.github.com) instead of training-data memory, which may be stale."
     },
     {
       "path": "skills/plugins/ai-tools-knowledge/skills/kilo-agent-writer",
@@ -295,7 +295,7 @@
     {
       "path": "skills/plugins/cc-knowledge/skills/claude-cli-use",
       "name": "claude-cli-use",
-      "description": "Use when delegating a coding, analysis, or research task to the Claude Code CLI (`claude`) as a one-shot non-interactive worker, including choosing Sonnet, Haiku, or Fable by task difficulty. Do not use for interactive Claude Code sessions or for answering detailed CLI option questions."
+      "description": "Use when delegating a coding, analysis, or research task to the Claude Code CLI (`claude`) as a one-shot non-interactive worker, including choosing Sonnet, Haiku, or Opus by task difficulty. Do not use for interactive Claude Code sessions or for answering detailed CLI option questions."
     },
     {
       "path": "skills/plugins/cc-knowledge/skills/claude-code-debugging",
@@ -452,6 +452,21 @@
       "path": "skills/plugins/doc-tools/skills/doc-transcription",
       "name": "doc-transcription",
       "description": "Extracts selectable text from one local PDF or PowerPoint (.pptx) file into a Markdown file and prints that file's path. Use when the text of a PDF or pptx should be taken out before reading the file, including テキスト抽出."
+    },
+    {
+      "path": "skills/plugins/doc-tools/skills/ja-proofreading",
+      "name": "ja-proofreading",
+      "description": "Proofreads Japanese Markdown or plain-text documents with textlint (preset-ja-technical-writing), auto-fixes what textlint can fix after showing the diff, and fixes the rest by reading each message. Use when the user asks to proofread or lint specific Japanese documents, including 日本語の校正・文章校正・表記揺れのチェック・textlint. Only the documents the user names; never the whole repository."
+    },
+    {
+      "path": "skills/plugins/doc-tools/skills/marp-deck",
+      "name": "marp-deck",
+      "description": "Use only when the user explicitly asks to make a slide deck or presentation (pptx, PDF or HTML slides) from Markdown with Marp, including パワーポイント・スライド・プレゼン資料の作成. Writes an outline (OUTLINE.md) first and waits for the user's OK, then writes slides.md and converts it. Do not propose or make a deck unasked."
+    },
+    {
+      "path": "skills/plugins/doc-tools/skills/writing-mermaid-diagrams",
+      "name": "writing-mermaid-diagrams",
+      "description": "Use when writing or editing Mermaid diagrams (flowchart, sequence, class, state, ER, etc.) in Markdown files, SKILL.md docs, PR descriptions, or Claude Artifacts, or rendering them to SVG/PNG or checking their syntax with mermaid-cli. Covers two failure modes that plain Mermaid knowledge misses — diagrams that render differently (or break) across VS Code preview / Mermaid Live Editor / GitHub / Claude Artifacts, and diagrams that are technically valid but hard to read (crossing edges, unlabeled arrows, oversized graphs) or hard to maintain (unstable node IDs, no comments)."
     }
   ],
   "skills/plugins/no-code": [
@@ -562,11 +577,6 @@
       "path": "skills/plugins/topics/skills/vercel-docs",
       "name": "vercel-docs",
       "description": "Use when answering questions about Vercel — deployments, builds, Vercel Functions and Fluid compute, runtimes, Routing Middleware, CDN/caching/ISR, environment variables, domains/DNS, the Vercel CLI, the Vercel REST API/SDK, AI Gateway, Sandbox, storage (Blob/KV/Edge Config/Postgres), observability, firewall/WAF, and other products documented on vercel.com/docs. Grounds answers in the latest official Vercel documentation instead of training-data memory, which may be stale or predate product changes, aliases, and deprecations."
-    },
-    {
-      "path": "skills/plugins/topics/skills/writing-mermaid-diagrams",
-      "name": "writing-mermaid-diagrams",
-      "description": "Use when writing or editing Mermaid diagrams (flowchart, sequence, class, state, ER, etc.) in Markdown files, SKILL.md docs, PR descriptions, or Claude Artifacts. Covers two failure modes that plain Mermaid knowledge misses — diagrams that render differently (or break) across VS Code preview / Mermaid Live Editor / GitHub / Claude Artifacts, and diagrams that are technically valid but hard to read (crossing edges, unlabeled arrows, oversized graphs) or hard to maintain (unstable node IDs, no comments)."
     }
   ],
   "skills/plugins/web-lookup": [

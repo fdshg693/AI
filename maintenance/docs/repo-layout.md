@@ -34,7 +34,7 @@ status: draft
 
 他ツールへの届け方（マーケットプレイスの `sources`、gitignore 済みの `workspace_copies`）は [ai-tools-config](./ai-tools-config.md)。生成コピー（`.cline/skills/` 等）は Junction ではなく実ディレクトリで、目印 `.agent-compat-copy` によって走査から外す。
 
-スクリプトを同梱して `tools/` のインストールが要らないスキルは汎用側（例: `skills/plugins/web-lookup`、`skills/plugins/doc-tools`）。CLI 本体は `tools/<name>` か 1 段のカテゴリ `tools/<category>/<name>`（`llm/`・`coding-agent/`・`web-research/`・`openrouter/`。振り分けは [tools-directory-layout](./tools-directory-layout.md)）に置き、`registry/repo-tools.yaml` の `path` をその実際の置き場所に合わせる。
+スクリプトを同梱して `tools/` のインストールが要らないスキルは汎用側（例: `skills/plugins/web-lookup`、`skills/plugins/doc-tools` の doc-transcription）。CLI 本体は `tools/<name>` か 1 段のカテゴリ `tools/<category>/<name>`（`llm/`・`coding-agent/`・`web-research/`・`openrouter/`。振り分けは [tools-directory-layout](./tools-directory-layout.md)）に置き、`registry/repo-tools.yaml` の `path` をその実際の置き場所に合わせる。
 
 ## サブモジュール
 

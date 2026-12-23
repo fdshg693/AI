@@ -123,4 +123,3 @@ status: ready
 
 - **実行主体**: メインのエージェント。
 - **TODO化**: 実装ステータスの 3 項目をそれぞれ 1 コミットにする。すべて `agent-compat` の中でコミットし、最後にアンブレラでポインタを更新する。
-- [classify-rollup-cleanup.md](classify-rollup-cleanup.md) とは独立で、どちらを先にしてもよい。
