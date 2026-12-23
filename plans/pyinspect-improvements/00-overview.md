@@ -8,7 +8,7 @@ status: implementing-in-progress
 - [x] [01-index-display.md](01-index-display.md) — 推奨パスの修正と、ファイルツリーの圧縮
 - [x] [02-static-surface.md](02-static-surface.md) — 公開名とシグネチャを静的解析で索引に載せる
 - [x] [03-import-with-deps.md](03-import-with-deps.md) — `--import` を依存込みの明示オプションにする
-- [ ] [04-symbol-lookup.md](04-symbol-lookup.md) — `--symbol` で定義の場所を引く
+- [x] [04-symbol-lookup.md](04-symbol-lookup.md) — `--symbol` で定義の場所を引く
 - [ ] [05-cache-without-network.md](05-cache-without-network.md) — 版ピンのキャッシュヒットで通信しない
 - [ ] [06-sdist.md](06-sdist.md) — wheel が無い版は sdist を展開する
 - [ ] [07-version-diff.md](07-version-diff.md) — `--diff` で 2 つの版を比べる

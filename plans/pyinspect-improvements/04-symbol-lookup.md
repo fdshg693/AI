@@ -1,6 +1,6 @@
 ---
 type: Plan Step
-status: ready
+status: implementing-done
 ---
 
 # Step 4: `--symbol` で定義の場所を引く
@@ -47,6 +47,14 @@ status: ready
 - 継承したメソッドは、定義したクラスでしか見つからない。`Child.method` が無く `Child` があるときは、`Child` の場所と基底クラスの名前を stderr に出す。
 - `.py` と `.pyi` の両方にあれば両方を出す。
 - 構文エラーで飛ばしたファイルがあれば、件数を stderr に出す。
+
+## 実行中に判明した変更
+
+- 種類は、シグネチャの先頭の語（`def`・`async def`・`class`・`variable`）で表す。索引の Public surface と同じ書き方。クラスの中の定義には `Session.get` のようにクラス名を付ける。
+- シグネチャは 1,000 文字で切る。fastapi の `APIRouter.get` は型注釈に説明文が入っていて、そのままでは長すぎるため。超えるときは先に型注釈を省く。
+- 別名での再 export しか無い名前（`from .x import Base as Root`）は、末尾からの一致でも見つからないので、最後にルートの公開名として探す。
+- numpy の `ndarray` の検索は、解析中の GC を止めて約 6 秒から 3.5〜4.5 秒になった。
+- 検索をロックの中で行うため、`run_inspect` のキャッシュの処理を `_inspect_locked` に分けた。Step 5・6 はここを変える。
 
 ## ルール更新ポイント
 
