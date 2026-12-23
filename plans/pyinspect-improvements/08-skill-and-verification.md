@@ -1,6 +1,6 @@
 ---
 type: Plan Step
-status: ready
+status: implementing-done
 ---
 
 # Step 8: スキルの同期と実パッケージでの確認
@@ -36,6 +36,13 @@ status: ready
 - カタログなどの生成物は手で直さない。コミット時に作り直される。
 - CLI の版は pre-commit が自動で上げる。
 - 効果の確認は実際の PyPI を使う。出力先はリポジトリの外の一時フォルダにする。
+
+## 実行中に判明した変更
+
+- 測り直しの結果は [progress/08-verification-results.md](progress/08-verification-results.md)。`APIRouter.get` のシグネチャに着くまでに読む量は、286,951 バイトから 731 バイトになった。
+- 索引は、numpy 以外では着手前より大きくなった（公開名とシグネチャを足した分）。
+- Grep で見つかった古い説明は、`discovering-skills` の `BEST_PRACTICES.md` の 1 行だけ。sdist と版の違いを足した。`tools/README.md` はリンクだけなので変えていない。
+- 新しい不具合は見つからなかった。Step 9 の一覧は変えていない。
 
 ## ルール更新ポイント
 
