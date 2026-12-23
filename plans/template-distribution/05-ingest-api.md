@@ -18,7 +18,7 @@ status: implementing-in-progress
 ### 進み具合
 
 - [x] handler とテスト — `infra` の `c959c7f`（`windows` ブランチ）。`just test` は 56 件成功
-- [ ] push と依頼の送信 — ユーザーの了承待ち。依頼の ID: 未送信
+- [x] push と依頼の送信 — 2026-12-23 に送信。依頼の ID: `864e6b46-e222-440a-a5ed-14cd54017b3d`（宛先は端末 `mac`）
 - [ ] mac の結果の確認
 
 ### 依頼に書くこと
