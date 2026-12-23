@@ -82,6 +82,7 @@ status: stable
 | `workflow-claude-docker`<br>claude-docker の設定 | `claude-docker` を使う | 起動時にエラーになる | 見本から `config.toml` と `.env` を作り、`ANTHROPIC_API_KEY` を入れる（**本人が行う**） | [手順](../../workflow/claude-docker/README.md#セットアップ) |
 | `workflow-issue-to-pr`<br>issue-to-pr の設定 | `issue-to-pr` を使う | 起動時にエラーになる | 見本から `config.toml` と `.env` を作り、`ANTHROPIC_API_KEY` を入れる（**本人が行う**） | [手順](../../workflow/issue-to-pr/README.md#セットアップ) |
 | `workflow-agentflow`<br>agentflow の設定 | `agentflow` を入れた | 起動時にエラーになる | 見本から `config.toml` を作る。API キーを使うコアだけ `.env` も作る（**本人が行う**） | [手順](../../workflow/agentflow/AGENTS.md) |
+| `maintenance-auto-refactor`<br>自動リファクタの設定 | このリポジトリで自動リファクタを回すときだけ | `auto-refactor run` が起動時にエラーになる | 見本から `config.toml` を作る。`ANTHROPIC_API_KEY` が無ければ claude CLI のログインを使う（**本人が行う**） | [手順](../../maintenance/auto-refactor/README.md) |
 | `workflow-automation-timer`<br>automation の定期実行 | `automation timer` を使う | 登録するジョブが無く、定期実行されない | 見本から `timer.yaml` を作り、`automation timer sync` で登録する（**本人が行う**） | [手順](../../workflow/automation/README.md) |
 | `workflow-automation-issue`<br>automation の ISSUE トリガー | `automation issue` を使う | 起動時にエラーになる | 見本から `github-issue.yaml` を作る（**本人が行う**） | [手順](../../workflow/automation/README.md#issue-トリガー) |
 | `workflow-playwright-app`<br>playwright-app の API キー | `playwright-app` を使う | AI を使う機能がエラーになる | 見本から `.env` を作り、`OPENAI_API_KEY` を入れる（**本人が行う**） | [手順](../../workflow/playwright-app/README.md) |
