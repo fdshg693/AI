@@ -10,7 +10,7 @@ steps:
   06-skill-and-registration: done
   08-diff-and-symbol-gaps: done # Step 6 の検証で見つかった課題。07 より先に行う
   07-runtime-import: done
-  99-wrap-up: todo
+  99-wrap-up: paused # 報告済み。プランを削除してよいかの返事待ち
 ---
 
 # npm パッケージの取得と索引（`npminspect`）実装プラン - 概要
