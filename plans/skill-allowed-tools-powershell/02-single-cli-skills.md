@@ -1,6 +1,6 @@
 ---
 type: Plan Step
-status: ready
+status: implementing-done
 ---
 
 # Step 2: 単体の CLI を呼ぶスキルを直す
@@ -13,6 +13,14 @@ status: ready
 - 残り 6 件は任意のコードを動かせる許可なので、Step 3 の広い許可の 5 件とまとめてユーザーに確認し、認められたものだけ同じように直す。
 - `inspecting-python-libraries` を Step 1 と同じ引数で動かし、スキル名を出さない依頼でも `pyinspect` が拒否されずに最後まで進むことを確かめる。
 - 残っているフィードバックを `skill-tools feedback resolve` で解決済みにする。
+
+## 結果
+
+2026-12-23、Claude Code 2.1.354。詳細は [progress/02-single-cli-results.md](progress/02-single-cli-results.md)。
+
+- 残り 6 件は、すべて足すことをユーザーが認めた。
+- 7 件とも、`dontAsk` で PowerShell からのコマンドが許可された。本文のコマンド例は PowerShell でもそのまま動く形なので直していない。
+- `ai-tools-knowledge` は対象から外さない。Copilot の公式文書に、`allowed-tools` の知らない値で読み込みに失敗するという記述は無く、`Bash(...)` の形はすでに配っている。Copilot での実機確認はしていない。
 
 ## 読むべきファイル・実行推奨Grep
 
