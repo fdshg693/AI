@@ -251,9 +251,9 @@ def case_cross_from_umbrella(root: Path) -> None:
     t = root / "tools"
     touch_tool(root, OTHER)
     git(t, "add", f"{OTHER}/touch.py")
-    p = root / "plans/README.md"
+    p = root / "CONTRIBUTING.md"
     append(p, "\nx\n")
-    git(root, "add", "plans/README.md")
+    git(root, "add", "CONTRIBUTING.md")
     before = snap(root)
     r = commit(root)
     expect("umbrella commit succeeds", r.returncode == 0, tail(r))
@@ -266,9 +266,9 @@ def case_concurrent(root: Path) -> None:
     git(t, "add", f"{OTHER}/touch.py")
     append(root / "site/README.md", "\nx\n")
     git(root / "site", "add", "README.md")
-    p = root / "plans/README.md"
+    p = root / "CONTRIBUTING.md"
     append(p, "\nx\n")
-    git(root, "add", "plans/README.md")
+    git(root, "add", "CONTRIBUTING.md")
     before = snap(root)
     results: dict[str, subprocess.CompletedProcess[str]] = {}
     th = [

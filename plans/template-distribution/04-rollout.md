@@ -1,6 +1,6 @@
 ---
 type: Plan Step
-status: ready
+status: implementing-done
 ---
 
 # Step 4: 導入手順の切り替えと実地確認
@@ -39,6 +39,9 @@ status: ready
 - `plans/` のテンプレート由来のファイル（`AGENTS.md`・`guides/`・`references/`・`lint_plans.py`・`snapshot_plan.py`） — core の現行版に揃える
 - `.prettierignore`・`pyproject.toml`（`tool.ruff`） — `plans/` に配られたファイル（`managed` と、`sectioned` の `AGENTS.md`）を整形の対象から外す。ruff は `extend-exclude` に加えて `force-exclude = true` が要る
 - `maintenance/docs/repo-layout.md` — 置き場所の表の説明（スキルでもツールでもない点は変わらず、配布は skill-tools が担う）
+- `README.md` — lock の説明
+- `maintenance/scripts/tests/real_hooks.py` — `plans/README.md` の代わりに `CONTRIBUTING.md` を変更するケースにする
+- `templates/.claude/skills/template-create`（雛形を含む）・`template-review` — 導入手順の新しい形
 - `maintenance/plugin/skills/exploring-this-repo/SKILL.md`・`changing-skills-and-tools/SKILL.md` — テンプレートを変えるときの入口を VERSIONING.md に
 
 ## 決定事項・注意点／落とし穴
@@ -65,3 +68,11 @@ status: ready
 - **実行主体**: `plans/` の切り替えはメイン。README 11 個の書き換えは、decisions で形を決めてから残りを並行委任してよい。
 - **TODO化**: 「README・導入ガイド」「アンブレラの `plans/`」「規約文書とスキル」の 3 つ。
 - 検証: 空のリポジトリに、性質の違う 4 つ（plans・threads・repo-plans・knowledge-vault）を README の手順だけで導入し、それぞれの lint が通る。`skill-tools status` でアンブレラの `plans` が `up-to-date` になり、コミット（整形フックを通す）後も変わらない。
+
+## 計画との差分
+
+- 更新のしかた・手動コピーの共通部分・整形ツールの除外は、11 個の README に書かず `templates/core/README.md`「使い方」に 1 か所だけ置き、各 README からリンクした。
+- `threads` の手動コピーだけは、コピーするファイルをコマンドに残した。フォルダごとコピーすると、Junction の `core/threads/planning/` をたどって既存の `threads/planning/` を上書きし得る。
+- `plans/README.md` は削除した。参照は `real_hooks.py` だけだった。
+- `templates/core/VERSIONING.md` に足すことは無かった。README と導入ガイドは配らないので、版も上げていない。
+- 検証の結果は [progress/04-rollout.md](progress/04-rollout.md)。
