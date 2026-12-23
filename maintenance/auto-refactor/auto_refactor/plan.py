@@ -5,7 +5,7 @@ from __future__ import annotations
 import ast
 import re
 import textwrap
-from dataclasses import asdict, dataclass
+from dataclasses import asdict, dataclass, field
 from pathlib import PurePosixPath
 from typing import Any
 
@@ -184,6 +184,7 @@ class Review:
     claim_holds: bool
     checks: tuple[dict, ...]
     summary: str
+    evidence: dict[str, list[str]] = field(default_factory=dict)
 
     def feedback(self) -> str:
         lines = [
@@ -198,7 +199,31 @@ class Review:
         return "\n".join(lines) or f"- {self.summary}"
 
 
-def parse_review(raw: Any, notes: int) -> Review:
+def parse_evidence(ws: Workspace, raw: Any) -> dict[str, list[str]]:
+    """採否を後で確かめる人のための根拠。挙げたテストが実在するかも確かめる。"""
+    data = raw.get("evidence")
+    found = {
+        key: _texts(data, key, "evidence", required=required)
+        for key, required in {
+            "equivalence": True,
+            "tests": False,
+            "left_similar": False,
+            "docs": True,
+        }.items()
+    }
+    for item in found["tests"]:
+        path, _, name = item.partition("::")
+        name = name.rsplit("::", 1)[-1].partition("[")[0].strip()
+        # 絶対パスや .. でクローンの外を読まない。
+        inside = (ws.root / path).resolve().is_relative_to(ws.root.resolve())
+        if not name or not inside or not is_test_path(path) or name not in (ws.read(path) or ""):
+            raise OutputError(
+                f"evidence.tests: そのテストがありません（`パス::テスト名` で書く）: {item}"
+            )
+    return found
+
+
+def parse_review(ws: Workspace, raw: Any, notes: int) -> Review:
     """notes はゲートが「レビューで見る」とした項目の数。全部に答えていなければ受け取らない。"""
     verdict = _text(raw, "verdict", "review")
     if verdict not in ("accept", "reject") or not isinstance(raw.get("claim_holds"), bool):
@@ -235,7 +260,12 @@ def parse_review(raw: Any, notes: int) -> Review:
         and not any(issue["severity"] == "blocker" for issue in issues)
     )
     return Review(
-        accepted, tuple(issues), raw["claim_holds"], tuple(checks), _text(raw, "summary", "review")
+        accepted,
+        tuple(issues),
+        raw["claim_holds"],
+        tuple(checks),
+        _text(raw, "summary", "review"),
+        parse_evidence(ws, raw) if accepted else {},
     )
 
 

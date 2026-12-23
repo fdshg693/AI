@@ -46,6 +46,7 @@ class Cycle:
     commits: list[str] = field(default_factory=list)
     metrics: dict = field(default_factory=dict)
     attention: list[str] = field(default_factory=list)  # 人にとくに見てほしいこと
+    evidence: dict[str, list[str]] = field(default_factory=dict)  # 採用してよいと言える根拠
     notes: list[str] = field(default_factory=list)
     seconds: float = 0.0
 

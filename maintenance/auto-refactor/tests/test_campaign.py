@@ -116,6 +116,12 @@ def review(accept: bool = True, checks: int = 0, **extra) -> dict:
         "issues": []
         if accept
         else [{"severity": "blocker", "path": "a", "line": 1, "what": "順序が違う", "why": "x"}],
+        "evidence": {
+            "equivalence": ["呼び出し元は整数だけを渡す"],
+            "tests": [f"{PACKAGE}/tests/test_shapes.py::test_classify"],
+            "left_similar": [],
+            "docs": ["shapes の説明は無い"],
+        },
         "summary": "確かめた" if accept else "順序が変わる",
         **extra,
     }
@@ -217,6 +223,8 @@ def test_both_kinds_are_adopted_and_reported(ws, start, tmp_path):
     call = result["calls"][0]
     assert (home / f"agents/runs/{call['run_id']}/iterations/01/prompt.md").is_file()
     text = (home / "report.md").read_text()
+    assert "## 採用した変更の根拠" in text and "呼び出し元は整数だけを渡す" in text
+    assert "test_shapes.py::test_classify" in text and "- 残した似た箇所\n  - なし" in text
     assert "採用 2" in text and "untangle classify" in text and "サイクル数の上限" in text
     assert state.totals["after"]["excess"] < state.totals["before"]["excess"]
     assert not (tmp_path / "shared.jsonl").exists()

@@ -28,6 +28,13 @@ REASONS = {
     "interrupted": "中断",
     "error": "エラー",
 }
+EVIDENCE = {
+    "claim": "主張した改善",
+    "equivalence": "振る舞いが同じと言える前提",
+    "tests": "守っているテスト",
+    "left_similar": "残した似た箇所",
+    "docs": "確認した文書",
+}
 METRICS = {
     "findings": "指摘の件数",
     "excess": "しきい値を超えた分の複雑度",
@@ -100,6 +107,7 @@ def render(ws: Workspace, store: Store, state: State) -> str:
     if before and after:
         rows = [[name, str(before[k]), str(after[k])] for k, name in METRICS.items()]
         lines += ["## 全体の指標", "", *_table(["指標", "開始時", "終了時"], rows)]
+    lines += _evidence(state)
     lines += _adopted(state)
     rejected = [c for c in state.cycles if c.outcome in (SKIPPED, DISCARDED, REVERTED)]
     if rejected:
@@ -127,6 +135,20 @@ def render(ws: Workspace, store: Store, state: State) -> str:
 
 def _calls(state: State) -> list[dict]:
     return [call for cycle in state.cycles for call in cycle.calls]
+
+
+def _evidence(state: State) -> list[str]:
+    """差分と合わせて読めば採否を判断できるように、レビューが確かめたことを載せる。"""
+    lines = []
+    for cycle in state.cycles:
+        if cycle.outcome != ADOPTED or not cycle.evidence:
+            continue
+        lines += [f"### {cycle.number} {_cell(cycle.title)}", ""]
+        for key, name in EVIDENCE.items():
+            items = [_cell(item, 500) for item in cycle.evidence.get(key, [])] or ["なし"]
+            lines += [f"- {name}", *(f"  - {item}" for item in items)]
+        lines.append("")
+    return ["## 採用した変更の根拠", "", *lines] if lines else []
 
 
 def _adopted(state: State) -> list[str]:

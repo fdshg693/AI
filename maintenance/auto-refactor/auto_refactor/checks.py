@@ -5,6 +5,7 @@ from __future__ import annotations
 import ast
 import json
 import re
+import subprocess
 import tomllib
 from collections import Counter
 from dataclasses import dataclass
@@ -243,26 +244,29 @@ def _ruff_check(ws: Workspace, path: str, text: str) -> Counter[str]:
 
 
 def format_changed(ws: Workspace, repo: str) -> None:
-    """HEAD から変えた Python を整形する。変更前から整形されていないファイルは、差分が増えるので触らない。"""
+    """HEAD から変えた Python と Markdown を整形する。変更前から整形されていないファイルは、差分が増えるので触らない。"""
     ws.stage(repo)
     for change in ws.changes(repo, "HEAD"):
         text = ws.read(change.path)
-        if not change.path.endswith(".py") or text is None:
+        if not change.path.endswith((".py", ".md")) or text is None:
             continue
         old = ws.read_at(repo, "HEAD", change.path)
         if old is None or _formatted(ws, change.path, old):
-            args = [ws.python, "-m", "ruff", "format", "--stdin-filename", change.path, "-"]
-            done = run(args, ws.root, check=False, stdin=text)
+            done = _format(ws, change.path, text)
             if done.returncode == 0 and done.stdout != text:  # 構文エラーはゲートが見つける
                 (ws.root / change.path).write_text(done.stdout, encoding="utf-8")
 
 
-def _formatted(ws: Workspace, path: str, text: str) -> bool:
+def _format(ws: Workspace, path: str, text: str) -> subprocess.CompletedProcess[str]:
     if path.endswith(".py"):
         args = [ws.python, "-m", "ruff", "format", "--stdin-filename", path, "-"]
     else:
         args = ["pnpm", "exec", "prettier", "--stdin-filepath", path]
-    done = run(args, ws.root, check=False, stdin=text)
+    return run(args, ws.root, check=False, stdin=text)
+
+
+def _formatted(ws: Workspace, path: str, text: str) -> bool:
+    done = _format(ws, path, text)
     # 構文エラーも「整形できていない」に含める。
     return done.returncode == 0 and done.stdout == text
 

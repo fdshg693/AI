@@ -151,20 +151,38 @@ def test_direct_uses_of_removed_functions(ws):
     assert uses() == []
 
 
-def test_review_must_answer_every_note():
-    assert parse_review(review(checks=2), 2).accepted
+def test_review_must_answer_every_note(ws):
+    assert parse_review(ws, review(checks=2), 2).accepted
     for notes in (1, 3):
         with pytest.raises(OutputError, match="checks"):
-            parse_review(review(checks=2), notes)
+            parse_review(ws, review(checks=2), notes)
 
 
-def test_contradicting_reviews_are_rejections():
+def test_contradicting_reviews_are_rejections(ws):
     blocker = {"severity": "blocker", "path": "a", "line": 1, "what": "w", "why": "y"}
     failed = {"item": 1, "ok": False, "why": "意味が無い"}
-    assert not parse_review(review(issues=[blocker]), 0).accepted
-    assert not parse_review(review(claim_holds=False), 0).accepted
-    result = parse_review({**review(), "checks": [failed]}, 1)
+    assert not parse_review(ws, review(issues=[blocker]), 0).accepted
+    assert not parse_review(ws, review(claim_holds=False), 0).accepted
+    result = parse_review(ws, {**review(), "checks": [failed]}, 1)
     assert not result.accepted and "意味が無い" in result.feedback()
+
+
+def test_accepting_reviews_need_checkable_evidence(ws):
+    good = review()["evidence"]
+    assert parse_review(ws, review(), 0).evidence == good
+    tests = f"{PACKAGE}/tests/test_shapes.py"
+    for bad in (
+        None,
+        {**good, "equivalence": []},
+        {**good, "docs": []},
+        {**good, "tests": [tests]},
+        {**good, "tests": [f"{tests}::test_nope"]},
+        {**good, "tests": ["../tests/test_x.py::test_x"]},
+        {**good, "tests": [f"{CORE_PATH}::classify"]},
+    ):
+        with pytest.raises(OutputError, match="evidence"):
+            parse_review(ws, review(evidence=bad), 0)
+    assert parse_review(ws, review(False, evidence=None), 0).evidence == {}
 
 
 def test_last_json():

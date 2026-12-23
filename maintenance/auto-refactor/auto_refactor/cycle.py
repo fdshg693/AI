@@ -84,6 +84,7 @@ class Runner:
         cycle.commits.append(self._commit(cycle, plan, "refactor"))
         cycle.metrics = gate.check("metrics").details
         cycle.outcome, cycle.reason = ADOPTED, review.summary
+        cycle.evidence = {"claim": [plan.claim], **review.evidence}
         cycle.attention += [
             f"{i['path']}:{i['line']} {i['what']}"
             for i in review.issues
@@ -275,7 +276,10 @@ class Runner:
             )
         parts.append(section("近くの規約", rules_for(self.ws, cycle.repo, list(plan.files))))
         return self.agents.ask(
-            "review", "\n".join(parts), cycle.calls, lambda raw: parse_review(raw, len(notes))
+            "review",
+            "\n".join(parts),
+            cycle.calls,
+            lambda raw: parse_review(self.ws, raw, len(notes)),
         )
 
     # --- 残す ---
