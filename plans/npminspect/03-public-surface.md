@@ -1,0 +1,66 @@
+---
+type: Plan Step
+---
+
+# Step 3: 公開名・定義の場所・シグネチャ
+
+> [02-fetch-and-index.md](02-fetch-and-index.md) の続き。Step 1 の調査結果で本文を更新してから着手する。
+
+## やること
+
+サブパス（`.`・`./v4` など）ごとに、公開名・定義の場所・シグネチャを索引の Public surface に書く。
+
+## 読むべきファイル・実行推奨Grep
+
+**書式と「不確か」の示し方を合わせるため（優先度: 高）**
+
+- `tools/pyinspect/README.md` の「Public surface」
+- `tools/pyinspect/pyinspect_core/surface.py` の `format_surface`・`format_name`・`_fit_signature` — 上限と省略の書式
+- `tools/pyinspect/tests/test_surface.py`
+
+**入口の情報を受け取るため（優先度: 高）**
+
+- `tools/npminspect/src/layout.ts`
+
+## 触るファイル
+
+### 新規
+
+- `tools/npminspect/src/program.ts` — TypeScript のプログラムの作成と入口の解決
+- `tools/npminspect/src/surface.ts` — 公開名の列挙と書式
+- `tools/npminspect/tests/surface.test.ts`
+
+### 変更
+
+- `tools/npminspect/src/inspect.ts`・`src/index-file.ts` — 節の差し込み
+- `tools/npminspect/package.json` — `typescript` を実行時の依存に追加（6.0 系に固定）
+- `pnpm-lock.yaml`（アンブレラ） — ポインタの更新と同じコミットに入れる
+- `tools/npminspect/README.md`
+
+## 決定事項・注意点／落とし穴
+
+- `typescript` の依存は `~6.0` で書く。`^` やメジャー指定なしだと 7 系に上がったときに API ごと無くなる。
+- ファイルの読み込みは `tree/` の中と TypeScript 自身の標準ライブラリだけに限る。既定のホストは親ディレクトリの `node_modules` を探すので、このリポジトリに入っている別の版の依存を拾い、結果が実行場所で変わってしまう。`types` の自動読み込みも切る。
+- 依存は取得しない。依存からの再 export は `external: <パッケージ名>` と書き、存在しない扱いにしない。`export * from "<依存>"` は展開できないので、その入口を `Partial` にする。
+- シグネチャは型チェッカーが推論した文字列ではなく、宣言の本文から作る。依存が無いので、推論では型が `any` に化ける。
+- 型定義を優先し、無ければ ESM の `.js` を読む。どちらでも取れない入口（CommonJS の代入など）は `Partial` と理由を書き、`@types/<name>` があればそのコマンド例を添える。`@types` の有無を調べる通信は、型定義が無く、調査結果がまだ保存されていないときだけ行う。版がキャッシュ済みなら通信しない約束を守るため、キャッシュ命中時には行わず「未確認（`--refresh` で確認）」と書く。通信に失敗しても索引は作る。
+- 型だけの公開名（`interface`・`type`）と値の公開名を区別して表示する。
+- 別のサブパスと公開名・定義がすべて同じ入口（`zod` の `.` と `./v4`）は、`same as .` の 1 行にまとめる。
+- 表示の上限は、サブパス 8 件、サブパスごとに 200 件、1 行 160 文字。解析は全部の入口に対して行い、表示だけを絞る（`hono` は 70 サブパス）。`.` を先頭に置く。`*` を含むサブパスは展開せず、パターンのまま書く。
+- 解析は本体と分けて動かし、制限時間とメモリの上限を付ける（方法と値は Step 1）。メモリ不足で落ちても索引は残すため。
+- 解析に失敗しても索引は作り、理由を Public surface に書く。
+
+## ルール更新ポイント
+
+- `README.md` に、公開名の決め方・`Partial` の意味・`external` の意味・`typescript` を 6.0 系に留める理由を書く。
+
+## 作業単位
+
+- [ ] 入口の解決と、型定義からの公開名・場所・シグネチャ
+- [ ] `declare module`・`export =`・`.js` だけのパッケージ、`Partial` と `external`
+- [ ] 表示の上限・重複のまとめ・README
+
+## 進め方
+
+- **実行主体**: メインエージェント。
+- 検証: Step 1 の対象パッケージで索引を作り、`.` の公開名を、別に入れた同じ版を実際に import した結果（値の名前）と比べて、差を説明できることを確かめる。
