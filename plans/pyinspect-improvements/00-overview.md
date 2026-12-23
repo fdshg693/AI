@@ -1,6 +1,6 @@
 ---
 type: Plan
-status: implementing-in-progress
+status: implementing-done
 ---
 
 ## 実装ステータス
@@ -13,7 +13,7 @@ status: implementing-in-progress
 - [x] [06-sdist.md](06-sdist.md) — wheel が無い版は sdist を展開する
 - [x] [07-version-diff.md](07-version-diff.md) — `--diff` で 2 つの版を比べる
 - [x] [08-skill-and-verification.md](08-skill-and-verification.md) — スキルの同期と実パッケージでの確認
-- [ ] [09-bug-fixes.md](09-bug-fixes.md) — 見つかった不具合をまとめて直す
+- [x] [09-bug-fixes.md](09-bug-fixes.md) — 見つかった不具合をまとめて直す
 
 # pyinspect の調査効率の改善 - 概要
 
