@@ -1,16 +1,15 @@
 ---
 type: Plan
 status: implementing-in-progress
+steps:
+  01-template-versioning: done
+  02-catalog-and-search: done
+  03-install-and-update: done
+  04-rollout: done
+  05-ingest-api: paused
+  06-feedback-and-telemetry: paused
+  99-wrap-up: todo
 ---
-
-## 実装ステータス
-
-- [x] [01-template-versioning.md](01-template-versioning.md) — templates に版と配布の宣言・CHANGELOG・上げ忘れ検査を入れる
-- [x] [02-catalog-and-search.md](02-catalog-and-search.md) — skill-tools がテンプレートを一覧・検索できるようにする
-- [x] [03-install-and-update.md](03-install-and-update.md) — skill-tools で導入・更新・衝突の解決・状態確認をできるようにする
-- [x] [04-rollout.md](04-rollout.md) — 導入手順と規約文書の切り替え、アンブレラの `plans/` で実地確認
-- [ ] [05-ingest-api.md](05-ingest-api.md) — 収集 API を `template` に対応させる（mailbox で mac に依頼してデプロイ）
-- [ ] [06-feedback-and-telemetry.md](06-feedback-and-telemetry.md) — `feedback` と利用記録にテンプレートを含める
 
 # テンプレートの配布と版管理 実装プラン - 概要
 

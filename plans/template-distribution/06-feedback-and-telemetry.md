@@ -1,6 +1,5 @@
 ---
 type: Plan Step
-status: implementing-in-progress
 ---
 
 # Step 6: フィードバックと利用記録にテンプレートを含める
@@ -12,12 +11,6 @@ status: implementing-in-progress
 - `feedback add <テンプレート名>`（`--kind template`）: 書いた時点の source の版と、このプロジェクトに入っている版を記録して保存し、送る。`feedback list` は今の版と並べ、`feedback resolve --fixed-in` には版を書ける
 - イベント: `templates install` / `update` / `remove` が成功したら `events.jsonl` に記録し、送る
 - `projects report --kind template`: 今の導入数と累計回数
-
-### 進み具合
-
-- [x] 実装・テスト・docs・スキル — skill-tools 0.26.0。`tools` の `windows` ブランチにローカルコミット済みで、**未 push**
-- [ ] 公開 — [Step 5](05-ingest-api.md) の「mac の結果の確認」が済んでから `tools` → アンブレラの順に push する
-- [ ] 公開後の確認 — 実際の収集 API へ `event` と `fb` を 1 件ずつ送り、`telemetry/sent.jsonl` で `sent` になる
 
 editable install の端末では、push の前でもこの版が動く。デプロイの確認が済むまで、`templates install` / `update` / `remove` と、テンプレート宛ての `feedback add` には `SKILL_TOOLS_TELEMETRY_DISABLE=1` を付ける（付けないと `rejected` になり、記録が失われる）。
 
@@ -72,8 +65,20 @@ editable install の端末では、push の前でもこの版が動く。デプ�
 
 - 既存の `tools/skill-tools/AGENTS.md`・`docs/telemetry.md` の範囲で足りる。新しいルールファイルは作らない。
 
+## 作業単位
+
+- [x] 実装・テスト・docs・スキル — skill-tools 0.26.0。`tools` の `windows` ブランチの `89f1b07`
+- [ ] 公開 — [Step 5](05-ingest-api.md) の「mac の結果の確認」が済んでから `tools` → アンブレラの順に push する
+- [ ] 公開後の確認 — 実際の収集 API へ `event` と `fb` を 1 件ずつ送り、`telemetry/sent.jsonl` で `sent` になる
+
+## 中断メモ
+
+- **済んだこと**: 送る側の実装・テスト・文書（`tools` の `89f1b07`）。ローカルのコミットだけで、**未 push**
+- **残り**: 公開と、公開後の確認
+- **次にやること**: `tools` → アンブレラの順に push する（ユーザーの指示を得てから）
+- **再開条件**: Step 5 のデプロイの確認が済むこと
+
 ## 進め方
 
 - **実行主体**: メイン（Windows）。
-- **TODO化**: 「feedback」「イベントと送信」「report」「docs とスキル」の 4 つ。
 - 検証: テストの送信先に対し、`template` の `event` と `fb` が API の契約どおりの形で送られる。公開後に、実際の収集 API へ 1 件ずつ送り、`telemetry/sent.jsonl` で `sent`（`rejected` でない）になる。送信を止める設定が `template` にも効く。

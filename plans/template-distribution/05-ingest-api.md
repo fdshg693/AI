@@ -1,6 +1,5 @@
 ---
 type: Plan Step
-status: implementing-in-progress
 ---
 
 # Step 5: 収集 API を `template` に対応させる（mac でデプロイ）
@@ -14,12 +13,6 @@ status: implementing-in-progress
 3. **Windows**: `agent-mailbox` で mac に依頼を送る（下の「依頼に書くこと」）。
 4. **mac**: 依頼を受け、`just plan` → `just apply` でデプロイし、動作を確かめて `done` で結果を返す。
 5. **Windows**: 結果を確かめて、このステップを完了にし、Step 6 に進む。
-
-### 進み具合
-
-- [x] handler とテスト — `infra` の `c959c7f`（`windows` ブランチ）。`just test` は 56 件成功
-- [x] push と依頼の送信 — 2026-12-23 に送信。依頼の ID: `864e6b46-e222-440a-a5ed-14cd54017b3d`（宛先は端末 `mac`）
-- [ ] mac の結果の確認
 
 ### 依頼に書くこと
 
@@ -73,7 +66,19 @@ status: implementing-in-progress
 
 - 種別を足すときの順序（受け側のデプロイ → クライアントの公開）と、その理由を `infra/skill-tools-telemetry/README.md` の「API」に 1 項足す。
 
+## 作業単位
+
+- [x] handler とテスト — `infra` の `c959c7f`（`windows` ブランチ）。`just test` は 56 件成功
+- [x] push と依頼の送信 — 2026-12-23 に送信。依頼の ID: `864e6b46-e222-440a-a5ed-14cd54017b3d`（宛先は端末 `mac`）
+- [ ] mac の結果の確認
+
+## 中断メモ
+
+- **済んだこと**: 受け側のコードとテスト（`infra` の `c959c7f`）、push、mac への依頼
+- **残り**: mac でのデプロイと、その結果の確認
+- **次にやること**: `agent-mailbox show 864e6b46-e222-440a-a5ed-14cd54017b3d` で返信を見る。2026-12-24 の時点では未着手
+- **再開条件**: mac から `done` の返信が届くこと
+
 ## 進め方
 
 - **実行主体**: コードと依頼は Windows のメイン。デプロイと確認は mac のセッション。
-- **TODO化**: 「handler とテスト」「push と依頼の送信」「mac の結果の確認」の 3 つ。依頼を送ったら、依頼の ID と `infra` のコミットをこのファイルに書く。
