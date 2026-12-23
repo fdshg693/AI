@@ -6,7 +6,7 @@ status: implementing-in-progress
 ## 実装ステータス
 
 - [x] [01-index-display.md](01-index-display.md) — 推奨パスの修正と、ファイルツリーの圧縮
-- [ ] [02-static-surface.md](02-static-surface.md) — 公開名とシグネチャを静的解析で索引に載せる
+- [x] [02-static-surface.md](02-static-surface.md) — 公開名とシグネチャを静的解析で索引に載せる
 - [ ] [03-import-with-deps.md](03-import-with-deps.md) — `--import` を依存込みの明示オプションにする
 - [ ] [04-symbol-lookup.md](04-symbol-lookup.md) — `--symbol` で定義の場所を引く
 - [ ] [05-cache-without-network.md](05-cache-without-network.md) — 版ピンのキャッシュヒットで通信しない
