@@ -1,6 +1,5 @@
 ---
 type: Plan Step
-status: implementing-done
 ---
 
 # Step 04: 正式版のガイド・記入例・lint を作る

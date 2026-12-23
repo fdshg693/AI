@@ -1,6 +1,5 @@
 ---
 type: Plan Step
-status: implementing-done
 ---
 
 # Step 05: 導入と利用操作を再検証する
@@ -30,7 +29,7 @@ uv run core/check_readmes.py
 ## 決定事項
 
 - 不具合を直したら、影響する利用操作と検査を再実行して結果を残す。
-- 完了記録を `progress/01-completion.md` に書いてから概要の `status` を完了にする。
+- 完了記録は [99-wrap-up.md](99-wrap-up.md) に書く。
 
 ## ルール更新ポイント
 

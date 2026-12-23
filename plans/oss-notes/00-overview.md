@@ -1,15 +1,14 @@
 ---
 type: Plan
-status: implementing-done
+status: implementing-in-progress
+steps:
+  01-mvp: done
+  02-direction: done
+  03-dogfood: done
+  04-refine: done
+  05-acceptance: done
+  99-wrap-up: paused
 ---
-
-## 実装ステータス
-
-- [x] [MVP を作り代表操作を試す](01-mvp.md)
-- [x] [利用者に方向性を確認する](02-direction.md)
-- [x] [別の OSS と再開操作でドッグフードする](03-dogfood.md)
-- [x] [正式版のガイド・記入例・lint を作る](04-refine.md)
-- [x] [導入と利用操作を再検証する](05-acceptance.md)
 
 # OSS 学習・貢献メモテンプレート追加プラン
 
@@ -66,7 +65,6 @@ OSS を読んで学び、貢献するときに出る記録を、構造的に置�
 | `temp/oss-notes-acceptance/`                | 新規（コミット対象外）     | 導入先に見立てた再検証用フォルダ                                                                                   |
 | `core/README.md`                            | 変更                       | 「場面から選ぶ」と系統表に行を追加。関係する既存テンプレートの「使わない場面」列と「系統をまたぐ使い分け」も見直す |
 | `starter/oss-notes-*/`、`starter/README.md` | 新規・変更（作る場合のみ） | 記録が積み上がった状態の例                                                                                         |
-| `plans/oss-notes/progress/01-completion.md` | 新規                       | 完了記録                                                                                                           |
 
 ## ルール更新ポイント
 
