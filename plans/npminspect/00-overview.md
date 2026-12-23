@@ -3,7 +3,7 @@ type: Plan
 status: implementing-in-progress
 steps:
   01-research-analysis: done
-  02-fetch-and-index: todo
+  02-fetch-and-index: done
   03-public-surface: todo
   04-symbol: todo
   05-diff: todo

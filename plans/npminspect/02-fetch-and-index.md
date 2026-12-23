@@ -35,8 +35,9 @@ type: Plan Step
 
 - `package.json`・`tsconfig.json`・`tsup.config.ts`・`.gitignore`・`config.example.toml`
 - `README.md`・`AGENTS.md`・`CLAUDE.md`
+- `src/bin.ts` — bin のエントリ（process との接続だけ）
 - `src/cli.ts` — 引数の解釈と終了コード
-- `src/config.ts` — 定数とレイヤー設定
+- `src/config.ts` — 定数・エラーの型・レイヤー設定
 - `src/registry.ts` — 指定の解釈、メタデータと tarball の取得、検証
 - `src/archive.ts` — tarball の安全な展開
 - `src/cache.ts` — 状態ファイル、完了の印、置換
@@ -70,7 +71,7 @@ type: Plan Step
 **展開**
 
 - `tar`（node-tar）を使い、先頭の 1 階層は名前を見ずに外す。`package/` と決め打ちしない。
-- リンクは展開せず件数を `Reason` に書く。展開先の外を指すパス、大文字と小文字だけが違う名前（区別しないディスクのとき）、長すぎるパス、壊れた書庫は metadata-only にする。node-tar の既定では警告だけで飛ばされるものがあるので、失敗として扱うものを自分で判定する。
+- リンクは展開せず件数を `Reason` に書く。展開先の外を指すパス、大文字と小文字だけが違う名前（区別しないディスクのとき）、長すぎるパス、壊れた書庫は metadata-only にする。node-tar の既定では警告だけで飛ばされるものがあるので、`strict` で読み、書き込み先の判定と書き込みは自分で行う。Windows で使えない名前（`a:b`、`aux.js` など）も metadata-only にする。
 
 **キャッシュの中身と更新**
 
@@ -104,16 +105,23 @@ type: Plan Step
 - `engines.node` は `>=22`（`openrouter-models` と同じ）。実行時の依存は `tar`、入口の解決に使う `typescript`（`~6.0`。理由は Step 3）、`.npminspect.toml` を読む `smol-toml`（Node に標準の TOML パーサーは無い）。版は公開から 7 日以上たったものにする。
 - テストは通信しない。`fetch` を差し替え、tarball はテストの中で作る。設定の場所は製品側の解決関数から取り、実際のホームに触らない。
 
+## 計画との差分
+
+- `tar` は 8 系で API が変わっていた。`extract` を使わず、`entries()` で 1 件ずつ読んで `archive.ts` が書き込む。版は、公開から 7 日たった 8.1.9 にした。
+- キャッシュの tarball が今も正しいかは、記録した `integrity` との比較ではなく、`package.tgz` を検証し直して決める。後から `integrity` が付いた古い版も取り直さずに済む。
+- 型定義は、import で JS しか見つからないときも require で探す。
+- Step 3 で使うホストは `layout.ts` の `PackageHost`（パッケージは `/v/node_modules/<name>`、標準ライブラリは `/ts-lib`）。
+
 ## ルール更新ポイント
 
 - `tools/npminspect/README.md` に、前提・インストール・出力契約・設定・取得の方針・終了コードを書く。
 
 ## 作業単位
 
-- [ ] 雛形（マニフェスト・CLI の入口・`--version`・レイヤー設定と `--show-config`）、ワークスペースへの追加、CI のジョブ
-- [ ] 指定の解釈、メタデータと tarball の取得・検証・展開
-- [ ] キャッシュ、`--refresh`、オフライン動作
-- [ ] 入口の解決、索引の生成、README
+- [x] 雛形（マニフェスト・CLI の入口・`--version`・レイヤー設定と `--show-config`）、ワークスペースへの追加、CI のジョブ
+- [x] 指定の解釈、メタデータと tarball の取得・検証・展開
+- [x] キャッシュ、`--refresh`、オフライン動作
+- [x] 入口の解決、索引の生成、README
 
 ## 進め方
 
