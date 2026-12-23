@@ -8,7 +8,7 @@ status: implementing-in-progress
 - [x] [01-index-order-and-size.md](01-index-order-and-size.md) — 索引の並び替えと、ファイルツリーの大きさの上限
 - [x] [02-inherited-symbol.md](02-inherited-symbol.md) — `--symbol` で継承したメンバーを引く
 - [x] [03-diff-class-members.md](03-diff-class-members.md) — `--diff` にクラスのメンバーの違いを出す
-- [ ] [04-skill-and-verification.md](04-skill-and-verification.md) — スキルの同期と実パッケージでの確認
+- [x] [04-skill-and-verification.md](04-skill-and-verification.md) — スキルの同期と実パッケージでの確認
 - [ ] [05-enable-skill.md](05-enable-skill.md) — このリポジトリで使うスキルの対象に入れる
 
 # pyinspect の索引・継承・クラスの差分の改善 - 概要
@@ -55,9 +55,9 @@ status: implementing-in-progress
 
 ### 変更
 
-- `tools/pyinspect/pyinspect_core/` の `index.py`・`config.py`（Step 1）、`surface.py`（Step 2・3）、`diff.py`・`config.py`（Step 3）
+- `tools/pyinspect/pyinspect_core/` の `index.py`・`config.py`（Step 1）、`surface.py`（Step 2・3）、`diff.py`・`config.py`（Step 3・4）
 - `tools/pyinspect/pyinspect_cli.py` — `--symbol`・`--diff` の `--help`（Step 2・3）
-- `tools/pyinspect/tests/` の `test_index.py`（Step 1）、`test_symbol.py`（Step 2）、`test_diff.py`（Step 3）
+- `tools/pyinspect/tests/` の `test_index.py`（Step 1）、`test_symbol.py`（Step 2）、`test_diff.py`（Step 3・4）
 - `tools/pyinspect/README.md` — 各ステップ
 - `tools/_plugin/my-tools/skills/inspecting-python-libraries/SKILL.md`（Step 4）
 - `skill-tools.example.yaml` と、端末ごとの `skill-tools.yaml`（Step 5）
