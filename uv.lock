@@ -154,7 +154,7 @@ requires-dist = [
 
 [[package]]
 name = "aim-cli"
-version = "0.1.20"
+version = "0.1.21"
 source = { editable = "tools/llm/aim" }
 dependencies = [
     { name = "openrouter" },
@@ -2611,7 +2611,7 @@ wheels = [
 
 [[package]]
 name = "pyinspect-cli"
-version = "0.1.4"
+version = "0.1.5"
 source = { editable = "tools/pyinspect" }
 dependencies = [
     { name = "packaging" },
@@ -3156,7 +3156,7 @@ wheels = [
 
 [[package]]
 name = "skill-tools"
-version = "0.28.1"
+version = "0.28.2"
 source = { editable = "tools/skill-tools" }
 dependencies = [
     { name = "pathspec" },
@@ -3240,7 +3240,7 @@ wheels = [
 
 [[package]]
 name = "textgraph"
-version = "0.2.7"
+version = "0.2.8"
 source = { editable = "tools/textgraph" }
 
 [package.dev-dependencies]
@@ -3485,7 +3485,7 @@ wheels = [
 
 [[package]]
 name = "vscode-profiles"
-version = "0.1.10"
+version = "0.1.11"
 source = { editable = "tools/vscode-profiles" }
 
 [package.dev-dependencies]
