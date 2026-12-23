@@ -1,6 +1,5 @@
 ---
 type: Plan Step
-status: implementing-done
 ---
 
 # Step 1: ガイドと AGENTS.md を書き直す

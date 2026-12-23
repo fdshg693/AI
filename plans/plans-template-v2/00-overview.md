@@ -1,15 +1,13 @@
 ---
 type: Plan
 status: implementing-in-progress
+steps:
+  01-rules: done
+  02-lint: done
+  03-samples-and-release: done
+  04-rollout: in-progress
+  99-wrap-up: todo
 ---
-
-## 実装ステータス
-
-- [x] [01-rules.md](01-rules.md) — ガイドと AGENTS.md を新しい運用に書き直す
-- [x] [02-lint.md](02-lint.md) — lint を新しい書式に対応させ、テストを付ける
-- [x] [03-samples-and-release.md](03-samples-and-release.md) — 記入例と `threads` を合わせ、2.0.0 としてコミットする
-- [ ] [04-rollout.md](04-rollout.md) — アンブレラの `plans/` を更新し、既存プランを移行する
-- [ ] [99-wrap-up.md](99-wrap-up.md) — 気づいたことを報告し、このプランを削除してよいか聞く
 
 # plans テンプレート 2.0.0 実装プラン - 概要
 
@@ -220,5 +218,4 @@ steps: # 上から実行順
 ## 進め方
 
 - **TODO化**: ステップごとに 1 つ。中の区切りは各ステップの「進め方」に従う。
-- **このプラン自体の扱い**: 今の版（1.0.0）の書式で書き、Step 4 で他のプランと一緒に移行する。`snapshot/` は廃止が決まっているので取らず、着手前にプランをコミットして初版とする。そのため着手から Step 4 までは、「snapshot/ が無い」という lint エラーがこのプランに 1 件出る。
-- **実行中に気づいたこと**は、今の版のうちから [99-wrap-up.md](99-wrap-up.md) の「報告事項」に書く。
+- **このプラン自体の扱い**: 1.0.0 の書式で書き始め、Step 4 で 2.0.0 の書式に移した。

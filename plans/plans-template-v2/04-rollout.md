@@ -1,6 +1,5 @@
 ---
 type: Plan Step
-status: ready
 ---
 
 # Step 4: アンブレラの `plans/` を更新し、既存プランを移行する
@@ -70,13 +69,26 @@ status: ready
 - lint は作業ツリーを読むので、一部だけをステージしたコミットでは内容がずれることがある。`lefthook-automation.md` に書く。
 - 別の作業ツリーや端末で `plans/` を使っている人には、取り込んだ時点から新しい lint がかかる。最後の報告でそのことを伝える。
 
+## 計画との差分
+
+- `dependency-refresh` と `oss-notes` も新しい書式に移し、最後のステップを `paused`（削除の返事待ち）にした。
+- `ai-logs-serverless` は「返信待ち」ではなくなっていた。端末の切り替えと状態ファイルの所在の返信が 12-22 までに届いていたので、中断メモに反映した。
+- `template-distribution` の Step 6 も、Step 5 の結果を待っているので `paused` にした。
+- `maintenance/scripts/AGENTS.md` の `check/` の説明も更新した。
+
 ## ルール更新ポイント
 
 - `maintenance/docs/lefthook-automation.md`: 足した検査と、`--only` を使う理由
 - `committing/SKILL.md`・`plans/AGENTS.md`: プランに従う作業でのコミットの扱い
 
+## 作業単位
+
+- [x] 更新の取り込みと除外設定
+- [x] 未完了プランの移行
+- [x] pre-commit と CI
+- [ ] 完了済みプランの報告と削除
+
 ## 進め方
 
 - **実行主体**: メイン。プランごとの progress の読み取りは、サブエージェントに分担させてよい。何を報告事項にするかはメインが決める。
-- **TODO化**: 「更新の取り込みと除外設定」「未完了プランの移行」「完了済みプランの報告と削除」「pre-commit と CI」の 4 つ。
 - **検証**: `uv run plans/lint_plans.py plans` がエラー 0。`skill-tools status` に `plans` の衝突・更新待ちが無い。わざと `steps` を壊したプランをステージし、pre-commit が止めることを確かめる。

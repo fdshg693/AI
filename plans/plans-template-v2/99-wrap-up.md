@@ -1,6 +1,5 @@
 ---
 type: Plan Step
-status: ready
 ---
 
 # 最後のステップ: 報告と削除の確認
@@ -9,7 +8,10 @@ status: ready
 
 ## 報告事項
 
-- [ ] `plans/` の lint は、これまで pre-commit でも CI でも動いていなかった（プラン作成時に確認） → Step 4 で対応
+- [x] `plans/` の lint は、これまで pre-commit でも CI でも動いていなかった（プラン作成時に確認） → このプランで対応（Step 4）
+- [ ] CI に足した lint とテストは、push するまで動作を確かめられない（Step 4）
+- [ ] `ai-logs-serverless` は再開できる。VM の Loki の保持は 14 日なので、12-21（UTC）の書き出しは 2027-01-04 までに確かめる（Step 4）
+- [ ] 別の作業ツリーや端末で `plans/` を使っている人にも、取り込んだ時点から新しい lint がかかる（Step 4）
 - [ ] `threads` の導入先は手元の `skill-tools projects list` では見つからなかった。手でコピーした導入先があれば、手で更新が要る（プラン作成時に確認）
 
 ## 完了記録
