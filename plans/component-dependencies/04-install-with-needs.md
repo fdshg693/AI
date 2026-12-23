@@ -46,7 +46,7 @@ type: Plan Step
 
 ## ルール更新ポイント
 
-- `maintenance/docs/skill-tools-contract.md` の「`SKILL.md` frontmatter」に、`needs_*` を読むことを足す。
+- `maintenance/docs/skill-tools-contract.md` の「`SKILL.md` frontmatter」にある `needs_*` の記載（Step 3 で追加済み）に、`skills install` が入れることを足す。
 
 ## 作業単位
 

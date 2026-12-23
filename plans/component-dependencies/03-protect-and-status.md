@@ -56,11 +56,22 @@ type: Plan Step
 
 ## 作業単位
 
-- [ ] 計算の共通部分・`needs.skip`・`status`
-- [ ] `skills sync`・`hooks sync`
-- [ ] `remove`・`update`。アンブレラでポインタを更新する
+- [x] 計算の共通部分・`needs.skip`・`status`
+- [x] `skills sync`・`hooks sync`
+- [x] `remove`・`update`。アンブレラでポインタを更新する
 
 ## 進め方
 
 - **実行主体**: メイン。
 - 検証: 循環・多段・管理外・ユーザー全体・`skip` をテストする。このリポジトリで `skills sync --dry-run` と、`.claude/skill-tools.hooks.yaml` を使う `hooks sync --dry-run` を実行し、意図しない追加と削除が無い。
+
+## 計画との差分
+
+- フックの対応エージェントは source のカタログにしか無いので、`status --offline` では対応していないエージェントの分も不足に出る。隠すと本当の不足を見落とすため。`needs.skip` で消せる。
+- 必須を調べるのは、管理しているスキルだけ。手で置いたスキルが必要とする部品は見ない。
+- `skills sync --locked` は、必須のスキルがユーザー全体にある端末でも、lock にあれば入れる。端末ごとに結果が変わると lock と合わなくなるため。
+- `skills sync` は、ディレクトリごと消えたスキルの必須を source から読む。読めないと、必要なスキルを一覧に無いものとして消すため。
+- 概要の表に合わせ、`hooks update` でも不足を知らせる。`templates update` は Step 5 で行う。
+- 共通部分は `needs/check.py`・`needs/closure.py`、警告の文言は `cli/needs_notice.py`。Step 4 の `skills install` は `wanted_with_needs` を使える。
+- `skill-tools-contract.md` への `needs_*` の記載は、読み始めたこのステップで済ませた。
+- 作業単位は 1 つのコミットにまとめた。
