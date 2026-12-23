@@ -13,7 +13,7 @@ status: ready
 - `${CLAUDE_SKILL_DIR}` を含む 26 件のうち、本文で Claude に実行させるコマンドがあるものに、同じ範囲の `PowerShell(...)` を足す。パスを囲むかどうかは、そのスキルの本文のコマンドに合わせる。
 - 広い許可を持つ 5 件は、すべて直す（2026-12-23 ユーザーが承認）。`ja-proofreading` は `pnpm --dir` だけを足す。
 - `writing-skill` に書き方を足す。
-- 変更した全件の `meta.version` を上げ、コミット後に `skill-tools skills sync` で `.claude/skills/` のコピーを更新する。
+- 変更した全件の `meta.version` を上げ、コミット後に `skill-tools skills update <スキル名>` で `.claude/skills/` のコピーを更新する。
 
 ## 読むべきファイル・実行推奨Grep
 

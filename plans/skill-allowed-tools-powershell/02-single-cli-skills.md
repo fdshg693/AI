@@ -56,7 +56,7 @@ status: implementing-done
 | 本文のコマンド例は、PowerShell で動かないものだけ直す               | 許可の変更と本文の書き直しを混ぜない                                                     |
 
 - `Bash` の拒否ルールで `claude` などを止めている利用者は、PowerShell ツールを明示的に有効にしていると、この変更で PowerShell から通るようになる。`PowerShell` の拒否ルールがあればそちらが優先される。
-- `.claude/skills/` の `inspecting-python-libraries` は `skill-tools` が入れたコピー。直接編集せず、原本のコミット後に `skill-tools skills sync` で更新する。
+- `.claude/skills/` の `inspecting-python-libraries` は `skill-tools` が入れたコピー。直接編集せず、原本のコミット後に `skill-tools skills update <スキル名>` で更新する。
 - Copilot が `PowerShell(...)` をどう扱うかは確かめていない。`ai-tools-knowledge` を直す前に GitHub のドキュメントで `allowed-tools` の扱いを調べ、読み込みに失敗すると分かったら、Step 3 の分も含めて `ai-tools-knowledge` を対象から外す。
 - `plans/skill-dogfooding-fixes/` は `claude-cli-use` の許可による入れ子実行を扱う。拒否リストを直すときは `PowerShell(claude *)` も考える必要があるので、このステップの完了時に同プランへ 1 行書き足す。
 
