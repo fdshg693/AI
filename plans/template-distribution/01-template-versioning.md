@@ -1,6 +1,6 @@
 ---
 type: Plan Step
-status: ready
+status: implementing-done
 ---
 
 # Step 1: templates に版と配布の宣言を入れる
@@ -106,3 +106,12 @@ glob は `source` のルートに固定した相対パスに当てる。`*` は 
 - **実行主体**: メイン。11 個の宣言は全体の整合が要るので分けない。
 - **TODO化**: 「VERSIONING.md と検査（テスト先行）」「11 個の宣言・CHANGELOG と節の追加」「スターターの検査とスキル」「pre-commit・CI」の 4 つ。
 - 検証: `check_template_versions.py`・`check_readmes.py`・`check_starters.py` がエラー 0。ガイドを 1 行変えてステージし、版を上げないと失敗し、上げると通ること。
+
+## 計画との差分
+
+- knowledge-vault の `CLAUDE.md`（ルート）も `seed` にした。導入先のルートに置くファイルで、spoken-script と扱いを揃えるため。
+- スターターの `STARTER.md` から `source` キーを無くした。コピー元は `template.toml` の `source` で決まる。
+- pre-commit のジョブは `glob: core/**` ではなく `only: run` で templates に絞った。`glob` では、配るファイルを消すだけのコミットで検査が飛ばされる。
+- major の検査は HEAD との比較ではなく、CHANGELOG の隣り合う版の比較で行う。CI でも検査できる。
+- repo-plans・threads の README の「フォルダごとコピーしてから消すもの」に `CHANGELOG.md`・`template.toml` を足した。導入手順の本格的な切り替えは Step 4 のまま。
+- 検証の結果は [progress/01-template-versioning.md](progress/01-template-versioning.md)。

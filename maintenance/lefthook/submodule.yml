@@ -62,6 +62,11 @@ pre-commit:
         jobs:
           - name: validate skills plugin index
             run: uv run --frozen --project .. python ../maintenance/scripts/precommit/skills_plugin_index.py submodule
+          - name: check template versions
+            # Only runs inside templates. No glob: it would skip a commit that only deletes files.
+            only:
+              - run: git ls-files --error-unmatch core/check_template_versions.py
+            run: uv run --frozen --project .. python core/check_template_versions.py --staged
           - name: maintenance/scripts precommit check
             run: just --justfile ../maintenance/scripts/justfile precommit-check
           - name: scan staged files for secrets

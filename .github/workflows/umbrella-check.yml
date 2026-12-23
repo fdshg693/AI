@@ -70,6 +70,14 @@ jobs:
         working-directory: maintenance/scripts
         run: uv run python -m check.check_versions
 
+      - name: Template declarations and changelogs are valid
+        working-directory: templates
+        run: uv run --no-project --python 3.13 python core/check_template_versions.py
+
+      - name: Test template declaration check
+        working-directory: templates
+        run: uv run --no-project --python 3.13 python -m unittest discover -s core/tests
+
       - name: Regenerate aggregate outputs
         working-directory: maintenance/scripts
         run: uv run python -m precommit fix --all
