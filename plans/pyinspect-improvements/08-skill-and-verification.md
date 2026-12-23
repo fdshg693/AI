@@ -20,6 +20,7 @@ status: ready
 
 - `tools/_plugin/my-tools/skills/inspecting-python-libraries/SKILL.md` — 次の点と `meta.version`
   - 場所を知りたいだけなら `--symbol`、版の違いなら `--diff` を使う
+  - `--diff` にはクラスのメソッドの違いが出ない。版ごとに `--symbol` で引くか、両方の版のファイルを比べる
   - 公開名は `Public surface` を先に見る
   - 「`--import` は依存のあるパッケージでは失敗が本線」を消し、依存のコードも動くと書く
   - `Large files` にあるファイルは、`--symbol` か Grep で行を絞ってから読む

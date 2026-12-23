@@ -11,7 +11,7 @@ status: implementing-in-progress
 - [x] [04-symbol-lookup.md](04-symbol-lookup.md) — `--symbol` で定義の場所を引く
 - [x] [05-cache-without-network.md](05-cache-without-network.md) — 版ピンのキャッシュヒットで通信しない
 - [x] [06-sdist.md](06-sdist.md) — wheel が無い版は sdist を展開する
-- [ ] [07-version-diff.md](07-version-diff.md) — `--diff` で 2 つの版を比べる
+- [x] [07-version-diff.md](07-version-diff.md) — `--diff` で 2 つの版を比べる
 - [ ] [08-skill-and-verification.md](08-skill-and-verification.md) — スキルの同期と実パッケージでの確認
 - [ ] [09-bug-fixes.md](09-bug-fixes.md) — 見つかった不具合をまとめて直す
 
