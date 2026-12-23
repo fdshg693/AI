@@ -1,6 +1,6 @@
 ---
 type: Plan
-status: implementing-in-progress
+status: implementing-done
 ---
 
 ## 実装ステータス
@@ -9,7 +9,7 @@ status: implementing-in-progress
 - [x] [02-inherited-symbol.md](02-inherited-symbol.md) — `--symbol` で継承したメンバーを引く
 - [x] [03-diff-class-members.md](03-diff-class-members.md) — `--diff` にクラスのメンバーの違いを出す
 - [x] [04-skill-and-verification.md](04-skill-and-verification.md) — スキルの同期と実パッケージでの確認
-- [ ] [05-enable-skill.md](05-enable-skill.md) — このリポジトリで使うスキルの対象に入れる
+- [x] [05-enable-skill.md](05-enable-skill.md) — このリポジトリで使うスキルの対象に入れる
 
 # pyinspect の索引・継承・クラスの差分の改善 - 概要
 

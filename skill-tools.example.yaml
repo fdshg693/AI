@@ -45,3 +45,4 @@ install_skills:
   - skills/plugins/coding/skills/systematic-debugging/SKILL.md
   - skills/plugins/coding/skills/review/SKILL.md
   - skills/plugins/coding/skills/okf-spec/SKILL.md
+  - tools/_plugin/my-tools/skills/inspecting-python-libraries/SKILL.md
