@@ -30,7 +30,7 @@ type: Plan Step
 
 ### 変更
 
-- `tools/npminspect/src/cli.ts`・`src/inspect.ts`・`src/index-file.ts`・`README.md`
+- `tools/npminspect/src/cli.ts`・`src/inspect.ts`・`src/index-file.ts`・`src/cache.ts`・`src/config.ts`・`README.md`
 - `tools/_plugin/my-tools/skills/inspecting-npm-packages/SKILL.md`
 
 ## 決定事項・注意点／落とし穴
@@ -60,14 +60,20 @@ type: Plan Step
 - 失敗は終了コード 5 で、理由を 1 行書く。索引のパスは出す。成功した結果だけを別のファイルに保存し、索引の Import 節はそこから作る。同じ入口なら再利用する。
 - `--symbol`・`--diff` とは同時に使えない（終了コード 2）。
 
+## 実行中に判明した変更
+
+- 古い pnpm は知らない設定を黙って無視しうるので、12 未満なら導入せずに終了コード 5 にする。
+- import で解決できない入口（`exports` の無いパッケージの `./fp` など）は、require で探す。
+- 成功の保存先は `imports.json`（入口ごと）。失敗は、その回の索引にだけ書く。
+
 ## ルール更新ポイント
 
 - `README.md` に `--import` の節を、`SKILL.md` に使う条件（`Partial` のときだけ）を足す。
 
 ## 作業単位
 
-- [ ] 導入・import・索引への反映・README
-- [ ] スキルの更新
+- [x] 導入・import・索引への反映・README
+- [x] スキルの更新
 
 ## 進め方
 
