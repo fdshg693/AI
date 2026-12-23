@@ -1,6 +1,6 @@
 ---
 type: Plan Step
-status: ready
+status: implementing-done
 ---
 
 # Step 1: 推奨パスの修正と、ファイルツリーの圧縮
@@ -47,6 +47,12 @@ status: ready
 - `.data` と `.dist-info` は、パッケージのルートの検出から除く。
 - 推奨パスの上限 8 件と、METADATA の 1 枠を確保する動きは保つ。`_` 始まりを後回しにする規則は、名前空間の下にも当てる。
 - `Import` は最後の節である必要がある（`upsert_import_section` が、そこからファイルの末尾までを置き換える）。新しい節はその前に置く。
+
+## 実行中に判明した変更
+
+- `tests`・`test` という名前のルートは、`_` 始まりと同じく、ほかにルートが無いときだけ選ぶ。常に選ぶと、`__init__.py` を持つ直下の `tests/` が畳まれないため。
+- `infer_modules` の推定も同じ選び方になり、名前空間パッケージは `google.cloud.storage` のようなドット区切りの名前を返す（`top_level.txt` があるときは従来どおり）。
+- 実測: numpy は File tree 節が 469 行、索引全体が 503 行。six・typing-extensions・google-cloud-storage・attrs は、すべて実装の入口が推奨パスに出た。
 
 ## ルール更新ポイント
 
