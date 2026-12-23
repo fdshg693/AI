@@ -1,6 +1,5 @@
 ---
 type: Plan Step
-status: implementing-done
 ---
 
 # Step 1: サポートが終わった版の更新

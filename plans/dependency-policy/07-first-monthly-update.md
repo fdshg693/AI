@@ -1,6 +1,5 @@
 ---
 type: Plan Step
-status: implementing-done
 ---
 
 # Step 7: 最初の月次更新（npm）

@@ -1,6 +1,5 @@
 ---
 type: Plan Step
-status: implementing-in-progress
 ---
 
 # Step 8: 途中で見つかった問題をまとめて直す
@@ -9,16 +8,16 @@ status: implementing-in-progress
 
 Step 1〜7 の途中で見つかり、その場で直さなかったものを直す。新しく見つかったら、下の表に足す。
 
-| #   | 直すもの                                                                                                                                                                      | 見つけた所                           | 着手できる時期     | 状態   |
-| --- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------ | ------------------ | ------ |
-| 1   | `task cloud:admin:deploy` を実行しても、`admin-web` が新しいイメージに切り替わらない                                                                                          | [Step 4](04-align-toolchain.md)      | いつでも           | 済み   |
-| 2   | `task cloud:admin:check` が、Windows の端末で `curl` を見つけられず失敗した                                                                                                   | Step 4                               | いつでも           | 済み   |
-| 3   | uv を 0.13.15 から 0.14 系へ上げる                                                                                                                                            | Step 4                               | 2026-12-25 以降    | 未着手 |
-| 4   | `model-refresh.yml` が、新しい Node・pnpm で動くことを確かめる                                                                                                                | Step 4                               | 2027-01-01 以降    | 未着手 |
-| 5   | `pr-agent.yml` が、固定したイメージで動くことを確かめる                                                                                                                       | Step 4                               | 次に PR を出した時 | 未着手 |
-| 6   | `workflow/claude-docker` のイメージの Python を 3.12 から 3.13 へ上げる（`just versions-check` の警告）                                                                       | [Step 5](05-policy-and-check.md)     | いつでも           | 済み   |
-| 7   | `pyproject.toml` の `exclude-newer-package` から `fastmcp`・`fastmcp-slim` を消し、`uv lock` する                                                                             | [Step 6](06-monthly-report.md)       | 2026-12-29 以降    | 未着手 |
-| 8   | `cline` の bridge の `@cline/agents` を 0.2.3 へ、`zod` を 4.6.6 以降へ上げ、`aim2` 側の `zod` 4.4.3 も上げる（脆弱性の修正。どちらもマニフェストか月次の除外で止まっている） | [Step 7](07-first-monthly-update.md) | 2026-12-24 以降    | 未着手 |
+| #   | 直すもの                                                                                                                                                                      | 見つけた所                           | 着手できる時期     |
+| --- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------ | ------------------ |
+| 1   | `task cloud:admin:deploy` を実行しても、`admin-web` が新しいイメージに切り替わらない                                                                                          | [Step 4](04-align-toolchain.md)      | いつでも           |
+| 2   | `task cloud:admin:check` が、Windows の端末で `curl` を見つけられず失敗した                                                                                                   | Step 4                               | いつでも           |
+| 3   | uv を 0.13.15 から 0.14 系へ上げる                                                                                                                                            | Step 4                               | 2026-12-25 以降    |
+| 4   | `model-refresh.yml` が、新しい Node・pnpm で動くことを確かめる                                                                                                                | Step 4                               | 2027-01-01 以降    |
+| 5   | `pr-agent.yml` が、固定したイメージで動くことを確かめる                                                                                                                       | Step 4                               | 次に PR を出した時 |
+| 6   | `workflow/claude-docker` のイメージの Python を 3.12 から 3.13 へ上げる（`just versions-check` の警告）                                                                       | [Step 5](05-policy-and-check.md)     | いつでも           |
+| 7   | `pyproject.toml` の `exclude-newer-package` から `fastmcp`・`fastmcp-slim` を消し、`uv lock` する                                                                             | [Step 6](06-monthly-report.md)       | 2026-12-29 以降    |
+| 8   | `cline` の bridge の `@cline/agents` を 0.2.3 へ、`zod` を 4.6.6 以降へ上げ、`aim2` 側の `zod` 4.4.3 も上げる（脆弱性の修正。どちらもマニフェストか月次の除外で止まっている） | [Step 7](07-first-monthly-update.md) | 2026-12-24 以降    |
 
 ## 読むべきファイル
 
@@ -57,8 +56,24 @@ Step 1〜7 の途中で見つかり、その場で直さなかったものを直
 
 - `mcps/dynamic_prompt/docs/INFRA.md`: `admin-web` のイメージの切り替え方と、戻し方。
 
+## 作業単位
+
+番号は「やること」の表のもの。
+
+- [x] 1・2・6
+- [ ] 8 `@cline/agents` と `zod` の更新
+- [ ] 3 uv を 0.14 系へ上げる
+- [ ] 7 待機期間の除外を消す
+- [ ] 4・5 ワークフローの動作確認
+
+## 中断メモ
+
+- **済んだこと**: 1・2・6（2026-12-22）
+- **残り**: 3・4・5・7・8
+- **次にやること**: 8 から始める
+- **再開条件**: 8 は 2026-12-24、3 は 12-25、7 は 12-29、4 は 2027-01-01 から着手できる。5 は次に PR を出したとき
+
 ## 進め方
 
 - **実行主体**: メイン。
-- **TODO化**: 表の 1 行を 1 つの TODO にする。着手できるものから進める。
-- **完了条件**: 表の全部が済み、`task cloud:admin:deploy` だけで新しいリビジョンに切り替わる。最後に完了記録を書き、`plans/dependency-policy/`・`plans/dependency-refresh/` を削除する。
+- **完了条件**: 表の全部が済み、`task cloud:admin:deploy` だけで新しいリビジョンに切り替わる。
