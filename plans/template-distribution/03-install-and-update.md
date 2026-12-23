@@ -1,6 +1,6 @@
 ---
 type: Plan Step
-status: ready
+status: implementing-done
 ---
 
 # Step 3: skill-tools で導入・更新する
@@ -135,3 +135,15 @@ status: ready
   - 途中で中断しても次の操作で戻る。
   - 別の場所へ clone して（`.skill-tools/` なし）`status` が同じ結果になり、local と GitHub のどちらの source でも lock が書き換わらない。CRLF の checkout で `customized` にならない。
   - lock だけのプロジェクトが `status --all-projects` に出て、`prune` で消えない。
+
+## 計画との差分
+
+- `templates` の各コマンドは `_SCOPED_COMMANDS`（`run_scoped`）に載せず、`_PLAIN_COMMANDS` から呼ぶ。`run_scoped` の後処理は manifest と `skill-tools.lock` のためのもので、テンプレートでは台帳への登録だけが要る。
+- 境界の見出しが無い `sectioned` は、上流が変わっていなければ衝突にしない（`--ours` のあとも毎回衝突になるため）。上流から消えた `sectioned` は、書き足しを消さないよう、ファイルを残して記録だけ外す。
+- `--theirs-all` は衝突だけに効く。衝突していない手元の変更を上流に戻すには `--theirs PATH` を使う。
+- `--theirs PATH` を `seed` にも使えるようにした。更新で増えた `seed` は名前しか知らせないので、置く手段が要る。
+- 全ファイルが消えているテンプレートは更新せず、`status` は `missing`、`update` は `remove` を案内する。
+- source の版が lock より古いときの `status` は、`up-to-date`（または `customized`）のまま、詳細欄に知らせる。
+- `status` に `unreadable`（lock が読めない）を足した。`projects list` では `templates` の数だけが `-` になる。
+- `templates/changelog.py` を足した（間の版と「導入先の作業」の抜き出し）。
+- 検証の結果は [progress/03-install-and-update.md](progress/03-install-and-update.md)。

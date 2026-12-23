@@ -13,20 +13,20 @@ status: stable
 
 `tools/skill-tools`（CLI名 `skill-tools`）は、このリポジトリ全体を1つのカタログとして扱い、**別のプロジェクトや別の環境から、ここにあるスキル・ツールを探して取り込む**ためのCLIである。
 
-| 目的                   | コマンド                                                                                                                                                                                                                             |
-| ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| スキルを一覧する       | `skill-tools skills list`                                                                                                                                                                                                            |
-| 横断検索する           | `skill-tools index build` → `skill-tools index search --query`（スキル・配布するフック・CLIツール・テンプレート。`--kind` で絞る）                                                                                                   |
-| スキルを配置する       | `skill-tools skills install` / `skills installed` / `skills update` / `skills remove`、手で置いたスキルの取り込みは `skills installed --unmanaged` → `skills adopt`（`skills install self` で skill-tools 自身のコンパニオンスキル） |
-| CLIツールを扱う        | `skill-tools tools list` / `tools install`                                                                                                                                                                                           |
-| 目的別の組合せ         | `skill-tools workflows list` / `workflows show <id>`                                                                                                                                                                                 |
-| フックを扱う           | `skill-tools hooks list` / `install` / `installed` / `update` / `remove`                                                                                                                                                             |
-| テンプレートを一覧する | `skill-tools templates list`                                                                                                                                                                                                         |
-| 最新か確かめる         | `skill-tools status`（`--offline` で手元の drift だけ、`--all-projects` で台帳の全スコープ。何も変更しない）                                                                                                                         |
-| 設定の不足             | `skill-tools doctor`（この端末に足りない API キー・設定ファイル・前提 CLI。何も変更しない）                                                                                                                                          |
-| インストール数         | `skill-tools projects report`（スキル・フックごとの今の導入数・管理外のコピー・累計回数。この PC だけ。呼び出し回数ではない）                                                                                                        |
-| 使った場所の台帳       | `skill-tools projects list` / `scan` / `prune` / `forget`（skill-tools を使ったプロジェクトの一覧。この PC だけ）                                                                                                                    |
-| フィードバック         | `skill-tools feedback add <対象>` で記録、`skill-tools feedback list` / `feedback resolve`（対象の版と修正済みかの確認・記録）                                                                                                       |
+| 目的               | コマンド                                                                                                                                                                                                                             |
+| ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| スキルを一覧する   | `skill-tools skills list`                                                                                                                                                                                                            |
+| 横断検索する       | `skill-tools index build` → `skill-tools index search --query`（スキル・配布するフック・CLIツール・テンプレート。`--kind` で絞る）                                                                                                   |
+| スキルを配置する   | `skill-tools skills install` / `skills installed` / `skills update` / `skills remove`、手で置いたスキルの取り込みは `skills installed --unmanaged` → `skills adopt`（`skills install self` で skill-tools 自身のコンパニオンスキル） |
+| CLIツールを扱う    | `skill-tools tools list` / `tools install`                                                                                                                                                                                           |
+| 目的別の組合せ     | `skill-tools workflows list` / `workflows show <id>`                                                                                                                                                                                 |
+| フックを扱う       | `skill-tools hooks list` / `install` / `installed` / `update` / `remove`                                                                                                                                                             |
+| テンプレートを扱う | `skill-tools templates list` / `install` / `installed` / `update` / `diff` / `remove`（記録は導入先の `skill-tools.templates.lock`）                                                                                                 |
+| 最新か確かめる     | `skill-tools status`（`--offline` で手元の drift だけ、`--all-projects` で台帳の全スコープ。何も変更しない）                                                                                                                         |
+| 設定の不足         | `skill-tools doctor`（この端末に足りない API キー・設定ファイル・前提 CLI。何も変更しない）                                                                                                                                          |
+| インストール数     | `skill-tools projects report`（スキル・フックごとの今の導入数・管理外のコピー・累計回数。この PC だけ。呼び出し回数ではない）                                                                                                        |
+| 使った場所の台帳   | `skill-tools projects list` / `scan` / `prune` / `forget`（skill-tools を使ったプロジェクトの一覧。この PC だけ）                                                                                                                    |
+| フィードバック     | `skill-tools feedback add <対象>` で記録、`skill-tools feedback list` / `feedback resolve`（対象の版と修正済みかの確認・記録）                                                                                                       |
 
 取得元（source）はローカルclone（`source.type: local`）か GitHub（`source.type: github`、既定は `fdshg693/ai@main`）で、どちらでも同じ規約でリポジトリを読む。CLIの使い方・設定・終了コードの詳細は [tools/skill-tools/README.md](../../tools/skill-tools/README.md)（入口）と [tools/skill-tools/docs/](../../tools/skill-tools/docs/)（詳細。新しいコマンド・設定の説明もここに書く）と、コンパニオンスキル `tools/_plugin/my-tools/skills/skill-tools-cli` が正本である。このドキュメントは「**skill-tools が読めるように、リポジトリ側が何をどう置いているか**」だけを扱う。
 
@@ -103,11 +103,12 @@ skills-site と同じ除外設定を skill-tools も尊重する。`exclude.sour
 
 ### 7. `repo-templates.yaml` と `template.toml` — テンプレート
 
-`templates list` と検索は、`registry/repo-templates.yaml`（`version: 1` と `root`）が指すフォルダの `<root>/<name>/template.toml` を読む（実装: `skill_tools/templates/catalog.py`）。`template.toml` の項目・ファイルの 3 種・glob の規則の正本は [templates/core/VERSIONING.md](../../templates/core/VERSIONING.md)。
+`templates` の各コマンドと検索は、`registry/repo-templates.yaml`（`version: 1` と `root`）が指すフォルダの `<root>/<name>/template.toml` を読む（実装: `skill_tools/templates/catalog.py`）。`template.toml` の項目・ファイルの 3 種・glob の規則の正本は [templates/core/VERSIONING.md](../../templates/core/VERSIONING.md)。
 
 - テンプレートを足しても `repo-templates.yaml` は変えない。`template.toml` があるフォルダがテンプレートになる。ルートへの生成コピーは作らない（`registry/` を知らない版は `templates` を持たない）。
 - `repo-templates.yaml` が無い source は「テンプレート0件」でエラーにしない。形式違反と、`root` に `template.toml` が 1 つも無いとき（`templates` サブモジュールが未初期化）は終了コード `2`。
 - 検証は templates 側の `check_template_versions.py` とは別の実装で行う。skill-tools は導入を誤らせる不備だけをエラーにし、当たるファイルの無い glob や CHANGELOG の形式は見ない。
+- 取り込みの判定・衝突・lock の形の正本は [docs/templates.md](../../tools/skill-tools/docs/templates.md)。`sectioned` の境界の見出し `## 導入先固有の運用` と CHANGELOG の `### 導入先の作業` は skill-tools が文字列で探すので、`VERSIONING.md` と片方だけ変えない。
 - glob の規則を変えるときは、`VERSIONING.md`・`check_template_versions.py`・`catalog.py` と両方のテストを同時に直す。ずれると、検査を通ったファイルが配られない。
 - `template.toml` に項目を足す・形を変えるときは、読める skill-tools を先に配る。知らないキーと `schema` は、1 件でもテンプレート全体をエラーにする。
 
