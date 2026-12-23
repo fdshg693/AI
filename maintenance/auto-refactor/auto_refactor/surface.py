@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import ast
 import re
+import subprocess
 import tomllib
 from collections.abc import Iterator
 from concurrent.futures import ThreadPoolExecutor
@@ -24,6 +25,7 @@ _LISTED_RE = re.compile(r"^(?: {2,6}|│ )([a-z][\w-]*)(?: {2,}.*)?$", re.MULTIL
 MAX_HELP_DEPTH = 3
 HELP_OK = "exit 0\n"
 HELP_JOBS = 6
+HELP_TIMEOUT_SECONDS = 30
 
 
 # --- 公開関数 ---
@@ -168,7 +170,17 @@ def _help_tree(ws: Workspace, command: list[str], cwd: Path) -> dict[str, str]:
     env = ws.env(COLUMNS="100", NO_COLOR="1", TERM="dumb")
 
     def show(args: tuple[str, ...]) -> str:
-        done = run([*command, *args, "--help"], cwd, env=env, check=False, timeout=60)
+        try:
+            done = run(
+                [*command, *args, "--help"],
+                cwd,
+                env=env,
+                check=False,
+                timeout=HELP_TIMEOUT_SECONDS,
+            )
+        except subprocess.TimeoutExpired:
+            # 引数を見ずにサーバーを起動するコマンドもある。起動に失敗したときと同じく扱う。
+            return "timeout\n"
         return f"exit {done.returncode}\n{done.stdout}"
 
     found = {"": show(())}

@@ -4,6 +4,8 @@ from __future__ import annotations
 
 import ast
 import dataclasses
+import json
+from types import SimpleNamespace
 
 import pytest
 
@@ -340,3 +342,13 @@ def test_baselines_of_several_groups_at_once(ws):
     found = testing.baselines(ws, groups, runs=1, timeout=60, jobs=2)
     core = f"{PACKAGE}/shapes/core.py"
     assert found["a"].lines[core] == found["b"].lines[core] and found["b"].lines[core][0]
+
+
+def test_import_roots_include_a_deep_source_folder(ws, monkeypatch):
+    """``server/src`` に置くパッケージでも、写しのソースを先に読ませる。"""
+    source = ws.root / PACKAGE / "server" / "src"
+    source.mkdir(parents=True)
+    shown = SimpleNamespace(stdout=json.dumps(["", str(source), "/usr/lib/python3"]))
+    monkeypatch.setattr(guard, "run", lambda *args, **kwargs: shown)
+    roots = guard.import_roots(ws, PACKAGE)
+    assert roots == [PACKAGE, f"{PACKAGE}/src", f"{PACKAGE}/server/src"]

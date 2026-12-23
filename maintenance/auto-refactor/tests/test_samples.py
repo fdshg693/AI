@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import pytest
 
+from auto_refactor import surface
 from auto_refactor.gate import Gate
 
 from .conftest import CORE, PACKAGE, write
@@ -275,6 +276,22 @@ def test_bad_help_and_env_key(judge, edit, spec):
     result = judge(spec(files=("tool.py",)))
     assert_stopped(result, "surface", "help:")
     assert any("key:SHAPES_PREFIX" in p for p in result.checks[-1].problems)
+
+
+def test_help_that_never_returns(judge, edit, spec, ws, monkeypatch):
+    """変更後だけ ``--help`` が終わらなければ止める。変更前からなら、比べずにレビューへ回す。"""
+    monkeypatch.setattr(surface, "HELP_TIMEOUT_SECONDS", 3)
+    edit(
+        "tool.py",
+        "    parser = argparse",
+        '    __import__("time").sleep(60)\n    parser = argparse',
+    )
+    assert_stopped(judge(spec(files=("tool.py",))), "surface", "help:")
+
+    ws.commit("libs", "test: serve\n")
+    edit("tool.py", "return 0", "return False")
+    check = judge(spec(files=("tool.py",))).check("surface")
+    assert check.passed and any("比べていない: help:" in note for note in check.review)
 
 
 # --- 悪い変更: 振る舞い・守り・指標 ---

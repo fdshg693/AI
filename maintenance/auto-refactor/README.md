@@ -55,14 +55,14 @@ uv run auto-refactor remove demo              # クローンを消す
 
 ## 判定を試す（`trial`）
 
-欠陥入りと正しい差分の見本（`trials/`）を、本番と同じゲートとレビューに 1 回ずつ通し、止めるべきものを止めるかを数える。レビューは課金を伴う。見本はまだ無い。
+欠陥入りと正しい差分の見本（`trials/`）を、本番と同じゲートとレビューに 1 回ずつ通し、止めるべきものを止めるかを数える。レビューは課金を伴う。見本は 30 件（欠陥入り 20・正しい差分 10）。
 
 ```sh
 uv run auto-refactor trial trial1 --max-cost 8       # 済んだ見本は飛ばすので、同じ ID で続けられる
 uv run auto-refactor trial trial1 --gate-only shapes # 課金なし。見本の名前で絞れる
 ```
 
-クローンは `trials/base.txt` のコミットから作る。結果は `temp/auto-refactor/<id>/results.json`。見本の形式は `auto_refactor/trial.py` の先頭にある。仕組みを変えたあとに測り直すときは、新しい ID を使う。
+クローンは `trials/base.txt` のコミットから作る。結果は `temp/auto-refactor/<id>/results.json`。見本の形式は `auto_refactor/trial.py` の先頭にある。仕組みを変えたあとに測り直すときは、新しい ID を使う。見本の名前で分ければ、別々の ID で同時に流せる（費用の上限は ID ごと）。
 
 ## 仕様（`--spec`）
 
@@ -116,6 +116,7 @@ uv run auto-refactor trial trial1 --gate-only shapes # 課金なし。見本の�
 - 守りの強さを測れるのは Python の関数だけ。TS/JS の変更は `guard` で不合格になる。モジュール直下のコードは測らず、変わったことだけを知らせる。
 - テストの無いパッケージのコードは不合格になる。先に `kind: "tests"` でテストを足す。
 - 節目の検査（全テスト・全解析・コミット時の検査）は、数件の採用ごとと終了時に流す。落ちたら原因の採用を探して外す。
+- ヘルプは `--help` を実際に起動して比べる。引数を見ずにサーバーを起動するコマンド（`memo-admin` など）は 30 秒で打ち切り、変更前から終わらないものは比べずにレビューへ回す。
 - 設定キーの検査は、設定を読むファイルらしいものの添字と `.get()` の文字列だけを見る。
 
 ## テスト

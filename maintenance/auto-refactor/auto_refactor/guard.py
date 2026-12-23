@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import ast
 import copy
+import json
 import queue
 import shutil
 import tempfile
@@ -17,6 +18,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 
 from auto_refactor.config import GateConfig, Group
+from auto_refactor.proc import run
 from auto_refactor.testing import Baseline, run_group
 from auto_refactor.workspace import Workspace
 
@@ -220,6 +222,20 @@ def check_guard(
     return report
 
 
+def import_roots(ws: Workspace, package: str) -> list[str]:
+    """パッケージのソースを import するフォルダ（``ws.root`` からの相対）。
+
+    ``server/src`` のような置き場所は、クローンの Python の検索パスから分かる。写しで同じ場所を先に
+    読ませないと、インストール済みの元のソースが読まれ、入れた不具合が効かない。
+    """
+    shown = run([ws.python, "-c", "import json, sys; print(json.dumps(sys.path))"], ws.root).stdout
+    installed = [Path(entry) for entry in json.loads(shown) if entry]
+    base = ws.root / package
+    inside = [entry for entry in installed if entry.is_relative_to(base) and entry.is_dir()]
+    roots = [base, base / "src", *inside]
+    return list(dict.fromkeys(root.relative_to(ws.root).as_posix() for root in roots))
+
+
 def _run_mutants(
     ws: Workspace,
     mutants: list[Mutant],
@@ -230,6 +246,7 @@ def _run_mutants(
     report: GuardReport,
 ) -> None:
     workers = min(gate.jobs, len(mutants))
+    python_path = import_roots(ws, group.dir)
     holder = Path(tempfile.mkdtemp(prefix="auto-refactor-mut-")).resolve()
     try:
         copies: queue.Queue[Path] = queue.Queue()
@@ -251,7 +268,6 @@ def _run_mutants(
             try:
                 for path, text in mutated.items():
                     (root / path).write_text(text, encoding="utf-8")
-                package = root / group.dir
                 return run_group(
                     ws,
                     group,
@@ -259,7 +275,7 @@ def _run_mutants(
                     timeout=timeout,
                     deselect=deselect,
                     fail_fast=fast,
-                    python_path=[package, package / "src"],
+                    python_path=[root / path for path in python_path],
                 )
             finally:
                 for path in mutated:
