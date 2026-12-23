@@ -57,9 +57,9 @@ type: Plan Step
 
 ## 作業単位
 
-- [ ] `tools`: `template.toml` の知らないキーを無視する
-- [ ] `tools`: `skill_requirements` を移し、コマンドと種別を消す（テスト・docs・スキルを含む）
-- [ ] アンブレラ: カタログ・生成コピー・フック設定・文書を消し、`tools` のポインタを更新する
+- [x] `tools`: `template.toml` の知らないキーを無視する
+- [x] `tools`: `skill_requirements` を移し、コマンドと種別を消す（テスト・docs・スキルを含む）
+- [x] アンブレラ: カタログ・生成コピー・フック設定・文書を消し、`tools` のポインタを更新する
 
 ## 進め方
 

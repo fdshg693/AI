@@ -368,9 +368,9 @@ def test_path_limited_commit_stops_when_a_bump_is_needed(root: Path) -> None:
 
 def stage_registry_change(root: Path) -> None:
     # Selects only registry-compat (an umbrella_only task) in this trimmed umbrella.
-    registry = root / "registry/repo-workflows.yaml"
+    registry = root / "registry/repo-hooks.yaml"
     registry.write_text(registry.read_text() + "\n# touched\n")
-    git(root, "add", "registry/repo-workflows.yaml")
+    git(root, "add", "registry/repo-hooks.yaml")
 
 
 def test_umbrella_generators_stop_on_an_uncommitted_submodule(root: Path) -> None:
@@ -408,7 +408,7 @@ def test_umbrella_generators_run_when_submodules_are_fresh(root: Path) -> None:
 
     assert result.returncode == 0, result.stdout + result.stderr
     assert "registry-compat: ok" in result.stdout + result.stderr
-    assert (root / "repo-workflows.yaml").is_file()
+    assert (root / "repo-hooks.yaml").is_file()
 
 
 # --- uv.lock is relocked and staged by the umbrella commit ----------------

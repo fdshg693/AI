@@ -9,6 +9,7 @@ type: Plan Step
 ## 報告事項
 
 - [ ] skill-tools はサブエージェントを配れない。`proposing-flow` をスキルだけで入れると動かないが、それを宣言する項目も無い（計画時）
+- [ ] Windows では、このプランと関係なく前から落ちるテストがある（Step 1）。`tools/skill-tools/tests` の `test_tool_entry_uses_the_readme_for_lexical_text_only`（改行が CRLF になる）と `test_concurrent_appends_keep_every_line`（同時追記で `Permission denied`）、`maintenance/scripts/tests/test_upstream_docs_sync.py` の 7 件（期待値のパス区切りが `/`）
 
 ## 完了記録
 

@@ -95,7 +95,7 @@ pull のあとは `just sub-init`。サブモジュールの中でコミット�
   - [maintenance/plugin/](maintenance/plugin/) — 保守用の Claude Code プラグイン（コミット手順、リポジトリの地図、スキル・ツールの変更手順など）。[maintenance/plugin/README.md](maintenance/plugin/README.md)
   - [maintenance/scripts/](maintenance/scripts/) — カタログ・マーケットプレイスの生成、SKILL.md の meta 補完、pre-commit、Junction（`links`）のスクリプト
   - [maintenance/docs/](maintenance/docs/index.md) — 保守の規約・設計判断（OKF 概念ドキュメント）。構成と境界の規約は [repo-layout](maintenance/docs/repo-layout.md)
-- [registry/](registry/) — SSOT yaml（`ai-tools.yaml`・`repo-tools.yaml`・`meta_field.yaml`・`skill-tags.yaml`・`repo-workflows.yaml`・`repo-hooks.yaml`・`repo-templates.yaml`・`local-configs.yaml`・`models.yaml`・`device-setup.yaml`・`versions.yaml`）
+- [registry/](registry/) — SSOT yaml（`ai-tools.yaml`・`repo-tools.yaml`・`meta_field.yaml`・`skill-tags.yaml`・`repo-hooks.yaml`・`repo-templates.yaml`・`local-configs.yaml`・`models.yaml`・`device-setup.yaml`・`versions.yaml`）
 - [docs/](docs/index.md) — 利用者向けの知識バンドル（[OKF](skills/plugins/coding/skills/okf-spec/)）。他の環境への導入手順 [docs/integrations/](docs/integrations/) など。端末ごとに要る API キー・登録などの一覧は [docs/integrations/device-setup.md](docs/integrations/device-setup.md)
 - [plans/](plans/) — 実装プラン
 - [.vscode/](.vscode/) — VSCode における AI コーディングツール設定例
@@ -120,7 +120,7 @@ pull のあとは `just sub-init`。サブモジュールの中でコミット�
 - `commitlint.config.js` — コミットメッセージのlint設定（[Conventional Commits](https://www.conventionalcommits.org/)、`@commitlint/config-conventional`）。
 - `.secretlintrc.json` — ステージ済みファイルのシークレット検知設定（[secretlint](https://github.com/secretlint/secretlint) `@secretlint/secretlint-rule-preset-recommend`）。
 - `AGENTS.md` / `CLAUDE.md` — 各 AI ツール向けのリポジトリ全体指示ファイル（README を取り込み、行動規約を足す）。
-- ルート直下の `ai-tools.yaml`・`repo-tools.yaml`・`repo-workflows.yaml`・`repo-hooks.yaml` — `registry/` を知らない旧 skill-tools 向けの生成コピー（手編集しない）。
+- ルート直下の `ai-tools.yaml`・`repo-tools.yaml`・`repo-hooks.yaml` — `registry/` を知らない旧 skill-tools 向けの生成コピー（手編集しない）。
 - `registry/repo-hooks.yaml` — skill-tools が読むエージェントフックカタログ（agent-tooling が生成する `catalog.json`）の所在。フックの配布・自己インストール（`just hooks-install`）は [maintenance/docs/hook-distribution.md](maintenance/docs/hook-distribution.md) 参照。
 - `registry/repo-templates.yaml` — skill-tools が読むテンプレートの置き場所（`templates/core`）。各テンプレートの版と配り方は `template.toml` にあり、書き方は [templates/core/VERSIONING.md](templates/core/VERSIONING.md)。
 - `skill-tools.templates.lock` — skill-tools でこのリポジトリに導入したテンプレートの記録（`plans/` の `plans`）。コミットし、手編集しない。更新は `skill-tools templates update plans`。

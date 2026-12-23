@@ -1,7 +1,7 @@
 ---
 type: Design Decision
 title: skill-toolsが前提とするリポジトリ規約
-description: "Explains that tools/skill-tools is the CLI that makes this whole repository searchable and loadable as a skill/tool catalog (skills list, skills install/skills installed/skills update/skills remove, index build/search, list-docs/integrations-tools, workflow list/show), and which repo files and item conventions it reads as its input contract — ai-tools.yaml plugin roots and skills_layout, SKILL.md frontmatter name/description/meta.status, site/skills-site/site-overrides.yaml exclusions, repo-tools.yaml install commands and description locators, repo-workflows.yaml, repo-hooks.yaml and the agent-tooling hook catalog.json, repo-templates.yaml and each template.toml, device-setup.yaml, and the bundle copy policy in tools/skill-tools/.gitignore and .skill-tools. Use when adding/moving a plugin, skill, tools/ CLI, workflow, hook, or template and wanting it to show up in skill-tools, when skill-tools skills list/search/skills install fails with a catalog error, or when changing any of those files' shape."
+description: "Explains that tools/skill-tools is the CLI that makes this whole repository searchable and loadable as a skill/tool catalog (skills list, skills install/skills installed/skills update/skills remove, index build/search, list-docs/integrations-tools), and which repo files and item conventions it reads as its input contract — ai-tools.yaml plugin roots and skills_layout, SKILL.md frontmatter name/description/meta.status, site/skills-site/site-overrides.yaml exclusions, repo-tools.yaml install commands and description locators, repo-hooks.yaml and the agent-tooling hook catalog.json, repo-templates.yaml and each template.toml, device-setup.yaml, and the bundle copy policy in tools/skill-tools/.gitignore and .skill-tools. Use when adding/moving a plugin, skill, tools/ CLI, hook, or template and wanting it to show up in skill-tools, when skill-tools skills list/search/skills install fails with a catalog error, or when changing any of those files' shape."
 tags: [tools, skills, repo-wide]
 generated: { by: reference_agent/claude-opus-5-5, at: 2026-09-27T00:00:00Z }
 status: stable
@@ -19,7 +19,6 @@ status: stable
 | 横断検索する       | `skill-tools index build` → `skill-tools index search --query`（スキル・配布するフック・CLIツール・テンプレート。`--kind` で絞る）                                                                                                   |
 | スキルを配置する   | `skill-tools skills install` / `skills installed` / `skills update` / `skills remove`、手で置いたスキルの取り込みは `skills installed --unmanaged` → `skills adopt`（`skills install self` で skill-tools 自身のコンパニオンスキル） |
 | CLIツールを扱う    | `skill-tools tools list` / `tools install`                                                                                                                                                                                           |
-| 目的別の組合せ     | `skill-tools workflows list` / `workflows show <id>`                                                                                                                                                                                 |
 | フックを扱う       | `skill-tools hooks list` / `install` / `installed` / `update` / `remove`                                                                                                                                                             |
 | テンプレートを扱う | `skill-tools templates list` / `install` / `installed` / `update` / `diff` / `remove`（記録は導入先の `skill-tools.templates.lock`）                                                                                                 |
 | 最新か確かめる     | `skill-tools status`（`--offline` で手元の drift だけ、`--all-projects` で台帳の全スコープ。何も変更しない）                                                                                                                         |
@@ -44,7 +43,7 @@ skill-tools はディレクトリを総なめして `SKILL.md` を拾うので�
 
 **canonical ID の変更（2026-11 の再編）**: canonical ID はリポジトリ相対パスなので、`claude-plugins/` → `skills/plugins/`・`tools/_plugin/` の移動で全スキルの ID が変わった。他プロジェクトの `.skill-tools/manifest.json` は旧 ID を記録しているため、`skills update` は「カタログから消えたスキル」として警告し、配置を残したまま更新しない。移行は `skills remove <旧 ID>` のあと新 ID で `skills install` し直す。`skill-tools feedback add` の保存先はスキル名単位なので、名前を変えたスキル（`copilot-writing-plugins`・`copilot-writing-skills`）以外は影響しない。
 
-SSOT yaml は `registry/` に置く。skill-tools は `registry/<name>` を先に探し、無ければ source ルートの `<name>` を読む（`skill_tools/registry.py`）。yaml 内のパスはどちらに置いてもリポジトリルート相対。`registry/` を知らない旧版 skill-tools のために、`ai-tools.yaml`・`repo-tools.yaml`・`repo-workflows.yaml`・`repo-hooks.yaml` はルートにも生成コピーを置く（`maintenance/scripts/plugin_meta/generate/generate_registry_compat.py`。pre-commit が再生成する）。旧版の利用者がいなくなったら生成器ごと消す。
+SSOT yaml は `registry/` に置く。skill-tools は `registry/<name>` を先に探し、無ければ source ルートの `<name>` を読む（`skill_tools/registry.py`）。yaml 内のパスはどちらに置いてもリポジトリルート相対。`registry/` を知らない旧版 skill-tools のために、`ai-tools.yaml`・`repo-tools.yaml`・`repo-hooks.yaml` はルートにも生成コピーを置く（`maintenance/scripts/plugin_meta/generate/generate_registry_compat.py`。pre-commit が再生成する）。旧版の利用者がいなくなったら生成器ごと消す。
 
 ### 1. `ai-tools.yaml` — スキルの探索ルート
 
@@ -84,13 +83,7 @@ skills-site と同じ除外設定を skill-tools も尊重する。`exclude.sour
 
 登録ルールと整合チェックは [repo-tools-config](./repo-tools-config.md)、概要・版数のSSOTは [tool-conventions](./tool-conventions.md) を参照。
 
-### 5. `repo-workflows.yaml` — 目的別の組合せ
-
-「この目的ならどのスキル・ツールをどの順で使うか」を読み取り専用で記述するカタログ。`workflows list` / `show` が読み、ステップの `skill`（canonical ID）と `repo-tools.yaml` のキーを解決して、`meta.requires_skills` などの前提も合わせて表示する。何もインストール・実行しない。local source のみ対応。
-
-参照先のスキルを移動・リネームしたら、このファイルの canonical ID も直す。
-
-### 6. `repo-hooks.yaml` と `catalog.json` — エージェントフック
+### 5. `repo-hooks.yaml` と `catalog.json` — エージェントフック
 
 `hooks` サブコマンドは`registry/repo-hooks.yaml`（`version: 1` と `catalog`）が指すフックカタログを読む。カタログは `agent-compat/hooks/agent-tooling/agent_tooling/hooks/generated/catalog.json` で、agent-tooling のビルドが各 `scenarios/<id>/hook.yaml` と生成ファイル一覧から作る（手編集しない）。流れと設計判断は [hook-distribution](./hook-distribution.md)。
 
@@ -101,7 +94,7 @@ skills-site と同じ除外設定を skill-tools も尊重する。`exclude.sour
 
 フックの記録は manifest schema v2 の `hooks` 配列に入る（スキルは `entries`）。v1 manifest はそのまま読めて次の書き込みで v2 になる。v2 manifest を知らない古い skill-tools は「unsupported」として変更を拒否するので、利用者側で skill-tools を更新してもらう。
 
-### 7. `repo-templates.yaml` と `template.toml` — テンプレート
+### 6. `repo-templates.yaml` と `template.toml` — テンプレート
 
 `templates` の各コマンドと検索は、`registry/repo-templates.yaml`（`version: 1` と `root`）が指すフォルダの `<root>/<name>/template.toml` を読む（実装: `skill_tools/templates/catalog.py`）。`template.toml` の項目・ファイルの 3 種・glob の規則の正本は [templates/core/VERSIONING.md](../../templates/core/VERSIONING.md)。
 
@@ -110,9 +103,9 @@ skills-site と同じ除外設定を skill-tools も尊重する。`exclude.sour
 - 検証は templates 側の `check_template_versions.py` とは別の実装で行う。skill-tools は導入を誤らせる不備だけをエラーにし、当たるファイルの無い glob や CHANGELOG の形式は見ない。
 - 取り込みの判定・衝突・lock の形の正本は [docs/templates.md](../../tools/skill-tools/docs/templates.md)。`sectioned` の境界の見出し `## 導入先固有の運用` と CHANGELOG の `### 導入先の作業` は skill-tools が文字列で探すので、`VERSIONING.md` と片方だけ変えない。
 - glob の規則を変えるときは、`VERSIONING.md`・`check_template_versions.py`・`catalog.py` と両方のテストを同時に直す。ずれると、検査を通ったファイルが配られない。
-- `template.toml` に項目を足す・形を変えるときは、読める skill-tools を先に配る。知らないキーと `schema` は、1 件でもテンプレート全体をエラーにする。
+- `template.toml` に項目を足す・形を変えるときは、読める skill-tools を先に配る。`schema` が `1` 以外のものが 1 件でもあると、全テンプレートがエラーになる。知らないキー（トップレベル）は 0.26.1 から警告して無視し、それより前の版ではエラーになる。無視されては困る変更では `schema` を上げる。
 
-### 8. `device-setup.yaml` — 端末に必要な設定
+### 7. `device-setup.yaml` — 端末に必要な設定
 
 `doctor` と、`skills`・`hooks`・`tools` の導入時の警告が読む（実装: `skill_tools/device_setup/`）。書き方の正本は [device-setup](./device-setup.md)。`registry/` にだけ置き、ルートへの生成コピーは作らない（読むのは `registry/` を知る版だけ）。
 
@@ -122,7 +115,7 @@ skills-site と同じ除外設定を skill-tools も尊重する。`exclude.sour
 - `covers.tools` は `repo-tools.yaml` のキー、`covers.env` はスキルの `meta.requires_env` と突き合わせ、入れたものに関係する項目を選ぶ。
 - `id: skill-tools-config` だけは、yaml のパスではなく実際に読むグローバル設定の場所で判定する。この `id` は変えない。
 
-### 9. バンドルコピーの除外/包含ポリシー
+### 8. バンドルコピーの除外/包含ポリシー
 
 `skills install` はスキルフォルダを丸ごとコピーするため、何を同梱するかをリポジトリ側で決めている。
 
@@ -137,7 +130,7 @@ skills-site と同じ除外設定を skill-tools も尊重する。`exclude.sour
 | 変更内容                                 | 確認すること                                                                                             |
 | ---------------------------------------- | -------------------------------------------------------------------------------------------------------- |
 | プラグイン・スキルルートの追加/移動      | `ai-tools.yaml` の `path` / `skills_layout`、`skill-tools skills list`                                   |
-| スキルの追加/移動/リネーム               | frontmatter の `name`/`description`、`repo-workflows.yaml` の参照                                        |
+| スキルの追加/移動/リネーム               | frontmatter の `name`/`description`                                                                      |
 | スキルを外部に見せたくない               | `site/skills-site/site-overrides.yaml`                                                                   |
 | `tools/` にCLIを追加                     | `repo-tools.yaml` の `path`/`install`/`description`、`tools list`                                        |
 | スキルに同梱ファイル（lockfile等）を足す | `tools/skill-tools/.gitignore` と `.skill-tools` の `include:`                                           |
@@ -151,7 +144,6 @@ skills-site と同じ除外設定を skill-tools も尊重する。`exclude.sour
 ```powershell
 skill-tools skills list --source local --repo C:\C\ai
 skill-tools tools list --source local --repo C:\C\ai
-skill-tools workflows list --source local --repo C:\C\ai
 skill-tools hooks list --source local --repo C:\C\ai --all
 skill-tools templates list --source local --repo C:\C\ai
 uv run pytest tools/skill-tools/tests

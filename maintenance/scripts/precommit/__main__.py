@@ -144,7 +144,6 @@ FIX_TASKS = (
             # A hand edit of a root copy is overwritten from registry/.
             "ai-tools.yaml",
             "repo-tools.yaml",
-            "repo-workflows.yaml",
             "repo-hooks.yaml",
         ),
         umbrella_only=True,

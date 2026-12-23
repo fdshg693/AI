@@ -1,8 +1,8 @@
 ---
 type: Plan
-status: ready
+status: implementing-in-progress
 steps:
-  01-remove-workflows: todo
+  01-remove-workflows: done
   02-declare-needs: todo
   03-protect-and-status: todo
   04-install-with-needs: todo
