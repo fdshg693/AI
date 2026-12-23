@@ -1,6 +1,6 @@
 ---
 type: Plan Step
-status: ready
+status: implementing-done
 ---
 
 # Step 1: 再現と、効く書き方の確認
@@ -56,7 +56,14 @@ status: ready
 
 ### 実機の結果
 
-（未実施。Claude Code の版、条件ごとの許可・拒否の回数、使われたコマンドを書く）
+2026-12-23、Claude Code 2.1.354、`haiku`。各条件 3 回で、すべて 3 回とも同じ結果だった。条件ごとの表は [progress/01-research-results.md](progress/01-research-results.md)。
+
+- **問題は再現した**。0 と A は拒否、A' と B は許可。`Bash(...)` は PowerShell に効かず、`PowerShell(...)` を並べると通る。A で拒否された後に Bash へ切り替えた回は無く、作業はそこで止まった。
+- **`${CLAUDE_SKILL_DIR}` は `PowerShell(...)` の中でも置き換わる**（D は D' と同じ結果）。`uv run` でも同じ。
+- **パスの引用符の有無がルールと本文で違うと拒否される**。`Bash(...)`（E）でも同じで、両方を囲むか、両方を囲まなければ通る。
+- **つないだコマンド**は、許可したコマンドどうしなら通る（C1）。`Select-Object` へのパイプも、許可に無くても通る（C2）。許可に無い `python -c` を `;` でつなぐと全体が拒否される。
+
+進み方: Step 2 へ進む。E は引用符付きの本文でだけ拒否されたので、Step 3 の前にその直し方をユーザーと相談する。
 
 ### 結果ごとの進み方
 

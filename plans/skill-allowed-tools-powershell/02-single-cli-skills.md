@@ -5,7 +5,7 @@ status: ready
 
 # Step 2: 単体の CLI を呼ぶスキルを直す
 
-> [01-research-reproduce.md](01-research-reproduce.md) で「A は拒否、B は許可」になった場合だけ行う。
+> [01-research-reproduce.md](01-research-reproduce.md) で「A は拒否、B は許可」になったので行う。
 
 ## やること
 

@@ -1,11 +1,11 @@
 ---
 type: Plan
-status: ready
+status: implementing-in-progress
 ---
 
 ## 実装ステータス
 
-- [ ] [01-research-reproduce.md](01-research-reproduce.md) — 止まることの再現と、`PowerShell(...)` の書き方が効く範囲の確認
+- [x] [01-research-reproduce.md](01-research-reproduce.md) — 止まることの再現と、`PowerShell(...)` の書き方が効く範囲の確認
 - [ ] [02-single-cli-skills.md](02-single-cli-skills.md) — 単体の CLI を呼ぶスキルに `PowerShell(...)` を足す
 - [ ] [03-script-skills-and-guidance.md](03-script-skills-and-guidance.md) — 同梱スクリプトを呼ぶスキルへ広げ、書き方の規約を残す
 
@@ -27,12 +27,12 @@ status: ready
 
 `allowed-tools` に `Bash(...)` を書いた `SKILL.md` は 43 件（2026-12-23。`.claude/skills/` のコピーは除く）。
 
-| 群                            | 件数 | 例                                             | 扱い                                                                                    |
-| ----------------------------- | ---- | ---------------------------------------------- | --------------------------------------------------------------------------------------- |
-| 単体の CLI                    | 7    | `Bash(pyinspect *)`・`Bash(cline *)`           | Step 2。`pyinspect` を先に直し、任意のコードを動かせる残り 6 件はユーザーに確認してから |
-| `${CLAUDE_SKILL_DIR}` を含む  | 26   | `Bash(python ${CLAUDE_SKILL_DIR}/*.py *)`      | Step 3。変数が置き換わると確認でき、本文で Claude に実行させるコマンドがあるものだけ    |
-| 広い許可・Bash 前提のコマンド | 5    | `Bash(git *)`・`Bash(uv run *)`・`Bash(npx:*)` | Step 3。1 件ずつユーザーに確認してから                                                  |
-| リポジトリ相対パス            | 5    | `Bash(python skills/plugins/.../*.py *)`       | 対象外。下の決定事項を参照                                                              |
+| 群                            | 件数 | 例                                             | 扱い                                                                                                             |
+| ----------------------------- | ---- | ---------------------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
+| 単体の CLI                    | 7    | `Bash(pyinspect *)`・`Bash(cline *)`           | Step 2。`pyinspect` を先に直し、任意のコードを動かせる残り 6 件はユーザーに確認してから                          |
+| `${CLAUDE_SKILL_DIR}` を含む  | 26   | `Bash(python ${CLAUDE_SKILL_DIR}/*.py *)`      | Step 3。変数は置き換わると確認済み。本文で Claude に実行させるコマンドがあるものだけ。引用符の形を本文とそろえる |
+| 広い許可・Bash 前提のコマンド | 5    | `Bash(git *)`・`Bash(uv run *)`・`Bash(npx:*)` | Step 3。1 件ずつユーザーに確認してから                                                                           |
+| リポジトリ相対パス            | 5    | `Bash(python skills/plugins/.../*.py *)`       | 対象外。下の決定事項を参照                                                                                       |
 
 ## 主要な決定事項
 
@@ -45,6 +45,11 @@ status: ready
 | `PowerShell(*)` や、元より広いパターンは使わない                                                                                      | 許可を増やすのは起動元のシェルだけにする                                                                                                             |
 | 本文で「Bash ツールで実行する」と指示する案は採らない                                                                                 | 守られる保証が無く、Git Bash の無い端末では動かない                                                                                                  |
 | `allowed-tools` の検査は作らない                                                                                                      | 足さないのが正しいスキル（広い許可など）もあり、機械的に合否を決められない。規約を書くだけにする                                                     |
+
+## 実行中に判明した変更
+
+- Step 1 で問題を再現し、`PowerShell(...)` を並べれば通ることを確かめた。Step 2・3 は行う（[結果](01-research-reproduce.md#実機の結果)）。
+- ルールと本文でパスの引用符の有無が違うと、今の `Bash(...)` でも拒否される。該当する 15 件の直し方を、Step 3 の着手前にユーザーへ確認する（[Step 3](03-script-skills-and-guidance.md)）。
 
 ## 変更/新規ファイル一覧
 
