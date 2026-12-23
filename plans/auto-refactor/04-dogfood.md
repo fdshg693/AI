@@ -5,14 +5,16 @@ status: implementing-in-progress
 
 # Step 04: 合格基準を満たすまでドッグフードする
 
-## 現状と次にすること（2026-12-23）
+## 現状と次にすること（2026-12-24）
 
-段階 1 の準備まで済み、見本はまだ 1 件も無い。ラウンドは始めていない。
+段階 1 は `2cf82c8` の版で合格した（欠陥 20 件の採用 0、正しい差分 10 件の採用 9。[記録](progress/04-round-1-trial.md)）。段階 2 を `round2` として流す。
 
-1. [依頼文と割り当て](progress/04-trial-brief.md)に沿って、`maintenance/auto-refactor/trials/` に見本 30 件を作る。クローン `cases-a`〜`cases-d` は作成済みで、変更は無い（無ければ `uv run auto-refactor create cases-a --at $(cat maintenance/auto-refactor/trials/base.txt)`）。`temp/auto-refactor/trial-drafts/` に、`mcps/memo`（`memo-*`）と `workflow/automation`（`sys-*`）の検証していない下書きがある（この Mac だけ）。
-2. 見本を自分でも読み、欠陥が実在することを確かめる。
-3. `uv run auto-refactor trial trial1 --max-cost 8` を流す（課金あり）。合格基準に届かなければ、プロンプトかゲートを直し、別の ID で全件を流し直す。
-4. 段階 2 へ進む。
+1. `just auto-refactor run round2 --max-cycles 10 --max-cost 14 --max-minutes 300`（課金あり）。止まっていたら `just auto-refactor resume round2`。
+2. 採用した全コミットと、破棄した候補の一部を監査し、結果を `progress/04-round-2.md` に書く。
+3. 監査の結果をユーザーに見せ、了承されたものだけを取り込む。
+4. 段階 3 の費用を実測から見積もり、始める前にユーザーに伝える。
+
+仕組み（プロンプト・ゲート・レビュー）を変えたら、段階 1 も新しい ID で流し直す（1 回 約 $3.5）。
 
 ## やること
 
