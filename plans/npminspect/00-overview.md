@@ -8,6 +8,7 @@ steps:
   04-symbol: done
   05-diff: done
   06-skill-and-registration: done
+  08-diff-and-symbol-gaps: in-progress # Step 6 の検証で見つかった課題。07 より先に行う
   07-runtime-import: todo
   99-wrap-up: todo
 ---
@@ -54,10 +55,15 @@ steps:
 4. [04-symbol.md](04-symbol.md) — `--symbol`
 5. [05-diff.md](05-diff.md) — `--diff`
 6. [06-skill-and-registration.md](06-skill-and-registration.md) — 使い方スキル、`registry/` の登録、既存スキルとの境界
-7. [07-runtime-import.md](07-runtime-import.md) — `--import`
-8. [99-wrap-up.md](99-wrap-up.md) — 報告事項と完了記録
+7. [08-diff-and-symbol-gaps.md](08-diff-and-symbol-gaps.md) — `--diff` と `--symbol` の見落としの修正
+8. [07-runtime-import.md](07-runtime-import.md) — `--import`
+9. [99-wrap-up.md](99-wrap-up.md) — 報告事項と完了記録
 
 Step 6 まで終われば、静的な機能だけで使い始められる。`--import` は危険が大きく、使う場面も少ないので最後に置いた。
+
+## 組み替えの記録
+
+- 2026-12-24 Step 6 の検証で CLI の見落としが 2 件見つかり、`08-diff-and-symbol-gaps` を Step 7 の前に足した。組み替え前: `227a64f`
 
 ## 主要な決定事項
 
