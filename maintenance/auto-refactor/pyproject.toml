@@ -9,8 +9,12 @@ description = "このリポジトリのコードを使い捨てのクローン�
 requires-python = ">=3.11" # workspace 全体の範囲を狭めないよう、ほかのメンバーに合わせる
 # coverage はクローンの venv（uv sync --all-packages）でも使う。
 dependencies = [
+    "agentflow[claude]",
     "coverage>=7.10",
 ]
+
+[tool.uv.sources]
+agentflow = { workspace = true }
 
 [project.scripts]
 auto-refactor = "auto_refactor.cli:main"

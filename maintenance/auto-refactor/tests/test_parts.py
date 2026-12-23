@@ -326,3 +326,11 @@ def test_failed_collector_is_an_error(ws, gate_config):
     result = measure.measure(ws, gate_config)
     assert any("lizard" in e and "broken tool" in e for e in result.errors)
     assert not list(ws.cache.glob("metrics-*"))
+
+
+def test_baselines_of_several_groups_at_once(ws):
+    """1 回の実行の coverage の記録は全グループで同じフォルダに入る。2 つ目以降のグループでも読める。"""
+    groups = [config.Group(name, PACKAGE) for name in ("a", "b")]
+    found = testing.baselines(ws, groups, runs=1, timeout=60, jobs=2)
+    core = f"{PACKAGE}/shapes/core.py"
+    assert found["a"].lines[core] == found["b"].lines[core] and found["b"].lines[core][0]

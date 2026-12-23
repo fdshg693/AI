@@ -1,0 +1,141 @@
+"""``report.md``: 人も別のエージェントも、まずこれだけを読めば採否を確かめられるまとめ。"""
+
+from __future__ import annotations
+
+from auto_refactor.state import ADOPTED, DISCARDED, REVERTED, RUNNING, SKIPPED, Cycle, State, Store
+from auto_refactor.state import write_atomic
+from auto_refactor.workspace import Workspace
+
+LABELS = {
+    ADOPTED: "採用",
+    SKIPPED: "見送り",
+    DISCARDED: "破棄",
+    REVERTED: "採用後に外した",
+    RUNNING: "途中",
+}
+REASONS = {
+    "": "実行中",
+    "max_cycles": "サイクル数の上限",
+    "max_cost": "費用の上限",
+    "max_minutes": "経過時間の上限",
+    "no_candidates": "候補切れ",
+    "consecutive_discards": "連続した破棄",
+    "checkpoint_failed": "節目の検査の失敗が直らない",
+    "auth": "認証の失敗",
+    "overloaded": "過負荷が続いた",
+    "agent_failed": "エージェントの失敗が続いた",
+    "interrupted": "中断",
+    "error": "エラー",
+}
+METRICS = {
+    "findings": "指摘の件数",
+    "excess": "しきい値を超えた分の複雑度",
+    "cognitive": "認知的複雑度の合計",
+    "functions": "関数の数",
+    "nloc": "行数（空行・コメントを除く）",
+}
+
+
+def _cell(text: str, limit: int = 160) -> str:
+    text = " ".join(str(text).split()).replace("|", "\\|")
+    return text if len(text) <= limit else text[: limit - 1] + "…"
+
+
+def _table(head: list[str], rows: list[list[str]]) -> list[str]:
+    lines = [head, ["---"] * len(head), *rows]
+    return [f"| {' | '.join(line)} |" for line in lines] + [""]
+
+
+def _row(cycle: Cycle) -> list[str]:
+    before, after = (cycle.metrics.get(key, {}).get("excess") for key in ("before", "after"))
+    change = f"{before} → {after}" if before is not None else "—"
+    commits = ", ".join(f"`{sha[:9]}`" for sha in cycle.commits) or "—"
+    kind = {"metric": "指標", "design": "設計"}[cycle.candidate["kind"]]
+    title = cycle.title or cycle.candidate["title"]
+    cells = [str(cycle.number), kind, LABELS[cycle.outcome], cycle.repo, _cell(title)]
+    return [*cells, change, commits, f"${cycle.cost:.2f}", f"{cycle.seconds / 60:.1f} 分"]
+
+
+def render(ws: Workspace, store: Store, state: State) -> str:
+    counts = {k: sum(c.outcome == k for c in state.cycles) for k in LABELS}
+    summary = "、".join(f"{LABELS[k]} {n}" for k, n in counts.items() if n) or "なし"
+    estimated = any(c.get("estimated") for c in [*state.scout_calls, *_calls(state)])
+    unchecked = [str(cycle.number) for cycle in state.unchecked()]
+    detail = f"（{_cell(state.stop_detail, 400)}）" if state.stop_detail else ""
+    lines = [
+        f"# 自動リファクタの結果: {state.id}",
+        "",
+        f"- 終わった理由: {REASONS.get(state.stop_reason, state.stop_reason)}{detail}",
+        f"- サイクル: {summary}",
+        f"- 費用: ${state.cost:.2f}（うち候補探し ${sum(c['cost_usd'] for c in state.scout_calls):.2f}）"
+        + ("。費用が分からない呼び出しは上限の額で数えた" if estimated else ""),
+        f"- 時間: {state.seconds / 60:.0f} 分",
+        "- 節目の検査（全テスト・全解析）: "
+        + (
+            f"サイクル {', '.join(unchecked)} の採用はまだ通していない"
+            if unchecked
+            else "未確認の採用なし"
+        ),
+        f"- クローン: `{ws.root}`（各リポジトリのブランチ `{ws.branch}`）",
+        "",
+        "## サイクル",
+        "",
+        *_table(
+            [
+                "#",
+                "種類",
+                "結果",
+                "リポジトリ",
+                "内容",
+                "超過分の複雑度",
+                "コミット",
+                "費用",
+                "時間",
+            ],
+            [_row(cycle) for cycle in state.cycles],
+        ),
+    ]
+    before, after = state.totals.get("before"), state.totals.get("after")
+    if before and after:
+        rows = [[name, str(before[k]), str(after[k])] for k, name in METRICS.items()]
+        lines += ["## 全体の指標", "", *_table(["指標", "開始時", "終了時"], rows)]
+    lines += _adopted(state)
+    rejected = [c for c in state.cycles if c.outcome in (SKIPPED, DISCARDED, REVERTED)]
+    if rejected:
+        lines += ["## 採用しなかった理由", ""]
+        lines += [
+            f"- {c.number}（{LABELS[c.outcome]}）{_cell(c.candidate['title'])}: {_cell(c.reason, 500)}"
+            for c in rejected
+        ] + [""]
+    notes = [f"- {c.number}: {note}" for c in state.cycles for note in c.notes]
+    if notes:
+        lines += ["## 実行中の注意", "", *notes, ""]
+    if state.bugs:
+        lines += ["## 不具合らしいもの（直していない）", ""]
+        lines += [f"- {_cell(b['title'])}: {_cell(b['problem'], 400)}" for b in state.bugs] + [""]
+    lines += [
+        "## 確かめ方",
+        "",
+        f"- 差分: `git -C {ws.root}/<リポジトリ> show <コミット>`",
+        f"- 仕様・ゲート・レビュー: `{store.home}/cycles/<番号>/`",
+        f"- エージェントの記録: `agentflow runs show <run_id> --log-dir {store.log_file.parent}`"
+        f"（run_id: {', '.join(state.runs) or 'なし'}。サイクルとの対応は `result.json` の `calls`）",
+    ]
+    return "\n".join(lines) + "\n"
+
+
+def _calls(state: State) -> list[dict]:
+    return [call for cycle in state.cycles for call in cycle.calls]
+
+
+def _adopted(state: State) -> list[str]:
+    lines = []
+    for cycle in state.cycles:
+        if cycle.outcome == ADOPTED and cycle.attention:
+            lines.append(f"- {cycle.number} {_cell(cycle.title)}")
+            lines += [f"  - {_cell(item, 400)}" for item in cycle.attention]
+    return ["## とくに見てほしい変更", "", *lines, ""] if lines else []
+
+
+def write_report(ws: Workspace, store: Store, state: State) -> None:
+    write_atomic(store.home / "report.md", render(ws, store, state))

@@ -1,14 +1,18 @@
-"""``auto-refactor`` コマンド。AI は呼ばない（クローンの管理と、機械判定だけ）。"""
+"""``auto-refactor`` コマンド。``run``・``resume`` だけが AI を呼ぶ。ほかはクローンの管理と機械判定。"""
 
 from __future__ import annotations
 
 import argparse
 import contextlib
 import json
+import os
+import shutil
+import subprocess
 import sys
 from pathlib import Path
 
-from auto_refactor import measure, testing
+from auto_refactor import ledger, measure, testing
+from auto_refactor.campaign import Campaign
 from auto_refactor.config import (
     PROJECT_DIR,
     ConfigError,
@@ -19,6 +23,8 @@ from auto_refactor.config import (
 )
 from auto_refactor.gate import Gate, GateResult
 from auto_refactor.proc import ProcError
+from auto_refactor.settings import Settings, load_settings
+from auto_refactor.state import Store
 from auto_refactor.workspace import (
     DEFAULT_HOME,
     Workspace,
@@ -28,15 +34,40 @@ from auto_refactor.workspace import (
     open_workspace,
     remove,
     resolve_home,
+    unlock,
 )
 
 UMBRELLA_ROOT = PROJECT_DIR.parents[1]
+DEFAULT_EVIDENCE = UMBRELLA_ROOT / "temp" / "auto-refactor"
+
+
+_NORMAL_ENDS = ("max_cycles", "max_cost", "max_minutes", "no_candidates")
 
 
 def _parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="auto-refactor", description=__doc__)
     parser.add_argument("--home", type=Path, default=DEFAULT_HOME, help="作業用クローンの置き場")
+    parser.add_argument(
+        "--evidence", type=Path, default=DEFAULT_EVIDENCE, help="キャンペーンの証跡の置き場"
+    )
     commands = parser.add_subparsers(dest="command", required=True)
+
+    for name, text in (
+        ("run", "クローンを作り、候補選びから採否・レポートまでを無人で進める（課金を伴う）"),
+        ("resume", "止まったキャンペーンを、最後に採用した状態から続ける（課金を伴う）"),
+    ):
+        command = commands.add_parser(name, help=text)
+        command.add_argument("id")
+        command.add_argument("--config", type=Path, help="設定（既定は config.toml）")
+        command.add_argument("--max-cycles", type=int, help="サイクル数の上限（合計）")
+        command.add_argument("--max-cost", type=float, help="費用の上限（合計、USD）")
+        command.add_argument("--max-minutes", type=float, help="経過時間の上限（合計、分）")
+        if name == "run":
+            command.add_argument("--origin", type=Path, default=UMBRELLA_ROOT, help="クローン元")
+    share = commands.add_parser(
+        "share-decisions", help="見送り・破棄の判断を decisions.jsonl に写し、次からも効かせる"
+    )
+    share.add_argument("id")
 
     new = commands.add_parser("create", help="作業用クローンを作り、依存を入れる")
     new.add_argument("id")
@@ -63,6 +94,51 @@ def _parser() -> argparse.ArgumentParser:
     gate.add_argument("--keep-going", action="store_true", help="不合格でも残りの検査を続ける")
     gate.add_argument("--out", type=Path, help="全結果の JSON の出力先")
     return parser
+
+
+def _settings(args: argparse.Namespace) -> Settings:
+    settings = load_settings(args.config)
+    for name, value in (
+        ("max_cycles", args.max_cycles),
+        ("max_cost_usd", args.max_cost),
+        ("max_minutes", args.max_minutes),
+    ):
+        if value is not None:
+            if value <= 0:
+                raise ConfigError(f"{name}: 0 より大きい値が必要です")
+            setattr(settings, name, value)
+    return settings
+
+
+def _keep_awake() -> None:
+    """Mac が放置でスリープすると、無人の実行が止まる。このプロセスが終わるまで防ぐ（蓋を閉じた場合は防げない）。"""
+    if command := shutil.which("caffeinate"):
+        subprocess.Popen([command, "-i", "-w", str(os.getpid())])
+
+
+def _campaign(args: argparse.Namespace) -> int:
+    home = resolve_home(args.id, args.home)
+    store = Store(args.evidence.expanduser().resolve() / args.id)
+    settings = _settings(args)  # クローンを作る前に、設定の誤りで止める
+    with store.lock():
+        if args.command == "run":
+            if store.exists():
+                raise WorkspaceError(f"すでにあります: {store.home}。続けるなら resume を使います")
+            _create(args)
+        elif not store.exists():
+            raise WorkspaceError(f"キャンペーンがありません: {store.home}")
+        else:
+            unlock(home)
+        _keep_awake()
+        campaign = Campaign(open_workspace(home), store, load_scope(), load_gate(), settings)
+        print(
+            f"上限: {settings.max_cycles} サイクル・${settings.max_cost_usd}・"
+            f"{settings.max_minutes} 分。証跡: {store.home}",
+            flush=True,
+        )
+        state = campaign.run()
+    print(store.home / "report.md")
+    return 0 if state.stop_reason in _NORMAL_ENDS else 1
 
 
 def _create(args: argparse.Namespace) -> int:
@@ -152,6 +228,12 @@ def main(argv: list[str] | None = None) -> int:
             return _create(args)
         if args.command == "list":
             return _list(args.home)
+        if args.command in ("run", "resume"):
+            return _campaign(args)
+        if args.command == "share-decisions":
+            source = Store(args.evidence.expanduser() / args.id).decisions
+            print(f"{ledger.share(source)} 件を足しました: {ledger.SHARED}")
+            return 0
         home = resolve_home(args.id, args.home)
         if args.command == "remove":
             remove(home)
@@ -165,7 +247,7 @@ def main(argv: list[str] | None = None) -> int:
         if args.command == "measure":
             return _measure(ws)
         return _gate(ws, args)
-    except (ConfigError, WorkspaceError, ProcError, OSError, json.JSONDecodeError) as exc:
+    except (WorkspaceError, ProcError, OSError, ValueError) as exc:
         print(f"エラー: {exc}", file=sys.stderr)
         return 2
 

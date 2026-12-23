@@ -90,6 +90,13 @@ when = ["agent-compat/hooks/agent-tooling/agent_tooling/*"]
 outputs = ["agent-compat/hooks/agent-tooling/agent_tooling/hooks/generated/*"]
 command = ["{python}", "agent-compat/hooks/agent-tooling/agent_tooling/hooks/build/build.py"]
 
+# --- 節目で流す検査。コミット時のフックの代わり（クローンに Git フックは入れない） ---
+
+[[checkpoint]]
+name = "precommit check"
+dir = "maintenance/scripts"
+command = ["{python}", "-m", "precommit", "check", "--all"]
+
 # --- テストの起動方法。uv workspace のメンバーは、特別な指定が要るものだけを書く ---
 
 [[groups]]

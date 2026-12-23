@@ -242,6 +242,21 @@ def _ruff_check(ws: Workspace, path: str, text: str) -> Counter[str]:
     return Counter(str(item["code"]) for item in json.loads(done.stdout))
 
 
+def format_changed(ws: Workspace, repo: str) -> None:
+    """HEAD から変えた Python を整形する。変更前から整形されていないファイルは、差分が増えるので触らない。"""
+    ws.stage(repo)
+    for change in ws.changes(repo, "HEAD"):
+        text = ws.read(change.path)
+        if not change.path.endswith(".py") or text is None:
+            continue
+        old = ws.read_at(repo, "HEAD", change.path)
+        if old is None or _formatted(ws, change.path, old):
+            args = [ws.python, "-m", "ruff", "format", "--stdin-filename", change.path, "-"]
+            done = run(args, ws.root, check=False, stdin=text)
+            if done.returncode == 0 and done.stdout != text:  # 構文エラーはゲートが見つける
+                (ws.root / change.path).write_text(done.stdout, encoding="utf-8")
+
+
 def _formatted(ws: Workspace, path: str, text: str) -> bool:
     if path.endswith(".py"):
         args = [ws.python, "-m", "ruff", "format", "--stdin-filename", path, "-"]

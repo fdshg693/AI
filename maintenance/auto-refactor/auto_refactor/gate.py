@@ -102,6 +102,11 @@ class Gate:
                 return GateResult(results, list(CHECK_NAMES[index + 1 :]))
         return GateResult(results, [])
 
+    def protection(self) -> CheckResult:
+        """spec.guard の関数が、いまのテストで守られているかだけを調べる（``kind="tests"`` の仕様で使う）。"""
+        problems, review, details = self._guard()
+        return CheckResult("guard", not problems, problems, review, details)
+
     # --- 補助 ---
     def _code_paths(self) -> list[str]:
         return [path for path in self.diff.edited if is_code(path)]

@@ -286,17 +286,17 @@ def baselines(
         for group in missing:
             baseline = _summarize(group, [results[group.name] for results in rounds])
             if group.is_pytest and not baseline.error:
+                source = cov / "all0"
                 if baseline.unstable():
                     # 揺れるテスト・落ちるテストだけが通る行を、守られていると数えない。
-                    (cov / "stable").mkdir(exist_ok=True)
+                    source = Path(tempfile.mkdtemp(prefix="stable-", dir=cov))
                     run_group(
                         ws,
                         group,
                         timeout=timeout,
                         deselect=baseline.unstable(),
-                        coverage_dir=cov / "stable",
+                        coverage_dir=source,
                     )
-                source = cov / ("stable" if baseline.unstable() else "all0")
                 baseline.lines = _covered_lines(ws, source, group)
             found[group.name] = baseline
             if not baseline.error:
@@ -331,10 +331,12 @@ def _covered_lines(
     if not any(directory.iterdir()):
         return {}
     out = directory / "coverage.json"
-    base = [sys.executable, "-m", "coverage"]
-    data = f"--data-file={directory / 'data'}"
-    run([*base, "combine", "-q", data, str(directory)], ws.root)
-    run([*base, "json", "-q", "-i", data, "-o", str(out)], ws.root)
+    if not out.is_file():
+        # 1 回の実行の記録は全グループで同じフォルダに入る。まとめると元の記録は消えるので、1 度だけ行う。
+        base = [sys.executable, "-m", "coverage"]
+        data = f"--data-file={directory / 'data'}"
+        run([*base, "combine", "-q", data, str(directory)], ws.root)
+        run([*base, "json", "-q", "-i", data, "-o", str(out)], ws.root)
     lines: dict[str, tuple[list[int], list[int]]] = {}
     for name, info in json.loads(out.read_text(encoding="utf-8"))["files"].items():
         path = (ws.root / name).resolve()

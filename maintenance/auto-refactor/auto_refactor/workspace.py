@@ -27,6 +27,7 @@ RESTORE = "restore.json"
 MARKER_KIND = "auto-refactor-workspace"
 UMBRELLA = "."
 PUSH_DISABLED = "DISABLED"
+_PLAIN = ("-c", "core.hooksPath=/dev/null", "-c", "commit.gpgsign=false")
 _ID_RE = re.compile(r"[A-Za-z0-9][A-Za-z0-9._-]{0,63}")
 
 
@@ -151,6 +152,33 @@ class Workspace:
         trees = [f"{repo}={self.stage(repo)}" for repo in self.repos()]
         return hashlib.sha256("\n".join(trees).encode()).hexdigest()[:24]
 
+    def diff(self, repo: str, *, exclude: list[str] | tuple[str, ...] = ()) -> str:
+        """HEAD からいままでの差分（未追跡も）。"""
+        self.stage(repo)
+        skipped = [f":(exclude){self.inner(repo, path)}" for path in exclude]
+        args = ("diff", "--cached", "--no-renames", "--no-ext-diff", "--ignore-submodules")
+        return git(self.repo_dir(repo), *args, "HEAD", "--", ".", *skipped)
+
+    def commit(self, repo: str, message: str) -> str:
+        """全変更をコミットして SHA を返す。端末のフックと署名の設定は使わない。"""
+        self.stage(repo)
+        args = ["git", *_PLAIN, "commit", "-q", "--no-verify", "--cleanup=verbatim", "-F", "-"]
+        run(args, self.repo_dir(repo), stdin=message)
+        return self.rev(repo)
+
+    def cherry_pick(self, repo: str, commits: list[str]) -> list[str] | None:
+        """commits をいまの HEAD に積み直し、新しい SHA を返す。ぶつかったら何もせず None。"""
+        directory, start = self.repo_dir(repo), self.rev(repo)
+        picked = []
+        for commit in commits:
+            args = ["git", *_PLAIN, "cherry-pick", commit]
+            if run(args, directory, check=False).returncode:
+                git(directory, "cherry-pick", "--abort", check=False)
+                git(directory, "reset", "-q", "--hard", start)
+                return None
+            picked.append(self.rev(repo))
+        return picked
+
     # --- ツリーの入れ替え ---
     @contextlib.contextmanager
     def at_tree(self, repo: str, rev: str) -> Iterator[None]:
@@ -220,6 +248,16 @@ def open_workspace(home: Path) -> Workspace:
     ws = Workspace(home.resolve(), Path(data["origin"]), dict(data["commits"]))
     ws.recover()
     return ws
+
+
+def unlock(home: Path) -> None:
+    """強制終了した Git が残したロックを消す。ほかに使うプロセスが無いと分かっているときだけ呼ぶ。"""
+    verify_marker(home)
+    root = home.resolve() / "repo"
+    for repo in [UMBRELLA, *submodules(root)]:
+        for name in ("index.lock", "HEAD.lock"):
+            path = git(root / repo, "rev-parse", "--path-format=absolute", "--git-path", name)
+            Path(path.strip()).unlink(missing_ok=True)
 
 
 def resolve_home(name: str, base: Path = DEFAULT_HOME) -> Path:

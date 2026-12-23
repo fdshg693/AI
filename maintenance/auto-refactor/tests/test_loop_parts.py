@@ -1,0 +1,211 @@
+"""ループの部品: 台帳・仕様とレビューの検証・コミットメッセージ・設定・状態。"""
+
+from __future__ import annotations
+
+import pytest
+from agentflow.common.fake_core import FakeCore
+from agentflow.common.registry import Registry
+
+from auto_refactor import candidates, cli, ledger
+from auto_refactor.agents import OutputError, last_json
+from auto_refactor.config import PROJECT_DIR, ConfigError
+from auto_refactor.measure import Measurement
+from auto_refactor.plan import commit_message, parse_plan, parse_review
+from auto_refactor.settings import load_settings
+from auto_refactor.state import Store
+from auto_refactor.workspace import WorkspaceError, open_workspace, unlock
+
+from .conftest import CORE, PACKAGE
+from .test_campaign import CORE_PATH, REPORT_PATH, TESTS_PATH, plan, review
+
+METRIC = {
+    "kind": "metric",
+    "repo": "libs",
+    "package": PACKAGE,
+    "anchors": [{"path": CORE_PATH, "start": 4, "end": 28, "digest": "x"}],
+}
+
+
+# --- 台帳 ---
+
+
+def test_anchor_follows_moved_code():
+    text = "a\nb\nc\nd\n"
+    anchor = ledger.make_anchor("f.py", text, 2, 3)
+    assert ledger.locate(anchor, "x\ny\n" + text).start == 4
+    assert ledger.locate(anchor, "a\nb\nC\nd\n") is None
+    assert ledger.locate(anchor, None) is None
+    twice = ledger.locate(anchor, "b\nc\n\n\n\nb\nc\n")
+    assert (twice.start, twice.end) == (1, 2)  # 同じものが 2 つあれば、近いほう
+
+
+def test_overlap_is_a_share_of_the_evidence():
+    a, b, c = (ledger.Anchor("f.py", n, n + 2, "") for n in (1, 3, 10))
+    assert ledger.overlap([a, c], [b]) == 0.5
+    assert ledger.overlap([a], [ledger.Anchor("g.py", 1, 9, "")]) == 0
+    assert ledger.overlap([], [a]) == 0
+
+
+# --- 指標の候補 ---
+
+
+def finding(tool, rule, line, category="complexity", value=20.0, path=CORE_PATH, symbol="classify"):
+    return {
+        "tool": tool,
+        "rule": rule,
+        "path": path,
+        "line": line,
+        "category": category,
+        "message": "m",
+        "symbol": symbol,
+        "value": value,
+    }
+
+
+def test_metric_candidates_group_by_function(ws, scope, gate_config):
+    line = CORE[: CORE.index("def classify")].count("\n") + 1
+    measured = Measurement(
+        findings=[
+            finding("lizard", "cognitive-complexity", line),
+            finding("ruff", "PLR0912", line),
+            finding("ruff", "PLR0913", 1, symbol=None),  # 引数の数だけなら候補にしない
+            finding("ruff", "C901", 1, path=TESTS_PATH),
+            finding("ruff", "C901", 1, path=f"{PACKAGE}/shapes/frozen.py"),
+            finding("knip", "unused-file", None, "unused"),
+            finding("size", "large-file", 1, "size"),
+        ],
+        functions=[{"path": CORE_PATH, "start": line, "end": line + 24}],
+    )
+    args = (ws, scope, gate_config, measured, {CORE_PATH: 3})
+    (found,) = candidates.metric_candidates(*args, {CORE_PATH: (list(range(100)), [])})
+    assert [t["rule"] for t in found["targets"]] == ["cognitive-complexity"]
+    assert len(found["findings"]) == 2 and found["function"] == "classify"
+    assert found["score"] == 60 and found["repo"] == "libs"
+    (weak,) = candidates.metric_candidates(*args, {})
+    assert weak["score"] == 18  # テストが足りないものは後に回す
+
+
+# --- 仕様とレビュー ---
+
+
+def test_plan_is_accepted_and_turned_into_a_spec(ws, scope):
+    parsed = parse_plan(ws, scope, METRIC, plan())
+    spec = parsed.spec({**METRIC, "targets": []})
+    assert spec.files == (CORE_PATH,) and parsed.test_spec(METRIC).guard == parsed.functions
+    assert "commit" not in parsed.to_prompt() and "reason" not in parsed.to_prompt()
+    assert parse_plan(ws, scope, METRIC, {"decision": "bug", "reason": "x"}).decision == "bug"
+
+
+@pytest.mark.parametrize(
+    ("change", "message"),
+    [
+        ({"decision": "maybe"}, "decision"),
+        ({"files": []}, "files"),
+        ({"files": [REPORT_PATH], "functions": []}, "指摘のあるファイル"),
+        ({"files": [CORE_PATH, "README.md"]}, "の外のファイル"),
+        ({"files": [CORE_PATH, "libs/../README.md"]}, "相対パス"),
+        ({"files": [CORE_PATH, f"{PACKAGE}/shapes/frozen.py"]}, "対象外"),
+        ({"files": [CORE_PATH, TESTS_PATH]}, "テストは書けません"),
+        ({"files": [CORE_PATH, "libs/other/x.py"]}, "起動方法"),
+        ({"functions": [f"{CORE_PATH}::nope"]}, "その関数がありません"),
+        ({"functions": [f"{REPORT_PATH}::summary"]}, "files に無い"),
+        ({"test_files": [f"{PACKAGE}/shapes/more.py"]}, "テストのファイルではありません"),
+        ({"test_rewrites": [TESTS_PATH]}, "ファイルがありません"),
+        ({"allowed_surface": ["help:shapes"]}, "allowed_surface"),
+        ({"commit": {"subject": "x"}}, "commit.problem"),
+        ({"steps": "one"}, "steps"),
+    ],
+)
+def test_bad_plans(ws, scope, change, message):
+    with pytest.raises(OutputError, match=message):
+        parse_plan(ws, scope, METRIC, {**plan(), **change})
+
+
+def test_review_must_answer_every_note():
+    assert parse_review(review(checks=2), 2).accepted
+    for notes in (1, 3):
+        with pytest.raises(OutputError, match="checks"):
+            parse_review(review(checks=2), notes)
+
+
+def test_contradicting_reviews_are_rejections():
+    blocker = {"severity": "blocker", "path": "a", "line": 1, "what": "w", "why": "y"}
+    failed = {"item": 1, "ok": False, "why": "意味が無い"}
+    assert not parse_review(review(issues=[blocker]), 0).accepted
+    assert not parse_review(review(claim_holds=False), 0).accepted
+    result = parse_review({**review(), "checks": [failed]}, 1)
+    assert not result.accepted and "意味が無い" in result.feedback()
+
+
+def test_last_json():
+    assert last_json('```json\n{"a": 1}\n```\nと\n```json\n{"b": "`x`"}\n```') == {"b": "`x`"}
+    for text in ("none", "```json\n{\n```"):
+        with pytest.raises(OutputError):
+            last_json(text)
+
+
+# --- コミットメッセージ ---
+
+
+def test_commit_message_fits_commitlint():
+    text = commit_message(
+        "refactor",
+        "tools/My_Tool",
+        f"refactor(x): split {'word ' * 40}.",
+        ["長い" * 80],
+        {"A": "1"},
+    )
+    header, blank, *body = text.splitlines()
+    assert header.startswith("refactor(my-tool): split word") and not header.endswith((".", " "))
+    assert blank == "" and body[-1] == "A: 1" and body[-2] == ""
+    assert all(len(line) <= 100 for line in (header, *body))
+
+
+# --- 設定と状態 ---
+
+
+def test_example_config_loads():
+    settings = load_settings(PROJECT_DIR / "config.example.toml")
+    assert settings.max_cycles == 6
+    assert {settings.resolve(r).model.id for r in ("scout", "review")} == {"claude-sonnet-5-6"}
+
+
+def test_cores_without_a_cost_cap_or_write_scope_are_refused(tmp_path):
+    with pytest.raises(ConfigError, match="config.example.toml"):
+        load_settings(tmp_path / "missing.toml")
+    text = (PROJECT_DIR / "config.example.toml").read_text(encoding="utf-8")
+    text = text.replace('core = "claude"', 'core = "fake"').replace("limits.claude", "limits.fake")
+    path = tmp_path / "config.toml"
+    path.write_text(text)
+    keys = {"max_turns": "int", "max_budget_usd": "float"}
+    with pytest.raises(ConfigError, match="書き込み先を制限"):
+        load_settings(path, registry=Registry(cores={"fake": FakeCore(limit_keys=keys)}))
+    path.write_text(text.replace("max_budget_usd", "max_tokens"))
+    keys = {"max_turns": "int", "max_tokens": "float"}
+    with pytest.raises(ConfigError, match="費用の上限"):
+        load_settings(path, registry=Registry(cores={"fake": FakeCore(limit_keys=keys)}))
+
+
+def test_lock_refuses_a_second_process(tmp_path):
+    store = Store(tmp_path / "c")
+    with store.lock(), pytest.raises(WorkspaceError, match="実行中"), store.lock():
+        pass
+    with store.lock():
+        pass
+
+
+def test_unlock_removes_stale_git_locks(ws):
+    lock = ws.root / ".git/modules/libs/index.lock"
+    lock.touch()
+    unlock(ws.home)
+    assert not lock.exists() and open_workspace(ws.home) == ws
+
+
+def test_cli_checks_before_cloning(tmp_path, capsys):
+    base = ["--home", str(tmp_path / "home"), "--evidence", str(tmp_path / "evidence")]
+    config = ["--config", str(PROJECT_DIR / "config.example.toml")]
+    assert cli.main([*base, "resume", "x", *config]) == 2
+    assert "キャンペーンがありません" in capsys.readouterr().err
+    assert cli.main([*base, "run", "x", *config, "--max-cost", "0"]) == 2
+    assert cli.main([*base, "run", "x", "--config", str(tmp_path / "none.toml")]) == 2
+    assert not (tmp_path / "home").exists()

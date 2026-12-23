@@ -50,6 +50,9 @@ local_configs:
   - path: infra/skill-tools-telemetry/terraform/terraform.tfvars
     example: infra/skill-tools-telemetry/terraform/terraform.tfvars.example
     reason: Budget notification email and the client ingest key for the skill-tools telemetry AWS stack.
+  - path: maintenance/auto-refactor/config.toml
+    example: maintenance/auto-refactor/config.example.toml
+    reason: Models, per-role limits and campaign limits for the automated refactoring loop.
   - path: mcps/dynamic_prompt/.env
     example: mcps/dynamic_prompt/.env.example
     reason: dynamic_prompt runtime settings (DB backend, GCS/Firestore, OAuth) for local runs.

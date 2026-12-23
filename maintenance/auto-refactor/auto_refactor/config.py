@@ -65,11 +65,21 @@ class Generator:
 
 
 @dataclass(frozen=True)
+class Command:
+    """節目で流す検査。開始時に通っていたのに落ちたら、採用したもののどれかを外す。"""
+
+    name: str
+    command: tuple[str, ...]
+    dir: str = "."
+
+
+@dataclass(frozen=True)
 class Scope:
     judge_paths: tuple[str, ...]
     exclusions: tuple[Exclusion, ...]
     generators: tuple[Generator, ...]
     groups: tuple[Group, ...]
+    checkpoints: tuple[Command, ...] = ()
 
     def excluded(self, path: str) -> Exclusion | None:
         return next((e for e in self.exclusions if matches(path, e.paths)), None)
@@ -159,7 +169,7 @@ def load_gate(path: Path = PROJECT_DIR / "gate.toml") -> GateConfig:
 
 def load_scope(path: Path = PROJECT_DIR / "scope.toml") -> Scope:
     data = _load(path)
-    known = {"judge_paths", "exclude", "generated", "groups"}
+    known = {"judge_paths", "exclude", "generated", "groups", "checkpoint"}
     if unknown := sorted(set(data) - known):
         raise ConfigError(f"{path.name}: 未知のキー: {', '.join(unknown)}")
 
@@ -182,6 +192,7 @@ def load_scope(path: Path = PROJECT_DIR / "scope.toml") -> Scope:
         exclusions=tables("exclude", Exclusion),
         generators=tables("generated", Generator),
         groups=groups,
+        checkpoints=tables("checkpoint", Command),
     )
 
 

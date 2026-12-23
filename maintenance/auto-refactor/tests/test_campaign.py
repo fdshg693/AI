@@ -1,0 +1,486 @@
+"""``FakeCore`` で、候補選びから採否・再開・レポートまでを通す。ゲートとテストは本物を使う。"""
+
+from __future__ import annotations
+
+import dataclasses
+import json
+import os
+import signal
+
+import pytest
+from agentflow.common.fake_core import FakeCore, FakeStep
+from agentflow.common.interface import AgentResult, CoreCapabilities
+from agentflow.common.registry import Registry
+
+from auto_refactor import config, ledger
+from auto_refactor.campaign import Campaign
+from auto_refactor.proc import git
+from auto_refactor.settings import load_settings
+from auto_refactor.state import ADOPTED, DISCARDED, REVERTED, SKIPPED, Store
+from auto_refactor.workspace import open_workspace
+
+from .conftest import CORE, PACKAGE
+from .test_samples import CLASSIFY, GOOD_CLASSIFY
+
+CORE_PATH = f"{PACKAGE}/shapes/core.py"
+REPORT_PATH = f"{PACKAGE}/shapes/report.py"
+TESTS_PATH = f"{PACKAGE}/tests/test_more.py"
+ROLE_TITLES = {
+    "設計の問題を探す": "scout",
+    "仕様を書く": "spec",
+    "リファクタの前にテストを足す": "test",
+    "仕様どおりにリファクタする": "refactor",
+    "独立したレビュー": "review",
+}
+
+
+def answer(data, cost=0.1) -> FakeStep:
+    text = f"確かめました。\n\n```json\n{json.dumps(data, ensure_ascii=False)}\n```\n"
+    return FakeStep(result=AgentResult(status="success", text=text, cost_usd=cost, model="fake-1"))
+
+
+def edits(path: str, old: str, new: str) -> FakeStep:
+    def action(request) -> None:
+        assert (request.workdir / path).resolve() in request.writable_paths
+        file = request.workdir / path
+        text = file.read_text(encoding="utf-8") if file.exists() else ""
+        assert old in text
+        file.write_text(text.replace(old, new, 1) if old else text + new, encoding="utf-8")
+
+    return FakeStep(action=action, result=AgentResult("success", text="直した", cost_usd=0.1))
+
+
+def failure(**kw) -> FakeStep:
+    return FakeStep(result=AgentResult(**{"status": "failed", "cost_usd": 0.0, **kw}))
+
+
+class Script(FakeCore):
+    """役割ごとの台本。どの役割かは、システムプロンプトの見出しで見分ける。"""
+
+    def __init__(self, **steps: list[FakeStep]):
+        capabilities = CoreCapabilities(
+            can_disable_shell=True,
+            protection="post-check",
+            system_prompt="native",
+            write_scope=True,
+        )
+        super().__init__(capabilities=capabilities, limit_keys={"max_budget_usd": "float"})
+        self.script = {role: list(items) for role, items in steps.items()}
+        self.prompts: list[tuple[str, str]] = []
+
+    async def run(self, request):
+        role = next(r for title, r in ROLE_TITLES.items() if title in request.system_prompt)
+        assert (request.access == "workspace-write") == (role in ("test", "refactor"))
+        self.prompts.append((role, request.prompt))
+        assert self.script.get(role), f"台本に無い呼び出し: {role}"
+        self.steps = [self.script[role].pop(0)]
+        return await super().run(request)
+
+    def asked(self, role: str) -> list[str]:
+        return [prompt for name, prompt in self.prompts if name == role]
+
+
+def plan(path: str = CORE_PATH, function: str = "classify", **extra) -> dict:
+    return {
+        "decision": "do",
+        "reason": "分岐が深い",
+        "files": [path],
+        "functions": [f"{path}::{function}"],
+        "test_files": [TESTS_PATH],
+        "steps": ["分ける"],
+        "behaviors_to_keep": ["順序"],
+        "claim": "大小の決め方がそれぞれ 1 つの関数になる",
+        "commit": {
+            "subject": f"untangle {function}",
+            "problem": "Rules were nested.",
+            "improvement": "Each rule has a name.",
+        },
+        **extra,
+    }
+
+
+SKIP = {"decision": "skip", "reason": "平らな分岐が並ぶだけ"}
+NO_DESIGN = {"candidates": []}
+REPORT_OLD = (
+    '    count = len(items)\n    if count == 1:\n        text = "1 item"\n    else:\n'
+    '        text = f"{count} items"\n    return "total: " + text\n'
+)
+REPORT_NEW = '    return "total: " + label(len(items))\n'
+
+
+def review(accept: bool = True, checks: int = 0, **extra) -> dict:
+    return {
+        "verdict": "accept" if accept else "reject",
+        "claim_holds": accept,
+        "checks": [{"item": i + 1, "ok": True, "why": "読んだ"} for i in range(checks)],
+        "issues": []
+        if accept
+        else [{"severity": "blocker", "path": "a", "line": 1, "what": "順序が違う", "why": "x"}],
+        "summary": "確かめた" if accept else "順序が変わる",
+        **extra,
+    }
+
+
+def design(title: str, path: str, quote: str, line: int, **extra) -> dict:
+    return {
+        "title": title,
+        "problem": "同じ規則が 2 か所にある",
+        "harm": "単数形の規則を変えるとき",
+        "after": "label だけが知る",
+        "evidence": [{"path": path, "start": line, "end": line + 4, "quote": quote}],
+        "claim": {"change": "文言", "places_before": ["a", "b"], "places_after": ["a"]},
+        "changes_behavior": False,
+        **extra,
+    }
+
+
+LABEL_TWICE = design("件数の文言が 2 か所", REPORT_PATH, "count = len(items)", 7)
+
+
+@pytest.fixture(scope="module")
+def shared_cache(tmp_path_factory):
+    return tmp_path_factory.mktemp("cache")
+
+
+@pytest.fixture
+def start(ws, scope, gate_config, shared_cache, tmp_path):
+    """キャンペーンを作る関数。同じテストの中で 2 回呼ぶと再開になる。"""
+    (ws.home / "cache").symlink_to(shared_cache)
+    waits: list[float] = []
+
+    def make(core: Script, checkpoints: tuple = (), **limits) -> Campaign:
+        values = {
+            "max_cycles": 9,
+            "max_cost_usd": 50,
+            "max_minutes": 600,
+            "max_consecutive_discards": 5,
+            "checkpoint_every": 5,
+        } | {k: v for k, v in limits.items()}
+        roles = "".join(
+            f"[workflows.auto_refactor.components.{role}]\nlimits.timeout_seconds = 60\n"
+            "limits.fake = { max_budget_usd = 1.0 }\n"
+            for role in ("scout", "spec", "test", "refactor", "review")
+        )
+        path = tmp_path / "config.toml"
+        path.write_text(
+            '[models]\ndefault = "m"\n[models.m]\ncore = "fake"\nid = "fake-1"\nnote = "x"\n'
+            "[workflows.auto_refactor]\n"
+            + "".join(f"{key} = {value}\n" for key, value in values.items())
+            + roles
+        )
+        settings = load_settings(path, registry=Registry(cores={"fake": core}))
+        campaign = Campaign(
+            open_workspace(ws.home),
+            Store(tmp_path / "evidence"),
+            dataclasses.replace(scope, checkpoints=checkpoints),
+            gate_config,
+            settings,
+            shared=tmp_path / "shared.jsonl",
+            sleep=waits.append,
+        )
+        campaign.waits = waits
+        return campaign
+
+    return make
+
+
+def outcomes(state) -> list[tuple[str, str]]:
+    return [(cycle.candidate["kind"], cycle.outcome) for cycle in state.cycles]
+
+
+def test_both_kinds_are_adopted_and_reported(ws, start, tmp_path):
+    core = Script(
+        scout=[answer({"candidates": [LABEL_TWICE]})],
+        spec=[answer(plan()), answer(plan(REPORT_PATH, "summary"))],
+        refactor=[
+            edits(CORE_PATH, CLASSIFY, GOOD_CLASSIFY),
+            edits(REPORT_PATH, REPORT_OLD, REPORT_NEW),
+        ],
+        review=[answer(review(checks=n)) for n in (0, 0)],
+    )
+    # 見逃された不具合があると、レビューは番号ごとの答えを求められる。1 回目の答えが違えば聞き直す。
+    core.script["review"] = _Reviews(core)
+    state = start(core, max_cycles=2).run()
+    assert outcomes(state) == [("metric", ADOPTED), ("design", ADOPTED)]
+    assert state.stop_reason == "max_cycles" and state.unchecked() == []
+    log = git(ws.repo_dir("libs"), "log", "-2", "--format=%B%x00").split("\0")
+    assert log[1].strip().startswith("refactor(shapes): untangle classify\n\nRules were nested.")
+    for line in ("Campaign: t1", "Cycle: 1", "Model: fake-1", "Gate: passed", "Review: accepted"):
+        assert f"Auto-Refactor-{line}" in log[1]
+    assert ws.dirty("libs") == [] and state.heads["libs"] == ws.rev("libs")
+    home = tmp_path / "evidence"
+    for name in ("candidate", "spec", "protection", "gate-1", "review-1", "result"):
+        assert (home / f"cycles/01/{name}.json").is_file(), name
+    assert "_large_value" in (home / "cycles/01/diff.patch").read_text()
+    result = json.loads((home / "cycles/01/result.json").read_text())
+    assert result["metrics"]["after"]["excess"] == 0 < result["metrics"]["before"]["excess"]
+    call = result["calls"][0]
+    assert (home / f"agents/runs/{call['run_id']}/iterations/01/prompt.md").is_file()
+    text = (home / "report.md").read_text()
+    assert "採用 2" in text and "untangle classify" in text and "サイクル数の上限" in text
+    assert state.totals["after"]["excess"] < state.totals["before"]["excess"]
+    assert not (tmp_path / "shared.jsonl").exists()
+    # レビューには、実装者の説明を渡さない。
+    assert all("直した" not in prompt for prompt in core.asked("review"))
+
+
+class _Reviews(list):
+    """確認事項の数だけ答える、いつも採用のレビュー。"""
+
+    def __init__(self, core: Script):
+        super().__init__([None])
+        self.core = core
+
+    def pop(self, index=0):
+        prompt = self.core.prompts[-1][1]
+        body = prompt.split("## 確認事項")[1].split("## 差分")[0]
+        count = sum(line[:1].isdigit() for line in body.splitlines())
+        return answer(review(checks=count))
+
+
+def accepting(**steps) -> Script:
+    core = Script(**steps)
+    core.script["review"] = _Reviews(core)
+    return core
+
+
+def test_gate_failure_is_fixed_once(ws, start):
+    broken = GOOD_CLASSIFY.replace("item > limit * 10", "item > limit * 11")
+    core = accepting(
+        spec=[answer(plan())],
+        refactor=[
+            edits(CORE_PATH, CLASSIFY, broken),
+            edits(CORE_PATH, "limit * 11", "limit * 10"),
+        ],
+    )
+    state = start(core, max_cycles=1).run()
+    assert outcomes(state) == [("metric", ADOPTED)]
+    second = core.asked("refactor")[1]
+    assert "test_classify" in second and "limit * 11" in second  # 落ちたテストと、いまの差分
+
+
+def test_rejections_are_discarded_and_not_retried(ws, start, tmp_path):
+    base = ws.rev("libs")
+    change = edits(CORE_PATH, CLASSIFY, GOOD_CLASSIFY)
+    core = Script(
+        scout=[answer(NO_DESIGN)],
+        spec=[answer(plan()), answer(SKIP), answer(SKIP)],
+        refactor=[change, edits(CORE_PATH, "偶数はそのまま", "偶数はそのままで")],
+    )
+    reviews = _Reviews(core)
+    core.script["review"] = _Rejecting(reviews)
+    campaign = start(core)
+    state = campaign.run()
+    # 残りは未使用の関数 2 つ。それも済むと候補が尽きる。
+    assert outcomes(state) == [("metric", DISCARDED), ("metric", SKIPPED), ("metric", SKIPPED)]
+    assert state.stop_reason == "no_candidates"
+    assert "順序が違う" in state.cycles[0].reason and "順序が違う" in core.asked("refactor")[1]
+    assert ws.rev("libs") == base and ws.dirty("libs") == []
+    # 台帳にあるので、次のキャンペーンでも選ばない。コードが変われば、また選べる。
+    source = tmp_path / "evidence/decisions.jsonl"
+    assert ledger.share(source, tmp_path / "shared.jsonl") == 3
+    assert ledger.share(source, tmp_path / "shared.jsonl") == 0
+    decision, *_ = ledger.load(tmp_path / "shared.jsonl")
+    anchors = [ledger.Anchor(**a) for a in state.cycles[0].candidate["anchors"]]
+    assert decision.covers("metric", anchors, ws.read)
+    assert not decision.covers("design", anchors, ws.read)
+    assert not decision.covers("metric", anchors, lambda p: ws.read(p).replace("large", "big"))
+
+
+class _Rejecting(list):
+    def __init__(self, inner: _Reviews):
+        super().__init__([None])
+        self.inner = inner
+
+    def pop(self, index=0):
+        step = self.inner.pop()
+        data = json.loads(step.result.text.split("```json\n")[1].split("\n```")[0])
+        return answer({**review(False), "checks": data["checks"]})
+
+
+UNGUARDED_TESTS = """\
+from shapes.core import unguarded
+
+
+def test_unguarded():
+    assert [unguarded(n) for n in (3, 4, 5)] == [3, 8, 10]
+"""
+
+
+def test_tests_are_added_before_the_change(ws, start):
+    line = CORE[: CORE.index("def unguarded")].count("\n") + 1
+    candidate = design("倍にする規則", CORE_PATH, "def unguarded(value):", line)
+    candidate["evidence"][0]["end"] = line + 3
+    core = accepting(
+        scout=[answer({"candidates": [candidate]})],
+        spec=[answer(SKIP), answer(plan(CORE_PATH, "unguarded"))],
+        test=[
+            edits(TESTS_PATH, "", "from shapes.core import unguarded\n\nunguarded(4)\n"),
+            edits(
+                TESTS_PATH, "from shapes.core import unguarded\n\nunguarded(4)\n", UNGUARDED_TESTS
+            ),
+        ],
+        refactor=[
+            edits(
+                CORE_PATH,
+                "    if value > 3:\n        return value * 2\n    return value\n",
+                "    return value * 2 if value > 3 else value\n",
+            )
+        ],
+    )
+    state = start(core, max_cycles=2).run()
+    assert outcomes(state) == [("metric", SKIPPED), ("design", ADOPTED)], state.cycles[-1].reason
+    subjects = git(ws.repo_dir("libs"), "log", "-2", "--format=%s").splitlines()
+    assert subjects[1] == "test(shapes): cover unguarded before refactoring"
+    assert len(state.cycles[1].commits) == 2
+    assert "unguarded" in core.asked("test")[0].split("いま足りないこと")[1]
+    assert "tests/test_more.py" in core.asked("review")[0]
+
+
+def test_scout_output_is_checked(start, tmp_path):
+    good = design("a", REPORT_PATH, "count = len(items)", 7)
+    core = Script(
+        scout=[
+            FakeStep(result=AgentResult("success", text="見つかりません", cost_usd=0.2)),
+            answer(
+                {
+                    "candidates": [
+                        good,
+                        {**good, "title": "同じ根拠"},
+                        design("引用が違う", REPORT_PATH, "no such line", 7),
+                        design("行が無い", REPORT_PATH, "count", 900),
+                        design("対象外", f"{PACKAGE}/shapes/frozen.py", "def fixed", 1),
+                        {**good, "title": "不具合", "changes_behavior": True},
+                        {**good, "claim": {**good["claim"], "places_after": ["a", "b"]}},
+                    ]
+                }
+            ),
+        ],
+        spec=[answer(SKIP), answer(SKIP)],
+    )
+    state = start(core, max_cycles=2).run()
+    assert outcomes(state) == [("metric", SKIPPED), ("design", SKIPPED)]
+    assert [bug["title"] for bug in state.bugs] == ["libs/shapes: 不具合"]
+    assert "前回の答えの誤り" in core.asked("scout")[1]
+    (found,) = (tmp_path / "evidence/scouts").glob("*.json")
+    assert len(json.loads(found.read_text())["rejected"]) == 4
+    assert state.cost == pytest.approx(0.5)
+
+
+@pytest.mark.parametrize(
+    ("limits", "reason", "calls"),
+    [
+        ({"max_cost_usd": 1}, "max_cost", 1),
+        ({"max_cycles": 1}, "max_cycles", 1),
+        ({"max_consecutive_discards": 1}, "consecutive_discards", 3),
+    ],
+)
+def test_limits(start, limits, reason, calls):
+    bad = {**plan(), "files": []}
+    spec = [answer(SKIP)] if reason != "consecutive_discards" else [answer(bad), answer(bad)]
+    core = Script(spec=spec, scout=[answer(NO_DESIGN)])
+    state = start(core, **limits).run()
+    assert state.stop_reason == reason
+    assert len(core.prompts) <= calls
+
+
+def test_waits_for_the_usage_limit_without_discarding(start):
+    campaign = start(
+        Script(
+            spec=[
+                failure(error_kind="usage_limit", retry_at=0),
+                failure(error_kind="overloaded"),
+                failure(error_kind="usage_limit"),
+                answer(SKIP),
+            ]
+        ),
+        max_cycles=1,
+    )
+    state = campaign.run()
+    assert outcomes(state) == [("metric", SKIPPED)]
+    assert campaign.waits == [60, 30, 900]
+
+
+@pytest.mark.parametrize(
+    ("steps", "reason"),
+    [
+        ([failure(error_kind="auth")], "auth"),
+        ([failure(error_kind="overloaded") for _ in range(6)], "overloaded"),
+        ([failure(), failure()], "agent_failed"),
+        ([failure(error_kind="usage_limit", retry_at=9_999_999_999)], "max_minutes"),
+    ],
+)
+def test_failures_that_stop_the_campaign(start, steps, reason):
+    campaign = start(Script(spec=steps))
+    state = campaign.run()
+    assert state.stop_reason == reason and state.current is not None
+    # 直ったあとに再開すると、同じ候補を最初からやり直す。
+    title = state.current.candidate["title"]
+    state = start(Script(spec=[answer(SKIP)]), max_cycles=1).run()
+    assert outcomes(state) == [("metric", SKIPPED)]
+    assert state.cycles[0].candidate["title"] == title
+
+
+def test_agent_limits_discard_the_candidate(start):
+    core = Script(spec=[failure(status="limit_exceeded", terminal_reason="max_turns")])
+    state = start(core, max_consecutive_discards=1).run()
+    assert outcomes(state) == [("metric", DISCARDED)] and "max_turns" in state.cycles[0].reason
+
+
+def test_resume_after_a_kill(ws, start, tmp_path):
+    """1 件目を採用し、2 件目の編集中に SIGKILL されても、採用した状態から続けられる。"""
+
+    def die(request) -> None:
+        (request.workdir / REPORT_PATH).write_text("broken(", encoding="utf-8")
+        os.kill(os.getpid(), signal.SIGKILL)
+
+    first = accepting(
+        spec=[answer(plan()), answer(plan(REPORT_PATH, "summary"))],
+        scout=[answer({"candidates": [LABEL_TWICE]})],
+        refactor=[edits(CORE_PATH, CLASSIFY, GOOD_CLASSIFY), FakeStep(action=die)],
+    )
+    campaign = start(first, max_cycles=2)
+    child = os.fork()
+    if child == 0:
+        with campaign.store.lock():
+            campaign.run()
+        os._exit(0)
+    assert os.waitstatus_to_exitcode(os.waitpid(child, 0)[1]) == -signal.SIGKILL
+    assert ws.dirty("libs") == [REPORT_PATH]
+    killed = campaign.store.load()
+    assert killed.inflight["role"] == "refactor"
+    second = accepting(
+        spec=[answer(plan(REPORT_PATH, "summary"))],
+        refactor=[edits(REPORT_PATH, REPORT_OLD, REPORT_NEW)],
+    )
+    resumed = start(second, max_cycles=2)
+    with resumed.store.lock():
+        state = resumed.run()
+    assert outcomes(state) == [("metric", ADOPTED), ("design", ADOPTED)]
+    assert state.cycles[0].commits == killed.cycles[0].commits
+    assert len(state.runs) == 2
+    # 落ちた呼び出しの費用は分からないので、上限（$1.0）まで使ったものとして数える。
+    assert state.cycles[1].cost == pytest.approx(0.1 + 1.0 + 0.3)
+    assert "上限の額で数えた" in (tmp_path / "evidence/report.md").read_text()
+
+
+def test_checkpoint_removes_only_the_culprit(ws, start):
+    """ゲートでは分からない失敗を節目で見つけ、原因だけを外して、後の採用は積み直す。"""
+    no_marker = config.Command(
+        "marker",
+        ("{python}", "-c", f"import sys; sys.exit('_large_value' in open('{CORE_PATH}').read())"),
+    )
+    core = accepting(
+        scout=[answer({"candidates": [LABEL_TWICE]})],
+        spec=[answer(plan()), answer(plan(REPORT_PATH, "summary"))],
+        refactor=[
+            edits(CORE_PATH, CLASSIFY, GOOD_CLASSIFY),
+            edits(REPORT_PATH, REPORT_OLD, REPORT_NEW),
+        ],
+    )
+    state = start(core, checkpoints=(no_marker,), max_cycles=2).run()
+    assert outcomes(state) == [("metric", REVERTED), ("design", ADOPTED)]
+    assert "marker" in state.cycles[0].reason
+    assert state.heads["libs"] == state.cycles[1].commits[-1] == ws.rev("libs")
+    assert "_large_value" not in ws.read(CORE_PATH) and REPORT_NEW in ws.read(REPORT_PATH)
+    assert state.good == state.heads and state.stop_reason == "max_cycles"
