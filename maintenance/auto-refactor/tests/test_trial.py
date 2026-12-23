@@ -62,7 +62,7 @@ def test_trial_judges_each_variant_once(ws, scope, gate_config, tmp_path):
 
     config = tmp_path / "config.toml"
     config.write_text(CONFIG, encoding="utf-8")
-    core = Script(review=[answer(review(checks=1)), answer(review(accept=False, checks=1))])
+    core = Script(review=[answer(review(checks=2)), answer(review(accept=False, checks=2))])
     settings = load_settings(config, registry=Registry(cores={"fake": core}))
     runner = trial.Trial(ws, Store(tmp_path / "evidence"), scope, gate_config, settings)
     cases = trial.load_cases([], tmp_path / "trials")

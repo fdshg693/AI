@@ -21,6 +21,7 @@
 - `auto_refactor/measure.py` — 静的解析の実行と前後の比較
 - `auto_refactor/guard.py` — 関数の守りの強さ（わざと不具合を入れる）
 - `auto_refactor/surface.py` — 外から見える形
+- `auto_refactor/shape.py` — 新しく作った関数・クラスの事実（レビューの確認事項になる）
 - `auto_refactor/checks.py` — 差分だけを見る検査
 - `auto_refactor/gate.py` — 検査を順に流す `Gate`
 - `auto_refactor/trial.py`・`trials/` — 欠陥入りと正しい差分の見本を、ゲートとレビューに通す試験

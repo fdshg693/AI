@@ -12,7 +12,7 @@ import traceback
 from collections.abc import Callable
 from dataclasses import asdict, dataclass, field
 
-from auto_refactor import checks, measure, surface, testing
+from auto_refactor import checks, measure, shape, surface, testing
 from auto_refactor.config import GateConfig, Group, Scope, Spec, is_code, is_test_path
 from auto_refactor.guard import changed_functions, check_guard
 from auto_refactor.proc import git
@@ -90,6 +90,12 @@ class Gate:
         self.groups = testing.affected_groups(ws, self._code_paths(), self.all_groups)
 
     def run(self, *, keep_going: bool = False) -> GateResult:
+        # 検査で動かしたコマンドやテストが作ったファイルを、差分に混ぜない。
+        repo = self.spec.repo
+        with self.ws.at_tree(repo, self.ws.stage(repo)):
+            return self._run(keep_going)
+
+    def _run(self, keep_going: bool) -> GateResult:
         results: list[CheckResult] = []
         for index, name in enumerate(CHECK_NAMES):
             started = time.monotonic()
@@ -293,7 +299,16 @@ class Gate:
             "fixed": result.fixed,
             "new": result.new,
         }
-        return problems, result.review, details
+        return problems, [*result.review, *self._new_definitions()], details
+
+    def _new_definitions(self) -> list[str]:
+        added = shape.new_definitions(*self.diff.pick((".py",), tests=False))
+        if not added:
+            return []
+        return [
+            "新しく作った関数・クラスが、呼び出し元を読まなくても役割を説明でき、変更前より追う場所が"
+            f"減ったか。1 つでも満たさなければ ok を false にする: {'; '.join(added)}"
+        ]
 
     def _touched_lines(self) -> dict[str, list[tuple[int, int]]]:
         """変更前のファイルで、変えた行の範囲。追加だけのところは、挟まれた 2 行の間とする。"""

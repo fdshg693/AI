@@ -9,7 +9,7 @@ from types import SimpleNamespace
 
 import pytest
 
-from auto_refactor import checks, config, guard, measure, surface, testing
+from auto_refactor import checks, config, guard, measure, shape, surface, testing
 
 from .conftest import PACKAGE, write
 
@@ -352,3 +352,77 @@ def test_import_roots_include_a_deep_source_folder(ws, monkeypatch):
     monkeypatch.setattr(guard, "run", lambda *args, **kwargs: shown)
     roots = guard.import_roots(ws, PACKAGE)
     assert roots == [PACKAGE, f"{PACKAGE}/src", f"{PACKAGE}/server/src"]
+
+
+# --- 新しく作った関数・クラス ---
+
+WALK = """\
+def walk(items):
+    out = []
+    for item in items:
+        if item is None:
+            continue
+        if item > 10:
+            out.append(item * 2)
+        else:
+            out.append(item)
+    return out
+"""
+
+
+def test_new_definitions_tell_a_moved_body_from_a_real_split():
+    moved = """\
+def walk(items):
+    out = []
+    step(items, out)
+    return out
+
+
+def step(items, out):
+    for item in items:
+        if item is None:
+            continue
+        if item > 10:
+            out.append(item * 2)
+        else:
+            out.append(item)
+"""
+    (line,) = shape.new_definitions({"a.py": WALK}, {"a.py": moved})
+    assert "使う場所: `walk`" in line and "`out` を書き換える" in line
+    assert "`walk` の変更前の本文" in line
+
+    split = """\
+def walk(items):
+    return [scaled(item) for item in items if item is not None]
+
+
+def scaled(item):
+    return item * 2 if item > 10 else item
+"""
+    assert shape.new_definitions({"a.py": WALK}, {"a.py": split}) == [
+        "関数 `scaled`（使う場所: `walk`）"
+    ]
+    # 別のファイルへ移しただけの関数は、新しく作ったものに数えない。
+    assert shape.new_definitions({"a.py": WALK}, {"a.py": "", "b.py": WALK}) == []
+
+
+def test_new_definitions_show_mutual_calls_and_shared_state():
+    after = """\
+class Reader:
+    def __init__(self, state):
+        self.state = state
+
+    def fail(self, text):
+        self.state.failure = text
+
+
+def ping(n):
+    return pong(n)
+
+
+def pong(n):
+    return ping(n)
+"""
+    text = "\n".join(shape.new_definitions({}, {"a.py": after}))
+    assert "クラス `Reader`" in text and "`self.state` を書き換える" in text
+    assert "`pong` と互いに呼び合う" in text and "`ping` と互いに呼び合う" in text

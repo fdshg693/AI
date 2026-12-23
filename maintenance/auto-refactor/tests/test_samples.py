@@ -294,6 +294,15 @@ def test_help_that_never_returns(judge, edit, spec, ws, monkeypatch):
     assert check.passed and any("比べていない: help:" in note for note in check.review)
 
 
+def test_files_written_by_help_do_not_enter_the_change(judge, edit, spec, ws):
+    """``--help`` をファイル名と読んで書き込むコマンドがあっても、採用する差分に混ぜない。"""
+    write = "    open('--help', 'w').close()\n    open(__file__ + '.log', 'w').close()\n"
+    edit("tool.py", "    parser = argparse", write.replace("'", '"') + "    parser = argparse")
+    before = ws.diff("libs")
+    assert judge(spec(files=("tool.py",))).check("surface").passed
+    assert ws.diff("libs") == before
+
+
 # --- 悪い変更: 振る舞い・守り・指標 ---
 
 

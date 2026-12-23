@@ -5,6 +5,7 @@ from __future__ import annotations
 import ast
 import re
 import subprocess
+import tempfile
 import tomllib
 from collections.abc import Iterator
 from concurrent.futures import ThreadPoolExecutor
@@ -165,8 +166,16 @@ def _subcommand_candidates(text: str) -> list[str]:
     return list(dict.fromkeys(names))
 
 
-def _help_tree(ws: Workspace, command: list[str], cwd: Path) -> dict[str, str]:
-    """サブコマンドまでのヘルプ。キーは引数の並び。"""
+def _help_tree(ws: Workspace, command: list[str]) -> dict[str, str]:
+    """サブコマンドまでのヘルプ。キーは引数の並び。
+
+    ``--help`` をファイル名と読んで書き込むコマンドもあるので、空の一時フォルダで動かす。
+    """
+    with tempfile.TemporaryDirectory(prefix="auto-refactor-help-") as folder:
+        return _help_in(ws, command, Path(folder))
+
+
+def _help_in(ws: Workspace, command: list[str], cwd: Path) -> dict[str, str]:
     env = ws.env(COLUMNS="100", NO_COLOR="1", TERM="dumb")
 
     def show(args: tuple[str, ...]) -> str:
@@ -214,11 +223,11 @@ def help_texts(ws: Workspace, packages: set[str], scripts: list[str]) -> dict[st
         for name in project.get("scripts", {}):
             command = ws.python.parent / name
             if command.is_file():
-                tree = _help_tree(ws, [str(command)], ws.root / package)
+                tree = _help_tree(ws, [str(command)])
                 texts |= {f"help:{name} {args}".strip(): text for args, text in tree.items()}
     for path in scripts:
         source = ws.read(path)
         if source and "ArgumentParser(" in source and "__main__" in source:
-            tree = _help_tree(ws, [str(ws.python), str(ws.root / path)], ws.root)
+            tree = _help_tree(ws, [str(ws.python), str(ws.root / path)])
             texts |= {f"help:{path} {args}".strip(): text for args, text in tree.items()}
     return texts
