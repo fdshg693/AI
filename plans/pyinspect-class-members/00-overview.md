@@ -7,7 +7,7 @@ status: implementing-in-progress
 
 - [x] [01-index-order-and-size.md](01-index-order-and-size.md) — 索引の並び替えと、ファイルツリーの大きさの上限
 - [x] [02-inherited-symbol.md](02-inherited-symbol.md) — `--symbol` で継承したメンバーを引く
-- [ ] [03-diff-class-members.md](03-diff-class-members.md) — `--diff` にクラスのメンバーの違いを出す
+- [x] [03-diff-class-members.md](03-diff-class-members.md) — `--diff` にクラスのメンバーの違いを出す
 - [ ] [04-skill-and-verification.md](04-skill-and-verification.md) — スキルの同期と実パッケージでの確認
 - [ ] [05-enable-skill.md](05-enable-skill.md) — このリポジトリで使うスキルの対象に入れる
 
