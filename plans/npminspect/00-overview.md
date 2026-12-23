@@ -6,7 +6,7 @@ steps:
   02-fetch-and-index: done
   03-public-surface: done
   04-symbol: done
-  05-diff: todo
+  05-diff: done
   06-skill-and-registration: todo
   07-runtime-import: todo
   99-wrap-up: todo

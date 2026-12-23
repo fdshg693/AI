@@ -22,11 +22,11 @@ type: Plan Step
 
 ### 新規
 
-- `tools/npminspect/src/diff.ts`・`tests/diff.test.ts`
+- `tools/npminspect/src/api.ts`（比べる公開名とメンバーを Worker の中で集める）・`src/diff.ts`・`tests/diff.test.ts`
 
 ### 変更
 
-- `tools/npminspect/src/cli.ts`・`src/inspect.ts`・`src/surface.ts`・`README.md`
+- `tools/npminspect/src/` の `cli.ts`・`inspect.ts`・`surface.ts`・`surface-worker.ts`・`program.ts`・`config.ts`・`cache.ts`・`index-file.ts`・`layout.ts`・`registry.ts`、`README.md`
 - `tools/npminspect/package.json` — `semver` と `@types/semver` を追加
 - `pnpm-lock.yaml`（アンブレラ） — ポインタの更新と同じコミットに入れる
 
@@ -43,14 +43,22 @@ type: Plan Step
 - 片方だけ型定義がある、`Partial` の入口がある、片方が metadata-only（終了コード 4）、といった条件は Notes に書く。
 - 上限は pyinspect と同じ（各 200 件、全体 48,000 バイト）。
 
+## 計画との差分
+
+- 片方の版にしか無いファイルが 1 つだけなら、`*` にせず実際の名前を書く。そのまま開けるため。
+- 全体が上限を超えるときは、ファイルの一覧を 40 件に縮める。`hono` と `zod` では、ファイルの一覧が容量の半分を使い、公開名の詳細が消えた。名前だけでも超えるときは、一覧の件数も減らす（pyinspect は超えたまま書く）。
+- 名前空間（`zod` の `z` など）の中の名前も 1 段だけ比べる。
+- Step 2 で自作した版の並べ替え（`compareVersions`）は、`semver` に置き換えて消した。
+- 検証: 計画の 3 組に加え、`@types/node` 20 と 22、`commander` 2 と 12、`lodash` のパッチ版、`date-fns` 3 と 4 の出力を読んだ。`ai` 7.1.17 と 7.1.18 は、公開名の追加 7 件・変更 3 件で、誤検出は無かった。`ReadonlyArray<T>` と `readonly T[]` のような書き方の違いは、変更として出る。
+
 ## ルール更新ポイント
 
 - `README.md` に「`--diff`」の節を足す。
 
 ## 作業単位
 
-- [ ] Metadata・サブパス・ファイルの比較
-- [ ] 公開名とメンバーの比較、上限、README
+- [x] Metadata・サブパス・ファイルの比較
+- [x] 公開名とメンバーの比較、上限、README
 
 ## 進め方
 
