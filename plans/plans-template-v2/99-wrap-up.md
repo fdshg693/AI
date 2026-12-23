@@ -9,15 +9,17 @@ type: Plan Step
 ## 報告事項
 
 - [x] `plans/` の lint は、これまで pre-commit でも CI でも動いていなかった（プラン作成時に確認） → このプランで対応（Step 4）
-- [ ] フックの並列の `uv run` が `.venv` のファイルを取り合い、コミットが失敗することがある。`real_hooks.py` の `commit_all` で 1 回起きた（Step 4）
-- [ ] CI に足した lint とテストは、push するまで動作を確かめられない（Step 4）
-- [ ] `ai-logs-serverless` は再開できる。VM の Loki の保持は 14 日なので、12-21（UTC）の書き出しは 2027-01-04 までに確かめる（Step 4）
-- [ ] 別の作業ツリーや端末で `plans/` を使っている人にも、取り込んだ時点から新しい lint がかかる（Step 4）
-- [ ] `threads` の導入先は手元の `skill-tools projects list` では見つからなかった。手でコピーした導入先があれば、手で更新が要る（プラン作成時に確認）
+- [x] フックの並列の `uv run` が `.venv` のファイルを取り合い、コミットが失敗することがある。`real_hooks.py` の `commit_all` で 1 回起きた（Step 4） → ルールに追記: `maintenance/docs/lefthook-automation.md`
+- [x] CI に足した lint とテストは、push するまで動作を確かめられない（Step 4） → 報告のみ（次に push したとき、`umbrella-check.yml` の結果を見る）
+- [x] `ai-logs-serverless` は再開できる。VM の Loki の保持は 14 日なので、12-21（UTC）の書き出しは 2027-01-04 までに確かめる（Step 4） → 別のプランへ: [ai-logs-serverless](../ai-logs-serverless/05-cutover-and-retire.md)（中断メモに記載済み）
+- [x] 別の作業ツリーや端末で `plans/` を使っている人にも、取り込んだ時点から新しい lint がかかる（Step 4） → 報告のみ
+- [x] `threads` の導入先は手元の `skill-tools projects list` では見つからなかった。手でコピーした導入先があれば、手で更新が要る（プラン作成時に確認） → 報告のみ
 
 ## 完了記録
 
-（完了した範囲・検証結果・計画との差分を書く）
+- **完了範囲**: `plans` テンプレートを新しい書式と運用に直し、lint・記入例・`threads`・`repo-plans` を合わせた。アンブレラに取り込み、残る 5 つのプランを新しい書式に移した。完了済みの `dependency-refresh` と `oss-notes` は、了承を得て削除した。プランの lint は pre-commit と CI に足した。
+- **検証結果**: 2026-12-24 に、全プランと記入例の lint がエラー 0、`test_lint_plans.py` の 35 件が成功。壊したプランのコミットが pre-commit で止まることは Step 4 で確かめた。CI での動作は未確認。
+- **計画との差分**: 配布した版は 2.0.2（ガイド・lint・記入例を 2.0.0〜2.0.2 に分けた）。ほかは [Step 4](04-rollout.md) の「計画との差分」。
 
 ## やること
 

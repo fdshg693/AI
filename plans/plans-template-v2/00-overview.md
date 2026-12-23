@@ -6,7 +6,7 @@ steps:
   02-lint: done
   03-samples-and-release: done
   04-rollout: done
-  99-wrap-up: todo
+  99-wrap-up: paused
 ---
 
 # plans テンプレート 2.0.0 実装プラン - 概要
