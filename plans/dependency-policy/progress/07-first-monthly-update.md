@@ -1,6 +1,10 @@
 # Step 7 の実施記録（2026-12-22、Windows）
 
-更新と手元の検証まで。push・CI・公開サイト・issue #29 への記録はまだ。
+すべて完了。[AI-skills #18](https://github.com/fdshg693/AI-skills/pull/18)・[AI-mcps #8](https://github.com/fdshg693/AI-mcps/pull/8)・[AI #30](https://github.com/fdshg693/AI/pull/30) で `main` に入れた。
+
+- マージ後の 4 つのワークフローが通り、3 つのサイトがデプロイされた。
+- 公開中の 3 サイトをブラウザで開き、表示とコンソールにエラーが無いことを見た。`skills-site` は検索（API 経由）とスキルの表示も見た。AI の提案は、料金がかかるので実際には動かしていない。
+- `skills`・`mcps` の PR では CI が動かないので、`web-lookup` と `admin-web` は手元の検証だけ。
 
 ## 更新したもの
 

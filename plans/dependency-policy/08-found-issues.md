@@ -1,6 +1,6 @@
 ---
 type: Plan Step
-status: ready
+status: implementing-in-progress
 ---
 
 # Step 8: 途中で見つかった問題をまとめて直す
@@ -9,16 +9,16 @@ status: ready
 
 Step 1〜7 の途中で見つかり、その場で直さなかったものを直す。新しく見つかったら、下の表に足す。
 
-| #   | 直すもの                                                                                                                                                                      | 見つけた所                           | 着手できる時期     |
-| --- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------ | ------------------ |
-| 1   | `task cloud:admin:deploy` を実行しても、`admin-web` が新しいイメージに切り替わらない                                                                                          | [Step 4](04-align-toolchain.md)      | いつでも           |
-| 2   | `task cloud:admin:check` が、Windows の端末で `curl` を見つけられず失敗した                                                                                                   | Step 4                               | いつでも           |
-| 3   | uv を 0.13.15 から 0.14 系へ上げる                                                                                                                                            | Step 4                               | 2026-12-25 以降    |
-| 4   | `model-refresh.yml` が、新しい Node・pnpm で動くことを確かめる                                                                                                                | Step 4                               | 2027-01-01 以降    |
-| 5   | `pr-agent.yml` が、固定したイメージで動くことを確かめる                                                                                                                       | Step 4                               | 次に PR を出した時 |
-| 6   | `workflow/claude-docker` のイメージの Python を 3.12 から 3.13 へ上げる（`just versions-check` の警告）                                                                       | [Step 5](05-policy-and-check.md)     | いつでも           |
-| 7   | `pyproject.toml` の `exclude-newer-package` から `fastmcp`・`fastmcp-slim` を消し、`uv lock` する                                                                             | [Step 6](06-monthly-report.md)       | 2026-12-29 以降    |
-| 8   | `cline` の bridge の `@cline/agents` を 0.2.3 へ、`zod` を 4.6.6 以降へ上げ、`aim2` 側の `zod` 4.4.3 も上げる（脆弱性の修正。どちらもマニフェストか月次の除外で止まっている） | [Step 7](07-first-monthly-update.md) | 2026-12-24 以降    |
+| #   | 直すもの                                                                                                                                                                      | 見つけた所                           | 着手できる時期     | 状態   |
+| --- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------ | ------------------ | ------ |
+| 1   | `task cloud:admin:deploy` を実行しても、`admin-web` が新しいイメージに切り替わらない                                                                                          | [Step 4](04-align-toolchain.md)      | いつでも           | 済み   |
+| 2   | `task cloud:admin:check` が、Windows の端末で `curl` を見つけられず失敗した                                                                                                   | Step 4                               | いつでも           | 済み   |
+| 3   | uv を 0.13.15 から 0.14 系へ上げる                                                                                                                                            | Step 4                               | 2026-12-25 以降    | 未着手 |
+| 4   | `model-refresh.yml` が、新しい Node・pnpm で動くことを確かめる                                                                                                                | Step 4                               | 2027-01-01 以降    | 未着手 |
+| 5   | `pr-agent.yml` が、固定したイメージで動くことを確かめる                                                                                                                       | Step 4                               | 次に PR を出した時 | 未着手 |
+| 6   | `workflow/claude-docker` のイメージの Python を 3.12 から 3.13 へ上げる（`just versions-check` の警告）                                                                       | [Step 5](05-policy-and-check.md)     | いつでも           | 済み   |
+| 7   | `pyproject.toml` の `exclude-newer-package` から `fastmcp`・`fastmcp-slim` を消し、`uv lock` する                                                                             | [Step 6](06-monthly-report.md)       | 2026-12-29 以降    | 未着手 |
+| 8   | `cline` の bridge の `@cline/agents` を 0.2.3 へ、`zod` を 4.6.6 以降へ上げ、`aim2` 側の `zod` 4.4.3 も上げる（脆弱性の修正。どちらもマニフェストか月次の除外で止まっている） | [Step 7](07-first-monthly-update.md) | 2026-12-24 以降    | 未着手 |
 
 ## 読むべきファイル
 
@@ -38,15 +38,20 @@ Step 1〜7 の途中で見つかり、その場で直さなかったものを直
 
 ## 決定事項・注意点／落とし穴
 
-- **1 の原因は、イメージのタグが `latest` で固定なこと。** terraform に差分が出ない。`cloud:mcp:build` と同じように、ビルドごとのタグを付けて `infra/terraform/admin_image.auto.tfvars` に書く形にする。
-- この端末には、Step 4 で手で書いた `admin_image.auto.tfvars` がある（gitignore）。直すまでに別のタグでデプロイするときは、このファイルのタグも書き換える。消すと `terraform.tfvars` の `latest` に戻る。
-- 2 の原因は調べていない。同じ `curl` を使う `cloud:mcp:health` は、同じ端末で動いた。
+- **1 の原因は、イメージのタグが `latest` で固定なこと。** terraform に差分が出なかった。`task cloud:admin:build` が、ビルドごとのタグを `infra/terraform/admin_image.auto.tfvars`（gitignore）に書くようにした。
+- `task cloud:admin:deploy` だけで新しいリビジョンに切り替わることは、2026-12-22 のデプロイで確かめた。
+- 2 の原因は、ループの変数名 `path`。Windows の Task では `PATH` と同じ変数になり、`curl` を見つけられなくなっていた。
 - 3 の `required-version` は `>=0.14,<0.15` にする。`main` に入れたら、全端末で `mise install` が要る。
 - 3 で変わる uv 0.14 の既定: キャッシュの形式、Windows・macOS でのシステム証明書の利用、`UV_LOCKED`・`UV_FROZEN` を付けたときのスクリプトのロックの扱い。
-- 3 で MCP のイメージが変わる。デプロイは、1 の確認と一緒にすると 1 回で済む。ユーザーの了承を得てから行う。
+- 3 で MCP のイメージが変わる。デプロイは、ユーザーの了承を得てから行う。
 - 6 は、イメージをビルドし直し、`claude-agent-sdk` が 3.13 で動くことを確かめる。
 - 8 の 0.2.3 は、`dify-ai-provider`（古い `zod`）と `@langfuse/*`（古い `@ai-sdk/provider-utils`）への依存をやめている。`cross-spawn` は残る（`registry/versions.yaml` の `advisories` に登録済み）。bridge と `aim2` のテストは CI で動かないので、手元で動かす。
 - 5 は、PR に `/review` などをコメントすると動く。OpenAI の API の料金がかかる。
+
+## 実行中に判明した変更
+
+- 1・2・6 を 2026-12-22 に行った。残りは、着手できる時期を待っている。検証の詳細は [progress/08-found-issues.md](progress/08-found-issues.md)。
+- 初回デプロイの手順（`INFRA.md`）に `cloud:admin:build` が抜けていたので足した。
 
 ## ルール更新ポイント
 
