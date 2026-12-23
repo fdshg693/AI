@@ -12,7 +12,7 @@ status: ready
 ## 読むべきファイル・実行推奨Grep
 
 - 優先度 高: `tools/pyinspect/pyinspect_core/diff.py` の `_root_lines`・`_name_lines`・`_group`・`_excerpts` — 今の比べ方と上限
-- 優先度 高: Step 2 で足した基底クラスの解決（`surface.py`）
+- 優先度 高: Step 2 で足した基底クラスの解決（`surface.py` の `SourceTree.resolution_order`・`_members`。追えない基底クラスは `OutsideBase` で、`is_known` は標準ライブラリと組み込み）
 - 優先度 中: `tools/pyinspect/pyinspect_core/surface.py` の `describe` — `overload` をすべて比べる扱い
 - 優先度 中: `tools/pyinspect/tests/test_diff.py` の `test_public_names`・`test_long_signatures_show_the_difference`
 
