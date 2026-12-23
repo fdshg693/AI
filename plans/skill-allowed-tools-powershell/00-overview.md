@@ -1,13 +1,13 @@
 ---
 type: Plan
-status: implementing-in-progress
+status: implementing-done
 ---
 
 ## 実装ステータス
 
 - [x] [01-research-reproduce.md](01-research-reproduce.md) — 止まることの再現と、`PowerShell(...)` の書き方が効く範囲の確認
 - [x] [02-single-cli-skills.md](02-single-cli-skills.md) — 単体の CLI を呼ぶスキルに `PowerShell(...)` を足す
-- [ ] [03-script-skills-and-guidance.md](03-script-skills-and-guidance.md) — 同梱スクリプトを呼ぶスキルへ広げ、書き方の規約を残す
+- [x] [03-script-skills-and-guidance.md](03-script-skills-and-guidance.md) — 同梱スクリプトを呼ぶスキルへ広げ、書き方の規約を残す
 
 # スキルの allowed-tools を PowerShell からの起動にも効かせる 実装プラン - 概要
 
@@ -51,6 +51,8 @@ status: implementing-in-progress
 - Step 1 で問題を再現し、`PowerShell(...)` を並べれば通ることを確かめた。Step 2・3 は行う（[結果](01-research-reproduce.md#実機の結果)）。
 - ルールと本文でパスの引用符の有無が違うと、今の `Bash(...)` でも拒否される。該当する 15 件は、ルールのパスを引用符で囲んで本文に合わせる（2026-12-23 ユーザー決定。[Step 3](03-script-skills-and-guidance.md)）。
 - Step 2 の残り 6 件と Step 3 の広い許可の 5 件は、すべて足すことをユーザーが認めた（2026-12-23）。Step 2 の 7 件は `PowerShell(...)` で許可されることを確かめた（[結果](02-single-cli-skills.md#結果)）。
+
+- Step 3 で `okf-spec` と、`sharing-browser-with-user` の `powershell.exe` は対象から外した（[結果](03-script-skills-and-guidance.md#結果)）。
 
 ## 変更/新規ファイル一覧
 

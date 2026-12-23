@@ -1,6 +1,6 @@
 ---
 type: Plan Step
-status: ready
+status: implementing-done
 ---
 
 # Step 3: 同梱スクリプトを呼ぶスキルへ広げ、規約を残す
@@ -14,6 +14,15 @@ status: ready
 - 広い許可を持つ 5 件は、すべて直す（2026-12-23 ユーザーが承認）。`ja-proofreading` は `pnpm --dir` だけを足す。
 - `writing-skill` に書き方を足す。
 - 変更した全件の `meta.version` を上げ、コミット後に `skill-tools skills update <スキル名>` で `.claude/skills/` のコピーを更新する。
+
+## 結果
+
+2026-12-23、Claude Code 2.1.354。詳細は [progress/03-script-skills-results.md](progress/03-script-skills-results.md)。
+
+- `${CLAUDE_SKILL_DIR}` を含むスキルと広い許可の 5 件のうち、`okf-spec` を除く全件に `PowerShell(...)` を足した。`okf-spec` は起動時の注入でしかスクリプトを呼ばない。
+- 直したスキルから選んで `dontAsk` で動かし、PowerShell からのコマンドが許可されることを確かめた。
+- `sharing-browser-with-user` の `powershell.exe` は、`PowerShell(...)` を書いても拒否されたので足していない。
+- `*` が 2 つあるルールは引数なしのコマンドに一致しない（以前から）。範囲を広げない方針なので直さず、`writing-skill` に書いた。
 
 ## 読むべきファイル・実行推奨Grep
 
