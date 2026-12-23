@@ -5,6 +5,7 @@
 - [docs/](docs/README.md) — 保守の規約・設計判断をまとめた概念ドキュメント
 - [plugin/](plugin/README.md) — このリポジトリ専用の保守スキルを含むプラグイン
 - [scripts/](scripts/) — カタログ生成、検査、Junction 管理などの保守スクリプト
+- [auto-refactor/](auto-refactor/README.md) — 使い捨てのクローンで自動リファクタするための、クローンの管理と機械判定
 - [lefthook/](lefthook/) — サブモジュール向け Git hook 設定
 - [skill-risk/](skill-risk/) — スキルの危うさランキングの手編集入力（変化しやすさの規則 `volatility.yaml`、ドッグフーディング台帳 `dogfood.yaml`）
 

@@ -35,6 +35,7 @@ members = [
     "agent-compat/logs/agent-logs",
     "mcps/dynamic_prompt",
     "mcps/memo",
+    "maintenance/auto-refactor",
 ]
 # claude-docker is not a member: issue-to-pr reaches it through a path dependency,
 # which also resolves when the workflow repository is cloned on its own.

@@ -1,0 +1,235 @@
+"""クローンの静的解析を流し、変更前後の指摘と複雑度を比べる。
+
+解析はクローンの venv とクローンのスクリプトで動かす。既存の解析は自分の位置からルートを決めるので、
+起動側のものを使うと元のチェックアウトを測ってしまう。
+"""
+
+from __future__ import annotations
+
+import ast
+import json
+import re
+import tempfile
+from collections import Counter
+from dataclasses import asdict, dataclass, field
+from pathlib import Path
+
+from auto_refactor.config import GateConfig, Target
+from auto_refactor.proc import run
+from auto_refactor.workspace import Workspace
+
+# 黙って飛ばされると「指摘なし」に見えるので、先に import できることを確かめる。
+_REQUIRED_MODULES = {"imports": "grimp", "lizard": "lizard", "vulture": "vulture", "ruff": "ruff"}
+_SKIPPED_RE = re.compile(r"not importable, skipped|not checked out \(skipped\)")
+_NUMBER_RE = re.compile(r"\d+")
+COPY = "intentional-copy"
+
+
+@dataclass
+class Measurement:
+    findings: list[dict] = field(default_factory=list)
+    functions: list[dict] = field(default_factory=list)
+    errors: list[str] = field(default_factory=list)
+
+
+def _symbols(source: str) -> list[tuple[int, int, str]]:
+    try:
+        tree = ast.parse(source)
+    except SyntaxError:
+        return []
+    kinds = (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)
+    return [
+        (n.lineno, n.end_lineno or n.lineno, n.name) for n in ast.walk(tree) if isinstance(n, kinds)
+    ]
+
+
+def _enclosing(symbols: list[tuple[int, int, str]], line: int) -> str | None:
+    inside = [s for s in symbols if s[0] <= line <= s[1]]
+    return min(inside, key=lambda s: s[1] - s[0])[2] if inside else None
+
+
+def measure(ws: Workspace, gate: GateConfig) -> Measurement:
+    """いまのツリーを測る。同じ内容なら前回の結果を使う。失敗した計測は残さない。"""
+    cache = ws.cache / f"metrics-{ws.tree_key()}.json"
+    if cache.is_file():
+        return Measurement(**json.loads(cache.read_text(encoding="utf-8")))
+    result = _run_analysis(ws, gate.collectors)
+    if not result.errors:
+        cache.write_text(json.dumps(asdict(result), ensure_ascii=False), encoding="utf-8")
+    return result
+
+
+def _run_analysis(ws: Workspace, collectors: tuple[str, ...]) -> Measurement:
+    scripts = ws.root / "maintenance" / "scripts"
+    errors: list[str] = []
+    for name in collectors:
+        module = _REQUIRED_MODULES.get(name)
+        if module and run([ws.python, "-c", f"import {module}"], ws.root, check=False).returncode:
+            errors.append(f"{name}: クローンの venv に {module} がありません")
+    if errors:
+        return Measurement(errors=errors)
+    with tempfile.TemporaryDirectory(prefix="auto-refactor-analysis-") as name:
+        out = Path(name).resolve()
+        only = [arg for collector in collectors for arg in ("--only", collector)]
+        done = run(
+            [ws.python, "-m", "analysis", "--out", out, *only],
+            scripts,
+            env=ws.env(PYTHONPATH=str(scripts)),
+            check=False,
+        )
+        log = done.stdout + done.stderr
+        findings: list[dict] = []
+        for collector in collectors:
+            path = out / "collectors" / f"{collector}.json"
+            data = json.loads(path.read_text(encoding="utf-8")) if path.is_file() else None
+            if data is None or data["error"]:
+                errors.append(f"{collector}: {data['error'] if data else '結果がありません'}")
+                continue
+            findings += data["findings"]
+        errors += [line.strip() for line in log.splitlines() if _SKIPPED_RE.search(line)]
+        if done.returncode and not errors:
+            errors.append(f"解析が失敗しました: {log.strip()[-800:]}")
+        functions_file = out / "functions.json"
+        functions = (
+            json.loads(functions_file.read_text(encoding="utf-8"))
+            if functions_file.is_file()
+            else []
+        )
+    _add_symbols(ws.root, findings)
+    return Measurement(findings, functions, errors)
+
+
+def _add_symbols(root: Path, findings: list[dict]) -> None:
+    """行番号は変更でずれるので、囲んでいる関数かクラスの名前を足す。"""
+    cache: dict[str, list[tuple[int, int, str]]] = {}
+    for finding in findings:
+        path, line = finding["path"], finding["line"]
+        if finding["symbol"] or not line or not path.endswith(".py"):
+            continue
+        if path not in cache:
+            file = root / path
+            text = file.read_text(encoding="utf-8", errors="replace") if file.is_file() else ""
+            cache[path] = _symbols(text)
+        finding["symbol"] = _enclosing(cache[path], line)
+
+
+# --- 比較 ---
+
+
+def finding_key(finding: dict) -> tuple[str, str, str, str]:
+    """行のずれと数値の変化に左右されないキー。
+
+    関数を別のファイルへ移しただけのときに「新しい指摘」としないため、名前があればパスを入れない。
+    """
+    name = (finding["symbol"] or "").split("::")[-1].split(".")[-1]
+    message = _NUMBER_RE.sub("#", finding["message"])
+    return finding["tool"], finding["rule"], name or finding["path"], message
+
+
+def excess(functions: list[dict], paths: set[str], threshold: int) -> int:
+    """しきい値を超えた分の認知的複雑度の合計。"""
+    return sum(max(0, f["cognitive"] - threshold) for f in functions if f["path"] in paths)
+
+
+def matching(findings: list[dict], target: Target) -> list[dict]:
+    return [
+        f
+        for f in findings
+        if (f["tool"], f["rule"], f["path"]) == (target.tool, target.rule, target.path)
+        and (
+            not target.symbol or (f["symbol"] or "").split(".")[-1] == target.symbol.split(".")[-1]
+        )
+        and (not target.line or f["line"] == target.line)
+    ]
+
+
+def totals(functions: list[dict], paths: set[str], threshold: int) -> dict[str, int]:
+    inside = [f for f in functions if f["path"] in paths]
+    return {
+        "excess": excess(functions, paths, threshold),
+        "cognitive": sum(f["cognitive"] for f in inside),
+        "functions": len(inside),
+        "params": sum(f["params"] for f in inside),
+        "nloc": sum(f["nloc"] for f in inside),
+    }
+
+
+@dataclass
+class Comparison:
+    problems: list[str]
+    review: list[str]
+    before: dict[str, int]
+    after: dict[str, int]
+    new: list[str]
+    fixed: list[str]
+
+
+def compare(
+    before: Measurement,
+    after: Measurement,
+    paths: set[str],
+    targets: tuple[Target, ...],
+    gate: GateConfig,
+) -> Comparison:
+    """指標の基準（プランの「指標の基準」）に照らす。設計の候補は targets が空。"""
+    old = Counter(finding_key(f) for f in before.findings if f["category"] != COPY)
+    now = Counter(finding_key(f) for f in after.findings if f["category"] != COPY)
+    describe = " ".join
+    new = sorted(describe(k) for k in (now - old).elements())
+    fixed = sorted(describe(k) for k in (old - now).elements())
+    limit = gate.cognitive_threshold
+    first, last = totals(before.functions, paths, limit), totals(after.functions, paths, limit)
+    problems = [f"新しい指摘: {item}" for item in new]
+    if last["excess"] > first["excess"]:
+        problems.append(f"超過分の複雑度が増えた: {first['excess']} → {last['excess']}")
+    functions: dict[tuple[str, int], int] = {}  # 同じ関数への複数の指摘は 1 回だけ数える
+    for target in targets:
+        label = f"{target.tool} {target.rule} {target.path} {target.symbol or target.line}"
+        hits = matching(before.findings, target)
+        if not hits:
+            problems.append(f"狙った指摘が変更前に無い: {label}")
+            continue
+        for hit in hits:
+            if now[finding_key(hit)] >= old[finding_key(hit)]:
+                problems.append(f"狙った指摘が消えていない: {label}")
+            if hit["category"] == "complexity" and hit["line"]:
+                functions |= _excess_at(before.functions, hit, limit)
+    required = min(sum(functions.values()), gate.min_excess_reduction)
+    if required and first["excess"] - last["excess"] < required:
+        problems.append(
+            f"超過分の減りが足りない: {first['excess']} → {last['excess']}（{required} 以上必要）"
+        )
+    review = []
+    if required and last["cognitive"] >= first["cognitive"]:
+        review.append(
+            f"複雑度の総和が減っていない（{first['cognitive']} → {last['cognitive']}、"
+            f"関数 {first['functions']} → {last['functions']}、引数 {first['params']} → "
+            f"{last['params']}）。分けた関数が単独で意味を持つかを判定すること"
+        )
+    return Comparison(problems, review, first, last, new, fixed)
+
+
+def _excess_at(functions: list[dict], finding: dict, threshold: int) -> dict[tuple[str, int], int]:
+    inside = [
+        f
+        for f in functions
+        if f["path"] == finding["path"] and f["start"] <= finding["line"] <= f["end"]
+    ]
+    if not inside:
+        return {}
+    inner = min(inside, key=lambda f: f["end"] - f["start"])
+    return {(inner["path"], inner["start"]): max(0, inner["cognitive"] - threshold)}
+
+
+def copy_problems(before: Measurement, touched: dict[str, list[tuple[int, int]]]) -> list[str]:
+    """意図的な複製の範囲を変えたもの。touched はパス → 変更前の行の範囲。"""
+    problems = []
+    for finding in before.findings:
+        if finding["category"] != COPY or not finding["line"]:
+            continue
+        start, end = finding["line"], finding["line"] + int(finding["value"] or 1) - 1
+        if any(first <= end and last >= start for first, last in touched.get(finding["path"], [])):
+            problems.append(
+                f"意図的な複製の片方を変えている: {finding['path']}:{start}-{end}（{finding['message']}）"
+            )
+    return problems
