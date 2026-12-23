@@ -54,15 +54,26 @@ type: Plan Step
 - 解析は `worker_threads` の Worker で動かし、制限時間 60 秒（`terminate()`）と `resourceLimits.maxOldGenerationSizeMb: 2048` を付ける。メモリ不足（`ERR_WORKER_OUT_OF_MEMORY`）でも本体は落ちず、索引を残せる。実測の最大は `mermaid` の 4.6 秒・759 MB。
 - 解析に失敗しても索引は作り、理由を Public surface に書く。
 
+## 計画との差分
+
+- ファイルを分けた。`program.ts`（列挙と定義の追跡）・`signature.ts`（1 行のシグネチャ）・`surface-worker.ts`（Worker のエントリ。`tsup.config.ts` にも足した）・`surface.ts`（起動と書式）。
+- Step 4・5 で使う構造化した結果は `readSurface` が返す `Surface`。シグネチャは 10,000 文字まで持ち、表示のときに切る。
+- `same as` は、先に出た入口の節に `Same as` の 1 行で書く。`@types/node` では `node:` 付きの名前が 50 件を超え、別の行にすると長いため。
+- 値を先、型だけの名前を後に並べる。200 件で切れても、呼び出す側が探す名前が残る。
+- `declare module` で別の入口が足した名前は、その入口を import しない限り出さない。全入口を 1 つのプログラムで読むので、混ざるため。
+- `@types` の案内は、`Partial` のときだけでなく、型定義の無いパッケージ全部に出す。
+
+検証: 公開名（値）を実行時と比べ、`zod`・`hono`・`commander`・`date-fns`・`three`・`chalk`・`ai` で一致した。`semver`・`express` は `default` を除いて一致、`react` は開発用のビルドだけにある 2 件、`dayjs` は型定義と実体の差だけ。
+
 ## ルール更新ポイント
 
 - `README.md` に、公開名の決め方・`Partial` の意味・`external` の意味・`typescript` を 6.0 系に留める理由を書く。
 
 ## 作業単位
 
-- [ ] 入口の解決と、型定義からの公開名・場所・シグネチャ
-- [ ] `declare module`・`export =`・`.js` だけのパッケージ、`Partial` と `external`
-- [ ] 表示の上限・重複のまとめ・README
+- [x] 入口の解決と、型定義からの公開名・場所・シグネチャ
+- [x] `declare module`・`export =`・`.js` だけのパッケージ、`Partial` と `external`
+- [x] 表示の上限・重複のまとめ・README
 
 ## 進め方
 

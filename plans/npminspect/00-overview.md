@@ -4,7 +4,7 @@ status: implementing-in-progress
 steps:
   01-research-analysis: done
   02-fetch-and-index: done
-  03-public-surface: todo
+  03-public-surface: done
   04-symbol: todo
   05-diff: todo
   06-skill-and-registration: todo
