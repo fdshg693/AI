@@ -10,9 +10,10 @@ status: implementing-in-progress
 - [x] [03-import-with-deps.md](03-import-with-deps.md) — `--import` を依存込みの明示オプションにする
 - [x] [04-symbol-lookup.md](04-symbol-lookup.md) — `--symbol` で定義の場所を引く
 - [x] [05-cache-without-network.md](05-cache-without-network.md) — 版ピンのキャッシュヒットで通信しない
-- [ ] [06-sdist.md](06-sdist.md) — wheel が無い版は sdist を展開する
+- [x] [06-sdist.md](06-sdist.md) — wheel が無い版は sdist を展開する
 - [ ] [07-version-diff.md](07-version-diff.md) — `--diff` で 2 つの版を比べる
 - [ ] [08-skill-and-verification.md](08-skill-and-verification.md) — スキルの同期と実パッケージでの確認
+- [ ] [09-bug-fixes.md](09-bug-fixes.md) — 見つかった不具合をまとめて直す
 
 # pyinspect の調査効率の改善 - 概要
 
@@ -45,6 +46,7 @@ status: implementing-in-progress
 6. [06-sdist.md](06-sdist.md) — Step 1 のパッケージ検出と Step 5 のキャッシュ経路が前提
 7. [07-version-diff.md](07-version-diff.md) — Step 2・5・6 が前提
 8. [08-skill-and-verification.md](08-skill-and-verification.md)
+9. [09-bug-fixes.md](09-bug-fixes.md) — 実行中に足したステップ。Step 8 までに見つかった不具合を対象にする
 
 番号順に進める。Step 4 までで主な効果が出るので、そこで区切ってもよい。
 
@@ -65,6 +67,7 @@ status: implementing-in-progress
 
 - `tools/pyinspect/pyinspect_core/layout.py` — パッケージのルートとテストの検出（Step 1）
 - `tools/pyinspect/pyinspect_core/surface.py` — 静的解析（Step 2・4）
+- `tools/pyinspect/pyinspect_core/sdist.py` — sdist の展開（Step 6）
 - `tools/pyinspect/pyinspect_core/diff.py` — 版の比較（Step 7）
 - `tools/pyinspect/tests/` の `test_layout.py`・`test_surface.py`・`test_symbol.py`・`test_importer.py`・`test_cache.py`・`test_sdist.py`・`test_diff.py`
 
@@ -85,5 +88,6 @@ status: implementing-in-progress
 
 - **TODO化**: 1 ステップを 1 つの TODO・1 コミットにする。コミットは `tools` サブモジュールの中で行い、最後にアンブレラのポインタを更新する。
 - **着手前**: `uv run plans/snapshot_plan.py plans/pyinspect-improvements` で初版を凍結する。
+- **不具合**: 途中で見つけた既存の不具合は、そのステップでは直さず [09-bug-fixes.md](09-bug-fixes.md) の一覧に足す。そのステップの変更で入れた不具合と、直さないと進めないものは、その場で直す。
 - **テスト**: `tools/pyinspect` で全件を実行する（着手前は 46 件、約 10 秒）。通信はすべて `FakeSession` で置き換える。
 - **uv の版**: Git Bash の素の `uv` は 0.9.7 に解決されることがあり、`uv.lock` を読めない。`mise exec -- uv`（0.13.15 を確認済み）を使う。

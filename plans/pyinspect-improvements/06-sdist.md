@@ -1,6 +1,6 @@
 ---
 type: Plan Step
-status: ready
+status: implementing-done
 ---
 
 # Step 6: wheel が無い版は sdist を展開する
@@ -19,12 +19,14 @@ wheel が 1 つも無い版では sdist をダウンロードし、展開だけ�
 
 ### 新規
 
+- `tools/pyinspect/pyinspect_core/sdist.py` — sdist の展開
 - `tools/pyinspect/tests/test_sdist.py`
 
 ### 変更
 
 - `pyinspect_core/pypi.py` — sdist の情報の読み取り
-- `pyinspect_core/index.py` — sdist の展開
+- `pyinspect_core/index.py` — `PKG-INFO` を推奨パスに出す
+- `pyinspect_core/surface.py` — `src/` を外したモジュール名、`--symbol` の並び
 - `pyinspect_core/layout.py` — `src/` 配置への対応
 - `pyinspect_core/inspect.py`・`cache.py` — 選択と、配布物の種類の記録
 - `pyinspect_core/config.py`、`tests/wheel_fixtures.py`・`test_inspect.py`、`README.md`、`pyproject.toml`（`description`）
@@ -50,9 +52,20 @@ wheel が 1 つも無い版では sdist をダウンロードし、展開だけ�
 - Windows では、長いパスや、大文字と小文字だけが違う名前で展開に失敗しうる。これも `sdist-unextractable` にする。途中まで展開したものは残さない。
 - yanked の扱いは wheel と同じにする。
 - `_reuse_tree` は、`State` に `CacheState.status`、`Reason` に `read_wheel` の名前とサイズを書く。sdist では `fetched:sdist` と sdist のファイル名になるようにする。飛ばしたリンクの件数も、キャッシュから返すときに消えないように `.complete` に残す。
-- **既存の不具合**: キャッシュ済みの版に `--import` を付けると、import 用の wheel がサイズの上限を超えていてもダウンロードする（`_inspect_locked` の `_ensure_wheel`。Step 5 より前から）。`_decide` を触るこのステップで直す。
+- `--import` がサイズの上限を無視する不具合など、既存の不具合はここでは直さない（[Step 9](09-bug-fixes.md)）。
 - あとから wheel が公開されたら、版を省略したときか `--refresh` で wheel に切り替わるようにする。
 - metadata-only のキャッシュは毎回通信して作り直す（Step 5）。既存の「wheel 無し」のキャッシュは、次の実行で sdist に置き換わる。
+
+## 実行中に判明した変更
+
+- 展開は `index.py` ではなく、新しい `sdist.py` に置いた。パス・リンク・サイズの検査がまとまった量になったため。
+- `src/` の対応は `surface.py` にも要った。モジュール名が `src.demo` のままだと、`from demo.core import x` の再 export を追えない。
+- sdist かどうかは、`*.dist-info` が無く、`PKG-INFO`・`setup.py`・`pyproject.toml` のどれかがあることで見分ける。wheel に `src/` があっても、これまでどおり `src.demo` と扱う。
+- リンクの件数は `Reason` に書き、`.complete` の `skipped_links` に残す。`CacheState.status` は `fetched`・`fetched:sdist`・`metadata-only` のどれか。実体の有無は `is_fetched` で判定する。
+- 取得済みの wheel は、PyPI に sdist しか残っていなくても、sdist に置き換えない。
+- `pypi.py` の `WheelFile`・`download_wheel` は、sdist にも使うので `DistFile`・`download_file` に改めた。
+- `lib/` など `src/` 以外の置き場所は判別しない（README に書いた）。
+- 実在のパッケージでは docopt 0.6.2・sgmllib3k 1.0.0（`.tar.gz`）と wget 3.2（`.zip`）で索引と公開名を確かめた。どれも直下の単一ファイルで、`src/` 配置は単体テストだけで確かめた。pyspark 4.3.0 は想定どおりサイズ超過で終了コード 4。
 
 ## ルール更新ポイント
 
