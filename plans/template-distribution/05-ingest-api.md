@@ -1,6 +1,6 @@
 ---
 type: Plan Step
-status: ready
+status: implementing-in-progress
 ---
 
 # Step 5: 収集 API を `template` に対応させる（mac でデプロイ）
@@ -10,10 +10,16 @@ status: ready
 収集 API が種別 `template` のイベントとフィードバックを受け取れるようにし、デプロイする。コードとテストは Windows で直し、AWS の作業は mailbox で mac に引き継ぐ。
 
 1. **Windows**: `handler.py` の種別に `template` を足し、テストを通してコミットする。
-2. **Windows**: ユーザーの了承を得て、`infra` → アンブレラの順に push する。
+2. **Windows**: ユーザーの了承を得て、`infra` と、ほかに未 push のコミットがあるサブモジュール（`templates`・`tools`・`skills`）→ アンブレラの順に push する。
 3. **Windows**: `agent-mailbox` で mac に依頼を送る（下の「依頼に書くこと」）。
 4. **mac**: 依頼を受け、`just plan` → `just apply` でデプロイし、動作を確かめて `done` で結果を返す。
 5. **Windows**: 結果を確かめて、このステップを完了にし、Step 6 に進む。
+
+### 進み具合
+
+- [x] handler とテスト — `infra` の `c959c7f`（`windows` ブランチ）。`just test` は 56 件成功
+- [ ] push と依頼の送信 — ユーザーの了承待ち。依頼の ID: 未送信
+- [ ] mac の結果の確認
 
 ### 依頼に書くこと
 
@@ -28,7 +34,7 @@ status: ready
 
 **受け側の変更を確かめるため（優先度: 高）**
 
-- 読む: `infra/skill-tools-telemetry/lambda/handler.py` — `_SKILL_KINDS`・`_FB_KINDS`・`_TYPE_TEXT`（`version`・`agent` は任意なので、種別以外の変更は要らない見込み）
+- 読む: `infra/skill-tools-telemetry/lambda/handler.py` — `_EVENT_KINDS`・`_FB_KINDS`・`_TYPE_TEXT`（`version`・`agent` は任意なので、種別以外の変更は要らない見込み）
 - 読む: `infra/skill-tools-telemetry/tests/test_handler.py` — 種別ごとのテストの形
 - 読む: `infra/skill-tools-telemetry/README.md` — 「作成・変更」と「API」、Function URL を変えられない制約
 
@@ -57,6 +63,11 @@ status: ready
 - mac の返事を待つ間に Step 4 を進めてよい。Step 6 は始めてもよいが、公開は待つ。
 - 収集 Lambda が自動停止中（予約同時実行 0）だと、`apply` で再開する。plan にその差分が出たら、停止の理由を先にユーザーへ伝える。
 - 確認で送る 2 件の FB・イベントは残る。FB は消えない設定なので、題名と本文に確認用と書く。
+
+## 実行中に判明した変更
+
+- `_SKILL_KINDS` は `template` も含むので `_EVENT_KINDS` に改名した。
+- Step 1〜4 のコミットも未 push だった。アンブレラだけを push するとポインタの先が無くなるので、「やること」2 に対象のサブモジュールを足した。
 
 ## ルール更新ポイント
 
