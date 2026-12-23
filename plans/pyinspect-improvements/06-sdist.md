@@ -49,8 +49,10 @@ wheel が 1 つも無い版では sdist をダウンロードし、展開だけ�
 - 直下の `setup.py` を、単一ファイルのモジュールと間違えない（`conftest.py`・`noxfile.py` なども同じ）。
 - Windows では、長いパスや、大文字と小文字だけが違う名前で展開に失敗しうる。これも `sdist-unextractable` にする。途中まで展開したものは残さない。
 - yanked の扱いは wheel と同じにする。
+- `_reuse_tree` は、`State` に `CacheState.status`、`Reason` に `read_wheel` の名前とサイズを書く。sdist では `fetched:sdist` と sdist のファイル名になるようにする。飛ばしたリンクの件数も、キャッシュから返すときに消えないように `.complete` に残す。
+- **既存の不具合**: キャッシュ済みの版に `--import` を付けると、import 用の wheel がサイズの上限を超えていてもダウンロードする（`_inspect_locked` の `_ensure_wheel`。Step 5 より前から）。`_decide` を触るこのステップで直す。
 - あとから wheel が公開されたら、版を省略したときか `--refresh` で wheel に切り替わるようにする。
-- 既存の「wheel 無し」のキャッシュは、次の実行で sdist に置き換わる。
+- metadata-only のキャッシュは毎回通信して作り直す（Step 5）。既存の「wheel 無し」のキャッシュは、次の実行で sdist に置き換わる。
 
 ## ルール更新ポイント
 

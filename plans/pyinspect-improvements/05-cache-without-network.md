@@ -1,6 +1,6 @@
 ---
 type: Plan Step
-status: ready
+status: implementing-done
 ---
 
 # Step 5: 版ピンのキャッシュヒットで通信しない
@@ -41,6 +41,15 @@ status: ready
 - `--import` を付けたときは、使う wheel が手元にあれば通信しない。無ければ通常の経路に進む。純 Python の wheel は、読む用のものをそのまま使える。
 - 今の Status の `Reason` は、キャッシュヒットでも `downloaded` と出る。使ったファイル名とサイズだけを書く形に直す。
 - 起動の約 0.8 秒の内訳は未調査。`python -X importtime` で測り、`requests` の読み込みが主な原因なら、通信するときまで遅らせる。そうでなければ触らない。
+
+## 実行中に判明した変更
+
+- 取得日時は、索引の Status に `PyPI checked`（UTC）として書く。`pypi.json` のキーは `checked_at`。日時が無ければ、索引のほかの表記に合わせて `(unknown)` と書く。
+- metadata-only のキャッシュは再利用をやめ、通信のたびに作り直す。以前は、通信しても yanked や理由が更新されなかった。
+- `--import` で手元の wheel を使うのは、`.complete` に記録した名前のものだけ。取得の中断で、途中までのファイルが `wheels/` に残ることがあるため。
+- 手元にある版の案内は、版の省略時だけでなく、`--refresh` やピンした版の取得に失敗したときも出す。
+- 起動時間: pyinspect 自身の読み込み約 0.22 秒のうち、約 0.14 秒が `requests` だった。通信するときまで読み込まないようにした。Python 自体の起動に約 0.25 秒かかり、これは残る。
+- `inspect.py` は、`_inspect_offline`（キャッシュから返す）、`_inspect_locked`（取得して作る）、`_reuse_tree`（両方が使う索引の書き直し）に分けた。Step 6・7 はここを変える。
 
 ## ルール更新ポイント
 
