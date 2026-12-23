@@ -136,6 +136,10 @@ tools:
     requires_tools:
       mslearn: library
       tav: library
+  npminspect:
+    path: tools/npminspect
+    install: "cd tools/npminspect && pnpm install && pnpm build && pnpm add -g ."
+    description: tools/npminspect/package.json#description
   openrouter-models:
     path: tools/openrouter
     install: "cd tools/openrouter && pnpm install && pnpm build && pnpm add -g ."
