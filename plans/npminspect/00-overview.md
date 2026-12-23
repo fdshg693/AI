@@ -5,7 +5,7 @@ steps:
   01-research-analysis: done
   02-fetch-and-index: done
   03-public-surface: done
-  04-symbol: todo
+  04-symbol: done
   05-diff: todo
   06-skill-and-registration: todo
   07-runtime-import: todo
