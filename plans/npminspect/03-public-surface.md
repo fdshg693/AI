@@ -4,7 +4,7 @@ type: Plan Step
 
 # Step 3: 公開名・定義の場所・シグネチャ
 
-> [02-fetch-and-index.md](02-fetch-and-index.md) の続き。Step 1 の調査結果で本文を更新してから着手する。
+> [02-fetch-and-index.md](02-fetch-and-index.md) の続き。Step 1 の調査結果は反映済み。
 
 ## やること
 
@@ -26,28 +26,32 @@ type: Plan Step
 
 ### 新規
 
-- `tools/npminspect/src/program.ts` — TypeScript のプログラムの作成と入口の解決
+- `tools/npminspect/src/program.ts` — Worker の中で動かす TypeScript のプログラムの作成（入口は `layout.ts` が解決したもの）
 - `tools/npminspect/src/surface.ts` — 公開名の列挙と書式
 - `tools/npminspect/tests/surface.test.ts`
 
 ### 変更
 
 - `tools/npminspect/src/inspect.ts`・`src/index-file.ts` — 節の差し込み
-- `tools/npminspect/package.json` — `typescript` を実行時の依存に追加（6.0 系に固定）
-- `pnpm-lock.yaml`（アンブレラ） — ポインタの更新と同じコミットに入れる
 - `tools/npminspect/README.md`
 
 ## 決定事項・注意点／落とし穴
 
+- 公開名は `getExportsAndPropertiesOfModule` で列挙する。`getExportsOfModule` では、`export =` の値が持つ関数（`@types/lodash` の 307 件）も CommonJS の名前（`react`・`semver`）も出ない。同じ名前が 2 回返ることがあるので、名前で重複を除く。
+- `export type { X }` で出るクラスは、別名を解決すると値に見える（`hono` の `HonoRequest`）。`ts.isTypeOnlyExportDeclaration` で見分け、型として表示する。別名が何段も続くときは途中の段も見る。
+- 解決先に宣言が無い別名は `external` にする。`export *` の依存は型チェッカーの結果に現れないので、`export *` の文を辿って見つける（`vue` の `.` は、実行時の 172 件のうち 2 件しか取れない）。
+- `export =` があるときは、値そのものを `export =` の 1 行として先頭に書く。`minimist` のように、名前が無く関数だけを出すパッケージがあるため。
+- 入口がモジュールでないとき（`@types/node`）は、`getAmbientModules` のうち `tree/` で宣言されたものを、サブパスの代わりにモジュール名で並べる。`node:fs` と `fs` のように中身が同じものは `same as` でまとめる。グローバルの宣言は件数と名前だけを 1 節に書く。
+- 公開名が 0 件のモジュールには 2 種類ある。型定義なら「宣言の結合だけ」（`@types/react` の `./canary`）と書き、`Partial` にしない。`.js` で `export =` も無ければ `Partial` にする（`lodash`）。
 - `typescript` の依存は `~6.0` で書く。`^` やメジャー指定なしだと 7 系に上がったときに API ごと無くなる。
 - ファイルの読み込みは `tree/` の中と TypeScript 自身の標準ライブラリだけに限る。既定のホストは親ディレクトリの `node_modules` を探すので、このリポジトリに入っている別の版の依存を拾い、結果が実行場所で変わってしまう。`types` の自動読み込みも切る。
 - 依存は取得しない。依存からの再 export は `external: <パッケージ名>` と書き、存在しない扱いにしない。`export * from "<依存>"` は展開できないので、その入口を `Partial` にする。
 - シグネチャは型チェッカーが推論した文字列ではなく、宣言の本文から作る。依存が無いので、推論では型が `any` に化ける。
-- 型定義を優先し、無ければ ESM の `.js` を読む。どちらでも取れない入口（CommonJS の代入など）は `Partial` と理由を書き、`@types/<name>` があればそのコマンド例を添える。`@types` の有無を調べる通信は、型定義が無く、調査結果がまだ保存されていないときだけ行う。版がキャッシュ済みなら通信しない約束を守るため、キャッシュ命中時には行わず「未確認（`--refresh` で確認）」と書く。通信に失敗しても索引は作る。
+- 型定義を優先し、無ければ `.js` を ESM も CommonJS も同じ方法で読む（`allowJs`）。どちらでも取れない入口は `Partial` と理由を書き、`@types/<name>` があればそのコマンド例を添える（スコープ付きは `@types/scope__name`。404 なら無し。`deprecated` のものは中身の無いスタブなので案内しない）。`@types` の有無を調べる通信は、型定義が無く、調査結果がまだ保存されていないときだけ行う。版がキャッシュ済みなら通信しない約束を守るため、キャッシュ命中時には行わず「未確認（`--refresh` で確認）」と書く。通信に失敗しても索引は作る。
 - 型だけの公開名（`interface`・`type`）と値の公開名を区別して表示する。
 - 別のサブパスと公開名・定義がすべて同じ入口（`zod` の `.` と `./v4`）は、`same as .` の 1 行にまとめる。
 - 表示の上限は、サブパス 8 件、サブパスごとに 200 件、1 行 160 文字。解析は全部の入口に対して行い、表示だけを絞る（`hono` は 70 サブパス）。`.` を先頭に置く。`*` を含むサブパスは展開せず、パターンのまま書く。
-- 解析は本体と分けて動かし、制限時間とメモリの上限を付ける（方法と値は Step 1）。メモリ不足で落ちても索引は残すため。
+- 解析は `worker_threads` の Worker で動かし、制限時間 60 秒（`terminate()`）と `resourceLimits.maxOldGenerationSizeMb: 2048` を付ける。メモリ不足（`ERR_WORKER_OUT_OF_MEMORY`）でも本体は落ちず、索引を残せる。実測の最大は `mermaid` の 4.6 秒・759 MB。
 - 解析に失敗しても索引は作り、理由を Public surface に書く。
 
 ## ルール更新ポイント
@@ -63,4 +67,4 @@ type: Plan Step
 ## 進め方
 
 - **実行主体**: メインエージェント。
-- 検証: Step 1 の対象パッケージで索引を作り、`.` の公開名を、別に入れた同じ版を実際に import した結果（値の名前）と比べて、差を説明できることを確かめる。
+- 検証: Step 1 の対象パッケージで索引を作り、`.` の公開名を、別に入れた同じ版を実際に import した結果（値の名前）と比べて、差を説明できることを確かめる。Step 1 の試作では、`zod`・`ai`・`commander`・`date-fns`・`three`・`semver` で差が無かった。

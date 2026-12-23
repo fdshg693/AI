@@ -4,7 +4,7 @@ type: Plan Step
 
 # Step 2: 取得・キャッシュ・索引
 
-> [01-research-analysis.md](01-research-analysis.md) の続き。Step 1 の調査結果（入口の決め方）で本文を更新してから着手する。
+> [01-research-analysis.md](01-research-analysis.md) の続き。Step 1 の調査結果は反映済み。
 
 ## やること
 
@@ -40,7 +40,7 @@ type: Plan Step
 - `src/registry.ts` — 指定の解釈、メタデータと tarball の取得、検証
 - `src/archive.ts` — tarball の安全な展開
 - `src/cache.ts` — 状態ファイル、完了の印、置換
-- `src/layout.ts` — 入口（サブパス）・型定義の有無・テストのディレクトリの検出
+- `src/layout.ts` — 入口（サブパス）の解決・型定義の有無・テストのディレクトリの検出
 - `src/index-file.ts` — `index.md` の組み立て
 - `src/inspect.ts` — 全体の流れ
 - `tests/` — 上に対応するテストと、メモリ上で tarball を作る補助
@@ -83,6 +83,13 @@ type: Plan Step
 - metadata-only は実体なしとして扱い、次回も通信して取り直す。
 - Windows では改名が一時的に失敗するので、pyinspect の `cache.py` と同じく短く再試行する。
 
+**入口の解決**
+
+- 型定義の入口は、規則を自作せず `typescript` の `ts.resolveModuleName` で決める。`tree/` を仮想の `node_modules/<name>` に見せるホストを渡し、`moduleResolution: NodeNext` で、仮想の `.mts` から `<name>/<サブパス>` を import したときの解決先を使う。解決できなければ `.cts` からの require で試す。
+- ホストが見せるのは `tree/` と TypeScript の標準ライブラリだけにする。Step 3 の解析も同じホストを使う。
+- 実装（JS）の入口は、`exports` を `node`・`import`・`default` の条件で上から辿り、無ければ `import` を `require` に替えて辿る。`exports` が無ければ `main`、それも無ければ `index.js`。TypeScript は型定義を優先して返すので、こちらは短い関数を書く。
+- サブパスの一覧は `exports` のキー。`exports` が文字列か条件だけのときと、無いときは `.` だけ。値が `null` のもの、`*` を含むもの、`.json` は解決しない。
+
 **索引**
 
 - Status に、レジストリの情報を取得した日時（UTC）を `Registry checked` として書く。`--refresh` が要るかの判断に使う。
@@ -94,7 +101,7 @@ type: Plan Step
 
 **パッケージ**
 
-- `engines.node` は `>=22`（`openrouter-models` と同じ）。実行時の依存は `tar` と、`.npminspect.toml` を読む `smol-toml`（Node に標準の TOML パーサーは無い）。版は公開から 7 日以上たったものにする。
+- `engines.node` は `>=22`（`openrouter-models` と同じ）。実行時の依存は `tar`、入口の解決に使う `typescript`（`~6.0`。理由は Step 3）、`.npminspect.toml` を読む `smol-toml`（Node に標準の TOML パーサーは無い）。版は公開から 7 日以上たったものにする。
 - テストは通信しない。`fetch` を差し替え、tarball はテストの中で作る。設定の場所は製品側の解決関数から取り、実際のホームに触らない。
 
 ## ルール更新ポイント
@@ -106,7 +113,7 @@ type: Plan Step
 - [ ] 雛形（マニフェスト・CLI の入口・`--version`・レイヤー設定と `--show-config`）、ワークスペースへの追加、CI のジョブ
 - [ ] 指定の解釈、メタデータと tarball の取得・検証・展開
 - [ ] キャッシュ、`--refresh`、オフライン動作
-- [ ] 索引の生成と README
+- [ ] 入口の解決、索引の生成、README
 
 ## 進め方
 
