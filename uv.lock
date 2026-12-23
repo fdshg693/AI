@@ -2421,7 +2421,7 @@ wheels = [
 
 [[package]]
 name = "pyinspect-cli"
-version = "0.1.15"
+version = "0.1.16"
 source = { editable = "tools/pyinspect" }
 dependencies = [
     { name = "packaging" },
