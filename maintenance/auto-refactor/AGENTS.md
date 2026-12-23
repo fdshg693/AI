@@ -23,6 +23,7 @@
 - `auto_refactor/surface.py` — 外から見える形
 - `auto_refactor/checks.py` — 差分だけを見る検査
 - `auto_refactor/gate.py` — 検査を順に流す `Gate`
+- `auto_refactor/trial.py`・`trials/` — 欠陥入りと正しい差分の見本を、ゲートとレビューに通す試験
 - `tests/test_samples.py` — 良い変更と悪い変更の見本
 
 ## 役割
@@ -45,11 +46,12 @@
 - 証跡とログはクローンの外に置き、場所を明示して渡す。クローンは消してよいものとして扱う。
 - 新しい経路を足したら、`tests/test_campaign.py` に `FakeCore` の台本で通すテストを足す。
 - **判定の基準（`gate.toml`・検査）を変えるときは、`tests/test_samples.py` に見本も足す。** 悪い変更は、想定した検査で止まることまで確かめる。
+- プロンプト・ゲート・レビューのモデルを変えたら、`trial` を新しい ID で流し直す（課金を伴うので、先に費用を伝える）。
 - 調べられなかったものは合格にしない。ツールが動かない・結果が無いときは、例外か理由で不合格にする。
 - 元のチェックアウトには書かない。Git・解析・テストは、`Workspace` の `root` の中のもの（クローンの venv とスクリプト）で動かす。起動側のものを使うと、元のチェックアウトを調べてしまう。
 - 消す・戻す操作は `workspace.py` にだけ置き、目印（`workspace.json`）を確かめてから行う。
 - 子プロセスは `proc.run()` で起動する。環境変数の掃除をここに集めている。
 - `requires-python` は uv workspace 全体の範囲を決めるので、ほかのメンバーより狭くしない。
-- `cognitive_threshold` は `maintenance/scripts/analysis/collectors/lizard.py` と同じ値にする（テストが確かめる）。
+- `cognitive_threshold` は `maintenance/scripts/analysis/collectors/lizard.py`、`large_file_lines` は同じフォルダの `size.py` と同じ値にする（テストが確かめる）。
 - `plans/` のプランが終わったら、`scope.toml` の `plan` 付きの対象外を消す。`create` が警告を出す。
 - テストの無いパッケージにテストを足して起動方法が特殊なら、`scope.toml` の `groups` に書く。uv workspace のメンバーは自動で入る。

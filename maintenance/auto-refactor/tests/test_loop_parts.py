@@ -10,12 +10,12 @@ from auto_refactor import candidates, cli, ledger
 from auto_refactor.agents import OutputError, last_json
 from auto_refactor.config import PROJECT_DIR, ConfigError
 from auto_refactor.measure import Measurement
-from auto_refactor.plan import commit_message, parse_plan, parse_review
+from auto_refactor.plan import commit_message, direct_uses, parse_plan, parse_review
 from auto_refactor.settings import load_settings
 from auto_refactor.state import Store
 from auto_refactor.workspace import WorkspaceError, open_workspace, unlock
 
-from .conftest import CORE, PACKAGE
+from .conftest import CORE, PACKAGE, write
 from .test_campaign import CORE_PATH, REPORT_PATH, TESTS_PATH, plan, review
 
 METRIC = {
@@ -85,6 +85,12 @@ def test_metric_candidates_group_by_function(ws, scope, gate_config):
     assert weak["score"] == 18  # テストが足りないものは後に回す
 
 
+def test_candidates_are_spread_over_packages():
+    found = [{"package": p, "score": s} for p, s in (("a", 90), ("a", 80), ("b", 50))]
+    assert [c["score"] for c in candidates.spread(found, {})] == [90, 80, 50]
+    assert [c["score"] for c in candidates.spread(found, {"a": 1})] == [50, 90, 80]
+
+
 # --- 仕様とレビュー ---
 
 
@@ -114,11 +120,35 @@ def test_plan_is_accepted_and_turned_into_a_spec(ws, scope):
         ({"allowed_surface": ["help:shapes"]}, "allowed_surface"),
         ({"commit": {"subject": "x"}}, "commit.problem"),
         ({"steps": "one"}, "steps"),
+        ({"removed": [f"{CORE_PATH}::label"]}, "functions の一部"),
+        ({"removed": [f"{CORE_PATH}::classify"]}, "直接使っています"),
     ],
 )
 def test_bad_plans(ws, scope, change, message):
     with pytest.raises(OutputError, match=message):
         parse_plan(ws, scope, METRIC, {**plan(), **change})
+
+
+def test_direct_uses_of_removed_functions(ws):
+    path = f"{PACKAGE}/tests/test_new.py"
+    write(
+        ws.root,
+        {
+            path: "from shapes import cli\nfrom shapes.core import label\n\n\n"
+            "def test_a(monkeypatch):\n    monkeypatch.setattr('shapes.core._hidden', 1)\n"
+            "    cli.load()\n    label(1)\n"
+        },
+    )
+
+    def uses(*names):
+        return direct_uses(ws, [path], tuple(f"{CORE_PATH}::{name}" for name in names))
+
+    assert uses("label", "_hidden", "_other") == [
+        f"{path} が _hidden を使う",
+        f"{path} が label を使う",
+    ]
+    assert uses("load") == []  # ありふれた公開の名前は、import していなければ数えない
+    assert uses() == []
 
 
 def test_review_must_answer_every_note():

@@ -14,7 +14,7 @@ from collections import Counter
 from dataclasses import asdict, dataclass, field
 from pathlib import Path
 
-from auto_refactor.config import GateConfig, Target
+from auto_refactor.config import GateConfig, Target, is_test_path
 from auto_refactor.proc import run
 from auto_refactor.workspace import Workspace
 
@@ -126,6 +126,16 @@ def finding_key(finding: dict) -> tuple[str, str, str, str]:
     return finding["tool"], finding["rule"], name or finding["path"], message
 
 
+def counted_findings(measured: Measurement, gate: GateConfig) -> list[dict]:
+    """件数を数える指摘。意図的な複製と、テストでは気にしない規則を除く。"""
+    return [
+        f
+        for f in measured.findings
+        if f["category"] != COPY
+        and not (f["rule"] in gate.ignored_in_tests and is_test_path(f["path"]))
+    ]
+
+
 def excess(functions: list[dict], paths: set[str], threshold: int) -> int:
     """しきい値を超えた分の認知的複雑度の合計。"""
     return sum(max(0, f["cognitive"] - threshold) for f in functions if f["path"] in paths)
@@ -172,8 +182,10 @@ def compare(
     gate: GateConfig,
 ) -> Comparison:
     """指標の基準（プランの「指標の基準」）に照らす。設計の候補は targets が空。"""
-    old = Counter(finding_key(f) for f in before.findings if f["category"] != COPY)
-    now = Counter(finding_key(f) for f in after.findings if f["category"] != COPY)
+    old, now = (
+        Counter(finding_key(f) for f in counted_findings(measured, gate))
+        for measured in (before, after)
+    )
     describe = " ".join
     new = sorted(describe(k) for k in (now - old).elements())
     fixed = sorted(describe(k) for k in (old - now).elements())

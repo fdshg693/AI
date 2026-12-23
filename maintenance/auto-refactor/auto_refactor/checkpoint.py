@@ -63,11 +63,10 @@ class Failures:
 
 
 def totals_of(measured: measure.Measurement, gate: GateConfig) -> dict[str, int]:
-    """リポジトリ全体の指標。意図的な複製は指摘に数えない。"""
+    """リポジトリ全体の指標。数えない指摘は ``counted_findings`` が決める。"""
     paths = {function["path"] for function in measured.functions}
     whole = measure.totals(measured.functions, paths, gate.cognitive_threshold)
-    findings = [f for f in measured.findings if f["category"] != measure.COPY]
-    return {"findings": len(findings), **whole}
+    return {"findings": len(measure.counted_findings(measured, gate)), **whole}
 
 
 @dataclass

@@ -10,15 +10,23 @@ from dataclasses import asdict, dataclass
 
 from auto_refactor import checks
 from auto_refactor.agents import Agents, CycleFailed
-from auto_refactor.config import GateConfig, Scope, Spec
+from auto_refactor.config import GateConfig, Scope, Spec, is_test_path
 from auto_refactor.gate import CheckResult, Gate, GateResult
-from auto_refactor.plan import Plan, Review, commit_message, parse_plan, parse_review
+from auto_refactor.plan import (
+    Plan,
+    Review,
+    commit_message,
+    direct_uses,
+    parse_plan,
+    parse_review,
+)
 from auto_refactor.proc import ProcError, run
 from auto_refactor.state import ADOPTED, SKIPPED, Cycle, Store, write_atomic, write_json
 from auto_refactor.workspace import Workspace
 
 MAX_DIFF = 120_000  # これより長い差分は、1 回のレビューで確かめられない
 MAX_RULES = 12_000
+NEAR_LIMIT = 0.85  # 行数の上限のこの割合から、仕様を書く役に知らせる
 
 
 def section(title: str, body: str) -> str:
@@ -74,7 +82,7 @@ class Runner:
         tests_diff = self._protect(cycle, plan)
         diff, gate, review = self._refactor(cycle, plan, tests_diff)
         cycle.commits.append(self._commit(cycle, plan, "refactor"))
-        cycle.metrics = gate.checks[-1].details
+        cycle.metrics = gate.check("metrics").details
         cycle.outcome, cycle.reason = ADOPTED, review.summary
         cycle.attention += [
             f"{i['path']}:{i['line']} {i['what']}"
@@ -95,6 +103,7 @@ class Runner:
         prompt = "\n".join(
             [
                 section("候補", material("candidate", as_json(shown))),
+                section("行数の上限", self._line_limits(cycle.candidate["package"], paths)),
                 section("近くの規約", rules_for(self.ws, cycle.repo, paths)),
             ]
         )
@@ -104,6 +113,25 @@ class Runner:
             cycle.calls,
             lambda raw: parse_plan(self.ws, self.scope, candidate, raw),
         )
+
+    def _line_limits(self, package: str, anchors: list[str]) -> str:
+        """しきい値に近いファイル。ここで関数を分けると行が増え、「新しい指摘」で落ちる。"""
+        limit = self.gate.large_file_lines
+        files = {
+            f.relative_to(self.ws.root).as_posix() for f in self.ws.root.glob(f"{package}/**/*.py")
+        }
+        near = []
+        for path in sorted({*anchors, *files}):
+            count = len((self.ws.read(path) or "").splitlines())
+            if (
+                limit * NEAR_LIMIT <= count <= limit
+                and not is_test_path(path)
+                and ".venv" not in path
+            ):
+                near.append(f"- `{path}`: いま {count} 行")
+        if not near:
+            return f"（{limit} 行に近いファイルは無い）"
+        return f"変更後に {limit} 行を超えると不合格になる。近いもの:\n\n" + "\n".join(near)
 
     # --- 守り ---
     def _protect(self, cycle: Cycle, plan: Plan) -> str:
@@ -131,6 +159,7 @@ class Runner:
                 [
                     section("守りたい関数", "\n".join(f"- {f}" for f in functions)),
                     section("書いてよいファイル", "\n".join(f"- {f}" for f in plan.test_files)),
+                    section("リファクタで消える関数", _bullets(plan.removed) or "（なし）"),
                     section("いま足りないこと", problems),
                     section("変えたあとも保つ振る舞い", _bullets(plan.behaviors_to_keep)),
                     section(
@@ -141,7 +170,17 @@ class Runner:
             )
             self.agents.call("test", prompt, cycle.calls, writable=plan.test_files)
             checks.format_changed(self.ws, cycle.repo)
-            result = Gate(self.ws, spec, self.scope, self.gate).run()
+            if uses := direct_uses(self.ws, list(plan.test_files), plan.removed):
+                result = GateResult(
+                    [
+                        CheckResult(
+                            "tests", False, [f"消える関数を直接使っている: {u}" for u in uses]
+                        )
+                    ],
+                    ["以降"],
+                )
+            else:
+                result = Gate(self.ws, spec, self.scope, self.gate).run()
             self._write(cycle, f"gate-tests-{attempt}.json", result.to_dict())
             if result.passed:
                 diff = self.ws.diff(cycle.repo)
@@ -171,7 +210,7 @@ class Runner:
             write_atomic(self.store.cycle_dir(cycle.number) / "diff.patch", diff)
             if len(diff) > MAX_DIFF:
                 raise CycleFailed(f"差分が大きすぎてレビューできない（{len(diff)} 文字）")
-            review = self._review(cycle, plan, result, diff, tests_diff)
+            review = self.review(cycle, plan, result, diff, tests_diff)
             self._write(cycle, f"review-{attempt}.json", asdict(review))
             if review.accepted:
                 return diff, result, review
@@ -210,12 +249,13 @@ class Runner:
         return result
 
     # --- レビュー ---
-    def _review(
+    def review(
         self, cycle: Cycle, plan: Plan, gate: GateResult, diff: str, tests_diff: str
     ) -> Review:
         notes = _notes(gate)
         numbered = "\n".join(f"{i}. {note}" for i, note in enumerate(notes, 1))
-        metrics = {k: gate.checks[-1].details.get(k) for k in ("before", "after", "fixed", "new")}
+        details = gate.check("metrics").details
+        metrics = {k: details.get(k) for k in ("before", "after", "fixed", "new")}
         parts = [
             section("仕様", as_json(plan.to_prompt())),
             section("候補", material("candidate", as_json(cycle.candidate))),

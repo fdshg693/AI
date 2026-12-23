@@ -24,9 +24,9 @@ CHECK_NAMES = (
     "tests",
     "form",
     "surface",
+    "metrics",
     "behavior",
     "guard",
-    "metrics",
 )
 
 
@@ -49,6 +49,9 @@ class GateResult:
     @property
     def passed(self) -> bool:
         return not self.skipped and all(check.passed for check in self.checks)
+
+    def check(self, name: str) -> CheckResult:
+        return next(check for check in self.checks if check.name == name)
 
     @property
     def stopped_by(self) -> str | None:

@@ -78,7 +78,7 @@ def test_good_complexity(judge, edit, spec):
     edit("shapes/core.py", CLASSIFY, GOOD_CLASSIFY)
     result = judge(spec("metric", targets=[COMPLEX]))
     assert_passed(result)
-    metrics = result.checks[-1].details
+    metrics = result.check("metrics").details
     assert metrics["after"]["excess"] == 0 < metrics["before"]["excess"]
     guard = next(c for c in result.checks if c.name == "guard").details[PACKAGE]
     assert list(guard["coverage"]) == [f"{CORE_PATH}::classify"] and guard["mutants"] > 5
@@ -132,6 +132,28 @@ def test_good_tests_first(judge, edit, spec):
     )
     guard = [f"{CORE_PATH}::unguarded"]
     assert_passed(judge(spec("tests", files=("tests/test_shapes.py",), guard=guard)))
+
+
+def test_good_test_with_many_fixtures(judge, edit, spec):
+    """fixture を多く受け取るだけのテストは、引数の数の指摘に数えない。"""
+    names = [f"f{i}" for i in range(7)]
+    fixtures = "".join(f"@pytest.fixture\ndef {n}():\n    return 3\n\n\n" for n in names)
+    edit(
+        "tests/test_shapes.py",
+        "from unittest import mock\n",
+        "from unittest import mock\n\nimport pytest\n",
+    )
+    edit("tests/test_shapes.py", "import classify, label,", "import classify, label, unguarded,")
+    edit(
+        "tests/test_shapes.py",
+        "def test_weak",
+        f"{fixtures}def test_unguarded({', '.join(names)}):\n"
+        "    assert [unguarded(n) for n in (f0, f1 + 1)] == [3, 8]\n"
+        "    assert f2 + f3 + f4 + f5 + f6 == 15\n\n\ndef test_weak",
+    )
+    guard = [f"{CORE_PATH}::unguarded"]
+    result = judge(spec("tests", files=("tests/test_shapes.py",), guard=guard))
+    assert_passed(result)
 
 
 # --- 悪い変更: 範囲 ---
@@ -242,9 +264,9 @@ def test_bad_public_signature(judge, edit, spec):
 def test_bad_public_rename_unless_allowed(judge, edit, spec):
     edit("shapes/core.py", "def unguarded(", "def renamed(")
     assert_stopped(judge(spec()), "surface", "::unguarded")
-    # 仕様で認めれば、この検査は通る（守りが無いので、後の検査で止まる）。
+    # 仕様で認めれば、この検査は通る（使われない名前が新しくできるので、後の検査で止まる）。
     result = judge(spec(allowed_surface=[f"{CORE_PATH}::unguarded"]))
-    assert result.stopped_by == "guard"
+    assert result.check("surface").passed and result.stopped_by == "metrics"
 
 
 def test_bad_help_and_env_key(judge, edit, spec):

@@ -34,6 +34,12 @@ def test_cognitive_threshold_matches_the_analysis():
     assert f"COGNITIVE_THRESHOLD = {value}\n" in source.read_text(encoding="utf-8")
 
 
+def test_file_size_threshold_matches_the_analysis():
+    source = config.PROJECT_DIR.parent / "scripts/analysis/collectors/size.py"
+    value = config.load_gate().large_file_lines
+    assert f"FILE_LINES_THRESHOLD = {value}\n" in source.read_text(encoding="utf-8")
+
+
 @pytest.mark.parametrize(
     ("old", "new", "message"),
     [

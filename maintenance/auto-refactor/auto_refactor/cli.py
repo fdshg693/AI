@@ -11,7 +11,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-from auto_refactor import ledger, measure, testing
+from auto_refactor import ledger, measure, testing, trial
 from auto_refactor.campaign import Campaign
 from auto_refactor.config import (
     PROJECT_DIR,
@@ -69,9 +69,20 @@ def _parser() -> argparse.ArgumentParser:
     )
     share.add_argument("id")
 
+    tried = commands.add_parser(
+        "trial", help="欠陥入りと正しい差分の見本を、ゲートとレビューに通す（課金を伴う）"
+    )
+    tried.add_argument("id")
+    tried.add_argument("cases", nargs="*", help="見本の名前（省くと全部）")
+    tried.add_argument("--config", type=Path, help="設定（既定は config.toml）")
+    tried.add_argument("--max-cost", type=float, default=8.0, help="費用の上限（合計、USD）")
+    tried.add_argument("--gate-only", action="store_true", help="レビューを呼ばない（課金なし）")
+    tried.add_argument("--origin", type=Path, default=UMBRELLA_ROOT, help="クローン元")
+
     new = commands.add_parser("create", help="作業用クローンを作り、依存を入れる")
     new.add_argument("id")
     new.add_argument("--origin", type=Path, default=UMBRELLA_ROOT, help="クローン元")
+    new.add_argument("--at", default="", help="クローン元の HEAD の代わりに使うコミット")
     commands.add_parser("list", help="作業用クローンの一覧")
     for name, text in (
         ("reset", "各リポジトリの HEAD へ戻し、未追跡のファイルを消す"),
@@ -141,12 +152,31 @@ def _campaign(args: argparse.Namespace) -> int:
     return 0 if state.stop_reason in _NORMAL_ENDS else 1
 
 
+def _trial(args: argparse.Namespace) -> int:
+    settings = load_settings(args.config)
+    settings.max_cost_usd = args.max_cost
+    home = resolve_home(args.id, args.home)
+    store = Store(args.evidence.expanduser().resolve() / args.id)
+    with store.lock():
+        if not home.exists():
+            create(args.origin, args.id, base=args.home, at=trial.base_commit())
+        else:
+            unlock(home)
+        _keep_awake()
+        ws = open_workspace(home)
+        results = trial.Trial(ws, store, load_scope(), load_gate(), settings).run(
+            trial.load_cases(args.cases), review=not args.gate_only
+        )
+    print(trial.summary(results))
+    return 0
+
+
 def _create(args: argparse.Namespace) -> int:
     for note in not_included(args.origin.resolve()):
         print(f"入らないもの: {note}", file=sys.stderr)
     for warning in plan_warnings(load_scope(), args.origin / "plans"):
         print(f"警告: {warning}", file=sys.stderr)
-    ws = create(args.origin, args.id, base=args.home)
+    ws = create(args.origin, args.id, base=args.home, at=getattr(args, "at", ""))
     print(ws.root)
     return 0
 
@@ -230,6 +260,8 @@ def main(argv: list[str] | None = None) -> int:
             return _list(args.home)
         if args.command in ("run", "resume"):
             return _campaign(args)
+        if args.command == "trial":
+            return _trial(args)
         if args.command == "share-decisions":
             source = Store(args.evidence.expanduser() / args.id).decisions
             print(f"{ledger.share(source)} 件を足しました: {ledger.SHARED}")

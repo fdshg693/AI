@@ -91,6 +91,8 @@ class GateConfig:
 
     collectors: tuple[str, ...]
     cognitive_threshold: int
+    large_file_lines: int
+    ignored_in_tests: tuple[str, ...]
     min_excess_reduction: int
     min_line_coverage: float
     min_kill_ratio: float

@@ -7,6 +7,13 @@ collectors = ["imports", "jscpd", "knip", "lizard", "ruff", "size", "vulture"]
 # 認知的複雑度のしきい値。解析の指摘（collectors/lizard.py の COGNITIVE_THRESHOLD）と同じ値にする。
 cognitive_threshold = 15
 
+# これを超える行数のファイルは指摘になる（collectors/size.py の FILE_LINES_THRESHOLD と同じ値にする）。
+# 仕様を書く役に、しきい値に近いファイルを知らせるために使う。
+large_file_lines = 500
+
+# テストのファイルでは数えない規則。引数の数は、pytest の fixture を使うとすぐ超える。
+ignored_in_tests = ["PLR0913"]
+
 # 複雑度の候補で、しきい値を超えた分の合計を最低いくつ減らすか。
 # 狙った関数の超過分がこれより小さいときは、その超過分をなくせばよい。
 # 1〜2 の差は、条件を 1 つ書き換えるだけで出るので、改善に数えない。

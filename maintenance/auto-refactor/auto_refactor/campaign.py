@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import time
+from collections import Counter
 from collections.abc import Callable
 from dataclasses import asdict
 from pathlib import Path
@@ -29,7 +30,10 @@ from auto_refactor.state import (
 from auto_refactor.workspace import Workspace, fingerprint
 
 KINDS = ("metric", "design")
-MAX_SCOUTS = 2  # 候補が出るまで、続けて読むパッケージの数
+MAX_SCOUTS = 2  # 1 回の候補選びで読むパッケージの数の上限
+MIN_POOL_PACKAGES = (
+    2  # 設計の候補を、これより少ないパッケージからは選ばない（読むものが残っている間）
+)
 # AI を使わない最後の検査まで進めてよい終わり方。ほかは、途中の状態のまま残して再開を待つ。
 _SETTLE_ON_STOP = frozenset(
     {
@@ -246,6 +250,10 @@ class Campaign:
                 return candidate
         raise Stop("no_candidates", "指標・設計とも、扱える候補が残っていない")
 
+    def _used(self) -> Counter[str]:
+        """パッケージごとの、扱った候補の数。"""
+        return Counter(cycle.candidate["package"] for cycle in self.state.cycles)
+
     def _next_metric(self, decisions: list[ledger.Decision]) -> dict | None:
         measured = measure.measure(self.ws, self.gate)
         if measured.errors:
@@ -258,20 +266,24 @@ class Campaign:
             cands.revisions(self.ws),
             self.before.lines,
         )
+        found = cands.spread(found, self._used())
         return next((c for c in found if not cands.is_decided(c, decisions, self.ws)), None)
 
     def _next_design(self, decisions: list[ledger.Decision]) -> dict | None:
-        state = self.state
+        state, used = self.state, self._used()
         for scouts in range(MAX_SCOUTS + 1):
-            while state.pool:
-                candidate = cands.refresh(state.pool.pop(0), self.ws)
-                if candidate and not cands.is_decided(candidate, decisions, self.ws):
-                    return candidate
-            package = self._next_package() if scouts < MAX_SCOUTS else None
+            fresh = [cands.refresh(candidate, self.ws) for candidate in state.pool]
+            state.pool = [c for c in fresh if c and not cands.is_decided(c, decisions, self.ws)]
+            if len({c["package"] for c in state.pool}) >= MIN_POOL_PACKAGES or scouts == MAX_SCOUTS:
+                break
+            package = self._next_package()
             if package is None:
-                return None
+                break
             self._scout(package)
-        return None
+        if not state.pool:
+            return None
+        chosen = min(range(len(state.pool)), key=lambda i: (used[state.pool[i]["package"]], i))
+        return state.pool.pop(chosen)
 
     def _tree(self, package: str) -> str:
         repo = self.ws.repo_of(f"{package}/_")

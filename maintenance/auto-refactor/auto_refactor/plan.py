@@ -28,6 +28,7 @@ class Plan:
     reason: str
     files: tuple[str, ...] = ()
     functions: tuple[str, ...] = ()
+    removed: tuple[str, ...] = ()
     test_files: tuple[str, ...] = ()
     test_rewrites: tuple[str, ...] = ()
     allowed_surface: tuple[str, ...] = ()
@@ -79,6 +80,7 @@ def parse_plan(ws: Workspace, scope: Scope, candidate: dict, raw: Any) -> Plan:
         for key, required in {
             "files": True,
             "functions": False,
+            "removed": False,
             "test_files": False,
             "test_rewrites": False,
             "allowed_surface": False,
@@ -105,6 +107,16 @@ def parse_plan(ws: Workspace, scope: Scope, candidate: dict, raw: Any) -> Plan:
     if missing := [p for p in lists["test_rewrites"] if ws.read(p) is None]:
         raise OutputError(f"test_rewrites のファイルがありません: {', '.join(missing)}")
     _check_functions(ws, lists["functions"], lists["files"])
+    if unknown := set(lists["removed"]) - set(lists["functions"]):
+        raise OutputError(f"removed は functions の一部です: {', '.join(sorted(unknown))}")
+    package = ws.root / candidate["package"]
+    tests = [file.relative_to(ws.root).as_posix() for file in package.rglob("*.py")]
+    tests = [path for path in tests if is_test_path(path) and ".venv" not in path]
+    if uses := direct_uses(ws, tests, lists["removed"]):
+        raise OutputError(
+            "removed の関数を、既存のテストが直接使っています。名前と引数を残す仕様にするか、skip に"
+            f"してください: {'; '.join(uses[:5])}"
+        )
     for item in lists["allowed_surface"]:
         # CLI と設定キーは利用者から見えるので、仕様では認めない。
         if item.startswith(("help:", "key:")) or "::" not in item:
@@ -119,6 +131,33 @@ def parse_plan(ws: Workspace, scope: Scope, candidate: dict, raw: Any) -> Plan:
         improvement=_text(commit, "improvement", "spec.commit"),
         **lists,
     )
+
+
+def direct_uses(ws: Workspace, tests: list[str], removed: tuple[str, ...]) -> list[str]:
+    """消える関数の名前を直接使っているテスト。リファクタ中はテストを変えられないので、残せない。
+
+    公開の名前は、ありふれた語（``load`` など）と区別するため、import だけを見る。
+    """
+    names = {item.split("::")[1].split(".")[-1] for item in removed}
+    if not names:
+        return []
+    found = []
+    for path in tests:
+        try:
+            nodes = list(ast.walk(ast.parse(ws.read(path) or "")))
+        except SyntaxError:
+            continue  # 読めないテストは、流したときに落ちる
+        used = {a.name for n in nodes if isinstance(n, ast.ImportFrom) for a in n.names}
+        words = {n.id for n in nodes if isinstance(n, ast.Name)}
+        words |= {n.attr for n in nodes if isinstance(n, ast.Attribute)}
+        words |= {
+            n.value.rsplit(".", 1)[-1]
+            for n in nodes
+            if isinstance(n, ast.Constant) and isinstance(n.value, str)
+        }
+        used |= {word for word in words if word.startswith("_")}
+        found += [f"{path} が {name} を使う" for name in sorted(names & used)]
+    return found
 
 
 def _check_functions(ws: Workspace, functions: tuple[str, ...], files: tuple[str, ...]) -> None:

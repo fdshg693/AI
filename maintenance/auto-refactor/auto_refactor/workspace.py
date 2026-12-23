@@ -286,8 +286,14 @@ def not_included(origin: Path) -> list[str]:
 
 
 def create(
-    origin: Path, name: str, *, base: Path = DEFAULT_HOME, install: bool = True
+    origin: Path,
+    name: str,
+    *,
+    base: Path = DEFAULT_HOME,
+    install: bool = True,
+    at: str = "",
 ) -> Workspace:
+    """at を渡すと、クローン元の HEAD ではなくそのコミットから作る。"""
     origin = Path(git(origin, "rev-parse", "--show-toplevel").strip()).resolve()
     home = resolve_home(name, base)
     if home.exists():
@@ -296,7 +302,7 @@ def create(
     home = home.resolve()
     root = home / "repo"
     try:
-        _clone(origin, root, f"auto-refactor/{name}")
+        _clone(origin, root, f"auto-refactor/{name}", at)
         commits = {
             repo: git(root / repo, "rev-parse", "HEAD").strip()
             for repo in [UMBRELLA, *submodules(root)]
@@ -316,8 +322,10 @@ def create(
     return Workspace(home, origin, commits)
 
 
-def _clone(origin: Path, root: Path, branch: str) -> None:
+def _clone(origin: Path, root: Path, branch: str, at: str = "") -> None:
     git(origin, "clone", "-q", "--no-hardlinks", str(origin), str(root))
+    if at:
+        git(root, "checkout", "-q", "--detach", at)
     git(root, "submodule", "init", "-q")
     names = git(
         root, "config", "-f", ".gitmodules", "--get-regexp", r"\.path$", check=False

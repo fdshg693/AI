@@ -235,6 +235,11 @@ def parse_scout(ws: Workspace, scope: Scope, package: str, raw: Any) -> dict:
 # --- 選ぶ ---
 
 
+def spread(candidates: list[dict], used: Mapping[str, int]) -> list[dict]:
+    """すでに扱った回数で点数を割って並べ直し、同じパッケージに偏らないようにする。"""
+    return sorted(candidates, key=lambda c: -c["score"] / (1 + used.get(c["package"], 0)))
+
+
 def anchors_of(candidate: dict) -> list[Anchor]:
     return [Anchor(**anchor) for anchor in candidate["anchors"]]
 
