@@ -94,6 +94,7 @@ status: ready
 - `tools/skill-tools/skill_tools/install/transaction.py` — 「managed hook」と決め打ちの文言を一般化
 - `tools/skill-tools/docs/{safety,projects}.md`・`docs/cli-reference.md`（生成物）・`README.md`・`AGENTS.md`・`CHANGELOG.md`・`pyproject.toml`（マイナー）
 - `tools/_plugin/my-tools/skills/skill-tools-cli/SKILL.md` と参照先 — テンプレートの導入・更新・衝突の片付け方
+- `index search` の案内（`cli/index_cmd.py` の説明、`docs/index-and-search.md` の表の「導入」列、上のスキル） — Step 2 では「導入コマンドはまだ無い」と書いてあるので、`templates install <canonicalId>` に直す
 - `maintenance/docs/skill-tools-contract.md` — 目的の表にテンプレートを足す
 
 ## 決定事項・注意点／落とし穴

@@ -1,6 +1,6 @@
 ---
 type: Plan Step
-status: ready
+status: implementing-done
 ---
 
 # Step 2: skill-tools で一覧・検索する
@@ -68,3 +68,10 @@ skill-tools が `registry/repo-templates.yaml` → `templates/core/*/template.to
 - **実行主体**: メイン。
 - **TODO化**: 「カタログと `templates list`」「index への追加」「registry と規約文書」の 3 つ。
 - 検証: skill-tools の既存テストを含めて通る。local source と GitHub source（テストの fake）で同じ一覧になる。実リポジトリで 11 件が出て、`index search --kind template` で plans が引ける。
+
+## 計画との差分
+
+- `index search --json` のテンプレートの結果に `version` と `installTo` を付けた。インデックスの行にも入るので、版を上げただけでもインデックスが作り直される（埋め込みは再利用）。
+- 既定の検索結果にテンプレートが混ざるため、スキル `skill-tools-cli` と `docs/integrations/cli-tools.md` の検索の説明もこのステップで直した。導入コマンドが無い間は、テンプレートの `README.md` の手順を案内する。
+- glob の判定例のうち templates 側のテストに無かったものを `core/tests/` に足した。
+- 検証の結果は [progress/02-catalog-and-search.md](progress/02-catalog-and-search.md)。

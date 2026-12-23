@@ -1,7 +1,7 @@
 ---
 type: Design Decision
 title: skill-toolsが前提とするリポジトリ規約
-description: "Explains that tools/skill-tools is the CLI that makes this whole repository searchable and loadable as a skill/tool catalog (skills list, skills install/skills installed/skills update/skills remove, index build/search, list-docs/integrations-tools, workflow list/show), and which repo files and item conventions it reads as its input contract — ai-tools.yaml plugin roots and skills_layout, SKILL.md frontmatter name/description/meta.status, site/skills-site/site-overrides.yaml exclusions, repo-tools.yaml install commands and description locators, repo-workflows.yaml, repo-hooks.yaml and the agent-tooling hook catalog.json, device-setup.yaml, and the bundle copy policy in tools/skill-tools/.gitignore and .skill-tools. Use when adding/moving a plugin, skill, tools/ CLI, workflow, or hook and wanting it to show up in skill-tools, when skill-tools skills list/search/skills install fails with a catalog error, or when changing any of those files' shape."
+description: "Explains that tools/skill-tools is the CLI that makes this whole repository searchable and loadable as a skill/tool catalog (skills list, skills install/skills installed/skills update/skills remove, index build/search, list-docs/integrations-tools, workflow list/show), and which repo files and item conventions it reads as its input contract — ai-tools.yaml plugin roots and skills_layout, SKILL.md frontmatter name/description/meta.status, site/skills-site/site-overrides.yaml exclusions, repo-tools.yaml install commands and description locators, repo-workflows.yaml, repo-hooks.yaml and the agent-tooling hook catalog.json, repo-templates.yaml and each template.toml, device-setup.yaml, and the bundle copy policy in tools/skill-tools/.gitignore and .skill-tools. Use when adding/moving a plugin, skill, tools/ CLI, workflow, hook, or template and wanting it to show up in skill-tools, when skill-tools skills list/search/skills install fails with a catalog error, or when changing any of those files' shape."
 tags: [tools, skills, repo-wide]
 generated: { by: reference_agent/claude-opus-5-5, at: 2026-09-27T00:00:00Z }
 status: stable
@@ -13,19 +13,20 @@ status: stable
 
 `tools/skill-tools`（CLI名 `skill-tools`）は、このリポジトリ全体を1つのカタログとして扱い、**別のプロジェクトや別の環境から、ここにあるスキル・ツールを探して取り込む**ためのCLIである。
 
-| 目的             | コマンド                                                                                                                                                                                                                             |
-| ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| スキルを一覧する | `skill-tools skills list`                                                                                                                                                                                                            |
-| 横断検索する     | `skill-tools index build` → `skill-tools index search --query`（スキル・配布するフック・CLIツール。`--kind` で絞る）                                                                                                                 |
-| スキルを配置する | `skill-tools skills install` / `skills installed` / `skills update` / `skills remove`、手で置いたスキルの取り込みは `skills installed --unmanaged` → `skills adopt`（`skills install self` で skill-tools 自身のコンパニオンスキル） |
-| CLIツールを扱う  | `skill-tools tools list` / `tools install`                                                                                                                                                                                           |
-| 目的別の組合せ   | `skill-tools workflows list` / `workflows show <id>`                                                                                                                                                                                 |
-| フックを扱う     | `skill-tools hooks list` / `install` / `installed` / `update` / `remove`                                                                                                                                                             |
-| 最新か確かめる   | `skill-tools status`（`--offline` で手元の drift だけ、`--all-projects` で台帳の全スコープ。何も変更しない）                                                                                                                         |
-| 設定の不足       | `skill-tools doctor`（この端末に足りない API キー・設定ファイル・前提 CLI。何も変更しない）                                                                                                                                          |
-| インストール数   | `skill-tools projects report`（スキル・フックごとの今の導入数・管理外のコピー・累計回数。この PC だけ。呼び出し回数ではない）                                                                                                        |
-| 使った場所の台帳 | `skill-tools projects list` / `scan` / `prune` / `forget`（skill-tools を使ったプロジェクトの一覧。この PC だけ）                                                                                                                    |
-| フィードバック   | `skill-tools feedback add <対象>` で記録、`skill-tools feedback list` / `feedback resolve`（対象の版と修正済みかの確認・記録）                                                                                                       |
+| 目的                   | コマンド                                                                                                                                                                                                                             |
+| ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| スキルを一覧する       | `skill-tools skills list`                                                                                                                                                                                                            |
+| 横断検索する           | `skill-tools index build` → `skill-tools index search --query`（スキル・配布するフック・CLIツール・テンプレート。`--kind` で絞る）                                                                                                   |
+| スキルを配置する       | `skill-tools skills install` / `skills installed` / `skills update` / `skills remove`、手で置いたスキルの取り込みは `skills installed --unmanaged` → `skills adopt`（`skills install self` で skill-tools 自身のコンパニオンスキル） |
+| CLIツールを扱う        | `skill-tools tools list` / `tools install`                                                                                                                                                                                           |
+| 目的別の組合せ         | `skill-tools workflows list` / `workflows show <id>`                                                                                                                                                                                 |
+| フックを扱う           | `skill-tools hooks list` / `install` / `installed` / `update` / `remove`                                                                                                                                                             |
+| テンプレートを一覧する | `skill-tools templates list`                                                                                                                                                                                                         |
+| 最新か確かめる         | `skill-tools status`（`--offline` で手元の drift だけ、`--all-projects` で台帳の全スコープ。何も変更しない）                                                                                                                         |
+| 設定の不足             | `skill-tools doctor`（この端末に足りない API キー・設定ファイル・前提 CLI。何も変更しない）                                                                                                                                          |
+| インストール数         | `skill-tools projects report`（スキル・フックごとの今の導入数・管理外のコピー・累計回数。この PC だけ。呼び出し回数ではない）                                                                                                        |
+| 使った場所の台帳       | `skill-tools projects list` / `scan` / `prune` / `forget`（skill-tools を使ったプロジェクトの一覧。この PC だけ）                                                                                                                    |
+| フィードバック         | `skill-tools feedback add <対象>` で記録、`skill-tools feedback list` / `feedback resolve`（対象の版と修正済みかの確認・記録）                                                                                                       |
 
 取得元（source）はローカルclone（`source.type: local`）か GitHub（`source.type: github`、既定は `fdshg693/ai@main`）で、どちらでも同じ規約でリポジトリを読む。CLIの使い方・設定・終了コードの詳細は [tools/skill-tools/README.md](../../tools/skill-tools/README.md)（入口）と [tools/skill-tools/docs/](../../tools/skill-tools/docs/)（詳細。新しいコマンド・設定の説明もここに書く）と、コンパニオンスキル `tools/_plugin/my-tools/skills/skill-tools-cli` が正本である。このドキュメントは「**skill-tools が読めるように、リポジトリ側が何をどう置いているか**」だけを扱う。
 
@@ -67,7 +68,7 @@ SSOT yaml は `registry/` に置く。skill-tools は `registry/<name>` を先�
 
 検索用インデックスの埋め込み入力は `name` と `description` だけで、本文はローカルのlexical検索（BM25）にのみ使う。つまり **`description` の書き方がそのまま意味検索の当たりやすさになる**。書き方は `skills/plugins/cc-knowledge/skills/writing-skill/bestpractices.md`、`meta:` フィールドは [skill-meta-fields](./skill-meta-fields.md) に従う。
 
-フックとツールも同じインデックスに入り、それぞれの `description` が意味検索の入力になる（ツールは登録パス直下の `README.md` も語彙検索に使う。README は埋め込み API に送らない）。`hook.yaml` の `description` と、`repo-tools.yaml` の locator が指す概要は、一行で何ができるかが分かるように書く。スキルと違い、フック・ツールのカタログが読めないときは、`index build` は警告してその種類だけを飛ばす。
+フック・ツール・テンプレートも同じインデックスに入り、それぞれの `description` が意味検索の入力になる（ツールとテンプレートは、フォルダ直下の `README.md` も語彙検索に使う。README は埋め込み API に送らない）。`hook.yaml` の `description` と、`repo-tools.yaml` の locator が指す概要、`template.toml` の `description` は、一行で何ができるかが分かるように書く。スキルと違い、フック・ツール・テンプレートのカタログが読めないときは、`index build` は警告してその種類だけを飛ばす。
 
 ### 3. `site/skills-site/site-overrides.yaml` — 公開除外
 
@@ -100,7 +101,17 @@ skills-site と同じ除外設定を skill-tools も尊重する。`exclude.sour
 
 フックの記録は manifest schema v2 の `hooks` 配列に入る（スキルは `entries`）。v1 manifest はそのまま読めて次の書き込みで v2 になる。v2 manifest を知らない古い skill-tools は「unsupported」として変更を拒否するので、利用者側で skill-tools を更新してもらう。
 
-### 7. `device-setup.yaml` — 端末に必要な設定
+### 7. `repo-templates.yaml` と `template.toml` — テンプレート
+
+`templates list` と検索は、`registry/repo-templates.yaml`（`version: 1` と `root`）が指すフォルダの `<root>/<name>/template.toml` を読む（実装: `skill_tools/templates/catalog.py`）。`template.toml` の項目・ファイルの 3 種・glob の規則の正本は [templates/core/VERSIONING.md](../../templates/core/VERSIONING.md)。
+
+- テンプレートを足しても `repo-templates.yaml` は変えない。`template.toml` があるフォルダがテンプレートになる。ルートへの生成コピーは作らない（`registry/` を知らない版は `templates` を持たない）。
+- `repo-templates.yaml` が無い source は「テンプレート0件」でエラーにしない。形式違反と、`root` に `template.toml` が 1 つも無いとき（`templates` サブモジュールが未初期化）は終了コード `2`。
+- 検証は templates 側の `check_template_versions.py` とは別の実装で行う。skill-tools は導入を誤らせる不備だけをエラーにし、当たるファイルの無い glob や CHANGELOG の形式は見ない。
+- glob の規則を変えるときは、`VERSIONING.md`・`check_template_versions.py`・`catalog.py` と両方のテストを同時に直す。ずれると、検査を通ったファイルが配られない。
+- `template.toml` に項目を足す・形を変えるときは、読める skill-tools を先に配る。知らないキーと `schema` は、1 件でもテンプレート全体をエラーにする。
+
+### 8. `device-setup.yaml` — 端末に必要な設定
 
 `doctor` と、`skills`・`hooks`・`tools` の導入時の警告が読む（実装: `skill_tools/device_setup/`）。書き方の正本は [device-setup](./device-setup.md)。`registry/` にだけ置き、ルートへの生成コピーは作らない（読むのは `registry/` を知る版だけ）。
 
@@ -110,7 +121,7 @@ skills-site と同じ除外設定を skill-tools も尊重する。`exclude.sour
 - `covers.tools` は `repo-tools.yaml` のキー、`covers.env` はスキルの `meta.requires_env` と突き合わせ、入れたものに関係する項目を選ぶ。
 - `id: skill-tools-config` だけは、yaml のパスではなく実際に読むグローバル設定の場所で判定する。この `id` は変えない。
 
-### 8. バンドルコピーの除外/包含ポリシー
+### 9. バンドルコピーの除外/包含ポリシー
 
 `skills install` はスキルフォルダを丸ごとコピーするため、何を同梱するかをリポジトリ側で決めている。
 
@@ -130,6 +141,7 @@ skills-site と同じ除外設定を skill-tools も尊重する。`exclude.sour
 | `tools/` にCLIを追加                     | `repo-tools.yaml` の `path`/`install`/`description`、`tools list`                                        |
 | スキルに同梱ファイル（lockfile等）を足す | `tools/skill-tools/.gitignore` と `.skill-tools` の `include:`                                           |
 | フックの追加/変更                        | `hook.yaml` と `build/entries.py` の `ENTRIES`、`generate` 後の `catalog.json`、`skill-tools hooks list` |
+| テンプレートの追加/変更                  | `template.toml` と `CHANGELOG.md`（`templates/core/VERSIONING.md`）、`skill-tools templates list`        |
 | 端末側の設定が要るものの追加/変更        | `registry/device-setup.yaml`、`skill-tools doctor --all`                                                 |
 | これらのファイルの**形**を変える         | `tools/skill-tools/skill_tools/` の読み取り実装とテストも同時に直す                                      |
 
@@ -140,6 +152,7 @@ skill-tools skills list --source local --repo C:\C\ai
 skill-tools tools list --source local --repo C:\C\ai
 skill-tools workflows list --source local --repo C:\C\ai
 skill-tools hooks list --source local --repo C:\C\ai --all
+skill-tools templates list --source local --repo C:\C\ai
 uv run pytest tools/skill-tools/tests
 ```
 
