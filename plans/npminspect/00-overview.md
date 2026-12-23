@@ -8,7 +8,7 @@ steps:
   04-symbol: done
   05-diff: done
   06-skill-and-registration: done
-  08-diff-and-symbol-gaps: in-progress # Step 6 の検証で見つかった課題。07 より先に行う
+  08-diff-and-symbol-gaps: done # Step 6 の検証で見つかった課題。07 より先に行う
   07-runtime-import: todo
   99-wrap-up: todo
 ---
