@@ -81,7 +81,7 @@ uv run --project tools/skill-tools skill-tools hooks installed --global
 1. `scenarios/<id>/hook.yaml` と `adapters/<agent>/<id>.py` を書き、`build/entries.py` の `ENTRIES` に登録する（書き方・ビルド契約は [agent-compat/hooks/agent-tooling/agent_tooling/hooks/AGENTS.md](../../agent-compat/hooks/agent-tooling/agent_tooling/hooks/AGENTS.md)）
 2. `just --justfile agent-compat/hooks/agent-tooling/justfile generate` → `test`
 3. このリポジトリで使うなら、新規 id は `.claude/skill-tools.hooks.yaml` の `hooks.install` に足して `just hooks-install`、既存フックの変更は `just hooks-update`。推奨にするならサンプル `.claude/skill-tools.hooks.example.yaml` にも足す
-4. スキルがそのフックを前提にするなら、`SKILL.md` の `meta.requires_hooks` に hook id を書く（[skill-meta-fields](./skill-meta-fields.md)）
+4. スキルがそのフックを前提にするなら、`SKILL.md` の `meta.requires_hooks` に概要を書く。フックが無いと主な手順を終えられないなら、`meta.needs_hooks` にも hook id だけを書く。書いたフックは skill-tools がスキルと一緒に入れる対象になる（[skill-meta-fields](./skill-meta-fields.md#必須の部品を書くneeds_skillsneeds_hooks)）
 
 `.claude/hooks/` や各ツールの登録 JSON を直接編集しない。skill-tools は手編集を drift として検出し、update/remove を止める。
 

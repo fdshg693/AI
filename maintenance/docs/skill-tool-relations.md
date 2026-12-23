@@ -17,17 +17,22 @@ status: stable
 
 ```mermaid
 flowchart LR
-  SA[Skill A] -->|requires_skills| SB[Skill B]
+  SA[Skill A] -->|needs_skills / requires_skills| SB[Skill B]
+  SA -->|needs_hooks| HX[Hook X]
   SA -->|requires_repo_tools| TX[Tool X]
 ```
 
-| 方向            | 宣言場所                   | 辿り方                                                                                                 | 例                    |
-| --------------- | -------------------------- | ------------------------------------------------------------------------------------------------------ | --------------------- |
-| スキル → スキル | `meta.requires_skills`     | そのスキルの frontmatter を読む                                                                        | `tav-cli` → `aim-cli` |
-| スキル → ツール | `meta.requires_repo_tools` | 同上。値は [`repo-tools.yaml`](../../registry/repo-tools.yaml) のキーまたは `path`                     | `aim-cli` → `aim`     |
-| ツール → スキル | （宣言なし、逆引き）       | 全 `SKILL.md` の `requires_repo_tools` / `requires_install` をスキャンし、当該ツールを指すものを集める | `aim` ← `aim-cli`     |
+| 方向                    | 宣言場所                   | 辿り方                                                                                                                   | 例                                                   |
+| ----------------------- | -------------------------- | ------------------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------- |
+| スキル → スキル         | `meta.requires_skills`     | そのスキルの frontmatter を読む                                                                                          | `tav-cli` → `aim-cli`                                |
+| スキル → スキル（必須） | `meta.needs_skills`        | 同上。無いと主な手順を終えられないものだけ（[判断基準](./skill-meta-fields.md#必須の部品を書くneeds_skillsneeds_hooks)） | `sharing-browser-with-user` → `using-playwright-cli` |
+| スキル → フック（必須） | `meta.needs_hooks`         | 同上。値はフックカタログの hook id                                                                                       | `task-tracker` → `task_tracker_session`              |
+| スキル → ツール         | `meta.requires_repo_tools` | 同上。値は [`repo-tools.yaml`](../../registry/repo-tools.yaml) のキーまたは `path`                                       | `aim-cli` → `aim`                                    |
+| ツール → スキル         | （宣言なし、逆引き）       | 全 `SKILL.md` の `requires_repo_tools` / `requires_install` をスキャンし、当該ツールを指すものを集める                   | `aim` ← `aim-cli`                                    |
 
-ツール→スキルの逆引きは、辺を二重に持たなくてよい。スキル側の `requires_repo_tools`（およびツール名がそちらに無いときの `requires_install`）が唯一の正向で、逆は索引である。コンパニオンスキル（使い方スキル）とその他の消費者の区別は [tool-companion-skills](./tool-companion-skills.md) の置き場所・責務で人間が判断する。ツール側に「これが使い方スキル」と書くフィールドは必須にしない。
+**逆向きは宣言しない。** 「このスキルを必須とするスキル」「このフックを使うスキル」も、`needs_*` を書いた側から計算する。フックの `hook.yaml` やカタログに、使うスキルを書き足さない。
+
+ツール→スキルの逆引きも、辺を二重に持たなくてよい。スキル側の `requires_repo_tools`（およびツール名がそちらに無いときの `requires_install`）が唯一の正向で、逆は索引である。コンパニオンスキル（使い方スキル）とその他の消費者の区別は [tool-companion-skills](./tool-companion-skills.md) の置き場所・責務で人間が判断する。ツール側に「これが使い方スキル」と書くフィールドは必須にしない。
 
 ## なぜツール側に辺を置くか
 
@@ -59,7 +64,8 @@ flowchart LR
 
 | 方向            | 正向のSSOT                                                              | 逆引き             |
 | --------------- | ----------------------------------------------------------------------- | ------------------ |
-| スキル → スキル | 各 `SKILL.md` の `requires_skills`                                      | 全スキルをスキャン |
+| スキル → スキル | 各 `SKILL.md` の `needs_skills`・`requires_skills`                      | 全スキルをスキャン |
+| スキル → フック | 各 `SKILL.md` の `needs_hooks`                                          | 全スキルをスキャン |
 | スキル → ツール | 各 `SKILL.md` の `requires_repo_tools`                                  | 全スキルをスキャン |
 | ツール → ツール | [`repo-tools.yaml`](../../registry/repo-tools.yaml) の `requires_tools` | 同ファイル内の索引 |
 
@@ -119,7 +125,7 @@ tools:
 ### スキルを変える
 
 1. その `SKILL.md`（本文・`meta:`）。`meta.version` 以外を変えたらバージョンバンプ（[skill-md-commits](./skill-md-commits.md)）
-2. **下流スキル** — このスキル名を `requires_skills` に書いているスキル（逆引き）
+2. **下流スキル** — このスキル名を `needs_skills` か `requires_skills` に書いているスキル（逆引き）。`needs_skills` のスキルは、名前や手順が変わると動かなくなるので必ず見る
 3. このスキルがコンパニオンなら、対象ツールの README / `--help` / `--ai-help`。使い方FBは `skill-tools feedback add`（[tool-companion-skills](./tool-companion-skills.md)）。スキルは使い方だけを持ち、セットアップはツールREADME側
 4. `requires_repo_tools` / `requires_install` を変えたら `repo-tools.yaml` にそのツールが既にあることを確認する（lefthook チェック）
 

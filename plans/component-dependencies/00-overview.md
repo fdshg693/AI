@@ -3,7 +3,7 @@ type: Plan
 status: implementing-in-progress
 steps:
   01-remove-workflows: done
-  02-declare-needs: todo
+  02-declare-needs: done
   03-protect-and-status: todo
   04-install-with-needs: todo
   05-template-bundles: todo

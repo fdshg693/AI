@@ -1,6 +1,7 @@
 # SSOT for the definitions of meta: subfields in SKILL.md frontmatter.
-# This file is documentation-only (no validation of field values happens
-# anywhere), but skills-site's build script
+# This file is documentation-only (field values are not validated against it;
+# only needs_skills/needs_hooks names are checked, by
+# maintenance/scripts/skill/check/check_needs.py), but skills-site's build script
 # (site/skills-site/scripts/meta-field-registry.mjs) reads it to render field
 # labels/descriptions on skill detail pages.
 
@@ -29,8 +30,20 @@ fields:
     default: "draft"
     example: "stable"
 
+  needs_skills:
+    description: "無いと主な手順を最後まで終えられない他スキル。skill-tools がこのスキルと一緒に入れる対象"
+    format: "ai-tools.yaml で配布するスキル名のカンマ区切り"
+    default: "none"
+    example: "using-playwright-cli"
+
+  needs_hooks:
+    description: "無いと主な手順を最後まで終えられないフック。skill-tools がこのスキルと一緒に入れる対象"
+    format: "フックカタログ（repo-hooks.yaml）の hook id のカンマ区切り。distributable: true のものだけ"
+    default: "none"
+    example: "task_tracker_session"
+
   requires_skills:
-    description: "動作前提となる他スキル"
+    description: "前提または関連する他スキル。自動では入らない（無いと主な手順を終えられないものは needs_skills に書く）"
     format: "スキル名のカンマ区切り"
     default: "none"
     example: "ms-learn, aim-cli"

@@ -32,9 +32,9 @@ type: Plan Step
 
 - `registry/meta_field.yaml`（最初に行う）— 2 項目を足し、`requires_skills` の説明を実態に合わせて「前提または関連する他スキル。自動では入らない」にする
 - `maintenance/scripts/skill/util/skill_tool_graph.py`・`query/rank_skill_risk.py` とテスト — `needs_skills` も辺としてたどる
-- `maintenance/scripts/precommit/__main__.py`・`justfile`・`skill/AGENTS.md`、`.github/workflows/umbrella-check.yml`
+- `maintenance/scripts/precommit/__main__.py`・`justfile`・`AGENTS.md`・`skill/AGENTS.md`、`.github/workflows/umbrella-check.yml`
 - `site/skills-site/` の `scripts/build-catalog.mjs`・`src/components/MetaFieldPanel.astro`・`tests/publication.test.mjs`・`AGENTS.md`
-- `maintenance/docs/skill-meta-fields.md`・`skill-tool-relations.md`・`hook-distribution.md`（`requires_hooks` の書き方の説明）
+- `maintenance/docs/skill-meta-fields.md`・`skill-tool-relations.md`・`skill-risk-maintenance.md`・`hook-distribution.md`（`requires_hooks` の書き方の説明）
 - 値を入れる `SKILL.md`（`meta.version` も上げる）
 
 ## 決定事項・注意点／落とし穴
@@ -52,11 +52,16 @@ type: Plan Step
 
 ## 作業単位
 
-- [ ] 定義・保守スクリプト・検査・文書
-- [ ] `site`: 表示。アンブレラでポインタを更新する
-- [ ] 値の記入（`skills`・`tools` など）。アンブレラでポインタを更新する
+- [x] 定義・保守スクリプト・検査・文書
+- [x] `site`: 表示。アンブレラでポインタを更新する
+- [x] 値の記入（`skills`・`tools` など）。アンブレラでポインタを更新する
 
 ## 進め方
 
 - **実行主体**: `requires_skills` を持つ 73 スキルからの候補出しは、読み取り専用サブエージェント（スキル名・必須の相手・根拠の `ファイル:行` を返させる）。採否と編集はメインで、根拠の行を必ず読む。
 - 検証: 検査・保守スクリプト・サイトのテストが通る。採用した一覧を `progress/02-needs.md` に残す。
+
+## 計画との差分
+
+- 採用は 4 件（`task-tracker`・`ai-chat-apps`・`sharing-browser-with-user`・`marp-deck`）。根拠と、見送った境界の例は [progress/02-needs.md](progress/02-needs.md)。
+- アンブレラのフックはサブモジュールに未コミットの変更があると止まるので、アンブレラのコミットは作業単位ごとに分けず 1 つにまとめた。

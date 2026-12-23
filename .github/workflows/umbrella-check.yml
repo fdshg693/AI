@@ -48,7 +48,7 @@ jobs:
 
       - name: Test local config check
         working-directory: maintenance/scripts
-        run: uv run pytest -q tests/test_check_local_configs.py tests/test_check_device_setup.py tests/test_generate_device_setup_doc.py tests/test_check_model_refs.py tests/test_model_refresh_report.py tests/test_repo_git.py tests/test_check_yaml_keys.py tests/test_check_plans.py tests/test_check_versions.py tests/test_update_locks.py tests/test_dependency_refresh_report.py
+        run: uv run pytest -q tests/test_check_local_configs.py tests/test_check_needs.py tests/test_check_device_setup.py tests/test_generate_device_setup_doc.py tests/test_check_model_refs.py tests/test_model_refresh_report.py tests/test_repo_git.py tests/test_check_yaml_keys.py tests/test_check_plans.py tests/test_check_versions.py tests/test_update_locks.py tests/test_dependency_refresh_report.py
 
       - name: Local config files are untracked and only examples are committed
         working-directory: maintenance/scripts
@@ -57,6 +57,10 @@ jobs:
       - name: YAML files have no duplicate keys and registry lists are sorted
         working-directory: maintenance/scripts
         run: uv run python -m check.check_yaml_keys
+
+      - name: Skills only need skills and hooks that skill-tools can install
+        working-directory: maintenance/scripts
+        run: uv run python -m skill.check.check_needs
 
       - name: Device settings are listed in registry/device-setup.yaml
         working-directory: maintenance/scripts
