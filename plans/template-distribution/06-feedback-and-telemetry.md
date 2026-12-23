@@ -1,6 +1,6 @@
 ---
 type: Plan Step
-status: ready
+status: implementing-in-progress
 ---
 
 # Step 6: フィードバックと利用記録にテンプレートを含める
@@ -12,6 +12,14 @@ status: ready
 - `feedback add <テンプレート名>`（`--kind template`）: 書いた時点の source の版と、このプロジェクトに入っている版を記録して保存し、送る。`feedback list` は今の版と並べ、`feedback resolve --fixed-in` には版を書ける
 - イベント: `templates install` / `update` / `remove` が成功したら `events.jsonl` に記録し、送る
 - `projects report --kind template`: 今の導入数と累計回数
+
+### 進み具合
+
+- [x] 実装・テスト・docs・スキル — skill-tools 0.26.0。`tools` の `windows` ブランチにローカルコミット済みで、**未 push**
+- [ ] 公開 — [Step 5](05-ingest-api.md) の「mac の結果の確認」が済んでから `tools` → アンブレラの順に push する
+- [ ] 公開後の確認 — 実際の収集 API へ `event` と `fb` を 1 件ずつ送り、`telemetry/sent.jsonl` で `sent` になる
+
+editable install の端末では、push の前でもこの版が動く。デプロイの確認が済むまで、`templates install` / `update` / `remove` と、テンプレート宛ての `feedback add` には `SKILL_TOOLS_TELEMETRY_DISABLE=1` を付ける（付けないと `rejected` になり、記録が失われる）。
 
 ## 読むべきファイル・実行推奨Grep
 
@@ -50,6 +58,15 @@ status: ready
 - 導入数は `events.jsonl` からではなく lock から数える（スキルが manifest から数えるのと同じ）。手動コピーの検出（`unmanaged`）は対象にしない。
 - 古い skill-tools が `template` の行を含む `events.jsonl` を読むと、集計ではその行を数えずに飛ばす。`read_events`（厳格な読み取り）を使う箇所が無いかを確かめる。
 - テンプレートが同じプロジェクトに 2 か所入っているとき、FB の `installed_version` は値が違えば並べて書く（ツール・スキルの既存の `join_versions` に合わせる）。
+
+## 実行中に判明した変更
+
+- 同じテンプレートがプロジェクトの 2 か所にあるときもイベントは 1 件にした（スキルの複数 target と同じ）。2 か所目への導入と、ほかの場所に残っているうちの削除は記録しない。
+- `update` は版が変わったときだけ記録する。版が同じまま中身だけ変わった取り込みは記録しない。
+- `templates/install.py` も変更した。操作の種類は出力の行からでなく、planner が `TemplateOperation` として返す。
+- 送る形は、`infra` の `handler.py` の `build_item` に手元で通して確かめた（`event` の 3 操作と `fb`）。
+- `read_events`（厳格な読み取り）を使うコマンドは無かった。集計は `read_events_lenient` だけ。
+- Windows では `test_concurrent_appends_keep_every_line` と `test_tool_entry_uses_the_readme_for_lexical_text_only` が、この変更の前から失敗する。
 
 ## ルール更新ポイント
 
