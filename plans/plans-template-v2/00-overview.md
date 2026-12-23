@@ -7,7 +7,7 @@ status: implementing-in-progress
 
 - [x] [01-rules.md](01-rules.md) — ガイドと AGENTS.md を新しい運用に書き直す
 - [x] [02-lint.md](02-lint.md) — lint を新しい書式に対応させ、テストを付ける
-- [ ] [03-samples-and-release.md](03-samples-and-release.md) — 記入例と `threads` を合わせ、2.0.0 としてコミットする
+- [x] [03-samples-and-release.md](03-samples-and-release.md) — 記入例と `threads` を合わせ、2.0.0 としてコミットする
 - [ ] [04-rollout.md](04-rollout.md) — アンブレラの `plans/` を更新し、既存プランを移行する
 - [ ] [99-wrap-up.md](99-wrap-up.md) — 気づいたことを報告し、このプランを削除してよいか聞く
 

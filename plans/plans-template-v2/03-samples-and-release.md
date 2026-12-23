@@ -1,6 +1,6 @@
 ---
 type: Plan Step
-status: ready
+status: implementing-done
 ---
 
 # Step 3: 記入例と `threads` を合わせ、2.0.0 としてコミットする
