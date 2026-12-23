@@ -82,7 +82,7 @@ target-version = "py313"
 line-length = 100
 # Installed by skill-tools from templates/core/plans. Reformatting them would count as a local
 # change and conflict with the next `skill-tools templates update`.
-extend-exclude = ["plans/lint_plans.py", "plans/snapshot_plan.py"]
+extend-exclude = ["plans/lint_plans.py"]
 # The pre-commit hook passes file names, and ruff ignores excludes for those without this.
 force-exclude = true
 
