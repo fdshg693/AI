@@ -15,7 +15,7 @@ status: stable
 
 サブモジュール（skills / tools / agent-compat / site / workflow / infra / templates / mcps / experiments）はアンブレラのワークフローから`actions/checkout`の`submodules: recursive`で取得する。`paths:`フィルタはサブモジュールの中のパターンでは発火しないので、サブモジュールのパス（gitlink）を書く。生成物の再生成漏れと`uv lock --check`は`umbrella-check.yml`が検査する。CLIのタグ+GitHub Releaseはアンブレラではなく`tools/`サブモジュール（fdshg693/AI-tools）の`tool-release.yml`が作る（[repo-layout](./repo-layout.md#ci-とリリース)）。
 
-大きく2系統に分かれる（ほかに定期レポートの`model-refresh.yml`がある。後述の3）。
+大きく2系統に分かれる（ほかに定期レポートの`model-refresh.yml`・`dependency-refresh.yml`がある。後述の3）。
 
 1. **skills-siteのビルド→検証→デプロイ→タグ付け**（このリポジトリで唯一の「リリース・デプロイ」パイプライン）
 2. **gh-aw / Claude / Codex / PR-Agentによるissue・PR自動化**（リリースではないが、GitHub上のライフサイクルを回す仕組みという点で同じ層）
@@ -53,15 +53,32 @@ just --justfile .github/workflows/justfile compile        # 全ワークフロ�
 
 `agentics-maintenance.yml`も同じくgh-awが自動生成したファイル（ヘッダに`DO NOT EDIT`と明記）で、期限切れのsafe outputs掃除や`activity_report`/`forecast`等の手動保守操作を提供する。設定を変えたい場合はこのファイルを直接編集せず、`.github/workflows/aw.json`側の設定を変更して`gh aw compile`で再生成する。
 
+### gh-aw の版
+
+コンパイルに使う版は`.github/workflows/justfile`の`gh_aw_version`に宣言する。端末には`just --justfile .github/workflows/justfile install`でこの版を入れる。版が違うと、`.md`を変えていないワークフローの`.lock.yml`まで書き換わる。上げるときは、宣言の変更・`install`・`compile`を 1 つのコミットにまとめる。
+
+### pr-agent のイメージを上げる
+
+`pr-agent.yml`は、書き込み権限と API キーを渡すので、コンテナイメージのダイジェストで固定する。Action の SHA を固定しても、中で使うイメージは動くタグ（`pragent/pr-agent:github_action`）なので足りない。
+
+1. [リリース](https://github.com/The-PR-Agent/pr-agent/releases)から、公開後 7 日以上たった版を選ぶ。
+2. ダイジェストを調べる: `docker buildx imagetools inspect pragent/pr-agent:<版>-github_action`
+3. 上流のビルドであることを確かめる: `gh attestation verify "oci://index.docker.io/pragent/pr-agent@sha256:<digest>" --repo The-PR-Agent/pr-agent`
+4. `pr-agent.yml`の`uses`と、上のコメントの版を書き換える。
+
 ### 誰が起動できるか（author_associationによる制限）
 
 このリポジトリはpublicなため、issueやPRコメントは書き込み権限の無い第三者でも作成できる。それだけで課金や書き込み権限込みのエージェントが起動しないよう、`claude-issue-triage.yml` / `codex-issue-triage.yml` / `pr-agent.yml`はいずれもジョブの`if`条件で`github.event.issue.author_association` / `github.event.comment.author_association`を`OWNER`または`COLLABORATOR`に制限している。`gaw-issue-triage.md`（gh-aw）は`pre_activation`ジョブの`is_team_member`チェックで同等の制限を自前実装済みのため、追加のガードは不要。
 
 新しいissue/PR bot系ワークフローを追加するときは、同じ観点（誰が起動できるか、書き込み権限をどこまで渡すか）を必ず確認し、`author_association`によるガード無しでOWNER/COLLABORATOR以外に課金・書き込み権限を渡さない。
 
-## 3. 定期レポート（`model-refresh.yml`）
+## 3. 定期レポート（`model-refresh.yml`・`dependency-refresh.yml`）
 
-毎月 1 日の cron と`workflow_dispatch`で、モデル選定の SSOT（`registry/models.yaml`）を OpenRouter の現在の Pareto と比べ、再評価が要るときだけラベル`model-refresh`の issue を立てる（open の issue があれば更新）。OpenRouter の Models API は認証不要なのでシークレットは使わず、権限は`issues: write`だけ。SSOT は書き換えず PR も作らない。詳細は[model-selection](./model-selection.md#定期更新)。
+どちらも毎月 1 日の cron と`workflow_dispatch`で動き、対応が要るときだけ issue を立てる（open の issue があれば更新）。シークレットは使わず、権限は`issues: write`だけ。リポジトリは書き換えず PR も作らない。
+
+`dependency-refresh.yml`は、言語・ツールの終了日（endoflife.date）、ロックファイルの脆弱性（`uv audit`・`pnpm audit`）、例外の見直し日、上げられる版を調べる。ラベルは`dependency-refresh`。情報源が取れなかったときも、そのことを書いて issue を立てる。詳細は[dependency-policy](./dependency-policy.md#月次の更新)。
+
+`model-refresh.yml`は、モデル選定の SSOT（`registry/models.yaml`）を OpenRouter の現在の Pareto と比べ、再評価の要否を調べる。ラベルは`model-refresh`。詳細は[model-selection](./model-selection.md#定期更新)。
 
 ## 落とし穴
 

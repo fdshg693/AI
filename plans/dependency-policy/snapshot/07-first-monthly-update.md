@@ -1,0 +1,41 @@
+---
+type: Plan Step
+status: ready
+---
+
+# Step 7: 最初の月次更新（npm）
+
+## やること
+
+Step 6 の手順どおりに npm のまとめ更新を 1 回行う。手順に無理や抜けがあれば直し、方針を確定させる。
+
+## 読むべきファイル
+
+- `maintenance/docs/dependency-policy.md` の月次の手順、Step 6 で立った issue
+- 上げる対象の変更点。画面や出力に関わる `astro`・`react`・`marked`・`sanitize-html`・`vite` を優先する
+
+## 触るファイル
+
+- `pnpm-lock.yaml`
+- `skills/plugins/web-lookup/skills/web-lookup/uv.lock` — `lxml-html-clean`・`certifi` を上げる
+- `maintenance/docs/dependency-policy.md`、`registry/versions.yaml` — 試して分かったこと
+- 完了時に `plans/dependency-policy/`・`plans/dependency-refresh/` を削除
+
+## 決定事項・注意点／落とし穴
+
+- 2026-12-22 の時点で、範囲の中で上げられるのは 26 件。このうち、テストの無いものだけが使う依存は外す。`jscpd`・`knip`・`zod` は版を完全に固定しているので、範囲の更新では上がらない。
+- まとめて上げて失敗したら、原因の 1 つを外して先に進む。外したものは issue に残し、必要なら例外に登録する。
+- `web-lookup` は月次の対象外（CI でテストが動かない）だが、外部の HTML を扱う部品に脆弱性があるので、「影響しうるもの」として上げる。手元のテストと、実際のページの取得で確かめる。
+- `skills-site` は、CI のビルド・検証・テストに加えて、画面を開いて検索とスキルの表示を見る。検証の対象外の見た目の崩れは、CI では分からない。
+- `prettier` を上げて整形の結果が変わったら、整形だけのコミットに分ける。
+- 脆弱性の件数を更新の前後で比べる。`tools-site` の `vite` 5 系（`vitepress` 経由）のように、範囲の中では消えないものが残る。
+
+## ルール更新ポイント
+
+- `dependency-policy.md`: 実際にかかった手間、確かめ方、外した依存。続けられないと分かったら、頻度や範囲を減らす案をユーザーに出す。
+
+## 進め方
+
+- **実行主体**: メイン。
+- **TODO化**: 「更新と検証」「方針の見直し」「完了記録と後片付け」の 3 つ。
+- **完了条件**: 全ワークフローが通り、公開サイトが動く。月次の issue に、済んだものと残り（Python の初回のまとめ更新）を書いてある。issue は Python の更新が済むまで開いたままでよい。
