@@ -1,6 +1,5 @@
 ---
 type: Plan Step
-status: implementing-done
 ---
 
 # Step 4: 送信設定の切り替えと、最初の 1 台での確認
