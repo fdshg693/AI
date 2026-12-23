@@ -18,7 +18,8 @@ in-process instead, in a fixed dependency order:
     check     — read-only checks (SKILL.md version bump, repo-tools consistency,
                 local config files tracked/ignored, retired model IDs in staged
                 files, device-setup.yaml coverage, duplicate YAML keys and
-                registry list order, skill-tools CLI reference version)
+                registry list order, skill-tools CLI reference version,
+                format of the staged plans)
 
 Inside a hook, ``--origin`` names the repository being committed (just passes
 its invocation directory). Tasks read only that repository's staged files and
@@ -260,6 +261,14 @@ CHECK_TASKS = (
         "check.check_skill_tools_help",
         ("tools/skill-tools/**",),
         call="list",
+    ),
+    Task(
+        # Lints only the plans the staged files belong to (plans/lint_plans.py --only).
+        "plans-check",
+        "check.check_plans",
+        ("plans/**",),
+        call="list",
+        umbrella_only=True,
     ),
 )
 

@@ -48,7 +48,7 @@ jobs:
 
       - name: Test local config check
         working-directory: maintenance/scripts
-        run: uv run pytest -q tests/test_check_local_configs.py tests/test_check_device_setup.py tests/test_generate_device_setup_doc.py tests/test_check_model_refs.py tests/test_model_refresh_report.py tests/test_repo_git.py tests/test_check_yaml_keys.py tests/test_check_versions.py tests/test_update_locks.py tests/test_dependency_refresh_report.py
+        run: uv run pytest -q tests/test_check_local_configs.py tests/test_check_device_setup.py tests/test_generate_device_setup_doc.py tests/test_check_model_refs.py tests/test_model_refresh_report.py tests/test_repo_git.py tests/test_check_yaml_keys.py tests/test_check_plans.py tests/test_check_versions.py tests/test_update_locks.py tests/test_dependency_refresh_report.py
 
       - name: Local config files are untracked and only examples are committed
         working-directory: maintenance/scripts
@@ -69,6 +69,9 @@ jobs:
       - name: No version banned by registry/versions.yaml is declared
         working-directory: maintenance/scripts
         run: uv run python -m check.check_versions
+
+      - name: Plans follow the plans template
+        run: uv run --no-project --python 3.13 python plans/lint_plans.py plans
 
       - name: Template declarations and changelogs are valid
         working-directory: templates

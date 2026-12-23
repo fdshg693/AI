@@ -57,3 +57,6 @@
 ## 導入先固有の運用
 
 使えるサブエージェント・スキル、ルールファイルの格納先など、導入先プロジェクト固有の運用はこの節に書き足す。
+
+- コミットは [committing](../maintenance/plugin/skills/committing/SKILL.md) スキルの手順（ラッパー・ブランチ・件名・サブモジュールの 2 段階）で行う。プランに従う作業では、依頼を待たない。
+- コミットするプランは pre-commit の `plans-check` が、全プランは CI が `lint_plans.py` で検査する。
