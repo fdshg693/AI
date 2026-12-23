@@ -7,7 +7,7 @@ steps:
   03-public-surface: done
   04-symbol: done
   05-diff: done
-  06-skill-and-registration: todo
+  06-skill-and-registration: done
   07-runtime-import: todo
   99-wrap-up: todo
 ---

@@ -53,14 +53,18 @@ type: Plan Step
 - 生成物（ルートの `repo-tools.yaml`、カタログ、`CATALOG.md`、`docs/integrations/device-setup.md`）は手で直さない。
 - スキルを変えたら `meta.version` を上げる。
 
+## 実行中に判明した変更
+
+- サブエージェントの検証で、`--diff` の `No differences` が非公開の型の変更を含まないことと、実装の場所の案内が外れる例が分かった。スキルに確かめ方を書き、CLI の課題は [99-wrap-up.md](99-wrap-up.md) の報告事項に足した。
+
 ## ルール更新ポイント
 
 - `maintenance/docs/tools-directory-layout.md` の例に `npminspect` を足す。新しい規約は無い。
 
 ## 作業単位
 
-- [ ] スキル・登録・既存スキルの境界（`tools/` とアンブレラの 2 段階で 1 組）
-- [ ] 保守用の文書と `skill-tools.example.yaml`
+- [x] スキル・登録・既存スキルの境界（`tools/` とアンブレラの 2 段階で 1 組）
+- [x] 保守用の文書と `skill-tools.example.yaml`
 
 ## 進め方
 
