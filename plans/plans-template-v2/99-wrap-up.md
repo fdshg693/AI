@@ -9,6 +9,7 @@ type: Plan Step
 ## 報告事項
 
 - [x] `plans/` の lint は、これまで pre-commit でも CI でも動いていなかった（プラン作成時に確認） → このプランで対応（Step 4）
+- [ ] フックの並列の `uv run` が `.venv` のファイルを取り合い、コミットが失敗することがある。`real_hooks.py` の `commit_all` で 1 回起きた（Step 4）
 - [ ] CI に足した lint とテストは、push するまで動作を確かめられない（Step 4）
 - [ ] `ai-logs-serverless` は再開できる。VM の Loki の保持は 14 日なので、12-21（UTC）の書き出しは 2027-01-04 までに確かめる（Step 4）
 - [ ] 別の作業ツリーや端末で `plans/` を使っている人にも、取り込んだ時点から新しい lint がかかる（Step 4）

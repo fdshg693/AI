@@ -71,7 +71,8 @@ type: Plan Step
 
 ## 計画との差分
 
-- `dependency-refresh` と `oss-notes` も新しい書式に移し、最後のステップを `paused`（削除の返事待ち）にした。
+- `dependency-refresh` と `oss-notes` も新しい書式に移し、報告してユーザーの了承を得てから削除した。`dependency-policy` は、このまま続けるとユーザーが決めた。
+- 検証: 全プランの lint はエラー 0。`steps` を壊したプランのコミットは pre-commit で止まった。`real_hooks.py` は全 29 ケースを 2 つに分けて同時に流し、`commit_all` だけが `.venv` のファイルのロックで失敗した。単独の再実行では 2 回とも成功した。
 - `ai-logs-serverless` は「返信待ち」ではなくなっていた。端末の切り替えと状態ファイルの所在の返信が 12-22 までに届いていたので、中断メモに反映した。
 - `template-distribution` の Step 6 も、Step 5 の結果を待っているので `paused` にした。
 - `maintenance/scripts/AGENTS.md` の `check/` の説明も更新した。
@@ -86,7 +87,7 @@ type: Plan Step
 - [x] 更新の取り込みと除外設定
 - [x] 未完了プランの移行
 - [x] pre-commit と CI
-- [ ] 完了済みプランの報告と削除
+- [x] 完了済みプランの報告と削除
 
 ## 進め方
 

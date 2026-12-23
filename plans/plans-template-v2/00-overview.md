@@ -5,7 +5,7 @@ steps:
   01-rules: done
   02-lint: done
   03-samples-and-release: done
-  04-rollout: in-progress
+  04-rollout: done
   99-wrap-up: todo
 ---
 
