@@ -44,7 +44,7 @@ type: Plan Step
 
 - [x] `templates`: 宣言・使い所・版と CHANGELOG
 - [x] アンブレラ: ポインタの更新と `templates update plans`
-- [ ] ユーザーの試用で見つかった点の修正
+- [x] ユーザーの試用で見つかった点の修正（修正の依頼なし。2026-12-24 に完了の了承）
 
 ## 進め方
 
@@ -56,10 +56,3 @@ type: Plan Step
 - `oss-notes` の使い所は `guides/working.md` ではなく、コードを読む手順のある `guides/recording.md` に書いた。
 - `spoken-script` のスターターの `AGENTS.md` にも同じ手順を足した（core の行を全部含む必要があるため）。
 - `templates/core/AGENTS.md` に足すほどの新しい書き方は無かった。
-
-## 中断メモ
-
-- **済んだこと**: 3 テンプレートの宣言と使い所（templates `e0aaeda`）、`plans/` への取り込み、空のリポジトリでの試用
-- **残り**: ユーザーの試用で見つかった点の修正
-- **次にやること**: 感想を聞き、直す点が無ければこのステップを `done` にする
-- **再開条件**: ユーザーが使い勝手を確かめる

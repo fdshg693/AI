@@ -7,7 +7,7 @@ steps:
   03-protect-and-status: done
   04-install-with-needs: done
   05-template-bundles: done
-  06-first-bundles: paused
+  06-first-bundles: done
   07-publish: todo
   99-wrap-up: todo
 ---
