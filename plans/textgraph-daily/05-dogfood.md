@@ -53,7 +53,7 @@ type: Plan Step
 
 ## 作業単位
 
-- [ ] サブモジュールの切れの解消（`templates`・`experiments`・`workflow`・`mcps`。リポジトリごとに 1 コミット）
+- [ ] サブモジュールの切れの解消（`templates`・`experiments`・`mcps`。リポジトリごとに 1 コミット）
 - [ ] アンブレラの設定と文書の切れの解消（ポインタ更新を含む）
 - [ ] 検査スクリプトと pre-commit への追加、`just text-links`、文書
 - [ ] CI への追加と `reorg/check_links.py` の削除
