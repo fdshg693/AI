@@ -50,13 +50,7 @@ type: Plan Step
 - アンブレラの `check --staged` は `tools/textgraph/textgraph/snapshot.py` を直して 2.1 秒から 0.7 秒に縮めた（同じサブモジュールのコミットを 2 回読まない、`diff-files` にサブモジュールの中を調べさせない、git の起動を減らして並べる）。
 - `text-links-check` はフックの外では `check --recurse-submodules` を実行する。CI と `just text-links` はこれを使う。
 - 失敗時の案内を出すため `committing/scripts/commit.py` に、本物のフックでの確認のため `tests/real_hooks.py` に、それぞれ 1 項目足した。
-
-## 中断メモ
-
-- **済んだこと**: 作業単位のすべてと、フック・CI・スキルへの接続（アンブレラは `9f71b37` まで、`tools` は `6ec2595` まで）
-- **残り**: 実際のコミット 20 回分の確認（[progress/05-dogfood.md](progress/05-dogfood.md)）
-- **次にやること**: コミットが止まったら、その場で表に足す。20 回に届いたら、誤検出が無いことを確かめて Step 99 に進む
-- **再開条件**: 全リポジトリの合計で 20 回コミットする
+- 実際のコミットの確認は、20 回に届く前に、ユーザーの指示で打ち切って Step 99 に進んだ（回数と結果は [progress/05-dogfood.md](progress/05-dogfood.md)）。
 
 ## ルール更新ポイント
 
