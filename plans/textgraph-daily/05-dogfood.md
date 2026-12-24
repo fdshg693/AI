@@ -63,7 +63,7 @@ type: Plan Step
 - [x] アンブレラの設定と文書の切れの解消（ポインタ更新を含む）
 - [x] 検査スクリプトと pre-commit への追加、`just text-links`、文書
 - [x] CI への追加と `reorg/check_links.py` の削除
-- [ ] スキルの配布（`skill-tools.example.yaml` と、この端末への導入）
+- [x] スキルの配布（`skill-tools.example.yaml` と、この端末への導入）
 
 ## 進め方
 
