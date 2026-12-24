@@ -17,7 +17,7 @@ meta:
   requires_skills: changing-skills-and-tools
   status: experimental
   description: このリポジトリ固有のgit commit手順（lefthook前提、要約ラッパー同梱、スキル/ツール変更時の下流確認）
-  version: 1.1.22
+  version: 1.1.23
 ---
 
 # このリポジトリでのコミット
@@ -105,6 +105,7 @@ chore(tools): sync generated files for the grepapp addition
 - ステージ済みMarkdownのPrettier、ステージ済みPythonの`ruff format`
 - secretlint
 - ステージした`plans/`のプランの`lint_plans.py`検査
+- ステージした変更で新しく切れたローカルリンクの検査（`text-links-check`。`textgraph check --staged`）
 - `commit-msg`のcommitlint
 
 再生成・整形結果は通常は同じコミットに入るが、成功後に残留した場合は生成物・整形結果として追加コミットする。失敗しても作業ツリーへの書き込みが残ることがあるので、再試行前に必ず`STATUS`（または`git status`）を見る。
@@ -118,16 +119,17 @@ chore(tools): sync generated files for the grepapp addition
 
 `--no-verify`は使わない。ラッパーの`FAILED` / `fix`に従い、必要なら再ステージして**新しい**コミットをラッパーで行う。失敗したコミットを`--amend`しない。
 
-| 症状                                                                                                                                                                                                 | 直し方                                                                                                                                                                                   |
-| ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `meta.version`バンプチェックで拒否                                                                                                                                                                   | [skill-md-commits](../../../docs/skill-md-commits.md)                                                                                                                                    |
-| `repo-tools` consistency で拒否                                                                                                                                                                      | [repo-tools-config](../../../docs/repo-tools-config.md)                                                                                                                                  |
-| `block direct commits to main`で拒否                                                                                                                                                                 | 作業ブランチへ移ってからコミットする（手順0）。`main`へはマージで入れる                                                                                                                  |
-| commitlintが件名を拒否                                                                                                                                                                               | 上の「件名」に合わせて書き直す。`Start Case` / `PascalCase` / 全大文字件名は不可                                                                                                         |
-| secretlintがヒット                                                                                                                                                                                   | 秘密をファイルから除き、履歴に載せない。フックを飛ばして通さない                                                                                                                         |
-| 生成物やフォーマットで差分が増えただけ                                                                                                                                                               | lefthookが直している。`STATUS`で確認し、意図しないファイルだけ戻す                                                                                                                       |
-| `has unstaged changes` / `CATALOG.md must be regenerated` / `path-limited commit` / `HEAD is not the gitlink staged` / `has uncommitted or untracked changes` / `not checked out` / `uv lock failed` | フックは変更を残さずに止めている。[lefthook-automation の「止まったときの対処」](../../../docs/lefthook-automation.md#止まったときの対処)                                                |
-| `コミットに入るサブモジュールが汚れている`（ラッパー）／`Failed to save unstaged changes`（lefthook）                                                                                                | 挙がったサブモジュールの変更・未追跡ファイルをその中でコミットするか退避する。`HEAD`が違うなら`git add <サブモジュール>`でステージし直す。自分の変更でなければ捨てず、ユーザーに確認する |
+| 症状                                                                                                                                                                                                 | 直し方                                                                                                                                                                                          |
+| ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `meta.version`バンプチェックで拒否                                                                                                                                                                   | [skill-md-commits](../../../docs/skill-md-commits.md)                                                                                                                                           |
+| `repo-tools` consistency で拒否                                                                                                                                                                      | [repo-tools-config](../../../docs/repo-tools-config.md)                                                                                                                                         |
+| `block direct commits to main`で拒否                                                                                                                                                                 | 作業ブランチへ移ってからコミットする（手順0）。`main`へはマージで入れる                                                                                                                         |
+| commitlintが件名を拒否                                                                                                                                                                               | 上の「件名」に合わせて書き直す。`Start Case` / `PascalCase` / 全大文字件名は不可                                                                                                                |
+| secretlintがヒット                                                                                                                                                                                   | 秘密をファイルから除き、履歴に載せない。フックを飛ばして通さない                                                                                                                                |
+| `text-links-check`がリンク切れを報告                                                                                                                                                                 | `EXCERPT`の`文書:行`を直してステージする。`untracked`はリンク先の`git add`し忘れ、`stale-pointer`はサブモジュールの`git add`し忘れ。移動で切れたものは`textgraph fix --changed --apply`で直せる |
+| 生成物やフォーマットで差分が増えただけ                                                                                                                                                               | lefthookが直している。`STATUS`で確認し、意図しないファイルだけ戻す                                                                                                                              |
+| `has unstaged changes` / `CATALOG.md must be regenerated` / `path-limited commit` / `HEAD is not the gitlink staged` / `has uncommitted or untracked changes` / `not checked out` / `uv lock failed` | フックは変更を残さずに止めている。[lefthook-automation の「止まったときの対処」](../../../docs/lefthook-automation.md#止まったときの対処)                                                       |
+| `コミットに入るサブモジュールが汚れている`（ラッパー）／`Failed to save unstaged changes`（lefthook）                                                                                                | 挙がったサブモジュールの変更・未追跡ファイルをその中でコミットするか退避する。`HEAD`が違うなら`git add <サブモジュール>`でステージし直す。自分の変更でなければ捨てず、ユーザーに確認する        |
 
 ## やってはいけないこと
 

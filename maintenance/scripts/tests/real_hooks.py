@@ -765,6 +765,20 @@ def case_hook_env_temp_index(root: Path) -> None:
     tmp_index.unlink(missing_ok=True)
 
 
+def case_text_links(root: Path) -> None:
+    """A broken link stops the commit; a textgraph that cannot run does not."""
+    repo = root / "experiments"
+    write(repo / "linked.md", "[x](missing-target.md)\n")
+    git(repo, "add", "linked.md")
+    h = heads(root)
+    r = commit(repo)
+    expect("stops on a broken link", r.returncode != 0 and heads(root) == h, tail(r))
+    expect("message names the link", "linked.md:1: missing-target.md" in tail(r), tail(r))
+    write(root / "tools/textgraph/textgraph/check.py", "def broken(:\n")
+    r = commit(repo)
+    expect("a broken textgraph does not stop the commit", r.returncode == 0, tail(r))
+
+
 CASES = {k.removeprefix("case_"): v for k, v in dict(globals()).items() if k.startswith("case_")}
 CURRENT = ""
 

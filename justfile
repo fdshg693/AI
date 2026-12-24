@@ -145,6 +145,11 @@ agent-compat-sync:
 analyze *args:
     just --justfile maintenance/scripts/justfile static-analysis {{args}}
 
+# Broken local links in the documents of every repository (links-* below is for junctions).
+# Takes the arguments of `textgraph check`, e.g. --changed. See tools/textgraph/README.md.
+text-links *args:
+    just --justfile maintenance/scripts/justfile text-links {{args}}
+
 # Model IDs vs registry/models.yaml (retired = error, unknown / overdue = warning).
 # See maintenance/docs/model-selection.md.
 models-check *args:

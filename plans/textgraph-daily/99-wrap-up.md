@@ -15,5 +15,6 @@ type: Plan Step
 - [ ] `check --staged` でも gitignore の規則はディスクの `.gitignore` を読む。`.gitignore` の `git add` し忘れで通ったリンクは、CI で切れになる（Step 2）
 - [ ] 差分なしの `fix` は、`./` の無いリンクをルート相対のパスに書き換える。textgraph では当たるが、ルート以外の文書では GitHub で開けない。`moved` は元のファイルからの相対で書くので問題ない（Step 3）
 - [ ] `maintenance/scripts/tests/test_upstream_docs_sync.py` の 7 件が、Windows ではパスの区切り文字の違いで失敗する。textgraph とは関係なく、CI（Linux）の対象にも入っていない（Step 5）
+- [ ] Windows では、`commit -a` で版上げが起きると、check 段の並列の `uv run` が `.venv` のファイルを取り合って失敗することがある。`text-links-check` を外しても 3 回に 1 回起きた。既知の現象だが、単独で流しても起きる（Step 5）
 
 ## 完了記録
