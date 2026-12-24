@@ -382,7 +382,7 @@
     {
       "path": "skills/plugins/cicd/skills/diagnosing-actions",
       "name": "diagnosing-actions",
-      "description": "GitHub Actionsの失敗原因を特定する。runやjobのURL、PR番号、PRのURLを渡されたとき、CIが落ちているとき、Actionsの失敗ログを調べるときに使う。ワークフローの再実行やPRへの書き込みは行わない。"
+      "description": "GitHub Actionsの失敗原因を特定する。runやjobのURL、ワークフローのURL、PR番号、PRのURLを渡されたとき、CIが落ちているとき、Actionsの失敗ログを調べるときに使う。ワークフローの再実行やPRへの書き込みは行わない。"
     },
     {
       "path": "skills/plugins/cicd/skills/github-agentic-workflows",
