@@ -7,7 +7,7 @@ steps:
   03-mvp-loop: done
   04-dogfood: done
   06-targeting: done
-  07-targeted-trial: paused
+  07-targeted-trial: in-progress
   05-finish: todo
   99-wrap-up: todo
 ---

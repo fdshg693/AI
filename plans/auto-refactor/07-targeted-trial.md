@@ -69,6 +69,8 @@ type: Plan Step
 - 監査役には、合格基準と達成状況を伝えない。
 - 実行中は、元のチェックアウトを変えない。
 - 取り込みは「クローンから `auto-refactor/<id>` を取得 → サブモジュールでマージ → アンブレラでポインタを更新」の順。版上げ・生成物・`uv.lock` の更新はこのとき 1 回だけ行う。取り込み先が進んでいたら、合わせたあとに全テストを流し直す。push はしない。
+- 採用した変更はクローンにしか無い。取り込むまで、クローンと `temp/auto-refactor/s7-*` を消さない。
+- `s7-problem` と `s7-pkg` は、どちらも `tools` の `skill_tools/hooks/install.py` を変えている。取り込みで衝突しうる。
 
 ## ルール更新ポイント
 
@@ -77,7 +79,9 @@ type: Plan Step
 ## 作業単位
 
 - [x] `trial` の流し直しと記録
-- [ ] 指定した 3 か所の実行
+- [ ] 指定した 3 か所の実行（`s7-problem` は済み。ここまでの 3 か所の合計は $5.88）
+  - `just auto-refactor resume s7-pkg --max-cycles 7 --max-cost 7.5`（サイクル 5 から。上限は通算。採用済みの 3 件の節目の検査も、終わりに流れる）
+  - `just auto-refactor run s7-fn2 --function tools/pyinspect/pyinspect_core/inspect.py::_inspect_locked --max-cycles 1 --max-cost 1.5`
 - [ ] 監査・取り込み・記録
 - [ ] このあとの使い方の決定と、Step 05 への反映
 
@@ -91,15 +95,3 @@ type: Plan Step
 ## 進め方
 
 実行と修正はメイン、監査は作成に関わっていないサブエージェントに任せる。対象・費用の上限・合格基準は確認済み。このあとは、取り込みの前と最後の判断の 2 回、ユーザーに確認する。
-
-## 中断メモ
-
-- **済んだこと**: `trial`（合格、$5.70）。問題の説明文 `s7-problem`（採用 1、$1.01）。関数 `s7-fn`（破棄、$0.48）と、その原因の修正。パッケージ `s7-pkg` は採用 3・破棄 1 まで（$4.39）。3 か所の合計は $5.88 で、残りは $4.62。詳しくは[記録](progress/07-targeted-trial.md)
-- **残り**: `s7-pkg` の続き（サイクル 5 から）、`_inspect_locked` の流し直し、監査、取り込み、最後の判断
-- **次にやること**: 次の 2 つを同時に流す。上限の合計は $10.5 に収まる
-  - `just auto-refactor resume s7-pkg --max-cycles 7 --max-cost 7.5`（上限は通算）
-  - `just auto-refactor run s7-fn2 --function tools/pyinspect/pyinspect_core/inspect.py::_inspect_locked --max-cycles 1 --max-cost 1.5`
-- **再開条件**: 実行中に元のチェックアウトを変える作業が無いこと。クローン `s7-problem`・`s7-pkg` と `temp/auto-refactor/s7-*` を消さないこと（採用した変更はクローンにしか無い）
-- **注意**
-  - `s7-pkg` の採用 3 件は、節目の検査（全テスト・全解析）をまだ通していない。`resume` の終わりに流れる
-  - `s7-problem` と `s7-pkg` は、どちらも `tools` の `skill_tools/hooks/install.py` を変えている。取り込みで衝突しうるので、合わせたあとに全テストを流す
