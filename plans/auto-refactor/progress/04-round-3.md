@@ -78,6 +78,14 @@
 - 版上げと `uv.lock` は、取り込みのときに 1 回だけ行う。
 - 2 は `cycles/02/` の `tests.patch` と `diff.patch` に `SCHEMA.md` の 1 行を足せば使える見込み。両方とも開始時の `93c43c2` には当たる。`round3` を取り込んだ後に当たるかは未確認。
 
+### 取り込み（2026-12-24）
+
+- ユーザーの了承を得て、採用 23 件と、破棄した 2 を取り込んだ。
+- 2 は `mcps` の `1b62e6c`（テスト）と `4945d5b`（本体）。`SCHEMA.md` に `repo/quiz_views.py` の行を足した。`repo/AGENTS.md` の 1 行は、6 の変更とぶつかったので手で足した。採用の件数には数えない。
+- 変えた 9 パッケージのテストはすべて通った（skill-tools 955、agent-tooling 746、dynamic_prompt 339、textgraph 253、memo 200、imagegen 110、azspeech 93、vscode-profiles 80、interactive-learning 13）。
+- 監査役の写しで落ちた `test_fb_records.py` の 1 件は、一時フォルダのパスに `tools` が含まれると落ちるテストだった。コードの問題ではない。
+- フックの更新はこの端末では不要だった。変わった `scoped_rules` が入っていない。ほかの端末では、取得したあとに `just hooks-update && just sub-agent-hooks-update` を流す。
+
 ### 合格基準との照らし合わせ
 
 | 基準                                                         | 結果                                                                        |
