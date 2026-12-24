@@ -154,7 +154,7 @@ requires-dist = [
 
 [[package]]
 name = "aim-cli"
-version = "0.1.21"
+version = "0.1.22"
 source = { editable = "tools/llm/aim" }
 dependencies = [
     { name = "openrouter" },
@@ -3240,7 +3240,7 @@ wheels = [
 
 [[package]]
 name = "textgraph"
-version = "0.2.10"
+version = "0.2.11"
 source = { editable = "tools/textgraph" }
 
 [package.dev-dependencies]
