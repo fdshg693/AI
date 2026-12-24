@@ -7,8 +7,8 @@ from __future__ import annotations
 
 import pytest
 
-from auto_refactor import surface
-from auto_refactor.gate import Gate
+from auto_refactor import checks, surface
+from auto_refactor.gate import CheckResult, Gate, Protection
 
 from .conftest import CORE, PACKAGE, write
 
@@ -155,6 +155,32 @@ def test_good_test_with_many_fixtures(judge, edit, spec):
     guard = [f"{CORE_PATH}::unguarded"]
     result = judge(spec("tests", files=("tests/test_shapes.py",), guard=guard))
     assert_passed(result)
+
+
+WEAK = f"{CORE_PATH}::weakly_tested"
+SURVIVORS = [
+    f"見逃された不具合: {CORE_PATH}:{n} {f} compare"
+    for n, f in ((44, "weakly_tested"), (9, "classify"))
+]
+
+
+def protected(*functions):
+    """変える前に、これらの関数の守りを確かめて合格した、という結果。"""
+    return Protection(functions, CheckResult("guard", True, [], SURVIVORS, {PACKAGE: {}}))
+
+
+def test_good_guard_measured_before_the_change(judge, edit, spec):
+    """実装の前に合格した関数は、変わった一部だけで測り直さない（測り直すと落ちる見本を使う）。"""
+    edit("shapes/core.py", "total = total - 1", "total -= 1")
+    result = judge(spec(), protection=protected(WEAK, f"{CORE_PATH}::classify"))
+    assert_passed(result)
+    survivor, unchanged = result.check("guard").review
+    assert survivor == SURVIVORS[0]  # 変わった関数の見逃しだけを、レビューに伝える
+    assert "変わらなかったもの" in unchanged and "::classify" in unchanged
+    assert not any(
+        "変わらなかった" in n
+        for n in judge(spec(), protection=protected(WEAK)).check("guard").review
+    )
 
 
 # --- 悪い変更: 範囲 ---
@@ -319,6 +345,26 @@ def test_bad_uncovered_function(judge, edit, spec):
 def test_bad_function_with_assertion_free_test(judge, edit, spec):
     edit("shapes/core.py", "total = total - 1", "total -= 1")
     assert_stopped(judge(spec()), "guard", "見逃す")
+
+
+def test_bad_function_missing_from_the_measured_ones(judge, edit, spec):
+    """仕様に無い関数も変わったら、その関数だけを測って止める。"""
+    edit("shapes/core.py", "total = total - 1", "total -= 1")
+    edit("shapes/core.py", "    return value * 2", "    return value + value")
+    result = judge(spec(), protection=protected(WEAK))
+    assert_stopped(result, "guard", "::unguarded")
+    assert all("weakly_tested" not in problem for problem in result.check("guard").problems)
+
+
+def test_added_lines_are_numbered_after_the_change(ws, edit, spec, scope, gate_config):
+    edit("shapes/core.py", "\n\ndef _forgotten():\n    return 1\n", "")
+    edit("shapes/core.py", '作る。"""\n', '作る。"""\n\nLIMIT = 1\n')
+    write(ws.root / PACKAGE, {"shapes/extra.py": "X = 1\nY = 2\n"})
+    ws.stage("libs")
+    gate = Gate(ws, spec(), scope, gate_config)
+    added = checks.added_lines(ws, gate.diff)
+    assert added == {CORE_PATH: [(3, 4)], f"{PACKAGE}/shapes/extra.py": [(1, 2)]}
+    assert len(checks.touched_lines(ws, gate.diff)[CORE_PATH]) == 2
 
 
 def test_bad_target_remains(judge, edit, spec):

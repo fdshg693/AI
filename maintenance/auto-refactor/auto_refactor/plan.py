@@ -13,6 +13,7 @@ from auto_refactor.agents import OutputError
 from auto_refactor.candidates import _text, _texts
 from auto_refactor.config import Scope, Spec, Target, is_test_path
 from auto_refactor.guard import functions_of
+from auto_refactor.measure import Ranges, overlapping
 from auto_refactor.testing import load_groups, package_dir
 from auto_refactor.workspace import Workspace
 
@@ -68,7 +69,10 @@ def _check_file(ws: Workspace, scope: Scope, repo: str, path: str) -> None:
         raise OutputError(f"files: 対象外のファイルです: {path}（{excluded.reason}）")
 
 
-def parse_plan(ws: Workspace, scope: Scope, candidate: dict, raw: Any) -> Plan:
+def parse_plan(
+    ws: Workspace, scope: Scope, candidate: dict, raw: Any, copies: Ranges | None = None
+) -> Plan:
+    """copies は意図的な複製の範囲。そこにある関数を変える仕様は受け取らない。"""
     decision = _text(raw, "decision", "spec")
     reason = _text(raw, "reason", "spec")
     if decision in ("skip", "bug"):
@@ -106,7 +110,7 @@ def parse_plan(ws: Workspace, scope: Scope, candidate: dict, raw: Any) -> Plan:
             raise OutputError(f"テストのファイルではありません: {path}")
     if missing := [p for p in lists["test_rewrites"] if ws.read(p) is None]:
         raise OutputError(f"test_rewrites のファイルがありません: {', '.join(missing)}")
-    _check_functions(ws, lists["functions"], lists["files"])
+    _check_functions(ws, lists["functions"], lists["files"], copies)
     if unknown := set(lists["removed"]) - set(lists["functions"]):
         raise OutputError(f"removed は functions の一部です: {', '.join(sorted(unknown))}")
     package = ws.root / candidate["package"]
@@ -160,18 +164,30 @@ def direct_uses(ws: Workspace, tests: list[str], removed: tuple[str, ...]) -> li
     return found
 
 
-def _check_functions(ws: Workspace, functions: tuple[str, ...], files: tuple[str, ...]) -> None:
+def _check_functions(
+    ws: Workspace, functions: tuple[str, ...], files: tuple[str, ...], copies: Ranges | None
+) -> None:
     for item in functions:
         path, _, name = item.partition("::")
         source = ws.read(path)
         if path not in files or source is None:
             raise OutputError(f"functions: files に無いか、まだ無いファイルです: {item}")
         try:
-            known = [found for found, _ in functions_of(ast.parse(source))]
+            nodes = list(functions_of(ast.parse(source)))
         except SyntaxError as exc:
             raise OutputError(f"functions: Python として読めません: {path}") from exc
+        known = [found for found, _ in nodes]
         if name not in known:
             raise OutputError(f"functions: その関数がありません: {item}（例: {known[:5]}）")
+        if any(
+            overlapping(copies or {}, path, node.lineno, node.end_lineno or node.lineno)
+            for found, node in nodes
+            if found == name
+        ):
+            raise OutputError(
+                "functions: 意図的な複製の範囲にある関数です。片方だけ変えるとゲートが必ず不合格にするので、"
+                f"変えない仕様にするか、skip にしてください: {item}"
+            )
 
 
 # --- レビュー ---

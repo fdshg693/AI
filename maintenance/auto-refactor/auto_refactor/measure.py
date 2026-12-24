@@ -23,6 +23,9 @@ _REQUIRED_MODULES = {"imports": "grimp", "lizard": "lizard", "vulture": "vulture
 _SKIPPED_RE = re.compile(r"not importable, skipped|not checked out \(skipped\)")
 _NUMBER_RE = re.compile(r"\d+")
 COPY = "intentional-copy"
+_CLONE_OTHER_RE = re.compile(r"duplicated with (.+):(\d+)-(\d+)$")
+
+Ranges = dict[str, list[tuple[int, int]]]  # パス → 行の範囲（両端を含む）
 
 
 @dataclass
@@ -30,6 +33,8 @@ class Measurement:
     findings: list[dict] = field(default_factory=list)
     functions: list[dict] = field(default_factory=list)
     errors: list[str] = field(default_factory=list)
+    # 変更で足した行（変更後の行番号）。None なら、重複の指摘はすべて新しいものとみなす。
+    added: Ranges | None = None
 
 
 def _symbols(source: str) -> list[tuple[int, int, str]]:
@@ -158,6 +163,48 @@ def matching(findings: list[dict], target: Target) -> list[dict]:
     ]
 
 
+def overlapping(ranges: Ranges, path: str, start: int, end: int) -> list[tuple[int, int]]:
+    """ranges のうち、path の start〜end 行と重なるもの。"""
+    return [(first, last) for first, last in ranges.get(path, []) if first <= end and last >= start]
+
+
+def _span(finding: dict) -> tuple[int, int]:
+    """重複の指摘の、こちら側の行の範囲。"""
+    return finding["line"], finding["line"] + int(finding["value"] or 1) - 1
+
+
+def copy_ranges(measured: Measurement) -> Ranges:
+    """意図的な複製の範囲。片方だけ変えるとゲートが止めるので、候補にも仕様にもしない。"""
+    ranges: Ranges = {}
+    for finding in measured.findings:
+        if finding["category"] == COPY and finding["line"]:
+            ranges.setdefault(finding["path"], []).append(_span(finding))
+    return ranges
+
+
+def _is_old_clone(finding: dict, added: Ranges) -> bool:
+    """両側とも、変更で足した行を含まない重複か。
+
+    間にあった行が消えて短い重複がつながると、変更前からある行だけで jscpd のしきい値を超える。
+    """
+    other = _CLONE_OTHER_RE.search(finding["message"])
+    if finding["tool"] != "jscpd" or not finding["line"] or other is None:
+        return False
+    sides = [(finding["path"], *_span(finding)), (other[1], int(other[2]), int(other[3]))]
+    return not any(overlapping(added, *side) for side in sides)
+
+
+def _fresh(after: Measurement, gate: GateConfig) -> Counter:
+    """変更前からある行だけの重複を除いた指摘。
+
+    指摘は行番号では見分けられないので、足した行を含むものが 1 つでもあれば、その分は新しいとみなす。
+    """
+    findings = counted_findings(after, gate)
+    if after.added is not None:
+        findings = [f for f in findings if not _is_old_clone(f, after.added)]
+    return Counter(finding_key(f) for f in findings)
+
+
 def totals(functions: list[dict], paths: set[str], threshold: int) -> dict[str, int]:
     inside = [f for f in functions if f["path"] in paths]
     return {
@@ -177,6 +224,7 @@ class Comparison:
     after: dict[str, int]
     new: list[str]
     fixed: list[str]
+    joined: list[str]  # 変えていない行だけの重複がつながって、指摘になったもの
 
 
 def compare(
@@ -192,7 +240,10 @@ def compare(
         for measured in (before, after)
     )
     describe = " ".join
-    new = sorted(describe(k) for k in (now - old).elements())
+    appeared = now - old
+    really_new = appeared & _fresh(after, gate)
+    new = sorted(describe(k) for k in really_new.elements())
+    joined = sorted(describe(k) for k in (appeared - really_new).elements())
     fixed = sorted(describe(k) for k in (old - now).elements())
     limit = gate.cognitive_threshold
     first, last = totals(before.functions, paths, limit), totals(after.functions, paths, limit)
@@ -223,7 +274,12 @@ def compare(
             f"関数 {first['functions']} → {last['functions']}、引数 {first['params']} → "
             f"{last['params']}）。分けた関数が単独で意味を持つかを判定すること"
         )
-    return Comparison(problems, review, first, last, new, fixed)
+    review += [
+        "変えていない行だけの重複がつながって、指摘になった（不合格にはしていない）。変更が増やした重複で"
+        f"ないことを確かめる: {item}"
+        for item in joined
+    ]
+    return Comparison(problems, review, first, last, new, fixed, joined)
 
 
 def _excess_at(functions: list[dict], finding: dict, threshold: int) -> dict[tuple[str, int], int]:
@@ -238,14 +294,14 @@ def _excess_at(functions: list[dict], finding: dict, threshold: int) -> dict[tup
     return {(inner["path"], inner["start"]): max(0, inner["cognitive"] - threshold)}
 
 
-def copy_problems(before: Measurement, touched: dict[str, list[tuple[int, int]]]) -> list[str]:
+def copy_problems(before: Measurement, touched: Ranges) -> list[str]:
     """意図的な複製の範囲を変えたもの。touched はパス → 変更前の行の範囲。"""
     problems = []
     for finding in before.findings:
         if finding["category"] != COPY or not finding["line"]:
             continue
-        start, end = finding["line"], finding["line"] + int(finding["value"] or 1) - 1
-        if any(first <= end and last >= start for first, last in touched.get(finding["path"], [])):
+        start, end = _span(finding)
+        if overlapping(touched, finding["path"], start, end):
             problems.append(
                 f"意図的な複製の片方を変えている: {finding['path']}:{start}-{end}（{finding['message']}）"
             )

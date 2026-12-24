@@ -16,7 +16,7 @@ from auto_refactor.agents import OutputError
 from auto_refactor.config import GateConfig, Scope, is_test_path
 from auto_refactor.guard import functions_of
 from auto_refactor.ledger import Anchor, Decision, locate_all, make_anchor, overlap
-from auto_refactor.measure import Measurement
+from auto_refactor.measure import Measurement, Ranges, copy_ranges, overlapping
 from auto_refactor.proc import git
 from auto_refactor.testing import load_groups, package_dir
 from auto_refactor.workspace import Workspace
@@ -91,7 +91,9 @@ def metric_candidates(
     """同じ関数への指摘を 1 件にまとめ、直す価値の順に並べる。
 
     lines は開始時のテストが実行した行。その後の採用で少しずれるが、順番を決めるだけに使う。
+    意図的な複製の範囲にあるものは、どう直しても不合格になるので外す。
     """
+    copies = copy_ranges(measured)
     allowed = packages(ws, scope)
     tables: dict[str, list[dict]] = {}
     for function in measured.functions:
@@ -114,7 +116,7 @@ def metric_candidates(
         if path not in owners:
             owners[path] = _package(path, allowed, ws, scope)
         package, targets = owners[path], _targets(findings)
-        if package is None or not targets:
+        if package is None or not targets or overlapping(copies, path, start, end):
             continue
         source = ws.read(path) or ""
         name = _qualified(source, start) or f"{start} 行目"
@@ -198,8 +200,13 @@ def _evidence(ws: Workspace, scope: Scope, repo: str, items: Any) -> list[Anchor
     return anchors
 
 
-def parse_scout(ws: Workspace, scope: Scope, package: str, raw: Any) -> dict:
-    """``scout`` の答えを、使える候補・不具合らしいもの・捨てたものに分ける。"""
+def parse_scout(
+    ws: Workspace, scope: Scope, package: str, raw: Any, copies: Ranges | None = None
+) -> dict:
+    """``scout`` の答えを、使える候補・不具合らしいもの・捨てたものに分ける。
+
+    copies は意図的な複製の範囲。根拠が重なる候補は、直しても不合格になるので捨てる。
+    """
     if not isinstance(raw, dict) or not isinstance(raw.get("candidates"), list):
         raise OutputError("candidates の配列が必要です")
     repo = ws.repo_of(f"{package}/_")
@@ -221,6 +228,9 @@ def parse_scout(ws: Workspace, scope: Scope, package: str, raw: Any) -> dict:
         candidate["anchors"] = [asdict(anchor) for anchor in anchors]
         if item.get("changes_behavior") is not False:
             result["bugs"].append(candidate)
+            continue
+        if any(overlapping(copies or {}, a.path, a.start, a.end) for a in anchors):
+            result["rejected"].append({"title": title, "reason": "意図的な複製の範囲にある"})
             continue
         claim = item.get("claim")
         places = {k: _texts(claim, k, f"{where}.claim") for k in ("places_before", "places_after")}

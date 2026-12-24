@@ -13,7 +13,7 @@ from pathlib import Path
 from auto_refactor import measure, testing
 from auto_refactor.config import GateConfig, Scope
 from auto_refactor.proc import ProcError, run
-from auto_refactor.state import REVERTED, Cycle, State, write_json
+from auto_refactor.state import ADOPTED, REVERTED, Cycle, State, write_json
 from auto_refactor.workspace import Workspace, WorkspaceError
 
 ANALYSIS = "解析"
@@ -74,6 +74,8 @@ class Checkpoint:
     ws: Workspace
     scope: Scope
     gate: GateConfig
+    # 採用のときに認めた、変えていない行だけの重複の数。指摘の件数が増えても、この分は落とさない。
+    joined: int = 0
 
     def _limits(self) -> dict:
         return {"timeout": self.gate.test_timeout_seconds, "jobs": self.gate.jobs}
@@ -132,6 +134,7 @@ class Checkpoint:
             failures.add(ANALYSIS, "; ".join(measured.errors))
             return
         now = totals_of(measured, self.gate)
+        now["findings"] -= self.joined
         for key in ("findings", "excess"):
             if now[key] > before.totals[key]:
                 failures.add(ANALYSIS, f"{key} が増えた: {before.totals[key]} → {now[key]}")
@@ -170,6 +173,8 @@ class Checkpoint:
         通ったら ``state.good`` を進める。前に通った状態でも落ちるなら、採用のせいではない（環境か
         この仕組みの故障）ので、何も外さずに失敗を返す。
         """
+        adopted = [cycle for cycle in state.cycles if cycle.outcome == ADOPTED]
+        self.joined = sum(len(cycle.metrics.get("joined", [])) for cycle in adopted)
         blamed = False
         removed: list[Cycle] = []
         only: set[str] | None = None

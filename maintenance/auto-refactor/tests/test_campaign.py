@@ -315,7 +315,7 @@ def test_unguarded():
 """
 
 
-def test_tests_are_added_before_the_change(ws, start):
+def test_tests_are_added_before_the_change(ws, start, tmp_path):
     line = CORE[: CORE.index("def unguarded")].count("\n") + 1
     candidate = design("倍にする規則", CORE_PATH, "def unguarded(value):", line)
     candidate["evidence"][0]["end"] = line + 3
@@ -342,6 +342,13 @@ def test_tests_are_added_before_the_change(ws, start):
     assert subjects[1] == "test(shapes): cover unguarded before refactoring"
     assert len(state.cycles[1].commits) == 2
     assert "unguarded" in core.asked("test")[0].split("いま足りないこと")[1]
+    # 変えたあとのゲートは、テストを足したときに測った結果を使う。
+    gates = [
+        json.loads((tmp_path / f"evidence/cycles/02/{n}.json").read_text())
+        for n in ("gate-tests-2", "gate-1")
+    ]
+    first, last = (next(c["details"] for c in g["checks"] if c["name"] == "guard") for g in gates)
+    assert last == {"before_change": first} and first[PACKAGE]["killed"]
     assert "tests/test_more.py" in core.asked("review")[0]
 
 

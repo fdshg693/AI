@@ -16,7 +16,7 @@ from auto_refactor.state import Store
 from auto_refactor.workspace import WorkspaceError, open_workspace, unlock
 
 from .conftest import CORE, PACKAGE, write
-from .test_campaign import CORE_PATH, REPORT_PATH, TESTS_PATH, plan, review
+from .test_campaign import CORE_PATH, LABEL_TWICE, REPORT_PATH, TESTS_PATH, plan, review
 
 METRIC = {
     "kind": "metric",
@@ -85,6 +85,26 @@ def test_metric_candidates_group_by_function(ws, scope, gate_config):
     assert weak["score"] == 18  # テストが足りないものは後に回す
 
 
+def test_metric_candidates_skip_intentional_copies(ws, scope, gate_config):
+    """片方だけ変えるとゲートが必ず止めるので、費用をかける前に外す。"""
+    line = CORE[: CORE.index("def classify")].count("\n") + 1
+    copy = finding("jscpd", "intentional-copy", line + 24, "intentional-copy", 5.0, symbol=None)
+    functions = [{"path": CORE_PATH, "start": line, "end": line + 24}]
+    for start, count in ((line + 24, 0), (line + 25, 1)):
+        findings = [finding("ruff", "C901", line), {**copy, "line": start}]
+        measured = Measurement(findings=findings, functions=functions)
+        found = candidates.metric_candidates(ws, scope, gate_config, measured, {}, {})
+        assert len(found) == count, start
+
+
+def test_scout_candidates_skip_intentional_copies(ws, scope):
+    raw = {"candidates": [LABEL_TWICE]}
+    for copied, kept in (((11, 20), 0), ((12, 20), 1)):
+        found = candidates.parse_scout(ws, scope, PACKAGE, raw, {REPORT_PATH: [copied]})
+        assert len(found["candidates"]) == kept
+    assert not found["rejected"]
+
+
 def test_candidates_are_spread_over_packages():
     found = [{"package": p, "score": s} for p, s in (("a", 90), ("a", 80), ("b", 50))]
     assert [c["score"] for c in candidates.spread(found, {})] == [90, 80, 50]
@@ -127,6 +147,15 @@ def test_plan_is_accepted_and_turned_into_a_spec(ws, scope):
 def test_bad_plans(ws, scope, change, message):
     with pytest.raises(OutputError, match=message):
         parse_plan(ws, scope, METRIC, {**plan(), **change})
+
+
+def test_plan_must_not_change_an_intentional_copy(ws, scope):
+    """仕様の関数が複製の範囲にかかれば、直させる。同じファイルのほかの関数は変えてよい。"""
+    start = CORE[: CORE.index("def label")].count("\n") + 1
+    copies = {CORE_PATH: [(start, start + 3)]}
+    assert parse_plan(ws, scope, METRIC, plan(), copies).decision == "do"
+    with pytest.raises(OutputError, match="意図的な複製"):
+        parse_plan(ws, scope, METRIC, plan(CORE_PATH, "label"), copies)
 
 
 def test_direct_uses_of_removed_functions(ws):

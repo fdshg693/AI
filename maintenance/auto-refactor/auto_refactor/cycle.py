@@ -8,10 +8,10 @@ from __future__ import annotations
 import json
 from dataclasses import asdict, dataclass
 
-from auto_refactor import checks
+from auto_refactor import checks, measure
 from auto_refactor.agents import Agents, CycleFailed
 from auto_refactor.config import GateConfig, Scope, Spec, is_test_path
-from auto_refactor.gate import CheckResult, Gate, GateResult
+from auto_refactor.gate import CheckResult, Gate, GateResult, Protection
 from auto_refactor.plan import (
     Plan,
     Review,
@@ -58,6 +58,16 @@ def rules_for(ws: Workspace, repo: str, paths: list[str]) -> str:
     return "\n\n".join(material(name, text) for name, text in found.items()) or "（なし）"
 
 
+def copies_in(copies: measure.Ranges, package: str) -> str:
+    """パッケージの中の意図的な複製の範囲を、プロンプトに載せる形にする。"""
+    lines = [
+        f"- `{path}`: {', '.join(f'{first}-{last} 行' for first, last in sorted(set(ranges)))}"
+        for path, ranges in sorted(copies.items())
+        if path.startswith(f"{package}/")
+    ]
+    return "\n".join(lines) or "（なし）"
+
+
 @dataclass
 class Runner:
     ws: Workspace
@@ -79,8 +89,8 @@ class Runner:
                 cycle.reason = f"不具合の修正になる: {plan.reason}"
             return
         cycle.title = plan.subject
-        tests_diff = self._protect(cycle, plan)
-        diff, gate, review = self._refactor(cycle, plan, tests_diff)
+        tests_diff, protection = self._protect(cycle, plan)
+        diff, gate, review = self._refactor(cycle, plan, tests_diff, protection)
         cycle.commits.append(self._commit(cycle, plan, "refactor"))
         cycle.metrics = gate.check("metrics").details
         cycle.outcome, cycle.reason = ADOPTED, review.summary
@@ -101,10 +111,12 @@ class Runner:
         candidate = cycle.candidate
         shown = {k: v for k, v in candidate.items() if k not in ("score", "targets")}
         paths = [anchor["path"] for anchor in candidate["anchors"]]
+        copies = measure.copy_ranges(measure.measure(self.ws, self.gate))
         prompt = "\n".join(
             [
                 section("候補", material("candidate", as_json(shown))),
                 section("行数の上限", self._line_limits(cycle.candidate["package"], paths)),
+                section("意図的な複製の範囲", copies_in(copies, candidate["package"])),
                 section("近くの規約", rules_for(self.ws, cycle.repo, paths)),
             ]
         )
@@ -112,7 +124,7 @@ class Runner:
             "spec",
             prompt,
             cycle.calls,
-            lambda raw: parse_plan(self.ws, self.scope, candidate, raw),
+            lambda raw: parse_plan(self.ws, self.scope, candidate, raw, copies),
         )
 
     def _line_limits(self, package: str, anchors: list[str]) -> str:
@@ -135,8 +147,11 @@ class Runner:
         return f"変更後に {limit} 行を超えると不合格になる。近いもの:\n\n" + "\n".join(near)
 
     # --- 守り ---
-    def _protect(self, cycle: Cycle, plan: Plan) -> str:
-        """変える関数がテストで守られていなければ、先にテストを足してコミットする。足した差分を返す。"""
+    def _protect(self, cycle: Cycle, plan: Plan) -> tuple[str, Protection | None]:
+        """変える関数がテストで守られていなければ、先にテストを足してコミットする。
+
+        足した差分と、合格した守りの結果を返す。変更後のゲートは、この結果を使う。
+        """
         dead = {
             t["symbol"].split(".")[-1]
             for t in cycle.candidate.get("targets", [])
@@ -144,12 +159,12 @@ class Runner:
         }
         functions = tuple(f for f in plan.functions if f.split("::")[1].split(".")[-1] not in dead)
         if not functions:
-            return ""
+            return "", None
         spec = Spec("tests", cycle.repo, plan.test_files, guard=functions)
         before = Gate(self.ws, spec, self.scope, self.gate).protection()
         self._write(cycle, "protection.json", asdict(before))
         if before.passed:
-            return ""
+            return "", Protection(functions, before)
         if not plan.test_files:
             raise CycleFailed(
                 f"テストの守りが足りず、足す先も無い: {'; '.join(before.problems[:3])}"
@@ -187,20 +202,20 @@ class Runner:
                 diff = self.ws.diff(cycle.repo)
                 write_atomic(self.store.cycle_dir(cycle.number) / "tests.patch", diff)
                 cycle.commits.append(self._commit(cycle, plan, "test"))
-                return diff
+                return diff, Protection(functions, result.check("guard"))
             problems = _describe(result.checks)
         raise CycleFailed(f"足したテストがゲートを通らない: {result.stopped_by}: {_first(result)}")
 
     # --- 変更 ---
     def _refactor(
-        self, cycle: Cycle, plan: Plan, tests_diff: str
+        self, cycle: Cycle, plan: Plan, tests_diff: str, protection: Protection | None
     ) -> tuple[str, GateResult, Review]:
         """ゲートとレビューを通るまで。やり直しは、それぞれ 1 回だけ。"""
         spec, retries, feedback, attempt = plan.spec(cycle.candidate), {"gate", "review"}, "", 0
         while True:
             attempt += 1
             self._edit(cycle, plan, spec, feedback)
-            result = self._judge(cycle, spec, attempt)
+            result = self._judge(cycle, spec, attempt, protection)
             if not result.passed:
                 if "gate" not in retries:
                     raise CycleFailed(f"ゲートが不合格: {result.stopped_by}: {_first(result)}")
@@ -234,13 +249,15 @@ class Runner:
             parts += [section("いまの差分（前回の変更。作業フォルダに入っている）", diff), feedback]
         self.agents.call("refactor", "\n".join(parts), cycle.calls, writable=spec.files)
 
-    def _judge(self, cycle: Cycle, spec: Spec, attempt: int) -> GateResult:
+    def _judge(
+        self, cycle: Cycle, spec: Spec, attempt: int, protection: Protection | None
+    ) -> GateResult:
         try:
             checks.format_changed(self.ws, cycle.repo)
             self.ws.stage(cycle.repo)
             changed = [change.path for change in self.ws.changes(cycle.repo, "HEAD")]
             checks.regenerate(self.ws, self.scope, changed)
-            result = Gate(self.ws, spec, self.scope, self.gate).run()
+            result = Gate(self.ws, spec, self.scope, self.gate, protection=protection).run()
         except ProcError as exc:
             # 生成のコマンドは、変更後のコードを動かす。落ちたら変更のせいとして直させる。
             result = GateResult(

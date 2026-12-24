@@ -12,7 +12,7 @@ from dataclasses import dataclass
 from pathlib import PurePosixPath
 
 from auto_refactor.config import Scope, Spec, is_code, is_test_path, matches
-from auto_refactor.proc import run
+from auto_refactor.proc import git, run
 from auto_refactor.workspace import UMBRELLA, Change, Workspace, fingerprint
 
 # --- 差分 ---
@@ -60,6 +60,31 @@ def read_diff(ws: Workspace, spec: Spec, scope: Scope, base: str) -> Diff:
         if matches(path, generator.outputs)
     }
     return Diff(base, changes, before, after, frozenset(generated))
+
+
+def _hunks(ws: Workspace, diff: Diff, path: str, side: str) -> list[tuple[int, int]]:
+    """差分の塊の、変更前（``-``）か変更後（``+``）の開始行と行数。"""
+    repo = ws.repo_of(path)
+    inner = ws.inner(repo, path)
+    text = git(ws.repo_dir(repo), "diff", "--cached", "-U0", "--no-renames", diff.base, "--", inner)
+    pattern = rf"^@@ .*?{re.escape(side)}(\d+)(?:,(\d+))? "
+    return [(int(s), int(n or 1)) for s, n in re.findall(pattern, text, re.MULTILINE)]
+
+
+def touched_lines(ws: Workspace, diff: Diff) -> dict[str, list[tuple[int, int]]]:
+    """変更前のファイルで、変えた行の範囲。追加だけのところは、挟まれた 2 行の間とする。"""
+    return {
+        path: [(start, start + max(size, 1) - 1) for start, size in _hunks(ws, diff, path, "-")]
+        for path in diff.before
+    }
+
+
+def added_lines(ws: Workspace, diff: Diff) -> dict[str, list[tuple[int, int]]]:
+    """変更後のファイルで、足したか書き換えた行の範囲。"""
+    return {
+        path: [(start, start + size - 1) for start, size in _hunks(ws, diff, path, "+") if size]
+        for path in diff.after
+    }
 
 
 # --- 範囲 ---

@@ -13,7 +13,7 @@ from auto_refactor import ledger, measure
 from auto_refactor.agents import Agents, CycleFailed, Stop
 from auto_refactor.checkpoint import Checkpoint, Snapshot, totals_of
 from auto_refactor.config import GateConfig, Scope
-from auto_refactor.cycle import Runner, as_json, material, rules_for, section
+from auto_refactor.cycle import Runner, as_json, copies_in, material, rules_for, section
 from auto_refactor.proc import git
 from auto_refactor.report import write_report
 from auto_refactor.settings import Settings
@@ -319,6 +319,7 @@ class Campaign:
         state, repo = self.state, self.ws.repo_of(f"{package}/_")
         print(f"設計の候補を探します: {package}", flush=True)
         excluded = [p for e in self.scope.exclusions for p in e.paths]
+        copies = measure.copy_ranges(measure.measure(self.ws, self.gate))
         known = [c["title"] for c in state.pool] + [
             c.candidate["title"] for c in state.cycles if c.candidate["package"] == package
         ]
@@ -326,6 +327,7 @@ class Campaign:
             [
                 section("読むパッケージ", f"`{package}/`"),
                 section("対象外のパス", as_json(excluded)),
+                section("意図的な複製の範囲", copies_in(copies, package)),
                 section("すでに挙がった候補（挙げない）", material("known", as_json(known))),
                 section("近くの規約", rules_for(self.ws, repo, [f"{package}/_"])),
             ]
@@ -335,7 +337,7 @@ class Campaign:
                 "scout",
                 prompt,
                 state.scout_calls,
-                lambda raw: cands.parse_scout(self.ws, self.scope, package, raw),
+                lambda raw: cands.parse_scout(self.ws, self.scope, package, raw, copies),
             )
         except CycleFailed as exc:
             found = {"candidates": [], "bugs": [], "rejected": [{"title": "", "reason": str(exc)}]}

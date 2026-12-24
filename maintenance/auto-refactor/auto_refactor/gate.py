@@ -10,12 +10,11 @@ import re
 import time
 import traceback
 from collections.abc import Callable
-from dataclasses import asdict, dataclass, field
+from dataclasses import asdict, dataclass, field, replace
 
 from auto_refactor import checks, measure, shape, surface, testing
 from auto_refactor.config import GateConfig, Group, Scope, Spec, is_code, is_test_path
 from auto_refactor.guard import changed_functions, check_guard
-from auto_refactor.proc import git
 from auto_refactor.workspace import Workspace
 
 CHECK_NAMES = (
@@ -66,6 +65,14 @@ class GateResult:
         }
 
 
+@dataclass(frozen=True)
+class Protection:
+    """変更前のコードとテストで、守りを確かめて合格した関数（``パス::関数``）と、その結果。"""
+
+    functions: tuple[str, ...]
+    check: CheckResult
+
+
 Outcome = tuple[list[str], list[str], dict]
 
 
@@ -81,10 +88,12 @@ class Gate:
         *,
         base: str = "HEAD",
         origin_before: dict[str, str] | None = None,
+        protection: Protection | None = None,
     ):
         self.ws, self.spec, self.scope, self.config = ws, spec, scope, config
         self.base = ws.rev(spec.repo, base)
         self.origin_before = origin_before
+        self.protected = protection
         self.diff = checks.read_diff(ws, spec, scope, self.base)
         self.all_groups = testing.load_groups(ws, scope)
         self.groups = testing.affected_groups(ws, self._code_paths(), self.all_groups)
@@ -226,7 +235,25 @@ class Gate:
                 path, _, name = item.partition("::")
                 functions.setdefault(path, []).append(name)
             return self._check_functions(functions, [])
-        problems, functions, review = [], {}, []
+        problems, functions, review = self._changed_functions()
+        if problems:
+            return problems, review, {}
+        details: dict = {}
+        if self.protected is not None:
+            functions, notes = _unmeasured(self.protected, functions)
+            review += notes
+            details = {"before_change": self.protected.check.details}
+            if not functions:
+                return [], review, details
+        with self._at_base():
+            problems, review, measured = self._check_functions(functions, review)
+        return problems, review, {**details, **measured}
+
+    def _changed_functions(self) -> tuple[list[str], dict[str, list[str]], list[str]]:
+        """中身が変わった関数（パス → 名前）。前後に、扱えないものと、レビューに伝えることを付ける。"""
+        problems: list[str] = []
+        functions: dict[str, list[str]] = {}
+        review: list[str] = []
         for path in self._code_paths():
             old = self.diff.before.get(path)
             if old is None or is_test_path(path):
@@ -243,10 +270,7 @@ class Gate:
                 functions[path] = names
             if _module_level(old) != _module_level(self.diff.after.get(path, "")):
                 review.append(f"関数の外のコードが変わっている（守りの強さは測っていない）: {path}")
-        if problems:
-            return problems, review, {}
-        with self._at_base():
-            return self._check_functions(functions, review)
+        return problems, functions, review
 
     def _is_dead_code(self, path: str, name: str) -> bool:
         """未使用の指摘を消す候補で、消した関数。どこからも呼ばれないので、テストは通らない。"""
@@ -291,13 +315,17 @@ class Gate:
         if errors:
             return errors, [], {}
         paths = {change.path for change in self.diff.changes}
+        after = replace(after, added=checks.added_lines(self.ws, self.diff))
         result = measure.compare(before, after, paths, self.spec.targets, self.config)
-        problems = result.problems + measure.copy_problems(before, self._touched_lines())
+        problems = result.problems + measure.copy_problems(
+            before, checks.touched_lines(self.ws, self.diff)
+        )
         details = {
             "before": result.before,
             "after": result.after,
             "fixed": result.fixed,
             "new": result.new,
+            "joined": result.joined,
         }
         return problems, [*result.review, *self._new_definitions()], details
 
@@ -310,17 +338,37 @@ class Gate:
             f"減ったか。1 つでも満たさなければ ok を false にする: {'; '.join(added)}"
         ]
 
-    def _touched_lines(self) -> dict[str, list[tuple[int, int]]]:
-        """変更前のファイルで、変えた行の範囲。追加だけのところは、挟まれた 2 行の間とする。"""
-        directory = self.ws.repo_dir(self.spec.repo)
-        touched: dict[str, list[tuple[int, int]]] = {}
-        for path in self.diff.before:
-            inner = self.ws.inner(self.spec.repo, path)
-            text = git(directory, "diff", "--cached", "-U0", "--no-renames", self.base, "--", inner)
-            for start, count in re.findall(r"^@@ -(\d+)(?:,(\d+))? ", text, re.MULTILINE):
-                first, size = int(start), int(count or 1)
-                touched.setdefault(path, []).append((first, first + max(size, 1) - 1))
-        return touched
+
+def _is_survivor_of(note: str, name: str) -> bool:
+    """``見逃された不具合: パス:行 関数 種類`` が、``パス::関数`` のものか。"""
+    path, _, function = name.partition("::")
+    return re.search(rf": {re.escape(path)}:\d+ {re.escape(function)} ", note) is not None
+
+
+def _unmeasured(
+    protected: Protection, changed: dict[str, list[str]]
+) -> tuple[dict[str, list[str]], list[str]]:
+    """変える前に確かめた関数を除いた残りと、レビューに伝えること。
+
+    測るのは変更前のコードなので、同じ関数を測り直しても同じ結果になる。変わった一部だけで測ると、
+    入れる不具合の選び方が変わり、テストを足せない段階で不合格になる。
+    """
+    done = set(protected.functions)
+    names = {f"{path}::{name}" for path, found in changed.items() for name in found}
+    rest = {
+        path: [n for n in found if f"{path}::{n}" not in done] for path, found in changed.items()
+    }
+    notes = [
+        note
+        for note in protected.check.review
+        if any(_is_survivor_of(note, name) for name in names)
+    ]
+    if unchanged := sorted(done - names):
+        notes.append(
+            "守りの強さは、結局は変わらなかった関数も含めて測った。変わった関数がテストで守られているか"
+            f"を確かめる: 変わらなかったもの {', '.join(unchanged)}"
+        )
+    return {path: found for path, found in rest.items() if found}, notes
 
 
 def _module_level(source: str) -> list[str]:

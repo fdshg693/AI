@@ -9,7 +9,7 @@ from types import SimpleNamespace
 
 import pytest
 
-from auto_refactor import checks, config, guard, measure, shape, surface, testing
+from auto_refactor import checkpoint, checks, config, guard, measure, shape, surface, testing
 
 from .conftest import PACKAGE, write
 
@@ -325,6 +325,62 @@ def test_intentional_copy_is_not_touched():
     before = measure.Measurement([copy], [])
     assert measure.copy_problems(before, {"a.py": [(14, 14)]})
     assert not measure.copy_problems(before, {"a.py": [(15, 20), (1, 9)], "b.py": [(12, 12)]})
+
+
+def _clone(path: str, line: int, other: str, start: int, size: int = 19) -> dict:
+    message = f"{size} lines (116 tokens) duplicated with {other}:{start}-{start + size - 1}"
+    return _finding(
+        tool="jscpd",
+        rule="clone",
+        category="duplication",
+        path=path,
+        line=line,
+        value=float(size),
+        message=message,
+        symbol="show",
+    )
+
+
+def test_old_clones_joined_by_a_removal_are_not_new():
+    """間の関数を消して、もとからあった重複がつながっただけなら止めない。足した行を含めば止める。"""
+    pair = [_clone("a.py", 30, "b.py", 40), _clone("b.py", 40, "a.py", 30)]
+    before, after = measure.Measurement(), measure.Measurement(pair, [])
+    gate = config.load_gate()
+
+    def judge(added, old=before, now=after):
+        return measure.compare(
+            old, dataclasses.replace(now, added=added), {"a.py", "b.py"}, (), gate
+        )
+
+    joined = judge({"a.py": [(1, 29), (49, 60)], "b.py": [(5, 5)]})
+    assert joined.problems == [] and len(joined.joined) == 2
+    assert all("つながって" in note for note in joined.review)
+    # 足した行が片側に 1 行でもあれば、両方の指摘を新しいものとして止める。
+    for added in ({"a.py": [(48, 48)]}, {"b.py": [(40, 40)]}, None):
+        assert len(judge(added).problems) == 2, added
+    # 名前と相手が同じ古い重複があっても、新しいほうの身代わりにしない。
+    old = measure.Measurement(pair, [])
+    more = measure.Measurement([*pair, _clone("a.py", 70, "b.py", 80)], [])
+    assert len(judge({"a.py": [(70, 88)]}, old, more).problems) == 1
+
+
+def test_only_clones_can_be_joined():
+    after = measure.Measurement([_finding()], [])
+    after = dataclasses.replace(after, added={})
+    result = measure.compare(measure.Measurement(), after, {"a.py"}, (), config.load_gate())
+    assert len(result.problems) == 1 and result.joined == []
+
+
+def test_checkpoint_allows_the_joined_clones(ws, gate_config, monkeypatch):
+    pair = [_clone("a.py", 30, "b.py", 40), _clone("b.py", 40, "a.py", 30)]
+    monkeypatch.setattr(measure, "measure", lambda *args: measure.Measurement(pair, []))
+    point = checkpoint.Checkpoint(ws, config.Scope((), (), (), ()), gate_config)
+    before = checkpoint.Snapshot({}, {"findings": 0, "excess": 0}, [])
+    assert point.check(before, {checkpoint.ANALYSIS})
+    point.joined = 2
+    assert not point.check(before, {checkpoint.ANALYSIS})
+    point.joined = 1
+    assert "findings が増えた: 0 → 1" in point.check(before, {checkpoint.ANALYSIS}).problems[0]
 
 
 def test_failed_collector_is_an_error(ws, gate_config):
