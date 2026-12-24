@@ -1,15 +1,14 @@
 ---
 type: Plan
 status: implementing-in-progress
+steps:
+  01-research-otlp-json: done
+  02-ingest: done
+  03-reader: done
+  04-client-switch: done
+  05-cutover-and-retire: paused
+  99-wrap-up: todo
 ---
-
-## 実装ステータス
-
-- [x] [01-research-otlp-json.md](01-research-otlp-json.md) — 各クライアントが送る JSON の実物、Loki の行との対応、料金の事前調査
-- [x] [02-ingest.md](02-ingest.md) — 受信 Lambda と S3 バケット（Terraform）
-- [x] [03-reader.md](03-reader.md) — S3 のログを手元で検索・閲覧するスクリプト
-- [x] [04-client-switch.md](04-client-switch.md) — 送信設定の切り替えと、最初の 1 台での確認
-- [ ] [05-cutover-and-retire.md](05-cutover-and-retire.md) — 全端末の切り替え、過去ログの移設、VM の廃止
 
 # ai-logs のサーバーレス移行 実装プラン - 概要
 

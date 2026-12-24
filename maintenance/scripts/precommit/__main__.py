@@ -15,10 +15,11 @@ in-process instead, in a fixed dependency order:
     lock      — relock and stage the umbrella's uv.lock after a pointer update or a
                 root pyproject.toml change (its own piped job after the fix stage;
                 does nothing with --all, where CI runs `uv lock --check` instead)
-    check     — read-only checks (SKILL.md version bump, repo-tools consistency,
+    check     — read-only checks (SKILL.md version bump, needs_* names, repo-tools consistency,
                 local config files tracked/ignored, retired model IDs in staged
                 files, device-setup.yaml coverage, duplicate YAML keys and
-                registry list order, skill-tools CLI reference version)
+                registry list order, skill-tools CLI reference version,
+                format of the staged plans)
 
 Inside a hook, ``--origin`` names the repository being committed (just passes
 its invocation directory). Tasks read only that repository's staged files and
@@ -143,7 +144,6 @@ FIX_TASKS = (
             # A hand edit of a root copy is overwritten from registry/.
             "ai-tools.yaml",
             "repo-tools.yaml",
-            "repo-workflows.yaml",
             "repo-hooks.yaml",
         ),
         umbrella_only=True,
@@ -200,6 +200,22 @@ CHECK_TASKS = (
             "workflow/**/pyproject.toml",
         ),
         call="argv",
+    ),
+    Task(
+        # Skills and hooks that skill-tools installs together with a skill or a template.
+        "skill-needs-check",
+        "skill.check.check_needs",
+        (
+            "**/SKILL.md",
+            "registry/ai-tools.yaml",
+            "registry/repo-hooks.yaml",
+            "registry/repo-templates.yaml",
+            "registry/repo-tools.yaml",
+            "agent-compat/**/generated/catalog.json",
+            "templates/core/*/template.toml",
+            *GITLINKS,
+            "templates",
+        ),
     ),
     Task(
         "repo-tool-relations-check",
@@ -260,6 +276,14 @@ CHECK_TASKS = (
         "check.check_skill_tools_help",
         ("tools/skill-tools/**",),
         call="list",
+    ),
+    Task(
+        # Lints only the plans the staged files belong to (plans/lint_plans.py --only).
+        "plans-check",
+        "check.check_plans",
+        ("plans/**",),
+        call="list",
+        umbrella_only=True,
     ),
 )
 

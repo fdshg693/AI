@@ -8,6 +8,7 @@
   [tools/coding-agent/agents-rules](../tools/coding-agent/agents-rules/README.md) CLI（`agents-rules -t antigravity`）で生成する。
   lefthookでは自動実行しないため、必要なときに手動で再生成する。手編集しない。ルート直下のAGENTS.mdは
   `trigger: always_on`、それ以外は対象ディレクトリにスコープした`trigger: glob`で生成される。
-  frontmatterキー名の根拠は
+  frontmatterキー名（`trigger`・`description`・`globs`）の根拠は公式ドキュメント
+  [docs/rules](https://antigravity.google/docs/rules) で、要約は
   [skills/plugins/ai-tools-knowledge/skills/antigravity-memory/SKILL.md](../skills/plugins/ai-tools-knowledge/skills/antigravity-memory/SKILL.md)
-  を参照（公式ドキュメント未記載のため、IDEでの生成結果を確認して採用したもの）。
+  を参照。生成する `glob:` は公式が受け付ける単数形（正式名は `globs:`）。

@@ -1,8 +1,15 @@
 set windows-shell := ["powershell.exe", "-NoLogo", "-NoProfile", "-Command"]
 
+# The gh-aw version that compiles the workflows here. Raise it together with a recompile.
+gh_aw_version := "v0.82.13"
+
 # List available recipes
 default:
     @just --list
+
+# Install the gh-aw CLI extension at the declared version (replaces another installed version)
+install:
+    gh extension install github/gh-aw --pin {{ gh_aw_version }} --force
 
 # Compile every gh-aw workflow Markdown file (*.md) in this directory into *.lock.yml
 # https://github.github.com/gh-aw/reference/cli/#compile

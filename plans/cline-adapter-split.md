@@ -1,13 +1,12 @@
 ---
 type: Plan
 status: ready
+steps:
+  add-tests: todo # 足りないテストを足し、比較の基準を取る
+  split-modules: todo # `ClineAdapter` を保存形式ごとのモジュールに分ける（動作は変えない）
+  shrink-functions: todo # 分けた先の長い関数を小さくする
+  wrap-up: todo
 ---
-
-## 実装ステータス
-
-- [ ] 足りないテストを足し、比較の基準を取る
-- [ ] `ClineAdapter` を保存形式ごとのモジュールに分ける（動作は変えない）
-- [ ] 分けた先の長い関数を小さくする
 
 # Cline のログアダプタを保存形式ごとに分ける
 
@@ -122,5 +121,8 @@ status: ready
 ## 進め方
 
 - **実行主体**: メインのエージェント。
-- **TODO化**: 実装ステータスの 3 項目をそれぞれ 1 コミットにする。すべて `agent-compat` の中でコミットし、最後にアンブレラでポインタを更新する。
-- [classify-rollup-cleanup.md](classify-rollup-cleanup.md) とは独立で、どちらを先にしてもよい。
+- **コミット**: `steps` の最初の 3 つをそれぞれ 1 コミットにする。すべて `agent-compat` の中でコミットし、最後にアンブレラでポインタを更新する。
+
+## 報告事項
+
+## 完了記録

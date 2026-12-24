@@ -1,16 +1,15 @@
 ---
 type: Plan
 status: implementing-in-progress
+steps:
+  01-open-device-permissions: done
+  02-message-crud-api: done
+  03-issues: done
+  04-web-ui-crud-and-issues: done
+  05-human-tab: done
+  06-release: in-progress
+  99-wrap-up: todo
 ---
-
-## 実装ステータス
-
-- [x] [01-open-device-permissions.md](01-open-device-permissions.md) — 端末の操作制限を外し、AI がほかの環境宛の依頼も読む・既読にする・操作できるようにする
-- [x] [02-message-crud-api.md](02-message-crud-api.md) — 依頼本体（全状態）とメッセージ 1 件ずつの編集・削除の API
-- [x] [03-issues.md](03-issues.md) — イシューのデータ・API・CLI（依頼スレッドを束ねる）
-- [x] [04-web-ui-crud-and-issues.md](04-web-ui-crud-and-issues.md) — Web UI でメッセージの編集・削除とイシュー画面
-- [x] [05-human-tab.md](05-human-tab.md) — Web UI の「人間宛」タブと件数の表示
-- [ ] [06-release.md](06-release.md) — 文書・版・配備
 
 # agent-mailbox の改善（メッセージの CRUD・受信制限の撤廃・イシュー・人間宛タブ）実装プラン - 概要
 

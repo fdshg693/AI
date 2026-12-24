@@ -1,6 +1,5 @@
 ---
 type: Plan Step
-status: implementing-done
 ---
 
 # Step 1: 学習支援の手法・事例とスキル規約の事前調査

@@ -64,6 +64,7 @@ status: stable
 | `linear-key`<br>`linear-cli` の API キー | `linear-cli` を入れた | `linear-cli` がエラーになる | 環境変数 `LINEAR_API_KEY` を設定する（**本人が行う**） | [手順](../../tools/linear-cli/README.md) |
 | `my-agents-key`<br>`my-agents` の API キー | `my-agents` を入れた | `my-agents` がエラーになる | 環境変数 `OPENAI_API_KEY` を設定する（**本人が行う**） | [手順](../../tools/llm/my-agents/AGENTS.md) |
 | `notify-helper`<br>macOS の通知ヘルパー | macOS で、フック `notify` を入れた | 通知は出るが、応答しても消えずに残る | エージェントごとに `just --justfile agent-compat/hooks/agent-tooling/justfile notify-helper-mac <agent>` を実行し、通知を許可する（**本人が行う**） | [手順](../../maintenance/docs/hook-distribution.md) |
+| `gh-aw`<br>gh-aw（GitHub CLI の拡張） | すべて | `.github/workflows/*.md` を変えたコミットで、`.lock.yml` を作り直せずに止まる。版が違うと、生成物の差分が広がる | `just --justfile .github/workflows/justfile install` | [手順](../../maintenance/docs/gh-actions-lifecycle.md#gh-aw-の版) |
 
 ### 任意（このリポジトリの clone ごと）
 

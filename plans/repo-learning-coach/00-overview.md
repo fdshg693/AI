@@ -1,14 +1,13 @@
 ---
 type: Plan
 status: implementing-in-progress
+steps:
+  01-research-learning-approaches: done
+  02-mvp-skill: done
+  03-dogfood: paused
+  04-feedback-reflection: todo
+  99-wrap-up: todo
 ---
-
-## 実装ステータス
-
-- [x] [01-research-learning-approaches.md](01-research-learning-approaches.md) — 既存の学習支援の手法・事例と、リポジトリ内のスキル規約の事前調査
-- [x] [02-mvp-skill.md](02-mvp-skill.md) — MVP スキル（SKILL.md・進捗ファイル書式・質問パターン）の実装
-- [ ] [03-dogfood.md](03-dogfood.md) — このリポジトリの一部を題材にしたドッグフード（experiments のケース）
-- [ ] [04-feedback-reflection.md](04-feedback-reflection.md) — ドッグフードの発見をスキルへ反映
 
 # リポジトリ学習コーチ スキル 実装プラン - 概要
 
@@ -51,7 +50,6 @@ status: implementing-in-progress
 - `skills/plugins/coding/skills/learning-codebase/progress-format.md`
 - `skills/plugins/coding/skills/learning-codebase/question-patterns.md`
 - `experiments/cases/<ケース名>/README.md`・`private/`（Step3。進捗ファイルはコミットしない）
-- `plans/repo-learning-coach/snapshot/`（実行着手前）・`progress/`（完了記録）
 
 ### 変更
 
@@ -67,4 +65,4 @@ status: implementing-in-progress
 
 ## 進め方
 
-- **TODO化**: ステップ一覧の各項目を1つの TODO にする。Step3 はユーザーの試用を待つ複数セッション前提なので、ケース README の「次の一手」を再開点にする（本プランの実装ステータスと二重管理しない）。
+- **TODO化**: ステップ一覧の各項目を1つの TODO にする。Step3 はユーザーの試用を待つ複数セッション前提なので、ケース README の「次の一手」を再開点にする（本プランの `steps` と二重管理しない）。

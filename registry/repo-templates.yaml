@@ -1,0 +1,11 @@
+# Entry point for distributable templates (read by `skill-tools templates ...`).
+#
+# This file only says where the templates live. Do not list templates here:
+# every `<root>/<name>/template.toml` declares one template (its version, what is
+# copied, and where), and templates/core/VERSIONING.md defines that format.
+#
+# `root` is relative to the repository root (this file lives in registry/). No
+# root-level compatibility copy is generated: skill-tools releases that do not
+# know registry/ have no `templates` commands either.
+version: 1
+root: templates/core

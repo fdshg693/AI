@@ -1,15 +1,14 @@
 ---
 type: Plan
 status: implementing-in-progress
+steps:
+  01-research: done
+  02-workspace-and-gate: done
+  03-mvp-loop: done
+  04-dogfood: in-progress
+  05-finish: todo
+  99-wrap-up: todo
 ---
-
-## 実装ステータス
-
-- [x] [調査: 前提を実測で確かめる](01-research.md)
-- [x] [作業用クローンと機械判定（ゲート）を作る](02-workspace-and-gate.md)
-- [x] [MVP: 1 コマンドで候補を選び、直し、採否を決めるループ](03-mvp-loop.md)
-- [ ] [ドッグフード: 合格基準を満たすまで繰り返す](04-dogfood.md)
-- [ ] [完成: 手順・スキル・規約を整える](05-finish.md)
 
 # 自動リファクタの仕組み（maintenance/auto-refactor）
 

@@ -1,7 +1,7 @@
 """Regenerate root-level compatibility copies of the registry/ files skill-tools reads.
 
 The SSOT yaml files live under registry/. skill-tools releases from before that
-move read ai-tools.yaml, repo-tools.yaml, repo-workflows.yaml and repo-hooks.yaml
+move read ai-tools.yaml, repo-tools.yaml and repo-hooks.yaml
 from the source root by fixed name, so a GitHub source pinned to main would
 break for them. Each root copy is the registry file verbatim behind a
 "do not edit" header; paths inside stay repository-root relative, so the copy
@@ -17,7 +17,7 @@ from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parents[4]
 REGISTRY_DIR = REPO_ROOT / "registry"
-COMPAT_FILES = ("ai-tools.yaml", "repo-tools.yaml", "repo-workflows.yaml", "repo-hooks.yaml")
+COMPAT_FILES = ("ai-tools.yaml", "repo-tools.yaml", "repo-hooks.yaml")
 HEADER = (
     "# GENERATED compatibility copy of registry/{name} (DO NOT EDIT MANUALLY).\n"
     "# Edit registry/{name}; maintenance/scripts/plugin_meta/generate/\n"

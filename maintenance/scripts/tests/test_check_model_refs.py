@@ -50,6 +50,9 @@ def ids(text: str) -> list[str]:
             ["gemini-4-neon", "grok-4.7-medium", "o4-mini"],
         ),
         ("z-ai/glm-5.3-flash", ["z-ai/glm-5.3-flash"]),
+        ("id = 'gemini-helium'", ["gemini-helium"]),
+        ("google/gemini-helium:nitro", ["google/gemini-helium:nitro"]),
+        ("gemini-helium-low.", ["gemini-helium-low"]),
         (
             "claude-3-7-sonnet-20250219 or claude-3.5-sonnet",
             ["claude-3-7-sonnet-20250219", "claude-3.5-sonnet"],
@@ -70,6 +73,8 @@ def test_find_ids(text: str, expected: list[str]) -> None:
         "--model sonnet  # alias",
         "path/to/claude-sonnet-5-5.md",
         "my-gpt-5-wrapper",
+        "gemini-cli, gemini-api and gemini-heliumx",
+        "google/gemini-cli",
     ],
 )
 def test_find_ids_ignores_paths_and_aliases(text: str) -> None:
@@ -178,4 +183,4 @@ allow:
 def test_real_ssot_loads_without_floor_warnings() -> None:
     config = cmr.load_config()
     assert config.floor_warnings == ()
-    assert "claude-sonnet-5-5" in config.known
+    assert "claude-sonnet-5-6" in config.known

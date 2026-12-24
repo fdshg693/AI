@@ -1,6 +1,5 @@
 ---
 type: Plan Step
-status: implementing-done
 ---
 
 # Step 4: Web UI でメッセージの編集・削除とイシュー画面

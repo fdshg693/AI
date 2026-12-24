@@ -14,6 +14,9 @@
 # missing and removes managed skills that are no longer listed; it does not refresh
 # skills that are already installed — `skill-tools skills update` does that.
 #
+# Skills that a listed skill needs (meta.needs_skills) are installed too. A hook it needs
+# (meta.needs_hooks) is only reported by sync; `skill-tools skills install <skill>` adds it.
+#
 # Hooks are configured separately in .claude/skill-tools.hooks.yaml (`just hooks-install`
 # passes it with --config, so this file does not affect them). Do not add a hooks: block here.
 #
@@ -45,3 +48,5 @@ install_skills:
   - skills/plugins/coding/skills/systematic-debugging/SKILL.md
   - skills/plugins/coding/skills/review/SKILL.md
   - skills/plugins/coding/skills/okf-spec/SKILL.md
+  - tools/_plugin/my-tools/skills/inspecting-python-libraries/SKILL.md
+  - tools/_plugin/my-tools/skills/inspecting-npm-packages/SKILL.md

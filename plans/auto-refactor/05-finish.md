@@ -1,6 +1,5 @@
 ---
 type: Plan Step
-status: ready
 ---
 
 # Step 05: 手順・スキル・規約を整えて完成させる
@@ -41,6 +40,10 @@ status: ready
 - `finding-refactor-targets` に、自動で回す場合の入口と、対象をユーザーと決める規則の例外を書く。
 - `repo-layout.md` の「リポジトリ都合」の置き場所に `maintenance/auto-refactor` を足す。
 - `SKILL.md` を変えたら `meta.version` を上げる。
+
+## 作業単位
+
+Step 04 の後に決める。
 
 ## 進め方
 

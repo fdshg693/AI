@@ -20,7 +20,9 @@ status: stable
 | `version`             | スキルのバージョン                                                           |
 | `description`         | 人間向けの管理メモ                                                           |
 | `status`              | 完成度・成熟度                                                               |
-| `requires_skills`     | 動作前提となる他スキル                                                       |
+| `needs_skills`        | 無いと主な手順を終えられない他スキル（導入時に一緒に入れる対象）             |
+| `needs_hooks`         | 無いと主な手順を終えられないフックの hook id（同上）                         |
+| `requires_skills`     | 前提または関連する他スキル。自動では入らない                                 |
 | `requires_hooks`      | 紐づくフックの要否                                                           |
 | `requires_install`    | 事前インストールが必要な外部ツール                                           |
 | `dependencies`        | スキル内スクリプトのライブラリ依存と外部コマンド（gh, git, uv 等）           |
@@ -31,6 +33,22 @@ status: stable
 既存値を変更するときも、まず`meta_field.yaml`を確認する。新しいフィールドや意味の変更が必要なら、SSOTを先に更新する。
 
 `tag`は`version`/`description`と同様にAI判定の対象外（下記スクリプトが判定する新7フィールドには含まれない）で、`just skill-tags`が空配列`[]`をバックフィルするだけである。値を割り当てる場合は、必ず[`registry/skill-tags.yaml`](../../registry/skill-tags.yaml)に登録済みのタグ名から選ぶ。無制限にタグが増えるのを防ぐための一覧であり、新しいタグが必要なら先にそちらへ追加する。
+
+## 必須の部品を書く（`needs_skills`・`needs_hooks`）
+
+それが無いと、**`SKILL.md` の主な手順を最後まで終えられないものだけ**を書く。迷ったら書かない。誤って書くと、利用者に余計なスキルやフックが入る。
+
+| 本文での使い方                                                                       | 書く場所                      |
+| ------------------------------------------------------------------------------------ | ----------------------------- |
+| 主な手順が、他スキルの手順・同梱ファイルの利用やフックの動作を前提にしている         | `needs_skills`・`needs_hooks` |
+| 「詳しくは〜を参照」「〜の場合は別スキルを使う」、無いときの代わりの手順が本文にある | `requires_skills` のまま      |
+| CLI                                                                                  | `requires_repo_tools`         |
+
+- 書けるのは配布しているものだけ。`needs_skills` は `ai-tools.yaml` で配布するスキル 1 つに決まる名前、`needs_hooks` はフックカタログで `distributable: true` の hook id。`superpowers:...` のような外部のスキルや、配布しない `maintenance/plugin/**` のスキルには使えない。`skill/check/check_needs.py`（`just --justfile maintenance/scripts/justfile skill-needs-check`、pre-commit と CI でも走る）が検査する。
+- 項目が無ければ `none` とみなす。補完も AI による判定もしない。人が本文を読んで決める。
+- 循環してよい。互いに必須なら両方が入る。
+- 必須をたどって 4 個以上のスキルが入るなら、書きすぎを疑って見直す。
+- `requires_hooks` は概要を書く自由文で、`needs_hooks` は機械が読む hook id。両方に書いてよい。
 
 ## スクリプトの実行
 

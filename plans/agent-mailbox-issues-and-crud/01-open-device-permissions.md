@@ -1,6 +1,5 @@
 ---
 type: Plan Step
-status: implementing-done
 ---
 
 # Step 1: 端末の操作制限を外し、ほかの環境宛も扱えるようにする

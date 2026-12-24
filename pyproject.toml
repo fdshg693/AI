@@ -6,6 +6,22 @@
 #     uv tool install --editable <path-to-package>
 # (B) Shared dev venv for running tests across all member packages:
 #     uv sync && uv run pytest
+# CI (setup-uv) installs the uv this range allows. mise.toml pins the exact local version.
+[tool.uv]
+required-version = ">=0.13.15,<0.14"
+# Adopt a release only after 7 days (policy.cooldown_days in registry/versions.yaml). Keep it
+# here: given only as an argument, the next plain `uv lock` would re-resolve everything to the
+# newest versions. For an urgent fix, see maintenance/docs/dependency-policy.md.
+exclude-newer = "7 days"
+
+# Exempt from exclude-newer (false: always; a date: releases up to then).
+[tool.uv.exclude-newer-package]
+# agentflow's lower bound can be a claude-agent-sdk release published the day before.
+claude-agent-sdk = false
+# The CLIs require fastmcp>=4.2.11, published on 2026-12-22. Remove both from 2026-12-29 on.
+fastmcp = "2026-12-23T00:00:00Z"
+fastmcp-slim = "2026-12-23T00:00:00Z"
+
 [tool.uv.workspace]
 members = [
     "tools/llm/aim",
@@ -65,6 +81,11 @@ addopts = "--import-mode=importlib"
 [tool.ruff]
 target-version = "py313"
 line-length = 100
+# Installed by skill-tools from templates/core/plans. Reformatting them would count as a local
+# change and conflict with the next `skill-tools templates update`.
+extend-exclude = ["plans/lint_plans.py"]
+# The pre-commit hook passes file names, and ruff ignores excludes for those without this.
+force-exclude = true
 
 [tool.ruff.lint]
 # Loose ruleset for now: this is primarily used as a formatter

@@ -17,12 +17,12 @@ meta:
   requires_skills: changing-skills-and-tools
   status: experimental
   description: このリポジトリ固有のgit commit手順（lefthook前提、要約ラッパー同梱、スキル/ツール変更時の下流確認）
-  version: 1.1.21
+  version: 1.1.22
 ---
 
 # このリポジトリでのコミット
 
-ユーザーが明示的にコミットを依頼したときだけ実行する。衛生処理（生成物の再生成、Markdown/Python整形、`SKILL.md`デフォルト補完、登録ツールのmanifest patchバンプ）は[`lefthook.yml`](../../../../lefthook.yml)の`pre-commit`がやる。同じコマンドをコミット前に手で叩かない。スキルまたは `tools/` CLI の変更は、lefthook の機械同期では下流の使い方や契約まで直らない。コミット前に影響範囲を確認する。
+ユーザーが明示的にコミットを依頼したときだけ実行する。例外は[`plans/AGENTS.md`](../../../../plans/AGENTS.md#コミット)に従ってプランを書く・進める作業で、同ルールが定める区切りでは依頼を待たずにコミットする（pushは含まない）。衛生処理（生成物の再生成、Markdown/Python整形、`SKILL.md`デフォルト補完、登録ツールのmanifest patchバンプ）は[`lefthook.yml`](../../../../lefthook.yml)の`pre-commit`がやる。同じコマンドをコミット前に手で叩かない。スキルまたは `tools/` CLI の変更は、lefthook の機械同期では下流の使い方や契約まで直らない。コミット前に影響範囲を確認する。
 
 `git commit`を直接叩かない。lefthookは成功ジョブの実行ログまで大量に出す。同梱ラッパーが同じフックを走らせ、**成功/失敗したジョブと直し方だけ**を返す。
 
@@ -104,6 +104,7 @@ chore(tools): sync generated files for the grepapp addition
 - アンブレラのポインタ更新のコミットで、古くなった`uv.lock`の更新とステージ
 - ステージ済みMarkdownのPrettier、ステージ済みPythonの`ruff format`
 - secretlint
+- ステージした`plans/`のプランの`lint_plans.py`検査
 - `commit-msg`のcommitlint
 
 再生成・整形結果は通常は同じコミットに入るが、成功後に残留した場合は生成物・整形結果として追加コミットする。失敗しても作業ツリーへの書き込みが残ることがあるので、再試行前に必ず`STATUS`（または`git status`）を見る。

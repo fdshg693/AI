@@ -1,0 +1,177 @@
+# Dependency and version policy SSOT: thresholds, versions that must not be used, exceptions,
+# and dependencies left out of the monthly update.
+#
+# Not a generator source. maintenance/scripts/check/check_versions.py (`just versions-check`)
+# compares the versions declared in the umbrella and every submodule against this file. See
+# maintenance/docs/dependency-policy.md for the policy, how to edit this file and what is read.
+#
+# The versions in use are NOT written here. Their source of truth is the manifest itself:
+# mise.toml (Node, Terraform), .python-version, packageManager in the root package.json (pnpm)
+# and [tool.uv] required-version in the root pyproject.toml (uv).
+#
+# Quote every version: an unquoted 3.10 is the number 3.1 in YAML.
+#
+# - policy: numbers the policy uses.
+# - banned: versions that must not be used. `up_to` bans that series and everything older. A
+#   declaration of such a version, or a lower bound that still allows one, fails the check. Fix
+#   the references first and add the entry last, otherwise CI fails.
+# - exceptions: declarations allowed to differ from the source of truth, or to stay on a banned
+#   version. Limited to `tool`, `version` (a prefix: "22" covers 22.x) and `paths`
+#   (PurePosixPath.full_match globs, umbrella-relative). `reason` and `review_by` are required;
+#   past `review_by` the check warns.
+# - advisories: known vulnerabilities (GHSA / CVE / PYSEC IDs) whose fix is out of reach for now.
+#   The monthly report (`just deps-refresh-report`) stops raising an issue for them until
+#   `review_by`. This file is public: give the reason the update is blocked, never whether the
+#   repository is exploitable.
+# - monthly_hold: direct dependencies the monthly update leaves alone because nothing that uses
+#   them is tested in CI. They still move for security fixes and end of life.
+version: 1
+
+policy:
+  # Start upgrading this long before the end of life (the earlier of the language's and the
+  # cloud runtime's).
+  upgrade_before_eol_months: 6
+  # Days a release must have been public before it is adopted. Security fixes do not wait.
+  cooldown_days: 7
+  # Terraform does not announce end-of-life dates, so count series behind the latest instead.
+  terraform_max_series_behind: 2
+
+banned:
+  - {
+      tool: node,
+      up_to: "20",
+      reason: Node 20 reached end of life on 2026-04-30.,
+    }
+  - {
+      tool: python,
+      up_to: "3.10",
+      reason: Python 3.9 (2025-10-31) and 3.10 (2026-10-01) reached end of life.,
+    }
+  - {
+      tool: terraform,
+      up_to: "1.15",
+      reason: Terraform 1.15 is no longer supported.,
+    }
+
+exceptions:
+  - tool: node
+    version: "22"
+    paths:
+      - site/skills-site/public/staticwebapp.config.json
+      - .github/workflows/skill-site.yml
+    reason: >-
+      Azure Static Web Apps documents no managed API runtime newer than Node 22. The workflow
+      tests the API code, so it uses the same version. At the review, look for Node 24 in the
+      official runtime table; if it is still missing, move the date.
+    review_by: 2027-01-31
+  - tool: node
+    version: "24"
+    paths:
+      - site/openrouter-site/infra/refresher.tf
+      - .github/workflows/openrouter-site.yml
+    reason: >-
+      The refresher runs on AWS Lambda (nodejs24.x) and the workflow tests it on the same
+      version. Lambda deprecates nodejs24.x on 2028-04-30; the date is 6 months before that.
+    review_by: 2027-10-31
+  - tool: python
+    version: "3.14"
+    paths:
+      - infra/*/terraform/**/*.tf
+    reason: >-
+      AWS Lambda runtime. The functions use only the standard library and the bundled boto3, so
+      they do not have to match the workspace. Lambda deprecates python3.14 on 2029-06-30; the
+      date is 6 months before that.
+    review_by: 2028-12-31
+
+advisories:
+  - id: GHSA-ghv9-86vm-4v8m
+    reason: "cross-spawn: @opencode-ai/sdk (via @cline/agents) pins 7.0.6."
+    review_by: 2027-03-31
+  - id: GHSA-m6qr-m48x-3xhh
+    reason: "cross-spawn: @opencode-ai/sdk (via @cline/agents) pins 7.0.6."
+    review_by: 2027-03-31
+  - id: GHSA-w3gc-668g-rf8f
+    reason: "cross-spawn: @opencode-ai/sdk (via @cline/agents) pins 7.0.6."
+    review_by: 2027-03-31
+  - id: GHSA-2xp8-p559-r942
+    reason: "css-what: svgo 4.1.0 and css-select 6 (via astro) require ^7."
+    review_by: 2027-03-31
+  - id: GHSA-4x64-245j-54h4
+    reason: "css-what: svgo 4.1.0 and css-select 6 (via astro) require ^7."
+    review_by: 2027-03-31
+  - id: GHSA-9j36-46c5-8qff
+    reason: "css-what: svgo 4.1.0 and css-select 6 (via astro) require ^7."
+    review_by: 2027-03-31
+  - id: GHSA-hrxw-jjj6-2g2j
+    reason: "dompurify: monaco-editor 0.58.0 (via @monaco-editor/react) pins 3.4.17."
+    review_by: 2027-03-31
+  - id: GHSA-qm7q-q8h9-jg8q
+    reason: "dompurify: monaco-editor 0.58.0 (via @monaco-editor/react) pins 3.4.17."
+    review_by: 2027-03-31
+  - id: GHSA-g7r4-m6w7-qqqr
+    reason: "esbuild: tsup 8 requires ^0.27; the fix needs tsup 9, a major update."
+    review_by: 2027-03-31
+  - id: GHSA-67mh-4wv8-2f99
+    reason: "esbuild: vitepress 1.6 requires vite 5, which requires esbuild 0.21."
+    review_by: 2027-03-31
+  - id: GHSA-4w7w-66w2-5vf9
+    reason: "vite: vitepress 1.6 requires vite 5; only the vitepress 2 alpha moves on."
+    review_by: 2027-03-31
+  - id: GHSA-587h-7wmj-h5pm
+    reason: "vite: vitepress 1.6 requires vite 5; only the vitepress 2 alpha moves on."
+    review_by: 2027-03-31
+  - id: GHSA-698v-4r3x-3vcv
+    reason: "vite: vitepress 1.6 requires vite 5; only the vitepress 2 alpha moves on."
+    review_by: 2027-03-31
+  - id: GHSA-9jrq-w75r-8gcw
+    reason: "vite: vitepress 1.6 requires vite 5; only the vitepress 2 alpha moves on."
+    review_by: 2027-03-31
+  - id: GHSA-fx2h-pf6j-xcff
+    reason: "vite: vitepress 1.6 requires vite 5; only the vitepress 2 alpha moves on."
+    review_by: 2027-03-31
+  - id: GHSA-p4f5-76q4-ffq7
+    reason: "vite: vitepress 1.6 requires vite 5; only the vitepress 2 alpha moves on."
+    review_by: 2027-03-31
+  - id: GHSA-r825-w8mm-5pxw
+    reason: "vite: vitepress 1.6 requires vite 5; only the vitepress 2 alpha moves on."
+    review_by: 2027-03-31
+  - id: GHSA-rq7h-c2jc-7f22
+    reason: "vite: vitepress 1.6 requires vite 5; only the vitepress 2 alpha moves on."
+    review_by: 2027-03-31
+  - id: GHSA-v6wh-96g9-6wx3
+    reason: "vite: vitepress 1.6 requires vite 5; only the vitepress 2 alpha moves on."
+    review_by: 2027-03-31
+
+monthly_hold:
+  npm:
+    - names: ["@ai-sdk/*", ai, "@openrouter/ai-sdk-provider"]
+      used_by: [tools/llm/aim2, tools/browser/pwq, tools/browser/pwdo]
+      reason: aim2's tests do not run in CI; pwq and pwdo have none.
+    - names: ["@cline/agents"]
+      used_by: [workflow/agentflow/src/agentflow/cores/cline/bridge]
+      reason: The bridge's tests do not run in CI.
+    - names: ["@linear/sdk"]
+      used_by: [tools/linear-cli]
+      reason: No tests.
+    - names: ["@playwright/test"]
+      used_by: [workflow/playwright-app]
+      reason: No tests.
+    - names: [zod]
+      used_by:
+        [
+          workflow/agentflow/src/agentflow/cores/cline/bridge,
+          tools/browser/pwdo,
+        ]
+      reason: The bridge's tests do not run in CI; pwdo has none.
+  pypi:
+    - names: [fastapi]
+      used_by: [workflow/playwright-app]
+      reason: No tests.
+    - names: [langchain, langchain-openai]
+      used_by: [tools/llm/my-agents]
+      reason: No tests.
+    - names: [pywinpty]
+      used_by: [tools/coding-agent/ai-usage, tools/interactive-cli-wrapper]
+      reason: >-
+        Windows only. interactive-cli-wrapper's tests that use it are skipped on CI (Ubuntu), and
+        ai-usage has none. pyte is not held because test_screen.py exercises it on CI.

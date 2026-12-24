@@ -106,6 +106,12 @@ skill-repo-tools-check:
     uv run python -m skill.check.check_skill_repo_tools
     uv run python -m skill.check.check_repo_tool_relations
 
+# Fail if a SKILL.md's needs_skills/needs_hooks names something skill-tools
+# cannot install (not distributed, ambiguous, or an unknown hook), or if a
+# template's [bundle] does (or names a tool missing from repo-tools.yaml)
+skill-needs-check:
+    uv run python -m skill.check.check_needs
+
 # Fail if source uses find_dotenv / usecwd=True / pathless load_dotenv()
 # (cwd or parent .env search). Not wired into lefthook.
 tool-env-loading-check:
@@ -138,6 +144,23 @@ models-check *args:
 # The monthly run is .github/workflows/model-refresh.yml.
 models-refresh-report *args:
     uv run python -m check.model_refresh_report {{ args }}
+
+# Compare declared Node/pnpm/Python/Terraform/uv versions in every repository with
+# registry/versions.yaml: banned versions fail, mismatches and overdue exceptions
+# warn. Pass --warn-only to always exit 0.
+versions-check *args:
+    uv run python -m check.check_versions {{ args }}
+
+# Report end-of-life dates, known vulnerabilities and pending compatible updates as
+# Markdown (endoflife.date, uv audit, pnpm audit; no credentials). Writes nothing.
+# The monthly run is .github/workflows/dependency-refresh.yml.
+deps-refresh-report *args:
+    uv run --frozen python -m check.dependency_refresh_report {{ args }}
+
+# Update uv.lock (python) or pnpm-lock.yaml (npm) without major versions or
+# monthly_hold. Pass --dry-run to only list the updates.
+locks-update ecosystem *args:
+    uv run --frozen python -m check.update_locks {{ ecosystem }} {{ args }}
 
 # Run pytest for every uv workspace member (one member at a time) and for
 # maintenance/scripts. Pass member paths to test only those. CI runs this on Ubuntu.

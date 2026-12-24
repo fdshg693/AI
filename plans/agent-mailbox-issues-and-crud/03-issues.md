@@ -1,6 +1,5 @@
 ---
 type: Plan Step
-status: implementing-done
 ---
 
 # Step 3: イシュー（依頼スレッドを束ねる）のデータ・API・CLI

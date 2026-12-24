@@ -18,8 +18,8 @@ Factors per skill (all shown in the output, so the order can be explained):
 - last dogfooding: ``maintenance/skill-risk/dogfood.yaml`` (missing = never).
 - volatility: ``maintenance/skill-risk/volatility.yaml`` (overrides, then the
   longest prefix rule, then ``default`` reported as "no rule").
-- changed dependencies: ``requires_repo_tools`` / ``requires_skills`` targets
-  changed after the skill's last change.
+- changed dependencies: ``requires_repo_tools`` / ``needs_skills`` /
+  ``requires_skills`` targets changed after the skill's last change.
 - open fb: ``skill-tools feedback add`` files newer than the last dogfooding. fb is
   terminal-local (gitignored), so this factor can differ between machines.
   Skills missing from the skill catalog cannot receive fb ("n/a").
@@ -371,7 +371,7 @@ def resolve_dependencies(
         deps.append(
             _dated(Dependency("repo_tool", token, path, "unresolved"), history, skill_changed)
         )
-    for name in skill.requires_skills:
+    for name in dict.fromkeys(skill.needs_skills + skill.requires_skills):
         if ":" in name:
             continue  # external plugin skill (superpowers:..., etc.)
         candidates = [

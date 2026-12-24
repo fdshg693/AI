@@ -6,12 +6,11 @@ depends_on:
   - ../account-foundation/00-overview.md # Step3（入力検証基盤）まで完了していること
 blocks:
   - ../notification-preferences/00-overview.md # 本プラン完了後に着手可
+steps: # 上から実行順
+  01-research-zipcloud-api: done
+  02-api-client-and-form: done
+  99-wrap-up: done
 ---
-
-## 実装ステータス
-
-- [x] [01-research-zipcloud-api.md](01-research-zipcloud-api.md) — 外部API仕様の事前調査
-- [x] [02-api-client-and-form.md](02-api-client-and-form.md) — APIクライアント実装 + フォーム組み込み
 
 # 郵便番号からの住所自動入力機能 実装プラン - 概要（サンプル）
 
@@ -26,6 +25,11 @@ blocks:
 
 1. [01-research-zipcloud-api.md](01-research-zipcloud-api.md) — 外部API仕様の事前調査（Web調査 + 既存コード調査をサブエージェントへ委任） → 詳細結果: [progress/01-research-results.md](progress/01-research-results.md)
 2. [02-api-client-and-form.md](02-api-client-and-form.md) — APIクライアント実装 + フォーム組み込み → 実装メモ・差分: [progress/02-implementation-notes.md](progress/02-implementation-notes.md)
+3. [99-wrap-up.md](99-wrap-up.md) — 報告事項と完了記録
+
+## 組み替えの記録
+
+- 2026-10-06 Step 1 でレート制限の数値が無いと分かり、`03-response-cache` を削除した。組み替え前: `a1b2c3d`
 
 ## 主要な決定事項
 
@@ -46,6 +50,7 @@ blocks:
 
 ### 変更
 
+- `ArticleShare/Program.cs`
 - `ArticleShare/Controllers/AccountController.cs`
 - `ArticleShare/Views/Account/Register.cshtml`
 
@@ -57,7 +62,7 @@ blocks:
 
 ## 進め方
 
-- **TODO化**: ステップ一覧の各項目をそのまま1つのTODOにする。各ステップの実行主体・TODO粒度は各ステップファイルの「進め方」節に書き、概要には持ち込まない（概要は目次・導線を保つ）。
+- **実行主体**: メインエージェントが `steps` の順に進める。委任の分担は各ステップファイルの「進め方」に書き、概要には持ち込まない（概要は目次・導線を保つ）。
 
 ---
 
@@ -68,5 +73,6 @@ blocks:
 - **実装ステップの数は機能の複雑さなりに。** 小さい機能は調査ステップも不要で、1ファイルに収める（[../tag-popularity-sort.md](../tag-popularity-sort.md) 参照）。無理に `00-overview.md` + 複数ステップの型に当てはめない。
 - **決定事項は「決定」と「理由」を1行ずつ。** 判断の根拠となる規約は `[[リンク]]` で指すだけにする。理由の全文はリンク先のルールファイル（`rules/`・`AGENTS.md`・`CLAUDE.md` 等、レポジトリの格納先）に書かれているべきもので、プラン側で重複させない。
 - **ファイル一覧は「新規」「変更」の2分類のみ。** 「読むべきファイル・推奨Grep」のような、実装者向けの詳細な手引きは各ステップファイル側に書き、概要ファイルには持ち込まない。
-- **frontmatter直下の「実装ステータス」は必須。** 各項目はステップファイルへのリンクにする（`lint_plans.py` はリンク先で照合する）。更新のタイミングと`status`の遷移は[plan-writing.md](../../guides/plan-writing.md)の「status の遷移基準」節を参照。
+- **ステップの状態は frontmatter の `steps` にだけ書く。** 本文の「実装ステップ」には説明だけを書き、状態は書かない。値の意味と `status` との対応は[plan-writing.md「frontmatter」](../../guides/plan-writing.md#frontmatterokf準拠)を参照。
+- **「組み替えの記録」は組み替えたときだけ置く。** 新規プランには無い。手順は[plan-execution.md「組み替えるとき」](../../guides/plan-execution.md#組み替えるとき)を参照。
 - **別プランの依存はoverviewのfrontmatterで表す。** `order`は読みやすい予定順、`depends_on`は着手条件、`blocks`はその逆方向の宣言。パスは兄弟プランのoverviewを指し、コメントで必要な完了ステップを補足する。2つのプランの片側だけを更新しない。

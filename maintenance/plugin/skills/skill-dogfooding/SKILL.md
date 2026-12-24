@@ -8,7 +8,7 @@ name: skill-dogfooding
 description: Runs one skill-improvement cycle in this repository — picks the riskiest skill from the skill-risk ranking, dogfoods it in an isolated `claude -p --plugin-dir` session with realistic requests, records the result in maintenance/skill-risk/dogfood.yaml (and skill-tools feedback add), then fixes the skill. Use when explicitly asked to dogfood a skill or decide which skill to fix next.
 disable-model-invocation: true
 argument-hint: "[canonical ID (.../SKILL.md) or skill name — omit to pick from the ranking]"
-allowed-tools: Bash(just --justfile maintenance/scripts/justfile skill-risk *), Bash(uv run python ${CLAUDE_SKILL_DIR}/scripts/*.py *)
+allowed-tools: Bash(just --justfile maintenance/scripts/justfile skill-risk *), Bash(uv run python ${CLAUDE_SKILL_DIR}/scripts/*.py *), PowerShell(just --justfile maintenance/scripts/justfile skill-risk *), PowerShell(uv run python ${CLAUDE_SKILL_DIR}/scripts/*.py *)
 meta:
   tag: []
   requires_repo_tools: maintenance/scripts/skill/query/rank_skill_risk.py, maintenance/skill-risk/dogfood.yaml, skill-tools
@@ -19,7 +19,7 @@ meta:
   requires_skills: writing-skill, changing-skills-and-tools, committing, skill-tools-cli
   status: experimental
   description: 危うさランキングで選んだスキルを隔離 claude -p でドッグフーディングし、台帳に記録して直す周回手順
-  version: 0.1.6
+  version: 0.1.7
 ---
 
 ## 危うさランキング（上位 5 件）

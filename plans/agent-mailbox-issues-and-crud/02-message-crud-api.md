@@ -1,6 +1,5 @@
 ---
 type: Plan Step
-status: implementing-done
 ---
 
 # Step 2: 依頼本体とメッセージ 1 件ずつの編集・削除の API

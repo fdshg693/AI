@@ -437,6 +437,16 @@ items:
     covers:
       local_configs: [skill-tools.yaml]
 
+  - id: gh-aw
+    title: gh-aw（GitHub CLI の拡張）
+    why: "`.github/workflows/*.md` を変えたコミットで、`.lock.yml` を作り直せずに止まる。版が違うと、生成物の差分が広がる"
+    level: optional
+    scope: device
+    checks:
+      - manual: "`gh aw version` が `.github/workflows/justfile` の `gh_aw_version` と同じ版を表示する"
+    fix: "`just --justfile .github/workflows/justfile install`"
+    doc: maintenance/docs/gh-actions-lifecycle.md#gh-aw-の版
+
   - id: checkout-codegraph
     title: CodeGraph の索引と MCP 設定
     why: "`AGENTS.md` が求める `codegraph_explore` を AI が使えない"
@@ -682,7 +692,7 @@ no_setup:
     names: [skill-tools-telemetry]
     reason: skill-tools は既定で送る。止めたいときだけ設定する
   - kind: tools
-    names: [grepapp, mslearn, awsdocs, textgraph, vscode-profiles, agents-rules, pyinspect, icw, openrouter-models, agent-logs]
+    names: [grepapp, mslearn, awsdocs, textgraph, vscode-profiles, agents-rules, pyinspect, npminspect, icw, openrouter-models, agent-logs]
     reason: 入れるだけで動く
   - kind: tools
     names: [ctx7]

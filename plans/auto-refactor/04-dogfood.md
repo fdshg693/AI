@@ -1,6 +1,5 @@
 ---
 type: Plan Step
-status: implementing-in-progress
 ---
 
 # Step 04: 合格基準を満たすまでドッグフードする
@@ -116,6 +115,13 @@ status: implementing-in-progress
 
 - `maintenance/auto-refactor/AGENTS.md` に、仕組みを変えた後に流し直す試験を書く。
 - agentflow 自身の問題は `workflow/agentflow/dogfood/backlog.md` に足す。
+
+## 作業単位
+
+- [x] 段階 1〜3 の実行・監査・取り込み
+- [x] 無駄の大きかった 3 つの問題の修正
+- [ ] 節目の検査が agentflow の 39 件を見ていない問題の修正（ユーザーの返事待ち）
+- [ ] 決まった範囲での試し直しと監査
 
 ## 進め方
 

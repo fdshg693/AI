@@ -1,6 +1,5 @@
 ---
 type: Plan Step
-status: implementing-in-progress
 ---
 
 # Step 6: 文書・版・配備
@@ -49,6 +48,12 @@ status: implementing-in-progress
 
 - `tools/_plugin/my-tools/skills/agent-mailbox-cli/SKILL.md`: 上の表のとおり。スキル本文にスキル外のパスを書かない
 - 発行済みの URL を文書・コミットメッセージに書かない（AGENTS.md）
+
+## 作業単位
+
+- [x] 文書とスキルの更新
+- [x] 版上げ（CLI 0.4.0）と配備
+- [ ] 推奨版 `RECOMMENDED_CLI` の引き上げと再配備（`agent-mailbox-v0.4.0` のタグができた後）、ポインタの更新
 
 ## 進め方
 
