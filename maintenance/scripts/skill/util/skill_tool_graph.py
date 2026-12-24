@@ -1,6 +1,6 @@
 """Skill↔tool relation graph built from SKILL.md frontmatter and repo-tools.yaml.
 
-Forward edges stay in their SSOTs (meta.requires_skills / requires_repo_tools
+Forward edges stay in their SSOTs (meta.needs_skills / requires_skills / requires_repo_tools
 and repo-tools.yaml requires_tools). This module only indexes them so check/
 and query/ can walk downstream without parsing twice.
 
@@ -59,6 +59,12 @@ class SkillNode:
     requires_skills: tuple[str, ...]
     requires_repo_tools: tuple[str, ...]
     requires_install: tuple[str, ...]
+    needs_skills: tuple[str, ...] = ()
+
+    def skill_edges_to(self, name: str) -> tuple[str, ...]:
+        """Meta fields (strongest first) in which this skill names ``name``."""
+        fields = {"needs_skills": self.needs_skills, "requires_skills": self.requires_skills}
+        return tuple(field for field, names in fields.items() if name in names)
 
 
 @dataclass(frozen=True)
@@ -126,7 +132,7 @@ class SkillToolGraph:
     def skills_requiring_skill(self, skill_name: str) -> list[SkillNode]:
         if not skill_name:
             return []
-        return [skill for skill in self.skills if skill_name in skill.requires_skills]
+        return [skill for skill in self.skills if skill.skill_edges_to(skill_name)]
 
 
 def _posix(raw: str) -> str:
@@ -181,6 +187,7 @@ def load_graph(
             requires_skills=split_meta_csv(meta_dict.get("requires_skills")),
             requires_repo_tools=split_meta_csv(meta_dict.get("requires_repo_tools")),
             requires_install=split_meta_csv(meta_dict.get("requires_install")),
+            needs_skills=split_meta_csv(meta_dict.get("needs_skills")),
         )
         skills.append(node)
         if name:
@@ -303,16 +310,19 @@ def _walk_skill_consumers(
     seeds: dict[str, tuple[int, LookLabel]],
     hits: dict[tuple[str, str], ImpactHit],
 ) -> None:
-    """One reverse requires_skills hop from ``seeds`` (name → hop, look). Seeds are not re-emitted.
+    """One reverse needs_skills / requires_skills hop from ``seeds``.
 
-    Further skill hops are out of scope: the design path is tool→skill→skill
+    ``seeds`` maps name → (hop, look) and is not re-emitted. Further skill hops are out of scope: the design path is tool→skill→skill
     (digest). Cycle cuts for tool→tool live in impact_from_tool.
     """
     for name, (hop, look) in seeds.items():
         if not name:
             continue
-        consumer_names = {skill.name for skill in graph.skills_requiring_skill(name) if skill.name}
-        for consumer_name in sorted(consumer_names):
+        edges: dict[str, set[str]] = {}
+        for skill in graph.skills_requiring_skill(name):
+            if skill.name:
+                edges.setdefault(skill.name, set()).update(skill.skill_edges_to(name))
+        for consumer_name in sorted(edges):
             for copy in graph.skills_by_name.get(consumer_name, []):
                 _record_hit(
                     hits,
@@ -320,7 +330,7 @@ def _walk_skill_consumers(
                         kind="skill",
                         name=copy.name,
                         path=copy.rel_posix,
-                        via=f"requires_skills:{name}",
+                        via=f"{'+'.join(sorted(edges[consumer_name]))}:{name}",
                         hop=hop + 1,
                         look=look,
                     ),

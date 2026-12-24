@@ -85,7 +85,7 @@ pull のあとは `just sub-init`。サブモジュールの中でコミット�
   - [site/tools-site/](site/tools-site/) — [repo-tools.yaml](registry/repo-tools.yaml) の `release: true` ツールのインストール/使い方をまとめた VitePress サイト（GitHub Pages）。[site/tools-site/README.md](site/tools-site/README.md)
 - [workflow/](workflow/)（[AI-workflow](https://github.com/fdshg693/AI-workflow)） — 単なる CLI 利用を超えた、手元でカスタマイズして使うワークフロー。AI コーディングツールの CLI ラッパー（`agentflow` 等）、Git スナップショットを使い捨て Docker コンテナで処理する [workflow/claude-docker/](workflow/claude-docker/)、時刻や ISSUE などのトリガーで動く自動実行の [workflow/automation/](workflow/automation/)、ISSUE から PR を作る [workflow/issue-to-pr/](workflow/issue-to-pr/)。`repo-tools.yaml` に載せるのは、他のリポジトリから使うインストール型の CLI（`agentflow`）だけ。[workflow/README.md](workflow/README.md)
 - [infra/](infra/)（[AI-infra](https://github.com/fdshg693/AI-infra)） — ツールではないインフラの定義と運用スクリプト。AI コーディングツールの OpenTelemetry ログ基盤 [infra/ai-logs/](infra/ai-logs/README.md)。公開サイトの Bicep は [site/skills-site/infra/](site/skills-site/infra/) にあり別物。[infra/README.md](infra/README.md)
-- [templates/](templates/)（[AI-templates](https://github.com/fdshg693/AI-templates)） — AI エージェントと一緒に使うリポジトリ運用のテンプレート集。コピーして使うテンプレート本体 [templates/core/](templates/core/)（プラン運用・ADR・知識ボールト等と、それぞれの lint）と、導入後の状態を示す架空リポジトリ [templates/starter/](templates/starter/)。マーケットプレイス・`ai-tools.yaml` には載せない。[templates/README.md](templates/README.md)
+- [templates/](templates/)（[AI-templates](https://github.com/fdshg693/AI-templates)） — AI エージェントと一緒に使うリポジトリ運用のテンプレート集。`skill-tools templates install` かコピーで導入するテンプレート本体 [templates/core/](templates/core/)（プラン運用・ADR・知識ボールト等と、それぞれの lint）と、導入後の状態を示す架空リポジトリ [templates/starter/](templates/starter/)。マーケットプレイス・`ai-tools.yaml` には載せない。[templates/README.md](templates/README.md)
 - [mcps/](mcps/)（[AI-mcps](https://github.com/fdshg693/AI-mcps)） — [FastMCP](https://gofastmcp.com) で作った MCP サーバー。外国語学習の [mcps/dynamic_prompt/](mcps/dynamic_prompt/)（Cloud Run へのデプロイ定義を同梱）とメモ管理の [mcps/memo/](mcps/memo/)。各サーバーはアンブレラの uv workspace のメンバー。マーケットプレイス・`ai-tools.yaml` には載せない。[mcps/README.md](mcps/README.md)
 - [experiments/](experiments/)（[AI-experiments](https://github.com/fdshg693/AI-experiments)） — テンプレート・スキル・ツールを実際の用途で継続利用するケースと成果物。実験だけを使う場合は単独で clone できる。ケースの開始・再開・原本への反映手順は [experiments/README.md](experiments/README.md)。
 
@@ -95,7 +95,7 @@ pull のあとは `just sub-init`。サブモジュールの中でコミット�
   - [maintenance/plugin/](maintenance/plugin/) — 保守用の Claude Code プラグイン（コミット手順、リポジトリの地図、スキル・ツールの変更手順など）。[maintenance/plugin/README.md](maintenance/plugin/README.md)
   - [maintenance/scripts/](maintenance/scripts/) — カタログ・マーケットプレイスの生成、SKILL.md の meta 補完、pre-commit、Junction（`links`）のスクリプト
   - [maintenance/docs/](maintenance/docs/index.md) — 保守の規約・設計判断（OKF 概念ドキュメント）。構成と境界の規約は [repo-layout](maintenance/docs/repo-layout.md)
-- [registry/](registry/) — SSOT yaml（`ai-tools.yaml`・`repo-tools.yaml`・`meta_field.yaml`・`skill-tags.yaml`・`repo-workflows.yaml`・`repo-hooks.yaml`・`local-configs.yaml`・`models.yaml`・`device-setup.yaml`・`versions.yaml`）
+- [registry/](registry/) — SSOT yaml（`ai-tools.yaml`・`repo-tools.yaml`・`meta_field.yaml`・`skill-tags.yaml`・`repo-hooks.yaml`・`repo-templates.yaml`・`local-configs.yaml`・`models.yaml`・`device-setup.yaml`・`versions.yaml`）
 - [docs/](docs/index.md) — 利用者向けの知識バンドル（[OKF](skills/plugins/coding/skills/okf-spec/)）。他の環境への導入手順 [docs/integrations/](docs/integrations/) など。端末ごとに要る API キー・登録などの一覧は [docs/integrations/device-setup.md](docs/integrations/device-setup.md)
 - [plans/](plans/) — 実装プラン
 - [.vscode/](.vscode/) — VSCode における AI コーディングツール設定例
@@ -120,8 +120,10 @@ pull のあとは `just sub-init`。サブモジュールの中でコミット�
 - `commitlint.config.js` — コミットメッセージのlint設定（[Conventional Commits](https://www.conventionalcommits.org/)、`@commitlint/config-conventional`）。
 - `.secretlintrc.json` — ステージ済みファイルのシークレット検知設定（[secretlint](https://github.com/secretlint/secretlint) `@secretlint/secretlint-rule-preset-recommend`）。
 - `AGENTS.md` / `CLAUDE.md` — 各 AI ツール向けのリポジトリ全体指示ファイル（README を取り込み、行動規約を足す）。
-- ルート直下の `ai-tools.yaml`・`repo-tools.yaml`・`repo-workflows.yaml`・`repo-hooks.yaml` — `registry/` を知らない旧 skill-tools 向けの生成コピー（手編集しない）。
+- ルート直下の `ai-tools.yaml`・`repo-tools.yaml`・`repo-hooks.yaml` — `registry/` を知らない旧 skill-tools 向けの生成コピー（手編集しない）。
 - `registry/repo-hooks.yaml` — skill-tools が読むエージェントフックカタログ（agent-tooling が生成する `catalog.json`）の所在。フックの配布・自己インストール（`just hooks-install`）は [maintenance/docs/hook-distribution.md](maintenance/docs/hook-distribution.md) 参照。
+- `registry/repo-templates.yaml` — skill-tools が読むテンプレートの置き場所（`templates/core`）。各テンプレートの版と配り方は `template.toml` にあり、書き方は [templates/core/VERSIONING.md](templates/core/VERSIONING.md)。
+- `skill-tools.templates.lock` — skill-tools でこのリポジトリに導入したテンプレートの記録（`plans/` の `plans`）。コミットし、手編集しない。更新は `skill-tools templates update plans`。
 - `.codegraph/` — CodeGraph のローカル知識グラフ（gitignore）。導入後は `codegraph init`。詳細は `skills/plugins/topics/skills/codegraph-docs/`。
 
   Azure Static Web Appsへのリソース作成は [site/skills-site/infra/](site/skills-site/infra/) のBicepで管理し、通常の公開更新はmainへのpushからGitHub Actionsで行う。ローカルの検証・Azure操作はリポジトリ直下のjustfileを使う。

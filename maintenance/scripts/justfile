@@ -106,6 +106,12 @@ skill-repo-tools-check:
     uv run python -m skill.check.check_skill_repo_tools
     uv run python -m skill.check.check_repo_tool_relations
 
+# Fail if a SKILL.md's needs_skills/needs_hooks names something skill-tools
+# cannot install (not distributed, ambiguous, or an unknown hook), or if a
+# template's [bundle] does (or names a tool missing from repo-tools.yaml)
+skill-needs-check:
+    uv run python -m skill.check.check_needs
+
 # Fail if source uses find_dotenv / usecwd=True / pathless load_dotenv()
 # (cwd or parent .env search). Not wired into lefthook.
 tool-env-loading-check:

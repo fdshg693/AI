@@ -1,27 +1,23 @@
 ---
 type: Plan
 status: implementing-in-progress
-order: 2/2
-depends_on:
-  - ../dependency-refresh/00-overview.md # Step 3（範囲の決定）まで完了していること
+steps:
+  01-end-of-life: done
+  02-fastmcp-4: done
+  03-pin-artifacts: done
+  04-align-toolchain: done
+  05-policy-and-check: done
+  06-monthly-report: done
+  07-first-monthly-update: done
+  08-found-issues: paused
+  99-wrap-up: todo
 ---
-
-## 実装ステータス
-
-- [x] [01-end-of-life.md](01-end-of-life.md) — サポートが終わった Node 20・Terraform 1.15・Python 3.9／3.10 の指定を上げる
-- [x] [02-fastmcp-4.md](02-fastmcp-4.md) — `fastmcp` を 4 系へ上げ、4 系で壊れる学習言語の保持を直す
-- [x] [03-pin-artifacts.md](03-pin-artifacts.md) — `dynamic_prompt` のイメージと Python 製 CLI の版を固定する
-- [x] [04-align-toolchain.md](04-align-toolchain.md) — Node・pnpm・uv などの版をそろえる
-- [x] [05-policy-and-check.md](05-policy-and-check.md) — 方針の文書、例外と禁止版の登録、検査を作る
-- [x] [06-monthly-report.md](06-monthly-report.md) — 待機期間、月次レポート、Dependabot alerts、更新コマンドを用意する
-- [x] [07-first-monthly-update.md](07-first-monthly-update.md) — npm のまとめ更新を 1 回行い、手順を直す
-- [ ] [08-found-issues.md](08-found-issues.md) — 途中のステップで見つかった問題をまとめて直す
 
 # ライブラリ・言語バージョンの更新方針 整備・試験適用プラン - 概要
 
 ## 要件
 
-- [調査・提案プラン](../dependency-refresh/00-overview.md)で決めた段階 C を、続けられる形にする。決定の全文は [03-proposal.md の「決定内容」](../dependency-refresh/03-proposal.md#決定内容)にある。
+- 調査・提案プラン（`dependency-refresh`）で決めた段階 C（版をそろえ、互換性のある範囲を月 1 回まとめて上げる）を、続けられる形にする。決めた基準は [dependency-policy](../../maintenance/docs/dependency-policy.md) に反映済み。
 - 溜まっている分のうち、試験対象に選ばれた 3 つ（終了済みの更新、`fastmcp` 3→4、npm のまとめ更新）を実際に行う。その経験をルールに反映する。
 
 ### やらないこと
@@ -34,7 +30,7 @@ depends_on:
 
 ## 前提になる事実
 
-元のデータは [01-inventory](../dependency-refresh/progress/01-inventory.md) と [02-mechanisms](../dependency-refresh/progress/02-mechanisms.md)。次の 4 つは、このプランを書くときに新しく分かった（2026-12-22）。
+元のデータは、調査プランの `progress/01-inventory.md` と `02-mechanisms.md`（`git show 71abe3f:plans/dependency-refresh/progress/01-inventory.md` などで開ける）。次の 4 つは、このプランを書くときに新しく分かった（2026-12-22）。
 
 | 事実                                                                                                                                                                                                                                                                                                                              | 確かめ方                                                                                      | 使うステップ |
 | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------- | ------------ |
@@ -71,6 +67,12 @@ depends_on:
 | 現在の版は `registry/` に写さない。置くのは、基準・禁止版・例外・月次から外す依存だけ                                                        | 版の正本はマニフェストとロックファイル                                                                                    |
 | CI で落とすのは禁止版だけ。期限切れと版の不一致は警告にする                                                                                  | その日から無関係な PR が止まるのを避ける                                                                                  |
 
+### 調査プランで決めなかったこと・試さなかったこと
+
+- GitHub Actions の `actions.lock` は使わず、タグ指定のままにする。
+- Dependabot の更新 PR は使わない。選んだ仕組みに要らない。
+- Static Web Apps の `node:24` は試していない。公式の対応表に無いため。`registry/versions.yaml` の例外の見直し日に、対応表を見直す。
+
 ## 変更/新規ファイル一覧
 
 詳細は各ステップの「触るファイル」。
@@ -90,5 +92,4 @@ depends_on:
 - **TODO化**: 各ステップを 1 TODO にし、ステップごとに PR を出す。サブモジュールの PR が先、アンブレラが後（[branch-and-pr-workflow](../../maintenance/docs/branch-and-pr-workflow.md)）。
 - **ユーザーの操作・確認が要るところ**: 公開中のサービスのデプロイ、GitHub の設定変更、クラウドへのログイン。該当するステップに書く。実行者が勝手に行わない。
 - **公開範囲**: リポジトリは公開されている。実際に突ける脆弱性が見つかったら、プラン・issue・PR に書かず、ユーザーに直接伝える。
-- **初版の凍結**: ★ の確認が済んだら、着手前に `uv run plans/snapshot_plan.py plans/dependency-policy` を実行する。
-- **後片付け**: Step 8 まで終わったら、[dependency-refresh](../dependency-refresh/00-overview.md) と一緒に消す。残す必要のある事実は、先に `dependency-policy.md` へ移す。
+- **後片付け**: 残す必要のある事実は、消す前に `maintenance/docs/dependency-policy.md` へ移す。

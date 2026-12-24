@@ -5,7 +5,7 @@ name: upstream-docs-sync
 description: Keeps knowledge skills in sync with upstream documentation and CLI help snapshots. For one target declared in targets.toml, refreshes its snapshots, writes semantic diffs, and updates only the affected skills through subagents. Use when explicitly checking whether those skills are stale after an upstream documentation or CLI update.
 disable-model-invocation: true
 argument-hint: "[target id from targets.toml — omit to list targets]"
-allowed-tools: Bash(python ${CLAUDE_SKILL_DIR}/scripts/*.py *)
+allowed-tools: Bash(python ${CLAUDE_SKILL_DIR}/scripts/*.py *) PowerShell(python ${CLAUDE_SKILL_DIR}/scripts/*.py *)
 meta:
   tag: []
   requires_repo_tools: maintenance/scripts/plugin_meta/generate/generate_skills_catalog_md.py
@@ -16,7 +16,7 @@ meta:
   requires_skills: claude-cli-docs, claude-code-docs, antigravity-docs, agy-cli-docs, cline-docs, cline-cli-docs, codex-docs, codex-cli-docs, copilot-cli-docs, cursor-docs, cursor-cli-docs, github-copilot-docs, kilo-code-docs, kilo-cli-guide, ai-chat-apps
   status: experimental
   description: no description
-  version: 1.4.1
+  version: 1.4.2
 ---
 
 !`python ${CLAUDE_SKILL_DIR}/scripts/refresh_and_diff.py --list`

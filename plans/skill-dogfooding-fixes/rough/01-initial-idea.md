@@ -26,6 +26,7 @@ skill-risk 上位 5 件のドッグフーディング周回（2026-12-22 完了�
 - 2 の対策の候補:
   - 拒否リストに `Bash(claude *)` 系（特に `--dangerously-skip-permissions`）を足す。ただし claude-cli-use のように入れ子実行そのものを試したいスキルでは、実行シナリオが一切できなくなる。
   - 入れ子実行を許すときは本文で「内側に `--max-budget-usd` と読み取り専用の `--tools` を付けさせる」ことを必須にし、`run_dogfood.py` 側では検出（transcript の Bash コマンドを見て警告）だけにする？
+  - `claude-cli-use` の `allowed-tools` に `PowerShell(claude *)` も入った（2026-12-23）。拒否リストには `Bash(claude *)` だけでなく `PowerShell(claude *)` 系も要る。
   - 拒否リストのパターンが語順（`claude --model haiku -p ...`）に依存する点も考える。
 - 3 の対策の候補: transcript の最初のユーザーメッセージがスラッシュコマンドかを見て「INVOKED (slash command)」とする。`--expect-skill` の判定ロジックをどこまで変えるか。本文 2 節の「スキル名を出さない依頼で自動起動を確かめる」に、`disable-model-invocation` のスキルは当てはまらない旨も書く。
 - 直したら `skill-dogfooding` 自体を対象にした周回として台帳（`maintenance/skill-risk/dogfood.yaml`）に記録するか。maintenance のスキルがランキングの対象かを先に確かめる。

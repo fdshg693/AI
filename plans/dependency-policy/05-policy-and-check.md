@@ -1,6 +1,5 @@
 ---
 type: Plan Step
-status: implementing-done
 ---
 
 # Step 5: 方針の文書・登録・検査
@@ -21,7 +20,7 @@ status: implementing-done
 ## 読むべきファイル
 
 - 優先（手本）: [model-selection](../../maintenance/docs/model-selection.md)、`registry/models.yaml`、`maintenance/scripts/check/check_model_refs.py` とそのテスト
-- 決めた基準: [03-proposal.md の「決定内容」](../dependency-refresh/03-proposal.md#決定内容)、[00-overview.md の「主要な決定事項」](00-overview.md#主要な決定事項)
+- 決めた基準: 調査プランの「決定内容」（`git show 71abe3f:plans/dependency-refresh/03-proposal.md`）、[00-overview.md の「主要な決定事項」](00-overview.md#主要な決定事項)
 - 組み込み先: `umbrella-check.yml`、`maintenance/scripts/justfile`、`check_yaml_keys.py` の `ORDERED_LISTS`
 - 走査の方法: `maintenance/scripts/repo_git.py`（サブモジュールを含め、Junction を辿らない）
 

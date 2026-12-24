@@ -7,6 +7,7 @@ packages:
   - "workflow/agentflow/src/agentflow/cores/cline/bridge"
   - "workflow/playwright-app"
   - "tools/linear-cli"
+  - "tools/npminspect"
   - "tools/openrouter"
   - "tools/llm/aim2"
   - "tools/browser/pwq"

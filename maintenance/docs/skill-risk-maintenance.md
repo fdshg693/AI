@@ -35,7 +35,7 @@ flowchart LR
 | 変更頻度                 | 直近 30 日の実質コミット数                                                                                                                                   | しない     |
 | 最後のドッグフーディング | 台帳 `maintenance/skill-risk/dogfood.yaml` の日付と判定                                                                                                      | 周回で書く |
 | 変化しやすさ             | `maintenance/skill-risk/volatility.yaml` の規則（個別の上書き → 最長 prefix → 既定）。外部ツールの仕様が題材なら high、自作ツール・リポジトリ構成なら medium | 規則だけ   |
-| 依存先の変化             | `meta.requires_repo_tools`・`requires_skills` の先が、スキルの最後の変更より後に変わったか                                                                   | しない     |
+| 依存先の変化             | `meta.requires_repo_tools`・`needs_skills`・`requires_skills` の先が、スキルの最後の変更より後に変わったか                                                   | しない     |
 | 未対応 fb                | 最後のドッグフーディングより新しい `skill-tools feedback add` ファイルの数                                                                                   | しない     |
 
 アンブレラもサブモジュールも履歴は 2026-11-10 の取り込みから始まる。それ以降に実質的な変更がないスキルは「基準日（2026-11-10 以前）」として基準日から数える。git の日付が取れないスキルは「不明」として上位に出す（確かめられないものは危うい扱い）。
@@ -86,6 +86,6 @@ flowchart LR
 
 ## 関連
 
-- [skill-tool-relations](./skill-tool-relations.md) — 依存先の変化の元になる辺（`requires_repo_tools`・`requires_skills`）
+- [skill-tool-relations](./skill-tool-relations.md) — 依存先の変化の元になる辺（`requires_repo_tools`・`needs_skills`・`requires_skills`）
 - [skill-md-commits](./skill-md-commits.md) — 改善したスキルをコミットするときの `meta.version` バンプ
 - [skill-improving-meta-skills](./skill-improving-meta-skills.md) — メタスキル層の全体

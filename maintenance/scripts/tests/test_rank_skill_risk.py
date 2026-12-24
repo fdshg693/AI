@@ -136,7 +136,12 @@ def test_count_open_fb() -> None:
 def test_rank_end_to_end_with_submodule(tmp_path: Path) -> None:
     upstream = tmp_path / "upstream"
     init_repo(upstream)
-    write_skill(upstream, "plugins/know/skills/alpha", "alpha", "  requires_skills: beta\n")
+    write_skill(
+        upstream,
+        "plugins/know/skills/alpha",
+        "alpha",
+        "  needs_skills: beta\n  requires_skills: beta\n",
+    )
     write_skill(upstream, "plugins/know/skills/beta", "beta")
     write_skill(upstream, "plugins/know/skills/special", "special")
     write_skill(upstream, "plugins/know/skills/special/sub_skills/part", "part")

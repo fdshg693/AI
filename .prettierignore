@@ -14,8 +14,11 @@
 # maintenance\scripts\generate_skills_catalog_md.py の生成物
 **/CATALOG.md
 
-# plans の凍結スナップショット（読み取り専用。編集しない）
-plans/**/snapshot/
+# skill-tools が plans/ に配ったファイル（templates/core/plans が正本）。整形すると手元の変更とみなされ、更新で衝突する
+plans/AGENTS.md
+plans/CLAUDE.md
+plans/guides/
+plans/references/
 
 # Preserve working copies of skills used in experiments.
 experiments/**/SKILL.md

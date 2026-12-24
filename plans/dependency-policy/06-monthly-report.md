@@ -1,6 +1,5 @@
 ---
 type: Plan Step
-status: implementing-done
 ---
 
 # Step 6: 月次の仕組み
@@ -12,7 +11,7 @@ status: implementing-done
 ## 読むべきファイル
 
 - 優先（手本）: [`model-refresh.yml`](../../.github/workflows/model-refresh.yml)、`maintenance/scripts/check/model_refresh_report.py` とそのテスト
-- 入力の情報源と制約: [02-mechanisms](../dependency-refresh/progress/02-mechanisms.md) の「サポート期限」「自前の月次レポート」「安全に上げるための設定」
+- 入力の情報源と制約: 調査プランの `progress/02-mechanisms.md`（`git show 71abe3f:plans/dependency-refresh/progress/02-mechanisms.md`）の「サポート期限」「自前の月次レポート」「安全に上げるための設定」
 - `maintenance/scripts/precommit/` の `uv lock` を行うタスクと `tests/test_sync_uv_lock.py` — 待機期間の影響
 
 ## 触るファイル

@@ -16,7 +16,7 @@ meta:
   requires_skills: none
   status: experimental
   description: スキルまたは登録済み CLI 変更時の影響範囲列挙と設計正本への誘導
-  version: 1.0.11
+  version: 1.0.12
 ---
 
 # スキルまたは登録済み CLI を変えるとき
@@ -26,6 +26,8 @@ meta:
 起動時に全グラフは注入しない。対象が決まってからスクリプトを叩く。
 
 扱うのは**既存**のスキル・CLIを変えるときの影響範囲だけ。`tools/`配下にCLIを新規作成するときの置き場所・パッケージ化・`repo-tools.yaml`登録・`--version`規約は、`meta`スキルから[tool-conventions](../../../docs/tool-conventions.md)・[tools-directory-layout](../../../docs/tools-directory-layout.md)へ辿る。
+
+運用テンプレート（`templates/core/`）はスキルでも CLI でもないので、このスクリプトの対象外。変えるときは [VERSIONING.md](../../../../templates/core/VERSIONING.md) に従って版を上げる。
 
 ## 初めて使うとき
 

@@ -28,7 +28,7 @@ status: draft
 | ツール固有書式の見本    | そのツールの書式でしか書けないファイル（plugin manifest、rules の frontmatter 等）                                                                                                                                                                                               | `agent-compat/formats/<tool>/`                                  |
 | ワークフロー            | AI の SDK/CLI を組み合わせ、手元でカスタマイズして使う実行フロー（SDK ラッパー、ISSUE 駆動・定期実行のエージェント起動など）。既定では `repo-tools.yaml` に載せず、付属スキルも持たない。他のリポジトリから使うインストール型の CLI（`agentflow`）だけ登録し、付属スキルを持てる | `workflow/<name>/`                                              |
 | インフラ定義            | IaC・Docker 構成・運用スクリプトなど、ツールではないインフラの定義。ただし公開サイト自身のインフラ（Bicep）は `site/skills-site/infra/`                                                                                                                                          | `infra/<name>/`                                                 |
-| 運用テンプレート        | AI エージェントと使うリポジトリ運用のテンプレート（他のリポジトリへコピーして使う雛形と lint）。スキルでもツールでもなく、マーケットプレイス・`ai-tools.yaml` に載せない                                                                                                         | `templates/core/<name>/`                                        |
+| 運用テンプレート        | AI エージェントと使うリポジトリ運用のテンプレート（他のリポジトリへ導入して使う雛形と lint）。スキルでもツールでもなく、マーケットプレイス・`ai-tools.yaml` に載せない。配布は `skill-tools templates` が担い、版と配り方は各 `template.toml` に書く                             | `templates/core/<name>/`                                        |
 | MCP サーバー            | FastMCP 等で作り、AI ツールから接続して使うサーバー。サーバー固有の IaC（Docker・Terraform 等）もサーバーと一緒に置く。マーケットプレイス・`ai-tools.yaml`・`repo-tools.yaml` に載せない                                                                                         | `mcps/<name>/`                                                  |
 | 長期の実利用            | テンプレート・スキル・ツールを実際の用途で使い続けるケース、導入したコピー、観察、成果物。原本への改善はその所有リポジトリで扱う。                                                                                                                                               | `experiments/cases/<目的>/`                                     |
 
@@ -50,7 +50,7 @@ status: draft
 | `mcps/`         | [fdshg693/AI-mcps](https://github.com/fdshg693/AI-mcps)                 | `<name>/`（MCP サーバー。各々が uv workspace のメンバー）                                                                                                                                  |
 | `experiments/`  | [fdshg693/AI-experiments](https://github.com/fdshg693/AI-experiments)   | 長期の実利用ケースと成果物（運用手順は [experiments/README.md](../../experiments/README.md)）                                                                                              |
 
-`workflow/` の「ワークフロー」は、`registry/repo-workflows.yaml`（skill-tools の目的別スキル手順カタログ）・`.github/workflows/`（GitHub Actions）・Claude Code の Workflow ツールとは別物。
+`workflow/` の「ワークフロー」は、`.github/workflows/`（GitHub Actions）・Claude Code の Workflow ツールとは別物。
 
 `maintenance/`・`registry/`・`docs/`・`plans/` とツール設定フォルダ（`.claude/` 等）はアンブレラに残る。パスはどこでもアンブレラのルート相対で書く（`tools/llm/aim`、`skills/plugins/coding`）。サブモジュールの中の相対パスにするのは、そのリポジトリだけで完結する記述（各リポジトリの README など）に限る。
 

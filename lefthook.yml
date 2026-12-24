@@ -30,7 +30,6 @@ pre-commit:
         - "registry/*.yaml"
         - "ai-tools.yaml"
         - "repo-tools.yaml"
-        - "repo-workflows.yaml"
         - "repo-hooks.yaml"
         - "tools/**"
         - "maintenance/docs/*.md"

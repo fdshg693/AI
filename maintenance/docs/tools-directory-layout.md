@@ -20,7 +20,7 @@ status: stable
   - `web-research/` — Web・公式ドキュメント・公開コードを調べるツール（`awsdocs`・`grepapp`・`gdevdocs`・`mslearn`・`tav-cli`・`ctx7`）
   - `openrouter/` — OpenRouterのモデル一覧・選定の補助（`openrouter`。Node の CLI `openrouter-models`）。モデルを呼び出すのではないので`llm/`とは分ける
   - `browser/` — `playwright-cli`によるブラウザ操作を補助するツールと、その実測用のローカルテストサイト（`pwq`・`pwdo`・`test-sites`）。`test-sites`はCLIではないので`repo-tools.yaml`に載せない
-- どのカテゴリにも当てはまらないCLIは`tools/<name>`に置く（`skill-tools`・`textgraph`・`pyinspect`等）。同じ性質のツールが複数そろったら新しいカテゴリを作ってよい。そのときは本節に1行足す
+- どのカテゴリにも当てはまらないCLIは`tools/<name>`に置く（`skill-tools`・`textgraph`・`pyinspect`・`npminspect`等）。同じ性質のツールが複数そろったら新しいカテゴリを作ってよい。そのときは本節に1行足す
 - Pythonパッケージ化が不要なディレクトリもある。すべてを無理に`uv`ワークスペースへ載せる必要はない（判断基準は[uv-workspace](./uv-workspace.md)参照）
 - AI の SDK/CLI を組み合わせて手元でカスタマイズして使うワークフロー（CLI ラッパー、サンドボックス、定期実行など）は`tools/`ではなく`workflow/`サブモジュールに置く。そのうち他のリポジトリから使うインストール型のCLI（`agentflow`）は、`workflow/`に置いたまま`repo-tools.yaml`に登録する（[repo-layout](./repo-layout.md#置き場所の判定基準)）
 - ツールではないインフラ定義（IaC・Docker 構成・運用スクリプト）は`tools/`ではなく`infra/`サブモジュールに置く（[repo-layout](./repo-layout.md#置き場所の判定基準)）

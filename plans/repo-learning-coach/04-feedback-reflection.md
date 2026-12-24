@@ -1,6 +1,5 @@
 ---
 type: Plan Step
-status: ready
 ---
 
 # Step 4: ドッグフードの発見をスキルへ反映
@@ -30,7 +29,6 @@ status: ready
 - `skills/plugins/coding/skills/learning-codebase/SKILL.md`・`progress-format.md`・`question-patterns.md` — 発見の反映。`meta.version` は自動バンプ（`skill-version-bump`、末尾 +1）に任せ 0.1.x で進める
 - `experiments/cases/<ケース名>/README.md` — 反映判断と反映コミットの記録、新しい版の取り込み
 - `maintenance/skill-risk/dogfood.yaml` — 反映後の試用の記録
-- `plans/repo-learning-coach/progress/` — 完了記録
 - アンブレラの `skills`・`experiments` サブモジュールポインタ
 
 ## 決定事項・注意点／落とし穴
@@ -46,7 +44,10 @@ status: ready
 
 - スキル外にも効く知見（学習用ファイルの置き場所の慣習など）が出たら、`skills/AGENTS.md` への追記要否をここで判断する。
 
+## 作業単位
+
+Step 3 の後に決める。反映する発見 1 件を 1 項目（1 コミット）にする。
+
 ## 進め方
 
 - **実行主体**: メインエージェント。反映候補の採否はユーザーに確認する。
-- **TODO化**: 反映する発見1件 = 1項目（1コミット単位）。最後に完了記録を progress に書き、概要を `implementing-done` にする。
