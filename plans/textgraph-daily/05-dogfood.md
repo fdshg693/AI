@@ -62,5 +62,5 @@ type: Plan Step
 ## 進め方
 
 - **実行主体**: メインエージェント。
-- **検証**: 一時リポジトリで実際のフックを動かし、切れで止まること、ツールの故障（構文エラーを入れた textgraph）では通ることを確かめる。CI に繋ぐ前に、新しい clone で `check --recurse-submodules` が 0 件になることを確かめる。`precommit check` に増える時間を測り、一番大きい `skills` でも 2 秒以内に収める。
+- **検証**: 一時リポジトリで実際のフックを動かし、切れで止まること、ツールの故障（構文エラーを入れた textgraph）では通ることを確かめる。CI に繋ぐ前に、新しい clone で `check --recurse-submodules` が 0 件になることを確かめる。`precommit check` に増える時間を測り、2 秒以内に収める。Step 2 の時点で `check --staged` は `skills` で 1.0 秒、アンブレラで 2.6 秒（[progress/02-replay-results.md](progress/02-replay-results.md)）なので、アンブレラは短くする必要がある。
 - **使ってみた結果の確認**: 繋いだ後の実際のコミット 20 回分（全リポジトリの合計）で、止まった回数・本物だった数・誤検出を `progress/05-dogfood.md` に記録する。誤検出が 1 件でもあれば直してから Step 99 に進む。20 回に届くまでは `paused` にする。

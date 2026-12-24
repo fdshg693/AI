@@ -83,11 +83,19 @@ type: Plan Step
 
 ## 作業単位
 
-- [ ] 読み取り口に index とコミットを足す（テストは一時リポジトリ）
-- [ ] `scope.py`（変更・削除・移動の一覧。`git mv` していない移動を含む）
-- [ ] `check` の `--staged`・`--changed`・`--diff` と、新しい切れの判定。`--baseline` を消し、README・スキルの該当箇所を直す
-- [ ] サブモジュールの中を指すリンクの差分判定
-- [ ] `--recurse-submodules`
+- [x] 読み取り口に index とコミットを足す（テストは一時リポジトリ）
+- [x] `scope.py`（変更・削除・移動の一覧。`git mv` していない移動を含む）
+- [x] `check` の `--staged`・`--changed`・`--diff` と、新しい切れの判定。`--baseline` を消し、README・スキルの該当箇所を直す
+- [x] サブモジュールの中を指すリンクの差分判定
+- [x] `--recurse-submodules`
+
+## 実行中に判明した変更
+
+- サブモジュールの中を指すリンクは、確かめられても `external` に数える（理由 `other-repository`）。差分なしの `check` と件数の意味を揃えるため。確かめられないものは `submodule-missing`。
+- `external` は新旧に分けず、全体の件数を出す。分けるには変更前の全文書を読む必要がある。
+- gitignore の規則は、変更後が index・コミットでもディスクの `.gitignore` を使う（`git check-ignore` の仕様）。`.gitignore` の `git add` し忘れは見つからない。
+- `--recurse-submodules` と `--diff` の組で、記録されたコミットが手元に無いサブモジュールは、飛ばさず終了コード 2 にした。検査していないのに「0 件」と読めるため。
+- 実例での検証結果は [progress/02-replay-results.md](progress/02-replay-results.md)。
 
 ## 進め方
 

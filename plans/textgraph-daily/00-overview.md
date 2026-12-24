@@ -3,7 +3,7 @@ type: Plan
 status: implementing-in-progress
 steps:
   01-index-free-core: done
-  02-diff-scope: todo
+  02-diff-scope: done
   03-anchors-fix-impact: todo
   04-skill-and-docs: todo
   05-dogfood: todo

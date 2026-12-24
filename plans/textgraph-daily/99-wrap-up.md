@@ -12,5 +12,6 @@ type: Plan Step
 - [ ] ほかの端末では、`skill-tools.yaml` の `install_skills` に textgraph を足して `skill-tools skills sync` する（Step 5）
 - [ ] `textgraph-git` で入れた旧版は `ignore_targets` を未知のキーとして止まるので、各端末で入れ直す（Step 1）
 - [ ] 親リポジトリの無いリポジトリ（アンブレラ自身を含む）では、`..` でルートの外に出るリンクが、ディスクに無くても `external` になる。フォルダの浅い側へ動かして `../` の段数がずれた切れは、`check` の一覧に出ず、stderr の件数にだけ入る（Step 1）
+- [ ] `check --staged` でも gitignore の規則はディスクの `.gitignore` を読む。`.gitignore` の `git add` し忘れで通ったリンクは、CI で切れになる（Step 2）
 
 ## 完了記録
