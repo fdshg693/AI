@@ -1,8 +1,8 @@
 ---
 type: Plan
-status: implementing-started
+status: implementing-in-progress
 steps:
-  01-index-free-core: in-progress
+  01-index-free-core: done
   02-diff-scope: todo
   03-anchors-fix-impact: todo
   04-skill-and-docs: todo
@@ -93,7 +93,7 @@ textgraph fix --changed [--apply]    # 移動で切れたリンクを直す
 - `tools/_plugin/my-tools/skills/textgraph/`: `SKILL.md`、`README.md`
 - `maintenance/scripts/`: `check/check_text_links.py`・`tests/test_check_text_links.py`（新規）、`precommit/__main__.py`、`justfile`、`AGENTS.md`、`reorg/check_links.py`（削除）
 - `.github/workflows/umbrella-check.yml`、`skill-tools.example.yaml`、ルートの `justfile`
-- `.textgraph.toml`: アンブレラ（変更）、`templates/`・`experiments/`・`workflow/`（新規）
+- `.textgraph.toml`: アンブレラ（変更）、`templates/`・`experiments/`（新規）
 - 今ある見出しリンクの切れ: `maintenance/docs/repo-ssot-pattern.md`、`mcps/dynamic_prompt/TOOLS.md`
 - `docs/integrations/cli-tools.md`、`maintenance/docs/lefthook-automation.md`、`maintenance/plugin/skills/` の `committing`・`exploring-this-repo`
 

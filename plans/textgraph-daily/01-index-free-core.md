@@ -52,7 +52,13 @@ type: Plan Step
 - [x] `fix.py` を切り出す（挙動は変えない）
 - [x] 索引なしの `check`・`fix`・`impact` に切り替え、`store.py` と 4 コマンドを消す。README・スキルの該当箇所と版も直す
 - [x] `check` の出力形式と `PATH...`、`impact` の対象拡大
-- [ ] `ignore_targets`
+- [x] `ignore_targets`
+
+## 実行中に判明した変更
+
+- clone との差は `README.md`・`README_EN.md` の `.cline/` だけだった。`workflow` の `_umbrella/` は `.gitignore` にあるので、gitignore の判定で `external` になる。Step 5 の `ignore_targets` と `workflow/.textgraph.toml` を外した。
+- `git check-ignore` に末尾 `/` 付きで問い合わせると、CRLF の `.gitignore` の空行や `*` にも一致し、本物の切れが隠れた。一致したパターンも見て、末尾が `/` の規則だけを採る。サブモジュールの中のパスが混ざると一括の問い合わせ全体が失敗するので、分割してやり直す。
+- リポジトリの外で実行したときの終了コードは、`check` でも 1（切れあり）だった。すべてのコマンドで 2 にした。
 
 ## 進め方
 

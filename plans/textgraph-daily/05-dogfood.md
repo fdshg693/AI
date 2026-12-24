@@ -26,7 +26,7 @@ type: Plan Step
 - 変更: `maintenance/scripts/precommit/__main__.py`（検査 `text-links-check`）、`maintenance/scripts/justfile`、`maintenance/scripts/AGENTS.md`
 - 変更: ルートの `justfile` — `just text-links *args`。`links-*` は Junction 用なので名前を分ける
 - 変更: `.github/workflows/umbrella-check.yml` — 全体の検査と、新しいテスト
-- 変更: `.textgraph.toml`、新規: `templates/`・`experiments/`・`workflow/` の `.textgraph.toml` — 今ある 7 件の意図的なリンクと、CI でだけ切れる `.cline/`・`../_umbrella/**`
+- 変更: `.textgraph.toml`、新規: `templates/`・`experiments/` の `.textgraph.toml` — 今ある 7 件の意図的なリンクと、CI でだけ切れる `.cline/`（`../_umbrella/**` は Step 1 の gitignore 判定で `external` になるので要らない）
 - 変更: `maintenance/docs/repo-ssot-pattern.md`、`mcps/dynamic_prompt/TOOLS.md` — 今ある見出しリンクの切れ 2 件
 - 変更: `skill-tools.example.yaml` — `install_skills` に `tools/_plugin/my-tools/skills/textgraph/SKILL.md`
 - 変更: `maintenance/docs/lefthook-automation.md`、`maintenance/plugin/skills/committing/SKILL.md`
