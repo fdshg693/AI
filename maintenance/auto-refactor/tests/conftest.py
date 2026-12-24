@@ -174,6 +174,20 @@ def commit(root: Path, message: str = "init") -> None:
     _git(root, "commit", "-q", "-m", message)
 
 
+@pytest.fixture(scope="session", autouse=True)
+def _git_identity(tmp_path_factory):
+    """端末に git の作者名が無くても（CI など）、クローンの中でコミットできるようにする。
+
+    ``proc.clean_env`` が ``GIT_*`` を落とすので、環境変数ではなく設定ファイルで渡す。
+    端末の ``~/.gitconfig`` があれば、そちらが優先される。
+    """
+    home = tmp_path_factory.mktemp("xdg")
+    write(home, {"git/config": "[user]\n\tname = test\n\temail = t@example.com\n"})
+    with pytest.MonkeyPatch.context() as patch:
+        patch.setenv("XDG_CONFIG_HOME", str(home))
+        yield
+
+
 @pytest.fixture(scope="session")
 def origin(tmp_path_factory) -> Path:
     base = tmp_path_factory.mktemp("origin").resolve()
