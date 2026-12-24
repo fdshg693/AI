@@ -138,6 +138,16 @@ def test_shards_are_merged(ws):
     assert len(result.passed()) == 5
 
 
+def test_shards_keep_folders_together(tmp_path):
+    """大きさで分けても、渡す順番はパスの順にする。"""
+    sizes = {"a/test_1.py": 60, "b/test_2.py": 50, "test_3.py": 40, "a/test_4.py": 30}
+    write(tmp_path, {f"pkg/{name}": "#" * size for name, size in sizes.items()})
+    group = config.Group("pkg", "pkg", shards=1)
+    assert testing._shards(tmp_path, group) == [[]]
+    one, two = testing._shards(tmp_path, dataclasses.replace(group, shards=2))
+    assert (one, two) == (["a/test_1.py", "test_3.py"], ["a/test_4.py", "b/test_2.py"])
+
+
 def test_command_group_and_timeout(ws):
     group = config.Group("c", PACKAGE, runner="command", command=("sh", "-c", "exit 3"))
     result = testing.run_group(ws, group, timeout=10)
