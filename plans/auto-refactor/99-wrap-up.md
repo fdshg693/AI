@@ -14,6 +14,8 @@ type: Plan Step
 - [ ] `maintenance/auto-refactor` のテストが PR の CI を約 5 分延ばしている（Step 04 の後）。[ci-policy のラフプラン](../ci-policy/rough/01-initial-idea.md)が扱う
 - [ ] ほかの端末では、取得したあとに `just hooks-update && just sub-agent-hooks-update` が要る（Step 04）
 - [ ] agent-mailbox に届いていた 2 件は、ひとまず対応しないとユーザーが決めた（Step 04）。`infra/ai-logs/.gitignore` の該当行の削除と、依頼 `864e6b46` の skill-tools 収集 API の `template` 対応とデプロイ
+- [ ] agentflow の claude コアを使うほかのワークフローにも、アカウントの claude.ai コネクタが入る（Step 07）。費用が増え、無人のエージェントに Gmail などのツールが見える。コア側で外すかは未定
+- [ ] `round3` の検査が起動した `learning.py ... _serve` のプロセスが残っていた（Step 07）。守りの強さの検査が、テストの起動したサーバーを片付けられていない
 
 ## 完了記録
 
