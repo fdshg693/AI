@@ -11,7 +11,8 @@ type: Plan Step
 - [ ] 各端末に残る `.textgraph/`（旧索引）は、もう使わない。消してよいが、`.gitignore` の行を外すのは全端末で消した後（Step 1）
 - [ ] ほかの端末では、`skill-tools.yaml` の `install_skills` に textgraph を足して `skill-tools skills sync` する（Step 5）
 - [ ] `textgraph-git` で入れた旧版は `ignore_targets` を未知のキーとして止まるので、各端末で入れ直す（Step 1）
-- [ ] 親リポジトリの無いリポジトリ（アンブレラ自身を含む）では、`..` でルートの外に出るリンクが、ディスクに無くても `external` になる。フォルダの浅い側へ動かして `../` の段数がずれた切れは、`check` の一覧に出ず、stderr の件数にだけ入る（Step 1）
+- [ ] 親リポジトリの無いリポジトリ（アンブレラ自身を含む）では、`..` でルートの外に出るリンクが、ディスクに無くても `external` になる。フォルダの浅い側へ動かして `../` の段数がずれた切れは、`check` の一覧に出ず、stderr の件数にだけ入る（Step 1）。動かした後の位置で gitignore の規則に当たるときも同じで、どちらも `fix --changed` は直さない（Step 3）
 - [ ] `check --staged` でも gitignore の規則はディスクの `.gitignore` を読む。`.gitignore` の `git add` し忘れで通ったリンクは、CI で切れになる（Step 2）
+- [ ] 差分なしの `fix` は、`./` の無いリンクをルート相対のパスに書き換える。textgraph では当たるが、ルート以外の文書では GitHub で開けない。`moved` は元のファイルからの相対で書くので問題ない（Step 3）
 
 ## 完了記録

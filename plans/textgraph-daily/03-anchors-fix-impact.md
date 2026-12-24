@@ -56,9 +56,17 @@ type: Plan Step
 
 ## 作業単位
 
-- [ ] 見出しリンクの検査
-- [ ] `fix` の `moved`
-- [ ] `impact` の差分指定と `--recurse-submodules`
+- [x] 見出しリンクの検査
+- [x] `fix` の `moved`
+- [x] `impact` の差分指定と `--recurse-submodules`
+
+## 実行中に判明した変更
+
+- 同じファイル内の `#見出し` も見た結果、既知の 2 件のほかに 10 件（`skills` 8 件、`docs/topics/browser-automation/delegation.md` 2 件）が見つかった。見出しと照らして全部本物で、誤検出は無かったので `--no-anchors` は足していない。直すのは Step 5。
+- `external` のリンクと、wiki `[[name#見出し]]`・`@./file#...` の見出しは見ない。
+- `moved` の計算は `textgraph/moves.py`（新規）に置いた。`check` の候補にも `moved` が出る。`fix` に `--recurse-submodules` は付けていない。
+- `fix` の置換が、同じ行の `a.md#x` を `a.md` と取り違える不具合を直した。
+- Step 2 で書いた README とスキルの説明が古くなる箇所は、このステップで直した（スキルの書き直しは Step 4）。
 
 ## 進め方
 

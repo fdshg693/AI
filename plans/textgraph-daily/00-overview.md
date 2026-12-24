@@ -4,7 +4,7 @@ status: implementing-in-progress
 steps:
   01-index-free-core: done
   02-diff-scope: done
-  03-anchors-fix-impact: todo
+  03-anchors-fix-impact: done
   04-skill-and-docs: todo
   05-dogfood: todo
   99-wrap-up: todo
@@ -89,12 +89,12 @@ textgraph fix --changed [--apply]    # 移動で切れたリンクを直す
 
 `tools/` などのサブモジュールは 2 段階コミット。詳細は各ステップ。
 
-- `tools/textgraph/`: `textgraph/` の `cli.py`・`check.py`・`extract.py`・`scan.py`・`query.py`・`config.py`（変更）、`store.py`（削除）、`snapshot.py`・`scope.py`・`fix.py`・`anchors.py`（新規）、`tests/`、`README.md`、`config.example.toml`、`pyproject.toml`
+- `tools/textgraph/`: `textgraph/` の `cli.py`・`check.py`・`extract.py`・`scan.py`・`query.py`・`config.py`（変更）、`store.py`（削除）、`snapshot.py`・`scope.py`・`fix.py`・`anchors.py`・`moves.py`（新規）、`tests/`、`README.md`、`config.example.toml`、`pyproject.toml`
 - `tools/_plugin/my-tools/skills/textgraph/`: `SKILL.md`、`README.md`
 - `maintenance/scripts/`: `check/check_text_links.py`・`tests/test_check_text_links.py`（新規）、`precommit/__main__.py`、`justfile`、`AGENTS.md`、`reorg/check_links.py`（削除）
 - `.github/workflows/umbrella-check.yml`、`skill-tools.example.yaml`、ルートの `justfile`
 - `.textgraph.toml`: アンブレラ（変更）、`templates/`・`experiments/`（新規）
-- 今ある見出しリンクの切れ: `maintenance/docs/repo-ssot-pattern.md`、`mcps/dynamic_prompt/TOOLS.md`
+- 今ある見出しリンクの切れ: `maintenance/docs/repo-ssot-pattern.md`、`mcps/dynamic_prompt/TOOLS.md`、`docs/topics/browser-automation/delegation.md`、`skills/` の 4 ファイル（Step 5）
 - `docs/integrations/cli-tools.md`、`maintenance/docs/lefthook-automation.md`、`maintenance/plugin/skills/` の `committing`・`exploring-this-repo`
 
 ## ルール更新ポイント

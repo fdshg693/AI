@@ -27,7 +27,7 @@ type: Plan Step
 - 変更: ルートの `justfile` — `just text-links *args`。`links-*` は Junction 用なので名前を分ける
 - 変更: `.github/workflows/umbrella-check.yml` — 全体の検査と、新しいテスト
 - 変更: `.textgraph.toml`、新規: `templates/`・`experiments/` の `.textgraph.toml` — 今ある 7 件の意図的なリンクと、CI でだけ切れる `.cline/`（`../_umbrella/**` は Step 1 の gitignore 判定で `external` になるので要らない）
-- 変更: `maintenance/docs/repo-ssot-pattern.md`、`mcps/dynamic_prompt/TOOLS.md` — 今ある見出しリンクの切れ 2 件
+- 変更: `maintenance/docs/repo-ssot-pattern.md`、`mcps/dynamic_prompt/TOOLS.md`、`docs/topics/browser-automation/delegation.md`、`skills/plugins/` の `writing-skill-web/web-patterns-reference.md`・`writing-skill/skills-reference.md`・`writing-subagents/subagent.md`・`okf-spec/SUMMARY.md` — 今ある見出しリンクの切れ 12 件（Step 3 で全部本物と確認済み）
 - 変更: `skill-tools.example.yaml` — `install_skills` に `tools/_plugin/my-tools/skills/textgraph/SKILL.md`
 - 変更: `maintenance/docs/lefthook-automation.md`、`maintenance/plugin/skills/committing/SKILL.md`
 - 削除: `maintenance/scripts/reorg/check_links.py` — 同じ目的の旧スクリプト
@@ -53,7 +53,7 @@ type: Plan Step
 
 ## 作業単位
 
-- [ ] サブモジュールの切れの解消（`templates`・`experiments`・`mcps`。リポジトリごとに 1 コミット）
+- [ ] サブモジュールの切れの解消（`templates`・`experiments`・`mcps`・`skills`。リポジトリごとに 1 コミット）
 - [ ] アンブレラの設定と文書の切れの解消（ポインタ更新を含む）
 - [ ] 検査スクリプトと pre-commit への追加、`just text-links`、文書
 - [ ] CI への追加と `reorg/check_links.py` の削除
