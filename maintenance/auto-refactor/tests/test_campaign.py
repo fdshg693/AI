@@ -286,8 +286,8 @@ def test_rejections_are_discarded_and_not_retried(ws, start, tmp_path):
     assert ws.rev("libs") == base and ws.dirty("libs") == []
     # 台帳にあるので、次のキャンペーンでも選ばない。コードが変われば、また選べる。
     source = tmp_path / "evidence/decisions.jsonl"
-    assert ledger.share(source, tmp_path / "shared.jsonl") == 3
-    assert ledger.share(source, tmp_path / "shared.jsonl") == 0
+    assert ledger.share(source, tmp_path / "shared.jsonl") == (3, 0)
+    assert ledger.share(source, tmp_path / "shared.jsonl") == (0, 0)
     decision, *_ = ledger.load(tmp_path / "shared.jsonl")
     anchors = [ledger.Anchor(**a) for a in state.cycles[0].candidate["anchors"]]
     assert decision.covers("metric", anchors, ws.read)

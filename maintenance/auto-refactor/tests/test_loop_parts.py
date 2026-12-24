@@ -46,6 +46,45 @@ def test_overlap_is_a_share_of_the_evidence():
     assert ledger.overlap([], [a]) == 0
 
 
+def test_excluded_decisions_are_remembered_but_not_applied(tmp_path, monkeypatch, capsys):
+    text = "a\nb\nc\n"
+    source, target = tmp_path / "c1" / "decisions.jsonl", tmp_path / "shared.jsonl"
+    found = [
+        {
+            "kind": "metric",
+            "title": str(n),
+            "anchors": [vars(ledger.make_anchor("f.py", text, n, n))],
+        }
+        for n in (1, 2, 3)
+    ]
+    ledger.append(
+        source,
+        [
+            ledger.decide(c, "discarded", "x", campaign="c1", cycle=n)
+            for n, c in enumerate(found, 1)
+        ],
+    )
+
+    def live() -> list[int]:
+        return [
+            d.cycle
+            for d in ledger.load(target)
+            if d.covers("metric", list(d.anchors), lambda path: text)
+        ]
+
+    assert ledger.share(source, target, [2]) == (2, 1) and live() == [1, 3]
+    assert ledger.share(source, target) == (0, 0) and live() == [1, 3]  # 流し直しても足さない
+    assert ledger.share(source, target, [3]) == (0, 1) and live() == [1]  # 写したあとでも外せる
+    assert len(ledger.load(target)) == 3
+    with pytest.raises(ValueError, match="9"):
+        ledger.share(source, target, [9])
+    monkeypatch.setattr(ledger, "SHARED", tmp_path / "other.jsonl")
+    base = ["--evidence", str(tmp_path), "share-decisions"]
+    assert cli.main([*base, "c1", "--exclude", "1", "2"]) == 0
+    assert "1 件を足し、2 件を外しました" in capsys.readouterr().out
+    assert cli.main([*base, "typo"]) == 2
+
+
 # --- 指標の候補 ---
 
 

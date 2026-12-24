@@ -68,6 +68,14 @@ def _parser() -> argparse.ArgumentParser:
         "share-decisions", help="見送り・破棄の判断を decisions.jsonl に写し、次からも効かせる"
     )
     share.add_argument("id")
+    share.add_argument(
+        "--exclude",
+        type=int,
+        nargs="+",
+        default=[],
+        metavar="N",
+        help="引き継がないサイクルの番号（候補ではなく、仕組みや実装のせいで破棄したもの）",
+    )
 
     tried = commands.add_parser(
         "trial", help="欠陥入りと正しい差分の見本を、ゲートとレビューに通す（課金を伴う）"
@@ -264,7 +272,10 @@ def main(argv: list[str] | None = None) -> int:
             return _trial(args)
         if args.command == "share-decisions":
             source = Store(args.evidence.expanduser() / args.id).decisions
-            print(f"{ledger.share(source)} 件を足しました: {ledger.SHARED}")
+            if not source.is_file():
+                raise WorkspaceError(f"見送り・破棄の記録がありません: {source}")
+            added, dropped = ledger.share(source, ledger.SHARED, args.exclude)
+            print(f"{added} 件を足し、{dropped} 件を外しました: {ledger.SHARED}")
             return 0
         home = resolve_home(args.id, args.home)
         if args.command == "remove":

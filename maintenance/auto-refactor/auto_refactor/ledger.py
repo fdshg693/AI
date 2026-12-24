@@ -7,12 +7,13 @@ from __future__ import annotations
 
 import hashlib
 import json
-from collections.abc import Callable
-from dataclasses import asdict, dataclass
+from collections.abc import Callable, Collection
+from dataclasses import asdict, dataclass, replace
 from datetime import date
 from pathlib import Path
 
 from auto_refactor.config import PROJECT_DIR
+from auto_refactor.state import write_atomic
 
 SHARED = PROJECT_DIR / "decisions.jsonl"
 MIN_OVERLAP = 0.5  # 根拠の半分以上が重なれば、同じ候補とみなす
@@ -75,10 +76,12 @@ class Decision:
     cycle: int
     date: str
     anchors: tuple[Anchor, ...]
+    # 引き継がないと決めた判断。候補を除くのには使わず、写し直しても有効にしないために残す。
+    excluded: bool = False
 
     def covers(self, kind: str, anchors: list[Anchor], read: Read) -> bool:
         """この判断がいまも有効で、候補と同じものを指しているか。"""
-        if kind != self.kind:
+        if self.excluded or kind != self.kind:
             return False
         live = locate_all(list(self.anchors), read)
         return live is not None and overlap(anchors, live) >= MIN_OVERLAP
@@ -97,11 +100,17 @@ def load(*paths: Path) -> list[Decision]:
     return decisions
 
 
+def _line(decision: Decision) -> str:
+    data = asdict(decision)
+    if not decision.excluded:
+        del data["excluded"]
+    return json.dumps(data, ensure_ascii=False) + "\n"
+
+
 def append(path: Path, decisions: list[Decision]) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     with path.open("a", encoding="utf-8") as file:
-        for decision in decisions:
-            file.write(json.dumps(asdict(decision), ensure_ascii=False) + "\n")
+        file.writelines(_line(decision) for decision in decisions)
 
 
 def decide(candidate: dict, outcome: str, reason: str, *, campaign: str, cycle: int) -> Decision:
@@ -117,10 +126,23 @@ def decide(candidate: dict, outcome: str, reason: str, *, campaign: str, cycle: 
     )
 
 
-def share(source: Path, target: Path = SHARED) -> int:
-    """キャンペーンの台帳のうち、まだ無いものを、次のキャンペーンにも効く台帳へ写す。"""
-    known = set(load(target))
-    new = [decision for decision in load(source) if decision not in known]
-    if new:
-        append(target, new)
-    return len(new)
+def share(source: Path, target: Path = SHARED, exclude: Collection[int] = ()) -> tuple[int, int]:
+    """キャンペーンの台帳のうち、まだ無いものを、次のキャンペーンにも効く台帳へ写す。
+
+    exclude のサイクルは「引き継がない」と記録する。すでに写したものも、引き継がないほうへ変える。
+    足した数と、新しく外した数を返す。
+    """
+    decisions = load(source)
+    if unknown := set(exclude) - {decision.cycle for decision in decisions}:
+        numbers = ", ".join(map(str, sorted(unknown)))
+        raise ValueError(f"見送り・破棄の記録が無いサイクルです: {numbers}")
+    known = {replace(decision, excluded=False): decision.excluded for decision in load(target)}
+    merged = dict(known)
+    for decision in decisions:
+        merged[decision] = decision.cycle in exclude or known.get(decision, False)
+    if merged != known:
+        lines = [_line(replace(decision, excluded=out)) for decision, out in merged.items()]
+        write_atomic(target, "".join(lines))
+    dropped = sum(out and not known.get(decision, False) for decision, out in merged.items())
+    added = sum(decision not in known and not out for decision, out in merged.items())
+    return added, dropped
