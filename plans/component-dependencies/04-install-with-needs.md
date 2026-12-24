@@ -50,11 +50,22 @@ type: Plan Step
 
 ## 作業単位
 
-- [ ] `skills install`（必須のスキル・フック、再実行、`--no-deps`、関連の案内）
-- [ ] `hooks install`・`tools install` の案内
-- [ ] アンブレラ: 例・契約の文書・ポインタの更新
+- [x] `skills install`（必須のスキル・フック、再実行、`--no-deps`、関連の案内）
+- [x] `hooks install`・`tools install` の案内
+- [x] アンブレラ: 例・契約の文書・ポインタの更新
 
 ## 進め方
 
 - **実行主体**: メイン。
 - 検証: 設定の無い一時フォルダで `skills install task-tracker` を実行し、フックが `.claude/settings.json` に登録される。フックだけを消すと `status --exit-code` が `5` になり、再実行で直る。`--global`・`--mode link`・`--no-deps` もテストする。
+
+## 計画との差分
+
+- `hooks install` の逆向きの案内は、local source のときだけ出す。GitHub ではスキルの数だけ API を呼び、認証なしの上限に当たるため。
+- `related:` に出すのは source にあるスキルだけ。`superpowers:...` のような外部のスキルは、案内しても入れられないため。
+- 指定したスキルに未導入のものが混ざるときも、導入済みのどれかで必須が欠けていれば続ける（導入済みは触らず、未導入と欠けたものを入れる）。
+- 既に管理しているスキルの必須もたどる。`status` が直接の必須しか出さなくても、1 回の再実行で全部そろう。
+- `--overwrite` を指定したスキルだけに効かせるため、上書きの可否を導入計画の 1 件ごとに見るようにした（`install/plan.py` の `check_plan`）。
+- `wanted_with_needs` は target とフックを扱わないので使わず、`needs/install.py` を作った。CLI 側は `cli/needs_install.py`。Step 5 の `templates install` は、この 2 つを使える。
+- 必須のフックの配置先に管理外の同名ファイルがあるときは、スキルも入れずに止める。
+- テストは `test_needs.py` にまとめた。

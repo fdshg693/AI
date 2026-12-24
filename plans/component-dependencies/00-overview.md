@@ -5,7 +5,7 @@ steps:
   01-remove-workflows: done
   02-declare-needs: done
   03-protect-and-status: done
-  04-install-with-needs: todo
+  04-install-with-needs: done
   05-template-bundles: todo
   06-first-bundles: todo
   07-publish: todo
@@ -81,7 +81,7 @@ steps:
 
 推奨する側で書いてある。変える場合は、該当するステップの着手前に直す。
 
-1. **必須のフックを、スキルやテンプレートの導入で自動登録してよいか**（Step 4）— 推奨: してよい。フックは自動で実行されるコードなので、「`--with-hooks` を付けるまで導入を止める」という案もある。今、必須のフックを持つのは `task-tracker` の 1 件。 → 回答:
+1. **必須のフックを、スキルやテンプレートの導入で自動登録してよいか**（Step 4）— 推奨: してよい。フックは自動で実行されるコードなので、「`--with-hooks` を付けるまで導入を止める」という案もある。今、必須のフックを持つのは `task-tracker` の 1 件。 → 回答: してよい（2026-12-24）
 2. **最初にどのテンプレートへ何を同梱するか**（Step 6）— 推奨: `plans` に `review`、`oss-notes` に `learning-codebase` と `gh-pr`、`spoken-script` に `azspeech-cli`。 → 回答:
 
 ## 変更/新規ファイル一覧
