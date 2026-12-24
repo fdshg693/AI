@@ -1,8 +1,8 @@
 ---
 type: Plan
-status: ready
+status: implementing-started
 steps:
-  01-index-free-core: todo
+  01-index-free-core: in-progress
   02-diff-scope: todo
   03-anchors-fix-impact: todo
   04-skill-and-docs: todo

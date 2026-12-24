@@ -49,7 +49,7 @@ type: Plan Step
 
 ## 作業単位
 
-- [ ] `fix.py` を切り出す（挙動は変えない）
+- [x] `fix.py` を切り出す（挙動は変えない）
 - [ ] 索引なしの `check`・`fix`・`impact` に切り替え、`store.py` と 4 コマンドを消す。README・スキルの該当箇所と版も直す
 - [ ] `check` の出力形式と `PATH...`、`impact` の対象拡大
 - [ ] `ignore_targets`
