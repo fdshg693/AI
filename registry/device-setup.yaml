@@ -577,6 +577,21 @@ items:
       tools: [agentflow]
       local_configs: [workflow/agentflow/config.toml, workflow/agentflow/.env]
 
+  - id: maintenance-auto-refactor
+    title: 自動リファクタの設定
+    why: "`auto-refactor run` が起動時にエラーになる"
+    level: optional
+    scope: checkout
+    when:
+      note: このリポジトリで自動リファクタを回すときだけ
+    checks:
+      - file: maintenance/auto-refactor/config.toml
+    fix: 見本から `config.toml` を作る。`ANTHROPIC_API_KEY` が無ければ claude CLI のログインを使う
+    by_user: true
+    doc: maintenance/auto-refactor/README.md
+    covers:
+      local_configs: [maintenance/auto-refactor/config.toml]
+
   - id: workflow-automation-timer
     title: automation の定期実行
     why: 登録するジョブが無く、定期実行されない
@@ -731,8 +746,6 @@ no_setup:
     names:
       - infra/agent-log-archive/terraform/terraform.tfvars
       - infra/agent-mailbox/terraform/terraform.tfvars
-      - infra/ai-logs/terraform/terraform.tfvars
-      - infra/ai-logs/terraform/archive/terraform.tfvars
       - infra/ai-logs/terraform/ingest/terraform.tfvars
       - infra/azure-speech/terraform/terraform.tfvars
       - infra/skill-tools-telemetry/terraform/terraform.tfvars
