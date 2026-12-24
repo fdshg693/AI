@@ -9,10 +9,11 @@
 - `config.example.toml` — モデル、役割ごとの上限、キャンペーンの上限。形式は agentflow と同じで、上限は `[workflows.auto_refactor]` に置く
 - `prompts/` — 全役割に共通の `common.md` と、役割ごとに 1 ファイル。候補・仕様・差分などの材料はプログラムがユーザープロンプトに組み立てる
 - `decisions.jsonl` — 次のキャンペーンにも効かせる見送り・破棄。手で書かず `share-decisions` で足す
-- `auto_refactor/campaign.py` — 候補の補充・サイクル・節目・終了・再開の順番
+- `auto_refactor/campaign.py` — サイクル・節目・終了・再開の順番
+- `auto_refactor/picker.py` — 次の候補を選ぶ順番、`scout` での補充、対象の指定での絞り込み
 - `auto_refactor/cycle.py` — 候補 1 件の処理。採否はここだけで決める
 - `auto_refactor/agents.py` — エージェントの呼び出し。費用と時間の上限、利用上限の待ち、記録
-- `auto_refactor/candidates.py`・`ledger.py` — 候補を作る・選ぶ、選ばないものを覚える
+- `auto_refactor/candidates.py`・`ledger.py` — 候補を作る・選ぶ、対象の指定（`Focus`）を確かめる、選ばないものを覚える
 - `auto_refactor/plan.py` — `spec` と `review` の答えの検証、コミットメッセージ
 - `auto_refactor/checkpoint.py` — 節目の検査と、落ちた原因を外す処理
 - `auto_refactor/state.py`・`report.py` — 状態と証跡（`temp/auto-refactor/<id>/`）、`report.md`
@@ -47,7 +48,9 @@
 - 証跡とログはクローンの外に置き、場所を明示して渡す。クローンは消してよいものとして扱う。
 - 新しい経路を足したら、`tests/test_campaign.py` に `FakeCore` の台本で通すテストを足す。
 - **判定の基準（`gate.toml`・検査）を変えるときは、`tests/test_samples.py` に見本も足す。** 悪い変更は、想定した検査で止まることまで確かめる。
-- プロンプト・ゲート・レビューのモデルを変えたら、`trial` を新しい ID で流し直す（課金を伴うので、先に費用を伝える）。
+- ゲートか、レビューのプロンプト・モデルを変えたら、`trial` を新しい ID で流し直す（課金を伴うので、先に費用を伝える）。`scout`・`spec`・`test`・`refactor` は `trial` では呼ばないので、変えたら小さな `run` で確かめる。
+- **`decisions.jsonl` に写すのは、候補そのものに価値が無いか、扱えないと分かったものだけ。** 見送りと、意図的な複製などどう直しても通らない破棄がこれに当たる。仕組みの不具合・厳しすぎる判定・実装の失敗で破棄したものは、直す価値が残っているので `share-decisions --exclude` で外す。対象のコードが変わった判断は自然に効かなくなるので、消さなくてよい。
+- 対象の指定（`Focus`）は、選ぶ範囲だけを変える。`scope.toml` の対象外・ゲート・レビューを指定で緩めない。候補にできない指定は `check_focus` で、状態を保存する前に断る。
 - 仕組みを変えたら、コミットの前に、このパッケージの全テストに加えて、変更を当てたクローンで節目の検査（全テスト・全解析・コミット時の検査）を通す。子プロセスの環境の変更は、ほかのパッケージのテストだけを壊すことがある。
 - レビューの根拠（`evidence`）は `report.md` に載り、監査はこれと差分だけで採否を判断する。項目を減らすときは、監査で足りなくならないかを確かめる。
 - 調べられなかったものは合格にしない。ツールが動かない・結果が無いときは、例外か理由で不合格にする。

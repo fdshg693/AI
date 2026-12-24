@@ -16,7 +16,7 @@ from auto_refactor import config, ledger, measure
 from auto_refactor.campaign import Campaign
 from auto_refactor.proc import git
 from auto_refactor.settings import load_settings
-from auto_refactor.state import ADOPTED, DISCARDED, REVERTED, SKIPPED, Store
+from auto_refactor.state import ADOPTED, ANYWHERE, DISCARDED, REVERTED, SKIPPED, Focus, Store
 from auto_refactor.workspace import open_workspace
 
 from .conftest import CORE, PACKAGE
@@ -154,7 +154,7 @@ def start(ws, scope, gate_config, shared_cache, tmp_path):
     (ws.home / "cache").symlink_to(shared_cache)
     waits: list[float] = []
 
-    def make(core: Script, checkpoints: tuple = (), **limits) -> Campaign:
+    def make(core: Script, checkpoints: tuple = (), focus: Focus = ANYWHERE, **limits) -> Campaign:
         values = {
             "max_cycles": 9,
             "max_cost_usd": 50,
@@ -181,6 +181,7 @@ def start(ws, scope, gate_config, shared_cache, tmp_path):
             dataclasses.replace(scope, checkpoints=checkpoints),
             gate_config,
             settings,
+            focus=focus,
             shared=tmp_path / "shared.jsonl",
             sleep=waits.append,
         )
@@ -250,6 +251,88 @@ def accepting(**steps) -> Script:
     core = Script(**steps)
     core.script["review"] = _Reviews(core)
     return core
+
+
+def test_named_function_is_handled_once(start, tmp_path):
+    """名指しした関数は、過去に見送っていても 1 回だけ扱う。設計の候補は探さない。"""
+    focus = Focus(function=f"{CORE_PATH}::_forgotten")
+    past = start(Script(spec=[answer(SKIP)]), focus=focus)
+    state = past.run()
+    assert outcomes(state) == [("metric", SKIPPED)] and state.stop_reason == "no_candidates"
+    assert state.cycles[0].candidate["function"] == "_forgotten"
+    assert ledger.share(past.store.decisions, tmp_path / "shared.jsonl") == (1, 0)
+    # 再開しても、もう扱わない。指定は保存したものを使う。
+    state = start(Script()).run()
+    assert len(state.cycles) == 1 and state.focus == focus
+    report = (tmp_path / "evidence/report.md").read_text()
+    assert f"- 対象: 関数 `{CORE_PATH}::_forgotten`" in report
+    (tmp_path / "evidence").rename(tmp_path / "first")
+    state = start(Script(spec=[answer(SKIP)]), focus=focus).run()
+    assert outcomes(state) == [("metric", SKIPPED)]
+
+
+def test_package_focus_limits_both_kinds(ws, start, monkeypatch):
+    """指定の外からは選ばず、候補が残っている間は scout を足さない。"""
+    first = design("表示", REPORT_PATH, "count = len(items)", 7)
+    second = design("分類", CORE_PATH, "def classify", 4)
+    core = Script(scout=[answer({"candidates": [first, second]})], spec=[answer(SKIP)] * 5)
+    state = start(core, focus=Focus((PACKAGE,))).run()
+    kinds = [kind for kind, _ in outcomes(state)]
+    assert kinds == ["metric", "design", "metric", "design", "metric"]
+    assert state.stop_reason == "no_candidates" and len(core.asked("scout")) == 1
+
+
+def test_package_focus_ignores_other_packages(start):
+    state = start(Script(), focus=Focus(("libs/other",))).run()
+    assert state.cycles == [] and state.stop_reason == "no_candidates"
+
+
+def test_problem_is_scouted_once_and_kept_in_order(ws, start, tmp_path):
+    """説明文は scout に 1 回だけ渡し、返った順に扱う。採用で内容が変わっても読み直さない。"""
+    second = design("分類", CORE_PATH, "def classify", 4)
+    same = {**LABEL_TWICE, "title": "同じ根拠"}
+    core = accepting(
+        scout=[answer({"candidates": [LABEL_TWICE, second, same]})],
+        spec=[answer(plan(REPORT_PATH, "summary")), answer(SKIP)],
+        refactor=[edits(REPORT_PATH, REPORT_OLD, REPORT_NEW)],
+    )
+    state = start(core, focus=Focus((PACKAGE,), problem="単数形の規則が散っている")).run()
+    assert outcomes(state) == [("design", ADOPTED), ("design", SKIPPED)]
+    assert "件数の文言" in state.cycles[0].candidate["title"]
+    assert state.stop_reason == "no_candidates"
+    (prompt,) = core.asked("scout")
+    assert "## 探す問題\n\n単数形の規則が散っている" in prompt
+    assert [item["reason"] for item in state.dropped] == ["ほかの候補と根拠が重なる"]
+    report = (tmp_path / "evidence/report.md").read_text()
+    assert f"- 対象: パッケージ `{PACKAGE}` の問題「単数形の規則が散っている」" in report
+    # scout 0.1 + 採用した 1 件（0.3）+ 見送り 0.1
+    assert "- 採用 1 件あたり: $0.50（" in report
+    assert "同じ根拠: ほかの候補と根拠が重なる" in report
+
+
+def test_problem_without_candidates_needs_a_reason(start, tmp_path):
+    core = Script(
+        scout=[answer(NO_DESIGN), answer({**NO_DESIGN, "reason": "規則は label だけにある"})]
+    )
+    state = start(core, focus=Focus((PACKAGE,), problem="x")).run()
+    assert state.cycles == [] and state.stop_reason == "no_candidates"
+    assert "reason" in core.asked("scout")[1].split("前回の答えの誤り")[1]
+    assert [item["reason"] for item in state.dropped] == ["規則は label だけにある"]
+    report = (tmp_path / "evidence/report.md").read_text()
+    assert f"## 候補にしなかったもの\n\n- {PACKAGE}: 規則は label だけにある" in report
+    assert "- 採用 1 件あたり: 採用なし" in report
+
+
+def test_problem_already_decided_is_explained(start, tmp_path):
+    focus = Focus((PACKAGE,), problem="x")
+    core = Script(scout=[answer({"candidates": [LABEL_TWICE]})], spec=[answer(SKIP)])
+    first = start(core, focus=focus)
+    first.run()
+    ledger.share(first.store.decisions, tmp_path / "shared.jsonl")
+    (tmp_path / "evidence").rename(tmp_path / "first")
+    state = start(Script(scout=[answer({"candidates": [LABEL_TWICE]})]), focus=focus).run()
+    assert state.cycles == []
+    assert "過去に扱った（t1 の 1）: 平らな分岐" in state.dropped[0]["reason"]
 
 
 def test_gate_failure_is_fixed_once(ws, start):

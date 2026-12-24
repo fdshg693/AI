@@ -6,12 +6,13 @@ import argparse
 import contextlib
 import json
 import os
+import posixpath
 import shutil
 import subprocess
 import sys
 from pathlib import Path
 
-from auto_refactor import ledger, measure, testing, trial
+from auto_refactor import candidates, ledger, measure, testing, trial
 from auto_refactor.campaign import Campaign
 from auto_refactor.config import (
     PROJECT_DIR,
@@ -24,7 +25,7 @@ from auto_refactor.config import (
 from auto_refactor.gate import Gate, GateResult
 from auto_refactor.proc import ProcError
 from auto_refactor.settings import Settings, load_settings
-from auto_refactor.state import Store
+from auto_refactor.state import Focus, Store
 from auto_refactor.workspace import (
     DEFAULT_HOME,
     Workspace,
@@ -64,6 +65,25 @@ def _parser() -> argparse.ArgumentParser:
         command.add_argument("--max-minutes", type=float, help="経過時間の上限（合計、分）")
         if name == "run":
             command.add_argument("--origin", type=Path, default=UMBRELLA_ROOT, help="クローン元")
+            command.add_argument(
+                "--package",
+                action="append",
+                default=[],
+                metavar="PATH",
+                help="候補を選ぶパッケージ（繰り返せる。省くと全体から選ぶ）",
+            )
+            command.add_argument(
+                "--function",
+                default="",
+                metavar="PATH::NAME",
+                help="この関数への指摘だけを 1 回扱う（メソッドは PATH::クラス.メソッド）",
+            )
+            command.add_argument(
+                "--problem",
+                type=Path,
+                metavar="FILE",
+                help="直したい問題の説明文のファイル（--package を 1 つ添える）",
+            )
     share = commands.add_parser(
         "share-decisions", help="見送り・破棄の判断を decisions.jsonl に写し、次からも効かせる"
     )
@@ -129,6 +149,34 @@ def _settings(args: argparse.Namespace) -> Settings:
     return settings
 
 
+def _focus(args: argparse.Namespace) -> Focus:
+    """直す場所の指定。クローンを作らなくても分かる誤りは、ここで止める。"""
+    packages = tuple(dict.fromkeys(posixpath.normpath(p) for p in args.package))
+    path, mark, name = args.function.partition("::")
+    if args.function and not (path and mark and name):
+        raise ConfigError(f"--function: パス::関数 の形で書いてください: {args.function}")
+    if args.function and (packages or args.problem):
+        raise ConfigError("--function は --package・--problem と一緒に使えません")
+    problem = ""
+    if args.problem:
+        if len(packages) != 1:
+            raise ConfigError("--problem には --package を 1 つだけ添えてください")
+        problem = args.problem.read_text(encoding="utf-8").strip()
+        if not problem:
+            raise ConfigError(f"--problem: 中身がありません: {args.problem}")
+    return Focus(packages, f"{posixpath.normpath(path)}::{name}" if name else "", problem)
+
+
+def _create_for(args: argparse.Namespace, home: Path, focus: Focus) -> None:
+    """クローンを作って指定を確かめる。断るときはクローンを消し、同じ ID でやり直せるようにする。"""
+    _create(args)
+    try:
+        candidates.check_focus(open_workspace(home), load_scope(), load_gate(), focus)
+    except BaseException:
+        remove(home)  # いま作ったもの。まだ何も動かしていない
+        raise
+
+
 def _keep_awake() -> None:
     """Mac が放置でスリープすると、無人の実行が止まる。このプロセスが終わるまで防ぐ（蓋を閉じた場合は防げない）。"""
     if command := shutil.which("caffeinate"):
@@ -139,17 +187,20 @@ def _campaign(args: argparse.Namespace) -> int:
     home = resolve_home(args.id, args.home)
     store = Store(args.evidence.expanduser().resolve() / args.id)
     settings = _settings(args)  # クローンを作る前に、設定の誤りで止める
+    focus = _focus(args) if args.command == "run" else Focus()  # 再開では、保存したものを使う
     with store.lock():
         if args.command == "run":
             if store.exists():
                 raise WorkspaceError(f"すでにあります: {store.home}。続けるなら resume を使います")
-            _create(args)
+            _create_for(args, home, focus)
         elif not store.exists():
             raise WorkspaceError(f"キャンペーンがありません: {store.home}")
         else:
             unlock(home)
         _keep_awake()
-        campaign = Campaign(open_workspace(home), store, load_scope(), load_gate(), settings)
+        campaign = Campaign(
+            open_workspace(home), store, load_scope(), load_gate(), settings, focus=focus
+        )
         print(
             f"上限: {settings.max_cycles} サイクル・${settings.max_cost_usd}・"
             f"{settings.max_minutes} 分。証跡: {store.home}",

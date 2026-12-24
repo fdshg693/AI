@@ -59,6 +59,25 @@ class Cycle:
         return sum(call["cost_usd"] for call in self.calls)
 
 
+@dataclass(frozen=True)
+class Focus:
+    """直す場所の指定。空なら全体から選ぶ。選ぶ範囲だけを変え、判定の基準は変えない。"""
+
+    packages: tuple[str, ...] = ()
+    function: str = ""  # ``パス::関数``（メソッドは ``パス::クラス.メソッド``）
+    problem: str = ""  # 直したい問題の説明文。packages の 1 つと組で使う
+
+    def __bool__(self) -> bool:
+        return bool(self.packages or self.function)
+
+    @classmethod
+    def from_dict(cls, data: dict) -> Focus:
+        return cls(**{**data, "packages": tuple(data.get("packages", ()))})
+
+
+ANYWHERE = Focus()
+
+
 @dataclass
 class State:
     id: str
@@ -70,12 +89,14 @@ class State:
     scouted: dict[str, str] = field(default_factory=dict)  # パッケージ → 読んだときの内容
     scout_calls: list[dict] = field(default_factory=list)
     bugs: list[dict] = field(default_factory=list)  # リファクタとして扱わない、不具合らしいもの
+    dropped: list[dict] = field(default_factory=list)  # 候補にしなかった scout の答えと理由
     runs: list[str] = field(default_factory=list)  # agentflow の run_id
     seconds: float = 0.0
     inflight: dict | None = None  # 呼び出し中のエージェント
     stop_reason: str = ""
     stop_detail: str = ""
     totals: dict = field(default_factory=dict)  # 全体の指標の前後
+    focus: Focus = ANYWHERE  # 開始時に決め、再開では変えない
 
     @property
     def cost(self) -> float:
@@ -100,7 +121,8 @@ class State:
     @classmethod
     def from_dict(cls, data: dict) -> State:
         cycles = [Cycle(**cycle) for cycle in data.pop("cycles")]
-        return cls(cycles=cycles, **data)
+        focus = Focus.from_dict(data.pop("focus", {}))  # 指定ができる前の状態には無い
+        return cls(cycles=cycles, focus=focus, **data)
 
 
 def write_atomic(path: Path, text: str) -> None:

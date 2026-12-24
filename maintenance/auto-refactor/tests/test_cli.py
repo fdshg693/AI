@@ -1,11 +1,12 @@
 from __future__ import annotations
 
 import json
+import shutil
 
 import pytest
 
 from auto_refactor import cli
-from auto_refactor.config import load_gate
+from auto_refactor.config import PROJECT_DIR, load_gate
 
 from .conftest import PACKAGE, commit
 from .test_samples import CLASSIFY, GOOD_CLASSIFY
@@ -45,6 +46,28 @@ def test_other_commands(ws, run, edit, capsys):
     assert run("reset", ws.id) == 0 and ws.dirty("libs") == []
     assert run("remove", "missing") == 2
     assert run("remove", ws.id) == 0 and not ws.home.exists()
+
+
+def test_refused_focus_can_be_corrected_with_the_same_id(ws, run, tmp_path, monkeypatch, capsys):
+    """断った指定はクローンも状態も残さないので、同じ ID でやり直せる。"""
+    config = PROJECT_DIR / "config.example.toml"
+
+    def create(args):
+        shutil.copytree(ws.home, tmp_path / "clones" / args.id, symlinks=True)
+        marker = tmp_path / "clones" / args.id / "workspace.json"
+        home = str((tmp_path / "clones" / args.id).resolve())
+        marker.write_text(json.dumps({**json.loads(marker.read_text()), "home": home}))
+
+    monkeypatch.setattr(cli, "_create", create)
+    monkeypatch.setattr(cli, "Campaign", None)  # ここまで進めば TypeError になる
+    args = ["--home", tmp_path / "clones", "--evidence", tmp_path / "e", "run", "x"]
+    args += ["--config", config, "--package"]
+    for _ in range(2):
+        assert run(*args, "libs/nope") == 2
+        assert "指定できるもの" in capsys.readouterr().err
+        assert not (tmp_path / "clones/x").exists()
+    with pytest.raises(TypeError):
+        run(*args, f"./{PACKAGE}/")
 
 
 def test_help_and_real_settings():

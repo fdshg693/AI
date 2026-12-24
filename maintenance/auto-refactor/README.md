@@ -14,10 +14,35 @@
 cp maintenance/auto-refactor/config.example.toml maintenance/auto-refactor/config.toml  # 初回だけ
 just auto-refactor run demo --max-cycles 6 --max-cost 10
 just auto-refactor resume demo            # 止まったところから続ける（上限は通算）
-just auto-refactor share-decisions demo   # 見送り・破棄の判断を、次のキャンペーンにも効かせる
+just auto-refactor share-decisions demo --exclude 4 7   # 見送り・破棄の判断を、次のキャンペーンにも効かせる
 ```
 
-終わったら `temp/auto-refactor/<id>/report.md` を読む。1 件 1 行の一覧、採用しなかった理由、採用した変更の根拠（同じ振る舞いと言える前提・守っているテスト・残した似た箇所・確認した文書）、とくに見てほしい変更、確かめ方が書いてある。採用したものは、クローンの各リポジトリのブランチ `auto-refactor/<id>` にコミットとして残る。push も取り込みもしない。
+### 直す場所を指定する
+
+```sh
+just auto-refactor run a1 --package tools/textgraph --package tools/llm/aim
+just auto-refactor run a2 --function tools/textgraph/textgraph/scan.py::scan   # メソッドは パス::クラス.メソッド
+just auto-refactor run a3 --package tools/textgraph --problem temp/problem.md
+```
+
+| 指定                       | 候補の作り方                                                                                                                                     |
+| -------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
+| なし                       | 全体から、指標と設計を交互に選ぶ                                                                                                                 |
+| `--package`                | そのパッケージの中だけから、指標と設計を交互に選ぶ。繰り返せる                                                                                   |
+| `--function`               | その関数への指摘だけを 1 回扱う。過去に見送り・破棄にしていても、その理由を表示して扱う                                                          |
+| `--package` と `--problem` | 説明文（ファイルで渡す）の問題を `scout` が 1 回だけ探し、返った順に扱う。直したい問題と、困っている変更を書く。候補にしなければ理由が報告に載る |
+
+- 指定は選ぶ範囲だけを変える。対象外（`scope.toml`）・ゲート・レビューは変わらない。
+- 対象外のパス、無い関数、直せる指摘の無い関数、意図的な複製の範囲などは、課金の前に理由を出して止まる（終了コード 2）。クローンも消すので、直して同じ ID でやり直せる。
+- 指定は状態に保存する。`resume` では変えられない。
+
+### 判断を引き継ぐ
+
+`share-decisions` は、見送り・破棄を `decisions.jsonl` に写す。仕組みや実装のせいで破棄したサイクルは `--exclude` に番号を並べて外す（基準は [AGENTS.md](AGENTS.md) の「規則」）。外したことも記録するので、流し直しても足されない。写したあとからでも外せる。
+
+### 結果を読む
+
+終わったら `temp/auto-refactor/<id>/report.md` を読む。指定した対象、採用 1 件あたりの総費用、1 件 1 行の一覧、候補にしなかったものと理由、採用しなかった理由、採用した変更の根拠（同じ振る舞いと言える前提・守っているテスト・残した似た箇所・確認した文書）、とくに見てほしい変更、確かめ方が書いてある。採用したものは、クローンの各リポジトリのブランチ `auto-refactor/<id>` にコミットとして残る。push も取り込みもしない。
 
 - **止まる条件**: サイクル数・費用・時間の上限、候補切れ、連続した破棄、節目の検査の失敗、認証などエージェントの失敗、クローンの環境の故障（`environment`。候補は破棄にせず、クローンの中で `uv sync --all-packages --all-groups --all-extras --locked` をしてから `resume` するとやり直す）。
 - **利用上限**に達したら、解けるまで待って同じ候補をやり直す。待つと時間の上限を超えるなら止まるので、あとで `resume` する。

@@ -1,39 +1,34 @@
-"""キャンペーン: 候補の補充・サイクル・節目・終了・再開。"""
+"""キャンペーン: サイクル・節目・終了・再開。"""
 
 from __future__ import annotations
 
 import time
-from collections import Counter
 from collections.abc import Callable
 from dataclasses import asdict
 from pathlib import Path
 
-from auto_refactor import candidates as cands
 from auto_refactor import ledger, measure
 from auto_refactor.agents import Agents, CycleFailed, Stop
 from auto_refactor.checkpoint import Checkpoint, Snapshot, totals_of
 from auto_refactor.config import GateConfig, Scope
-from auto_refactor.cycle import Runner, as_json, copies_in, material, rules_for, section
-from auto_refactor.proc import git
+from auto_refactor.cycle import Runner
+from auto_refactor.picker import Picker
 from auto_refactor.report import write_report
 from auto_refactor.settings import Settings
 from auto_refactor.state import (
     ADOPTED,
+    ANYWHERE,
     DISCARDED,
     REVERTED,
     SKIPPED,
     Cycle,
+    Focus,
     State,
     Store,
     write_json,
 )
 from auto_refactor.workspace import Workspace, fingerprint
 
-KINDS = ("metric", "design")
-MAX_SCOUTS = 2  # 1 回の候補選びで読むパッケージの数の上限
-MIN_POOL_PACKAGES = (
-    2  # 設計の候補を、これより少ないパッケージからは選ばない（読むものが残っている間）
-)
 # AI を使わない最後の検査まで進めてよい終わり方。ほかは、途中の状態のまま残して再開を待つ。
 _SETTLE_ON_STOP = frozenset(
     {
@@ -58,6 +53,7 @@ class Campaign:
         gate: GateConfig,
         settings: Settings,
         *,
+        focus: Focus = ANYWHERE,
         shared: Path = ledger.SHARED,
         sleep: Callable[[float], None] = time.sleep,
         clock: Callable[[], float] = time.time,
@@ -70,7 +66,7 @@ class Campaign:
             self._recover()
         else:
             commits = dict(ws.commits)
-            self.state = State(ws.id, commits, dict(commits), dict(commits))
+            self.state = State(ws.id, commits, dict(commits), dict(commits), focus=focus)
         self.agents = Agents(settings, ws, store, self.state, sleep=sleep, clock=clock)
         self.runner = Runner(ws, scope, gate, self.agents, store, ws.id)
 
@@ -103,6 +99,17 @@ class Campaign:
         try:
             self.ws.reset(self.state.heads)
             self.before = self._snapshot()
+            self.picker = Picker(
+                self.ws,
+                self.store,
+                self.scope,
+                self.gate,
+                self.state,
+                self.agents,
+                shared=self.shared,
+                lines=self.before.lines,
+                save=self._save,
+            )
             self._loop()
         except Stop as stop:
             reason, detail = stop.reason, stop.detail
@@ -156,7 +163,7 @@ class Campaign:
             cycle = state.current
             if cycle is None:
                 self._check_end()
-                cycle = Cycle(len(state.cycles) + 1, self._next_candidate())
+                cycle = Cycle(len(state.cycles) + 1, self.picker.next())
                 state.cycles.append(cycle)
             self._save()
             self._run_cycle(cycle)
@@ -246,105 +253,3 @@ class Campaign:
         self.state.stop_detail = "; ".join(failures.problems)[:1000]
         self._save()
         return not failures
-
-    # --- 候補 ---
-    def _next_candidate(self) -> dict:
-        """指標と設計を交互に取る。片方が尽きたら、もう片方だけで続ける。"""
-        self.ws.reset(self.state.heads)
-        decisions = ledger.load(self.shared, self.store.decisions)
-        last = self.state.cycles[-1].candidate["kind"] if self.state.cycles else "design"
-        order = KINDS if last == "design" else KINDS[::-1]
-        for kind in order:
-            pick = self._next_metric if kind == "metric" else self._next_design
-            if (candidate := pick(decisions)) is not None:
-                return candidate
-        raise Stop("no_candidates", "指標・設計とも、扱える候補が残っていない")
-
-    def _used(self) -> Counter[str]:
-        """パッケージごとの、扱った候補の数。"""
-        return Counter(cycle.candidate["package"] for cycle in self.state.cycles)
-
-    def _next_metric(self, decisions: list[ledger.Decision]) -> dict | None:
-        measured = measure.measure(self.ws, self.gate)
-        if measured.errors:
-            raise Stop("error", f"解析が失敗した: {'; '.join(measured.errors)}")
-        found = cands.metric_candidates(
-            self.ws,
-            self.scope,
-            self.gate,
-            measured,
-            cands.revisions(self.ws),
-            self.before.lines,
-        )
-        found = cands.spread(found, self._used())
-        return next((c for c in found if not cands.is_decided(c, decisions, self.ws)), None)
-
-    def _next_design(self, decisions: list[ledger.Decision]) -> dict | None:
-        state, used = self.state, self._used()
-        for scouts in range(MAX_SCOUTS + 1):
-            fresh = [cands.refresh(candidate, self.ws) for candidate in state.pool]
-            state.pool = [c for c in fresh if c and not cands.is_decided(c, decisions, self.ws)]
-            if len({c["package"] for c in state.pool}) >= MIN_POOL_PACKAGES or scouts == MAX_SCOUTS:
-                break
-            package = self._next_package()
-            if package is None:
-                break
-            self._scout(package)
-        if not state.pool:
-            return None
-        chosen = min(range(len(state.pool)), key=lambda i: (used[state.pool[i]["package"]], i))
-        return state.pool.pop(chosen)
-
-    def _tree(self, package: str) -> str:
-        repo = self.ws.repo_of(f"{package}/_")
-        inner = self.ws.inner(repo, package)
-        return git(self.ws.repo_dir(repo), "rev-parse", f"HEAD:{inner}").strip()
-
-    def _next_package(self) -> str | None:
-        """まだ読んでいないパッケージのうち、よく変わっているもの。"""
-        allowed = [
-            package
-            for package in cands.packages(self.ws, self.scope)
-            if self.state.scouted.get(package) != self._tree(package)
-        ]
-        changes = cands.revisions(self.ws)
-
-        def key(package: str) -> tuple[bool, int, str]:
-            total = sum(n for path, n in changes.items() if path.startswith(f"{package}/"))
-            return package in self.state.scouted, -total, package
-
-        return min(allowed, key=key, default=None)
-
-    def _scout(self, package: str) -> None:
-        state, repo = self.state, self.ws.repo_of(f"{package}/_")
-        print(f"設計の候補を探します: {package}", flush=True)
-        excluded = [p for e in self.scope.exclusions for p in e.paths]
-        copies = measure.copy_ranges(measure.measure(self.ws, self.gate))
-        known = [c["title"] for c in state.pool] + [
-            c.candidate["title"] for c in state.cycles if c.candidate["package"] == package
-        ]
-        prompt = "\n".join(
-            [
-                section("読むパッケージ", f"`{package}/`"),
-                section("対象外のパス", as_json(excluded)),
-                section("意図的な複製の範囲", copies_in(copies, package)),
-                section("すでに挙がった候補（挙げない）", material("known", as_json(known))),
-                section("近くの規約", rules_for(self.ws, repo, [f"{package}/_"])),
-            ]
-        )
-        try:
-            found = self.agents.ask(
-                "scout",
-                prompt,
-                state.scout_calls,
-                lambda raw: cands.parse_scout(self.ws, self.scope, package, raw, copies),
-            )
-        except CycleFailed as exc:
-            found = {"candidates": [], "bugs": [], "rejected": [{"title": "", "reason": str(exc)}]}
-        state.scouted[package] = self._tree(package)
-        added = cands.add_new(state.pool, found["candidates"])
-        state.bugs += found["bugs"]
-        name = f"{len(state.scouted):02d}-{package.replace('/', '-')}.json"
-        write_json(self.store.home / "scouts" / name, found)
-        self._save()
-        print(f"  候補 {len(added)} 件、不具合らしいもの {len(found['bugs'])} 件", flush=True)
