@@ -8,7 +8,12 @@ type: Plan Step
 
 ## 報告事項
 
-（気づいたこと・残る課題を足す）
+- [ ] 残った仕組みの問題（Step 04）。[`round3`](progress/04-round-3.md)・[`round4`](progress/04-round-4.md) の「見つかった仕組みの問題」のうち、直していないもの
+- [ ] 元からある不具合（Step 04）。[`round4` の記録](progress/04-round-4.md)の「元からある不具合」
+- [ ] 人や別の AI が書いたリファクタの検査への転用（組み替え時）。`gate --commit` はあるが、仕様の JSON を手で書く必要がある。Step 07 の結果を見て、別のプランにするか決める
+- [ ] `maintenance/auto-refactor` のテストが PR の CI を約 5 分延ばしている（Step 04 の後）。[ci-policy のラフプラン](../ci-policy/rough/01-initial-idea.md)が扱う
+- [ ] ほかの端末では、取得したあとに `just hooks-update && just sub-agent-hooks-update` が要る（Step 04）
+- [ ] agent-mailbox に届いていた 2 件は、ひとまず対応しないとユーザーが決めた（Step 04）。`infra/ai-logs/.gitignore` の該当行の削除と、依頼 `864e6b46` の skill-tools 収集 API の `template` 対応とデプロイ
 
 ## 完了記録
 
