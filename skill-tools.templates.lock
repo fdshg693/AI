@@ -4,7 +4,7 @@
 schemaVersion: 1
 templates:
 - name: plans
-  version: 2.0.2
+  version: 2.1.0
   installTo: plans
   source:
     type: local
@@ -12,7 +12,7 @@ templates:
   managed:
     CLAUDE.md: sha256:7ae6422790dc04e03c9882cfa77063b540f6b1adc35731e74de0bc2af3c93509
     guides/claude-code-execution.md: sha256:a19835c0d0ce60e7882916dfb2239e8940134229cc0402ceda10a08149f632b8
-    guides/plan-execution.md: sha256:dc72e10c4199d81b744edf433739ddf8d9d1379b4fc511d4abe861c405f4ef64
+    guides/plan-execution.md: sha256:4e32f37e32c8c9d7ff5598f43f57a82855d25614a99b1d6222f3d5306f370092
     guides/plan-writing.md: sha256:bf1aefbb5c0d5d0c191bb9fbb593e098dcad0a3136526d11b3ef5d6cb611e01e
     guides/progress.md: sha256:eb45bd0bea88a744ea1ed9e67e72b8c7f57492fad1e6dcb49863c9eff44f5ccf
     guides/rough-plan.md: sha256:119cb96613dbb002c076188bd449a6dee7f6e0a53acb40c241a8bb70f2451ccc
