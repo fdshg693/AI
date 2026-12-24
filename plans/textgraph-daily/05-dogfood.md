@@ -45,6 +45,12 @@ type: Plan Step
 - `impact --staged` はフックで出さない。毎回出る助言は読まれなくなる。スキルから使う。
 - `skill-tools.yaml` は端末ごとの設定なので、example を変えても各端末には入らない。この端末では `skill-tools.yaml` にも足して `skill-tools skills sync` し、ほかの端末は報告事項に書く。`skills sync` は一覧に無い管理中のスキルを消すので、先に `--dry-run` で確かめる。
 
+## 実行中に判明した変更
+
+- アンブレラの `check --staged` は `tools/textgraph/textgraph/snapshot.py` を直して 2.1 秒から 1.0 秒台に縮めた（同じサブモジュールのコミットを 2 回読まない、`diff-files` にサブモジュールの中を調べさせない）。
+- `text-links-check` はフックの外では `check --recurse-submodules` を実行する。CI と `just text-links` はこれを使う。
+- 失敗時の案内を出すため `committing/scripts/commit.py` に、本物のフックでの確認のため `tests/real_hooks.py` に、それぞれ 1 項目足した。
+
 ## ルール更新ポイント
 
 - `maintenance/docs/lefthook-automation.md`: 検査の内容、止める条件と警告にする条件
@@ -53,8 +59,8 @@ type: Plan Step
 
 ## 作業単位
 
-- [ ] サブモジュールの切れの解消（`templates`・`experiments`・`mcps`・`skills`。リポジトリごとに 1 コミット）
-- [ ] アンブレラの設定と文書の切れの解消（ポインタ更新を含む）
+- [x] サブモジュールの切れの解消（`templates`・`experiments`・`mcps`・`skills`。リポジトリごとに 1 コミット）
+- [x] アンブレラの設定と文書の切れの解消（ポインタ更新を含む）
 - [ ] 検査スクリプトと pre-commit への追加、`just text-links`、文書
 - [ ] CI への追加と `reorg/check_links.py` の削除
 - [ ] スキルの配布（`skill-tools.example.yaml` と、この端末への導入）

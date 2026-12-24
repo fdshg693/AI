@@ -14,5 +14,6 @@ type: Plan Step
 - [ ] 親リポジトリの無いリポジトリ（アンブレラ自身を含む）では、`..` でルートの外に出るリンクが、ディスクに無くても `external` になる。フォルダの浅い側へ動かして `../` の段数がずれた切れは、`check` の一覧に出ず、stderr の件数にだけ入る（Step 1）。動かした後の位置で gitignore の規則に当たるときも同じで、どちらも `fix --changed` は直さない（Step 3）
 - [ ] `check --staged` でも gitignore の規則はディスクの `.gitignore` を読む。`.gitignore` の `git add` し忘れで通ったリンクは、CI で切れになる（Step 2）
 - [ ] 差分なしの `fix` は、`./` の無いリンクをルート相対のパスに書き換える。textgraph では当たるが、ルート以外の文書では GitHub で開けない。`moved` は元のファイルからの相対で書くので問題ない（Step 3）
+- [ ] `maintenance/scripts/tests/test_upstream_docs_sync.py` の 7 件が、Windows ではパスの区切り文字の違いで失敗する。textgraph とは関係なく、CI（Linux）の対象にも入っていない（Step 5）
 
 ## 完了記録

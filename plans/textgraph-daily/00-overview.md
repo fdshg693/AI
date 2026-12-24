@@ -6,7 +6,7 @@ steps:
   02-diff-scope: done
   03-anchors-fix-impact: done
   04-skill-and-docs: done
-  05-dogfood: todo
+  05-dogfood: in-progress
   99-wrap-up: todo
 ---
 
