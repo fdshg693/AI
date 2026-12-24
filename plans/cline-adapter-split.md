@@ -3,9 +3,9 @@ type: Plan
 status: implementing-in-progress
 steps:
   add-tests: done # 足りないテストを足し、比較の基準を取る
-  split-modules: in-progress # `ClineAdapter` を保存形式ごとのモジュールに分ける（動作は変えない）
-  shrink-functions: todo # 分けた先の長い関数を小さくする
-  wrap-up: todo
+  split-modules: done # `ClineAdapter` を保存形式ごとのモジュールに分ける（動作は変えない）
+  shrink-functions: done # 分けた先の長い関数を小さくする
+  wrap-up: paused
 ---
 
 # Cline のログアダプタを保存形式ごとに分ける
@@ -125,4 +125,11 @@ steps:
 
 ## 報告事項
 
+- 認知的複雑度の基準（15）をわずかに超える関数が 3 つ残る: `SdkReader.session` 22、`_sdk_dir_sessions` 16、`_legacy_sessions` 16。分岐の順序に意味があるので、これ以上は分けない。後続の作業は無い。
+
 ## 完了記録
+
+- `agent-compat` のコミット: テスト `ab63b6f`、分割 `65e8620`、関数の縮小 `3088082`。
+- テストは 60 件成功（着手前は 54 件。6 件を追加し、分割前のコードで通ることを確かめた）。
+- 分割前の `cline.py` と出力を比べ、セッション・イベント（`raw` を含む）・順序・警告が一致した。対象は、フィクスチャに乱数で作ったログ（壊れたファイルを含む）を足したもの（147 セッション・警告 89 件、`--since` 3 通りも）と、この端末の実ログ（51 セッション・3375 イベント・警告 0 件）。
+- 静的解析: 「大きいクラス」「大きいファイル」に Cline のアダプタは出ない。5 関数の認知的複雑度は 77・76・61・54・44 から、残った関数の最大で 22 になった。
