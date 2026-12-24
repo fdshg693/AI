@@ -1,9 +1,9 @@
 ---
 type: Plan
-status: ready
+status: implementing-in-progress
 steps:
-  add-tests: todo # 足りないテストを足し、比較の基準を取る
-  split-modules: todo # `ClineAdapter` を保存形式ごとのモジュールに分ける（動作は変えない）
+  add-tests: done # 足りないテストを足し、比較の基準を取る
+  split-modules: in-progress # `ClineAdapter` を保存形式ごとのモジュールに分ける（動作は変えない）
   shrink-functions: todo # 分けた先の長い関数を小さくする
   wrap-up: todo
 ---
