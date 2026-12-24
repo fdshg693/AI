@@ -295,7 +295,7 @@ requires-dist = [{ name = "fastmcp" }]
 
 [[package]]
 name = "azspeech"
-version = "0.2.3"
+version = "0.2.4"
 source = { editable = "tools/azspeech" }
 dependencies = [
     { name = "httpx" },
@@ -1421,7 +1421,7 @@ wheels = [
 
 [[package]]
 name = "imagegen"
-version = "0.2.3"
+version = "0.2.4"
 source = { editable = "tools/llm/imagegen" }
 dependencies = [
     { name = "httpx" },
@@ -3156,7 +3156,7 @@ wheels = [
 
 [[package]]
 name = "skill-tools"
-version = "0.28.3"
+version = "0.28.4"
 source = { editable = "tools/skill-tools" }
 dependencies = [
     { name = "pathspec" },
@@ -3240,7 +3240,7 @@ wheels = [
 
 [[package]]
 name = "textgraph"
-version = "0.2.9"
+version = "0.2.10"
 source = { editable = "tools/textgraph" }
 
 [package.dev-dependencies]
