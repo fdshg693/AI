@@ -15,7 +15,7 @@ meta:
   requires_skills: codegraph-docs, discovering-skills, meta
   status: experimental
   description: このリポジトリの地図（索引に載るコード vs 載らない docs/スキル/SSOT）と次の参照先
-  version: 1.0.18
+  version: 1.0.19
 ---
 
 !`python ${CLAUDE_SKILL_DIR}/scripts/snapshot_indexed_layout.py`
@@ -38,7 +38,7 @@ meta:
 ## 次にどれを見るか
 
 1. **索引に載っているディレクトリ**（`tools/`、`skills/plugins/` のスクリプト、`maintenance/scripts/`、`agent-compat/hooks/agent-tooling/` のフック実装、`agent-compat/logs/agent-logs/` のログ読み取りなど）— パスを特定してから [codegraph-docs](../../../../skills/plugins/topics/skills/codegraph-docs/SKILL.md)。広い explore（「このリポジトリはどう動く」）はしない。コードの流れ・定義・呼び出し関係はこちら。
-2. **テキストのローカル参照**（Markdown / SKILL.md / `.txt` のファイルリンク、リンク切れ、あるテキストを直したときの inbound）— [textgraph](../../../../tools/_plugin/my-tools/skills/textgraph/SKILL.md)。広い grep の前に `textgraph impact`。
+2. **テキストのローカル参照**（Markdown / SKILL.md / `.txt` のファイルリンク、リンク切れ、あるファイルを指している文書）— [textgraph](../../../../tools/_plugin/my-tools/skills/textgraph/SKILL.md)。広い grep の前に、`textgraph impact <path>` でそのファイル（コードや設定でもよい）を指す文書を、`textgraph impact --changed` で自分の変更に合わせて直し忘れた文書を見る。
 3. **索引に無いトップレベル** — 中身の種類で振り分ける。
    - `SKILL.md` を探す / どのスキルを読むか → [discovering-skills](../discovering-skills/SKILL.md)
    - このリポジトリ自身のメンテ規約 → [meta](../meta/SKILL.md)（`maintenance/docs/`）

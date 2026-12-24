@@ -46,8 +46,8 @@ type: Plan Step
 
 ## 作業単位
 
-- [ ] スキルとツールの README（`tools` のコミット）
-- [ ] 導入の文書と `exploring-this-repo`（アンブレラのコミット。`tools` のポインタ更新を含む）
+- [x] スキルとツールの README（`tools` のコミット）
+- [x] 導入の文書と `exploring-this-repo`（アンブレラのコミット。`tools` のポインタ更新を含む）
 
 ## 進め方
 

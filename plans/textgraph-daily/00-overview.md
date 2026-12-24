@@ -5,7 +5,7 @@ steps:
   01-index-free-core: done
   02-diff-scope: done
   03-anchors-fix-impact: done
-  04-skill-and-docs: todo
+  04-skill-and-docs: done
   05-dogfood: todo
   99-wrap-up: todo
 ---
