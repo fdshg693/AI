@@ -107,7 +107,8 @@ skill-repo-tools-check:
     uv run python -m skill.check.check_repo_tool_relations
 
 # Fail if a SKILL.md's needs_skills/needs_hooks names something skill-tools
-# cannot install (not distributed, ambiguous, or an unknown hook)
+# cannot install (not distributed, ambiguous, or an unknown hook), or if a
+# template's [bundle] does (or names a tool missing from repo-tools.yaml)
 skill-needs-check:
     uv run python -m skill.check.check_needs
 

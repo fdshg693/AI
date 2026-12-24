@@ -104,6 +104,7 @@ skills-site と同じ除外設定を skill-tools も尊重する。`exclude.sour
 - 検証は templates 側の `check_template_versions.py` とは別の実装で行う。skill-tools は導入を誤らせる不備だけをエラーにし、当たるファイルの無い glob や CHANGELOG の形式は見ない。
 - 取り込みの判定・衝突・lock の形の正本は [docs/templates.md](../../tools/skill-tools/docs/templates.md)。`sectioned` の境界の見出し `## 導入先固有の運用` と CHANGELOG の `### 導入先の作業` は skill-tools が文字列で探すので、`VERSIONING.md` と片方だけ変えない。
 - glob の規則を変えるときは、`VERSIONING.md`・`check_template_versions.py`・`catalog.py` と両方のテストを同時に直す。ずれると、検査を通ったファイルが配られない。
+- `[bundle]`（`skills`・`hooks`・`tools` の名前の配列）は 0.30.0 から読む。`templates install` がスキルとフックをスキルの必須（`needs_*`）と同じ仕組みで入れ、`status`・`skills sync`・`hooks sync` も見る（[needs.md](../../tools/skill-tools/docs/needs.md#テンプレートが同梱する部品)）。形式は templates 側の `check_template_versions.py`、**名前が実在するかはアンブレラの `check_needs.py`** が検査する。templates リポジトリだけでは、スキル・フック・ツールの一覧が分からないため。
 - `template.toml` に項目を足す・形を変えるときは、読める skill-tools を先に配る。`schema` が `1` 以外のものが 1 件でもあると、全テンプレートがエラーになる。知らないキー（トップレベル）は 0.26.1 から警告して無視し、それより前の版ではエラーになる。無視されては困る変更では `schema` を上げる。
 
 ### 7. `device-setup.yaml` — 端末に必要な設定

@@ -33,6 +33,12 @@ def root(tmp_path: Path) -> Path:
     (tmp_path / "registry/repo-hooks.yaml").write_text(
         "version: 1\ncatalog: compat/catalog.json\n", encoding="utf-8"
     )
+    (tmp_path / "registry/repo-templates.yaml").write_text(
+        "version: 1\nroot: templates/core\n", encoding="utf-8"
+    )
+    (tmp_path / "registry/repo-tools.yaml").write_text(
+        "tools:\n  cli: {path: tools/cli}\n", encoding="utf-8"
+    )
     (tmp_path / "compat").mkdir()
     hooks = [{"id": "good", "distributable": True}, {"id": "private", "distributable": False}]
     (tmp_path / "compat/catalog.json").write_text(json.dumps({"hooks": hooks}), encoding="utf-8")
@@ -87,6 +93,37 @@ def test_names_in_missing_submodules_are_skipped(root: Path) -> None:
         root, "skills/p/skills/user", "user", "  needs_skills: elsewhere\n  needs_hooks: unknown\n"
     )
     assert check.find_errors(root, {"tools", "compat"}) == []
+
+
+def write_template(root: Path, bundle: str) -> None:
+    path = root / "templates/core/plans/template.toml"
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(f"schema = 1\n{bundle}", encoding="utf-8")
+
+
+@pytest.mark.parametrize(
+    ("bundle", "expected"),
+    [
+        ("", None),
+        ('[bundle]\nskills = ["base"]\nhooks = ["good"]\ntools = ["cli"]\n', None),
+        ('[bundle]\nskills = ["dup"]\n', "ambiguous"),
+        ('[bundle]\nskills = ["inner"]\n', "not a skill distributed"),
+        ('[bundle]\nhooks = ["none"]\n', "not in the hook catalog"),
+        ('[bundle]\nhooks = ["private"]\n', "not distributable"),
+        ('[bundle]\ntools = ["tools/cli"]\n', "not a key of repo-tools.yaml"),
+    ],
+)
+def test_template_bundles(root: Path, bundle: str, expected: str | None) -> None:
+    write_template(root, bundle)
+    errors = check.find_errors(root, set())
+    assert len(errors) == (0 if expected is None else 1)
+    assert expected is None or expected in errors[0]
+
+
+def test_template_names_in_missing_submodules_are_skipped(root: Path) -> None:
+    write_template(root, '[bundle]\nskills = ["elsewhere"]\nhooks = ["unknown"]\n')
+    assert check.find_errors(root, {"tools", "compat"}) == []
+    assert check.find_errors(root, {"templates"}) == []
 
 
 def test_graph_walks_needs_skills(root: Path) -> None:

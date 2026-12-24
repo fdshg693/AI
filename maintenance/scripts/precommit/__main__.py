@@ -202,15 +202,19 @@ CHECK_TASKS = (
         call="argv",
     ),
     Task(
-        # Skills and hooks that skill-tools installs together with a skill.
+        # Skills and hooks that skill-tools installs together with a skill or a template.
         "skill-needs-check",
         "skill.check.check_needs",
         (
             "**/SKILL.md",
             "registry/ai-tools.yaml",
             "registry/repo-hooks.yaml",
+            "registry/repo-templates.yaml",
+            "registry/repo-tools.yaml",
             "agent-compat/**/generated/catalog.json",
+            "templates/core/*/template.toml",
             *GITLINKS,
+            "templates",
         ),
     ),
     Task(

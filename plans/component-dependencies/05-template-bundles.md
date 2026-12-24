@@ -56,13 +56,25 @@ type: Plan Step
 
 ## 作業単位
 
-- [ ] `tools`: 宣言の読み取りと、一覧・検索への表示
-- [ ] `tools`: `sync` の保護と `status`
-- [ ] `tools`: `templates install`・`update`・`remove` と lock の更新
-- [ ] `templates`: 宣言の検査と規則
-- [ ] アンブレラ: 名前の検査・契約の文書・ポインタの更新
+- [x] `tools`: 宣言の読み取りと、一覧・検索への表示
+- [x] `tools`: `sync` の保護と `status`
+- [x] `tools`: `templates install`・`update`・`remove` と lock の更新
+- [x] `templates`: 宣言の検査と規則
+- [x] アンブレラ: 名前の検査・契約の文書・ポインタの更新
 
 ## 進め方
 
 - **実行主体**: メイン。
 - 検証: スキルとフックを同梱したテスト用テンプレートで、`--dry-run`・`--no-deps`・衝突あり・`includes` の子の同梱・再実行・`lockfile: true` を確かめる。
+
+## 計画との差分
+
+- テンプレートを「同梱の部品を必要とするスキル」とみなして、Step 3・4 の仕組みに載せた（`needs/bundle.py`）。CLI 側は `cli/templates_bundle.py`（導入）と `cli/bundle_notice.py`（保護と案内）。
+- `templates install` に `--agent` も足した。無いと、フックを Claude 以外に登録できないため。
+- `sync` がテンプレートの一覧を読むのは、消すものがあるときだけ。読めない source でも、消すものが無ければ動く。source は読めるがそのテンプレートが無いときは、止まらずに警告して保護を外す（廃止されたテンプレートで `sync` が使えなくなるのを防ぐため）。
+- `skills sync --locked` は、lock にある同梱のスキルを入れる。入れないと、clone した端末で必ず lock と合わずに止まるため。
+- `hooks sync` は、同梱のフックをどのエージェント向けに入れたものでも残す。
+- `templates remove` は source を読まないので、残る部品の名前は出さず、スキルかフックが入っていれば 1 行で知らせる。
+- `status --offline` は同梱を調べない（同梱の一覧が source にしか無いため）。
+- `check_needs.py` は pre-commit で `template.toml` と `templates` のポインタの変更でも走るようにした（`maintenance/scripts/precommit/__main__.py`）。
+- 実際のテンプレートにはまだ `[bundle]` を書いていない（Step 6）。テストは `tests/test_templates_bundle.py` にまとめた。

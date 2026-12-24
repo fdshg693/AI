@@ -6,7 +6,7 @@ steps:
   02-declare-needs: done
   03-protect-and-status: done
   04-install-with-needs: done
-  05-template-bundles: todo
+  05-template-bundles: done
   06-first-bundles: todo
   07-publish: todo
   99-wrap-up: todo
