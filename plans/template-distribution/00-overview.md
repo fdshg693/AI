@@ -6,9 +6,9 @@ steps:
   02-catalog-and-search: done
   03-install-and-update: done
   04-rollout: done
-  05-ingest-api: paused
-  06-feedback-and-telemetry: paused
-  99-wrap-up: todo
+  05-ingest-api: done
+  06-feedback-and-telemetry: done
+  99-wrap-up: paused
 ---
 
 # テンプレートの配布と版管理 実装プラン - 概要

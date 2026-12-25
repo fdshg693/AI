@@ -12,7 +12,7 @@ type: Plan Step
 
 **公開してよいかを確かめるため（優先度: 高）**
 
-- 読む: [template-distribution](../template-distribution/00-overview.md) の `steps` — `05-ingest-api` が `done` であること。プランが削除済みなら、収集 API が `template` を受け取ることを確かめる
+- 読む: [template-distribution](../template-distribution/00-overview.md) の `steps` — 収集 API の `template` 対応は 2026-12-25 にデプロイと送信の確認が済んでいる
 - 読む: `maintenance/docs/branch-and-pr-workflow.md`
 
 ## 触るファイル
