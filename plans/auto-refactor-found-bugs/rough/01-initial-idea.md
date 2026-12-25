@@ -74,5 +74,5 @@ agentflow の claude コアは `setting_sources=[]` で動くが、アカウン�
 ## 次にやること
 
 1. コネクタの扱いをユーザーと決める。安全に関わるので先にする。
-2. `skill-tools` の 3 件、`pyinspect`・`azspeech` の 2 件は、方針の迷いが無いのでそのまま直せる。`skill-tools` は[テンプレートの配布](../../template-distribution/00-overview.md)と[依存の一括導入](../../component-dependencies/00-overview.md)のプランも触るので、時期を合わせる。
+2. `skill-tools` の 3 件、`pyinspect`・`azspeech` の 2 件は、方針の迷いが無いのでそのまま直せる。
 3. `mcps` と `writing-skill-web` は、直す価値があるかを見てから決める。
