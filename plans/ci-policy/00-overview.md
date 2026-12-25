@@ -1,8 +1,8 @@
 ---
 type: Plan
-status: ready
+status: implementing-in-progress
 steps:
-  01-policy-doc: todo
+  01-policy-doc: done
   02-split-and-timeouts: todo
   03-member-time-warnings: todo
   04-required-checks: todo

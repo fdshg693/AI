@@ -53,7 +53,7 @@ CI の方針を `maintenance/docs/ci-policy.md` にまとめ、関係する文�
 
 ## 作業単位
 
-- [ ] `ci-policy.md` を作り、`meta` スキルと関係する 3 つの文書からつなぐ
+- [x] `ci-policy.md` を作り、`meta` スキルと関係する 3 つの文書からつなぐ
 
 ## 進め方
 

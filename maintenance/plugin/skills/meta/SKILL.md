@@ -13,7 +13,7 @@ meta:
   requires_skills: none
   status: experimental
   description: no description
-  version: 1.1.18
+  version: 1.1.19
 ---
 
 !`python ${CLAUDE_SKILL_DIR}/scripts/list_repo_meta_docs.py`
@@ -40,6 +40,7 @@ meta:
    - `aim`系ツールで単純作業を自動化すべきか → `aim-automation`
    - スキルをClaude Code以外（Cline/Codex/Copilot等）へポートすべきか → `claude-code-first-skills`
    - GitHub Actionsのリリース・デプロイ・issue/PR自動化の仕組み → `gh-actions-lifecycle`
+   - テストをいつ・どこで動かすか、CI が遅いとき、メンバーやジョブを足すとき → `ci-policy`
    - このリポジトリの GitHub 設定（Actions シークレット、workflow 権限、Pages の Source） → `configuring-github`スキル（ワークフローの動きは`gh-actions-lifecycle`）
    - どのスキルを次に直すべきか、スキルが壊れていないか実際に使って確かめたい（ドッグフーディング）、`skill-risk`の出力の読み方 → `skill-risk-maintenance`（周回の手順は`skill-dogfooding`スキル）
    - リファクタ対象を探す、静的解析（`just analyze`）のレポートの読み方・除外・誤検知 → `static-analysis`（着手までの手順は`finding-refactor-targets`スキル）

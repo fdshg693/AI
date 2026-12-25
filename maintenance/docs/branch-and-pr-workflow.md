@@ -52,6 +52,14 @@ just branch-status           # 先頭に "work branch: windows"。外れてい�
 
 2. **変更のあるサブモジュールで PR を出してマージする。** `main` との差があるサブモジュールだけが対象（上の `ahead` が 0 でないもの）。コミットが複数あるときは `--fill` のタイトル（直近の件名かブランチ名）が全体を表さないので、`--title` で付け直す。
 
+   uv workspace のメンバーを変えたときは、**マージする前に、そのテストを手元で流す**。サブモジュールの CI はメンバーのテストを動かさない（理由は [ci-policy](./ci-policy.md#どこで動かすか)）。アンブレラのルートで、変えたメンバーのパスを渡す。
+
+   ```sh
+   just --justfile maintenance/scripts/justfile workspace-test tools/skill-tools
+   ```
+
+   通ったら、PR を出してマージする。
+
    ```sh
    WB=$(git config umbrella.workBranch)   # アンブレラで取り出しておく
    cd <submodule>
@@ -134,3 +142,4 @@ just branch-push
 - [repo-layout](./repo-layout.md) — サブモジュールの構成、2 段階コミット、`just branch-*` レシピ
 - [lefthook-automation](./lefthook-automation.md) — `main` への直接コミットをブロックする `pre-commit`
 - [gh-actions-lifecycle](./gh-actions-lifecycle.md) — PR で走る CI
+- [ci-policy](./ci-policy.md) — テストをいつ・どこで動かすかの方針
