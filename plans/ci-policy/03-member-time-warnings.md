@@ -43,18 +43,12 @@ type: Plan Step
 
 - 書式を作る `Result.line` と読む `parse_line` は `run_workspace_tests.py` に置いた。Step 5 は `parse_line` を使う。過去の CI ログの行（先頭に時刻が付く）も同じ形なので読める。
 - 上限は CI の速さに合わせた値なので、手元では超えることがある。`maintenance/scripts` は CI で 8〜12 秒、手元の Mac で約 80 秒。`ci-policy.md` に、手元だけの超過は直さなくてよいと書いた。
-
-## 中断メモ
-
-- **済んだこと**: 実装・テスト・文書。PR [#36](https://github.com/fdshg693/AI/pull/36) の CI で、`auto-refactor` が仮の上限 180 秒を超えた回に、警告が PR の注釈として出た。上限は 260 秒に直した
-- **残り**: サマリーの表の見た目の確認。ログインした画面でしか見られず、API でも読めないので、エージェントは確かめられない。書き込みで失敗した回は無い
-- **次にやること**: [CI の実行](https://github.com/fdshg693/AI/actions/runs/51783456914)のページを開き、`workspace-tests` と `auto-refactor-tests` の両方に「Test time per workspace member」の表があることを見る。あれば最後の作業単位に印を付け、このステップを `done` にする
-- **再開条件**: ユーザーが画面で表を確かめる
+- PR [#36](https://github.com/fdshg693/AI/pull/36) の CI で、`auto-refactor` が仮の上限 180 秒を超えた回に、警告が PR の注釈として出た。上限は 260 秒に直した。サマリーの表は、ユーザーが画面で確かめた（2026-12-25）。
 
 ## 作業単位
 
 - [x] 上限・例外の定義と、サマリー・警告の出力（テストと文書を含む）
-- [ ] PR の CI で、サマリーの表が両方のジョブに出ることを確かめる
+- [x] PR の CI で、サマリーの表が両方のジョブに出ることを確かめる
 
 ## 進め方
 

@@ -1,7 +1,7 @@
 ---
 type: Design Decision
 title: CI の方針（テストをいつ・どこで動かすか）
-description: "Explains which tests run when and where in this repository: the time targets (all PR checks within 5 minutes, about 60 seconds per workspace member), what to do when CI warns that a member is over its time limit and when an exception is allowed, what to do in which order when a test suite gets too slow (make it lighter, split it into a parallel job, run it only on related changes, and only as a last resort move it to main or nightly), why every workspace member is tested in the umbrella's CI and not in the submodules, why the same tests run again on pushes to main, and what to check when adding a workspace member or a CI job. Use when a test suite or a PR check becomes slow, when CI warns about a member's test time, when adding a workspace member, a test suite or a CI job, or when deciding whether a test belongs in PR CI, a submodule, main or a nightly run."
+description: "Explains which tests run when and where in this repository: the time targets (all PR checks within 5 minutes, about 60 seconds per workspace member), what to do when CI warns that a member is over its time limit and when an exception is allowed, what to do when the monthly CI time report opens an issue, what to do in which order when a test suite gets too slow (make it lighter, split it into a parallel job, run it only on related changes, and only as a last resort move it to main or nightly), why every workspace member is tested in the umbrella's CI and not in the submodules, why the same tests run again on pushes to main, which CI jobs are required checks on main and in which order to rename or remove such a job, and what to check when adding a workspace member or a CI job. Use when a test suite or a PR check becomes slow, when CI warns about a member's test time, when adding a workspace member, a test suite or a CI job, when renaming or removing a CI job, or when deciding whether a test belongs in PR CI, a submodule, main or a nightly run."
 tags: [repo-wide]
 generated: { by: reference_agent/claude-opus-5-6, at: 2026-12-25T00:00:00Z }
 status: draft
@@ -47,12 +47,27 @@ status: draft
 
 手元の `workspace-test` でも、上限を超えると `warning:` の行が出る。上限は CI の速さに合わせた値なので、手元だけで超えても直さなくてよい。
 
+## 月次レポートの issue が立ったとき
+
+`ci-time-report.yml` が毎月 1 日に、直近 30 日とその前の 30 日の中央値を比べる。次のどれかがあると、`ci-time` ラベルの issue を立てる（open のものがあれば更新する）。
+
+| issue に書かれること                 | すること                                                                                                                 |
+| ------------------------------------ | ------------------------------------------------------------------------------------------------------------------------ |
+| PR の全体やメンバーが上限を超えた    | [目標を超えたとき](#目標を超えたとき)の順で縮める。PR の全体なら、最も長いジョブから見る                                 |
+| 前の 30 日より遅くなった             | 表で、どのジョブ・メンバーが延びたかを見る。ジョブやテストを意図して足した結果で、上限にも余裕があれば、何もしなくてよい |
+| 例外の見直し日を過ぎた               | もう一度測り、例外を消すか、上限と日付を直す（[時間の警告が出たとき](#時間の警告が出たとき)）                            |
+| 読めなかったもの（`Not read`）がある | レポートを動かし直す。同じ結果なら、ジョブの名前や、時間を出す行の形式が変わっていないかを見る                           |
+
+対応が済んだら issue を閉じる。直した後も、中央値が下がるまでは古い実行が混ざるので、次の月にまた立つことがある。
+
+手元では `just ci-time-report` で同じレポートを出せる（`gh` のログインが要る）。「遅くなった」とみなす条件は `ci_budget.py` の `SLOWER_RATIO` と `SLOWER_SECONDS` にある。
+
 ## 別ジョブに分けるとき
 
 分けたメンバーの一覧は [`maintenance/scripts/check/ci_budget.py`](../scripts/check/ci_budget.py) の `SEPARATE_JOB_MEMBERS` に置く。`workspace-tests` ジョブは、この一覧のメンバーを除いて流す。
 
 1. `SEPARATE_JOB_MEMBERS` にメンバーのパスを足す。
-2. `umbrella-check.yml` に、`check.run_workspace_tests <メンバーのパス>` を流すジョブを足す。足し忘れるとどこでも動かなくなるので、`maintenance/scripts/tests/test_run_workspace_tests.py` が確かめる。
+2. `umbrella-check.yml` に、`check.run_workspace_tests <メンバーのパス>` を流すジョブを足す。足し忘れるとどこでも動かなくなるので、`maintenance/scripts/tests/test_run_workspace_tests.py` が確かめる。ジョブの名前は `ci_budget.py` の `MEMBER_TEST_JOBS` にも足す。月次レポートが、メンバーの時間をこの一覧のジョブのログから読むため。
 3. ジョブの中でも並列にするなら、メンバーの `dev` に `pytest-xdist` を足し、ジョブで `--workers 4`（標準ランナーの CPU 数）を渡す。`pyproject.toml` の `addopts` には書かない。手元でも、ほかのコマンドから呼ばれたときでも、いつも並列になってしまうため。
 
 並列にするテストでは `os.fork` を使わない。`pytest-xdist` のワーカーはスレッドを持つので、子プロセスが止まることがある。新しい Python プロセスを起動する（例: `maintenance/auto-refactor/tests/test_campaign.py` の `test_resume_after_a_kill`）。
@@ -73,6 +88,20 @@ status: draft
 
 **`main` への push でも、PR と同じテストを流す。** 複数の端末の作業ブランチが別々にマージされるので、それぞれの PR で通っていても、合わせた `main` で通るとは限らない。
 
+## 必須チェック
+
+`main` への PR は、`umbrella-check.yml` の `check`・`workspace-tests`・`auto-refactor-tests`・`npminspect` が通らないとマージできない。設定の内容と変え方は [configuring-github スキル](../plugin/skills/configuring-github/SKILL.md#main-の必須チェックruleset)にある。
+
+**必須にするのは、すべての PR で動くジョブだけ。** サイトのワークフローは `paths` で絞っている。`paths` で動かなかったチェックは待ち状態のまま残り、関係の無い PR がマージできなくなる。必須のジョブを「関係する変更があるときだけ」にするなら、ワークフローの `paths` でなくジョブの `if` で飛ばす。`if` で飛んだジョブは成功として扱われる。
+
+ジョブの名前が、そのままチェックの名前になる。順番を間違えると、すべての PR がマージできなくなる。
+
+- **足すとき**: ジョブが `main` に入って 1 回以上通ってから、必須に加える。加える前に CI が終わった open の PR は、push し直して CI を動かす。
+- **消すとき**: 先に必須から外し、それからジョブを消す PR をマージする。
+- **名前を変えるとき**: 古い名前を必須から外し、変更を `main` に入れ、新しい名前を必須に加える。
+
+「`main` の最新を取り込んでいること」は求めない。複数の端末が並行して PR を出すので、マージのたびに CI の待ちが増えるため。食い違いは、`main` への push で動く CI で見つける。
+
 ## メンバーやジョブを足すとき
 
 1. 手元で時間を測る。次のコマンドは、メンバーごとに結果と秒数を出す。
@@ -84,6 +113,8 @@ status: draft
 2. PR を出したら、CI での時間もジョブのサマリーで見る。手元と CI では速さが違う。
 3. 目標を超えるなら、[目標を超えたとき](#目標を超えたとき)の順で扱う。
 4. テストが端末の設定に頼っていないことを確かめる（[tool-conventions の「テストの OS 依存」](./tool-conventions.md#テストの-os-依存)）。
+
+ジョブを足すときは、必須チェックにするかも決める（[必須チェック](#必須チェック)）。
 
 ## 関連
 

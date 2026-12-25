@@ -178,6 +178,11 @@ deps-refresh-report *args:
 locks-update ecosystem *args:
     just --justfile maintenance/scripts/justfile locks-update {{ecosystem}} {{args}}
 
+# Monthly CI time report: runs, jobs and members against their limits and the 30 days
+# before (needs gh). See maintenance/docs/ci-policy.md.
+ci-time-report *args:
+    just --justfile maintenance/scripts/justfile ci-time-report {{args}}
+
 # Junctions declared in .links.yaml. Never delete a junction with rm -rf /
 # Remove-Item -Recurse; use links-clean. See maintenance/docs/repo-layout.md.
 links-sync *args:

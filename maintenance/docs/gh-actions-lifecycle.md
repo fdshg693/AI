@@ -15,7 +15,7 @@ status: stable
 
 サブモジュール（skills / tools / agent-compat / site / workflow / infra / templates / mcps / experiments）はアンブレラのワークフローから`actions/checkout`の`submodules: recursive`で取得する。`paths:`フィルタはサブモジュールの中のパターンでは発火しないので、サブモジュールのパス（gitlink）を書く。生成物の再生成漏れと`uv lock --check`は`umbrella-check.yml`が検査する。CLIのタグ+GitHub Releaseはアンブレラではなく`tools/`サブモジュール（fdshg693/AI-tools）の`tool-release.yml`が作る（[repo-layout](./repo-layout.md#ci-とリリース)）。
 
-大きく2系統に分かれる（ほかに定期レポートの`model-refresh.yml`・`dependency-refresh.yml`がある。後述の3）。
+大きく2系統に分かれる（ほかに定期レポートの`model-refresh.yml`・`dependency-refresh.yml`・`ci-time-report.yml`がある。後述の3）。
 
 1. **skills-siteのビルド→検証→デプロイ→タグ付け**（このリポジトリで唯一の「リリース・デプロイ」パイプライン）
 2. **gh-aw / Claude / Codex / PR-Agentによるissue・PR自動化**（リリースではないが、GitHub上のライフサイクルを回す仕組みという点で同じ層）
@@ -72,13 +72,15 @@ just --justfile .github/workflows/justfile compile        # 全ワークフロ�
 
 新しいissue/PR bot系ワークフローを追加するときは、同じ観点（誰が起動できるか、書き込み権限をどこまで渡すか）を必ず確認し、`author_association`によるガード無しでOWNER/COLLABORATOR以外に課金・書き込み権限を渡さない。
 
-## 3. 定期レポート（`model-refresh.yml`・`dependency-refresh.yml`）
+## 3. 定期レポート（`model-refresh.yml`・`dependency-refresh.yml`・`ci-time-report.yml`）
 
-どちらも毎月 1 日の cron と`workflow_dispatch`で動き、対応が要るときだけ issue を立てる（open の issue があれば更新）。シークレットは使わず、権限は`issues: write`だけ。リポジトリは書き換えず PR も作らない。
+いずれも毎月 1 日の cron と`workflow_dispatch`で動き、対応が要るときだけ issue を立てる（open の issue があれば更新）。シークレットは使わず、書き込み権限は`issues: write`だけ。リポジトリは書き換えず PR も作らない。
 
 `dependency-refresh.yml`は、言語・ツールの終了日（endoflife.date）、ロックファイルの脆弱性（`uv audit`・`pnpm audit`）、例外の見直し日、上げられる版を調べる。ラベルは`dependency-refresh`。情報源が取れなかったときも、そのことを書いて issue を立てる。詳細は[dependency-policy](./dependency-policy.md#月次の更新)。
 
 `model-refresh.yml`は、モデル選定の SSOT（`registry/models.yaml`）を OpenRouter の現在の Pareto と比べ、再評価の要否を調べる。ラベルは`model-refresh`。詳細は[model-selection](./model-selection.md#定期更新)。
+
+`ci-time-report.yml`は、CI の実行・ジョブ・メンバーごとの時間を GitHub API とジョブのログから集計し、上限超え、前の 30 日からの悪化、例外の見直し日を調べる。ラベルは`ci-time`。ログを読むため`actions: read`も持つ。時間を読めなかったときも、そのことを書いて issue を立てる。詳細は[ci-policy](./ci-policy.md#月次レポートの-issue-が立ったとき)。
 
 ## 落とし穴
 

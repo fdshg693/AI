@@ -80,10 +80,11 @@ just branch-status           # 先頭に "work branch: windows"。外れてい�
 
    merge commit でマージしていれば、作業ブランチの commit は手順 2 の時点で `main` から辿れるので、ポインタを動かさなくてもアンブレラの `main` が壊れることはない。それでもここで合わせるのは、後で「mainの更新を取り込む」と各サブモジュールの HEAD がマージ commit に進み、ポインタとずれる（`just sub-status` が警告する）ため。その更新を別の PR に回さず、このアンブレラ PR に含める。
 
-4. **アンブレラで PR を出してマージする。** 本文に、先にマージしたサブモジュールの PR を列挙する。手順 2 と並行して先に draft で出しておき、ポインタ更新を push してから `gh pr ready` にしてもよい。CI の `umbrella-check.yml` が生成物の再生成漏れと `uv lock --check` を検査するので、通ってからマージする。
+4. **アンブレラで PR を出してマージする。** 本文に、先にマージしたサブモジュールの PR を列挙する。手順 2 と並行して先に draft で出しておき、ポインタ更新を push してから `gh pr ready` にしてもよい。CI の `umbrella-check.yml` が生成物の再生成漏れ・`uv lock --check`・全メンバーのテストを検査する。必須チェックなので、落ちている間や終わる前はマージできない（[ci-policy の「必須チェック」](./ci-policy.md#必須チェック)）。管理者は `--admin` で回避できてしまうので、`gh pr checks` で通ったことを見てからマージし、`--admin` は付けない。
 
    ```sh
    gh pr create --base main --head "$WB" --fill
+   gh pr checks --watch    # 全チェックが終わるまで待つ。落ちたら終了コードが 0 以外
    gh pr merge --merge
    ```
 

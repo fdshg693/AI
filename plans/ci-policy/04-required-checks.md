@@ -48,10 +48,14 @@ type: Plan Step
 - `configuring-github` スキル: ruleset の節
 - `ci-policy.md`・`branch-and-pr-workflow.md`: 必須チェックの扱い。ジョブを足すときに、必須にするか決めること
 
+## 実行中に判明した変更
+
+- `gh pr merge`（v2.95.0 のソース）は、PR の状態が `BLOCKED` なら `--admin` 無しでは止まる。管理者でも `BLOCKED` が返ることを、PR [#37](https://github.com/fdshg693/AI/pull/37) で確かめた。必須の 4 つのうち 1 つでも終わっていない間は `BLOCKED`、すべて通ると `CLEAN` になった。CI の途中の `gh pr merge` は、本当にマージされるおそれがあるので試していない。マージの前に `gh pr checks --watch` を見る手順を `branch-and-pr-workflow.md` に書いた。
+
 ## 作業単位
 
-- [ ] ruleset を設定し、スキルと文書に反映する
-- [ ] 実際の PR でマージの止まり方を確かめる
+- [x] ruleset を設定し、スキルと文書に反映する
+- [x] 実際の PR でマージの止まり方を確かめる
 
 ## 進め方
 

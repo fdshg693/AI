@@ -173,6 +173,12 @@ locks-update ecosystem *args:
 workspace-test *paths:
     uv run python -m check.run_workspace_tests {{ paths }}
 
+# Report how long CI takes as Markdown: medians of the last 30 days against the limits in
+# check/ci_budget.py and the 30 days before (GitHub API through gh). Writes nothing.
+# The monthly run is .github/workflows/ci-time-report.yml.
+ci-time-report *args:
+    uv run --frozen python -m check.ci_time_report {{ args }}
+
 # Scan the staged files of the repository just was started from with secretlint.
 # Batches argv so Windows pre-commit does not hit CreateProcess command-line limits.
 scan-staged-secrets:
