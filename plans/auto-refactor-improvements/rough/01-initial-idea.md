@@ -58,7 +58,7 @@ status: drafting
 
 - ゲートかレビューを変えたら `trial`（30 件で $3.5〜6）、`scout`・`spec`・`test`・`refactor` のプロンプトを変えたら小さな `run` で測り直す。課金があるので、似た変更はまとめて 1 回で測る。
 - 直したら、[設計判断の「限界」](../../../maintenance/docs/auto-refactor.md#限界)と `running-auto-refactor` スキルの監査の手順から、補っていた記述を外す。
-- このフォルダのテストが CI を約 5 分延ばしている件は、[ci-policy](../../ci-policy/rough/01-initial-idea.md) が扱う。
+- このフォルダのテストは、CI では別ジョブで並列に流している。テストを足して遅くなったときの扱いは [ci-policy](../../../maintenance/docs/ci-policy.md) にある。
 
 ## 次にやること
 

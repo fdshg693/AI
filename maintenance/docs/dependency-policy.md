@@ -112,6 +112,7 @@ issue は公開される。載るのは、パッケージ名・版・公開済�
 - `exclude-newer-package` に書いた依存には待機期間が効かないので、`locks-update` は上げない。上げるときは、公開日を見て `uv lock --upgrade-package <name>` で個別に上げる。
 - ルートとは別のロックには効かせない。上げるときに自分で 7 日を守る。Python のプロジェクトは、`pyproject.toml` に `[tool.uv]` を置く（空でよい）。無いと、uv が親フォルダのルートの設定を読み、実行するだけで `uv.lock` が書き換わる。
 - CI の uv 自体は `required-version` の範囲の最新が入り、待機期間は効かない。
+- `astral-sh/setup-uv` は、v8 から `@v8` のような短いタグが無い。v7 より上げるときは、`@v10.4.2` のように完全な版で書く。
 
 ### 急ぐ修正
 
