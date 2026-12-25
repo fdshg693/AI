@@ -1,6 +1,6 @@
 ---
 type: Rough Plan
-status: drafting
+status: promoted
 ---
 
 # skill-tools とスキルの細かい不具合の修正 ラフプラン
