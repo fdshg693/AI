@@ -6,8 +6,8 @@ steps:
   02-split-and-timeouts: done
   03-member-time-warnings: done
   04-required-checks: done
-  05-ci-time-report: paused
-  99-wrap-up: todo
+  05-ci-time-report: done
+  99-wrap-up: paused
 ---
 
 # CI の方針と実行時間の監視 実装プラン - 概要
