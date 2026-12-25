@@ -127,6 +127,11 @@ local-configs-check *args:
 yaml-keys-check *args:
     uv run python -m check.check_yaml_keys {{ args }}
 
+# Fail on broken local links in the documents of every repository. Arguments go to
+# `textgraph check` (--changed, --staged, --diff main..., paths from the umbrella root).
+text-links *args:
+    uv run --frozen python -m check.check_text_links {{ args }}
+
 # Fail if registry/device-setup.yaml is malformed, or an infra folder, CLI, hook,
 # requires_env variable or local config file is missing from it.
 device-setup-check *args:

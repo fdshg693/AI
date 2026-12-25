@@ -50,3 +50,4 @@ install_skills:
   - skills/plugins/coding/skills/okf-spec/SKILL.md
   - tools/_plugin/my-tools/skills/inspecting-python-libraries/SKILL.md
   - tools/_plugin/my-tools/skills/inspecting-npm-packages/SKILL.md
+  - tools/_plugin/my-tools/skills/textgraph/SKILL.md

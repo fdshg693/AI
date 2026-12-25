@@ -3,6 +3,13 @@ scripts_exclude = ["**/tests/**"]
 exclude = [
   # openai/codex-action README transcribed verbatim (relative links are based on the upstream repo).
   ".github/workflows/references/**",
-  # Sample plan: [[article-domain]] / [[pagination]] point at fictional conventions on purpose.
-  "plans/references/tag-popularity-sort.md",
+  # Frozen copies of first-draft plans, one level deeper than the originals: not to be edited.
+  "plans/*/snapshot/**",
+]
+ignore_targets = [
+  # [[...]] of the sample plan plans/references/tag-popularity-sort.md: a fictional project.
+  "article-domain",
+  "pagination",
+  # Holds only a gitignored copy made by `just agent-compat-sync`, so it is absent in a fresh clone.
+  ".cline",
 ]

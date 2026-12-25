@@ -41,6 +41,12 @@ _FORBIDDEN_GIT_FLAGS = ("--no-verify", "--no-gpg-sign", "-n")
 # First matching needle in "failed job name + excerpt" wins.
 _REMEDIATIONS: tuple[tuple[tuple[str, ...], str], ...] = (
     (
+        ("text-links-check: failed",),
+        "EXCERPT の「文書:行: リンク -> 理由」を直してステージする。untracked はリンク先の"
+        " git add し忘れ。移動で切れたものは `textgraph fix --changed --apply` で直せる。"
+        " 詳細: maintenance/docs/lefthook-automation.md の「止まったときの対処」",
+    ),
+    (
         ("meta.version bump", "meta.version must be bumped"),
         "meta.version を1つ上げる。一括なら "
         "`just --justfile maintenance/scripts/justfile skill-version-bump`。"
@@ -663,6 +669,11 @@ summary: (done in 1.00 seconds)
         "maintenance/scripts precommit fix", "[precommit] tool-version-bump: FAILED (1)"
     )
     assert "マニフェスト" in fix
+    fix = match_remediation(
+        "maintenance/scripts precommit check",
+        "check.scan_staged_secrets\n[precommit] text-links-check: FAILED (1) in 1.00s",
+    )
+    assert "git add し忘れ" in fix
 
     report = format_report(
         exit_code=1,
