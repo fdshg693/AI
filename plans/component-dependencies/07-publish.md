@@ -33,8 +33,16 @@ type: Plan Step
 
 ## 作業単位
 
-- [ ] ユーザーの指示を得て公開する
-- [ ] GitHub source での確認
+- [x] ユーザーの指示を得て公開する
+- [x] GitHub source での確認
+
+## 実行中に判明した変更
+
+- 新しい公開作業は要らなかった。Step 1〜6 の変更は、アンブレラの PR #35（2026-12-25）までに、サブモジュールの分も含めて `main` に入っていた。
+- 確認は 2026-12-25 に Windows の空の git リポジトリで行い、直す不具合は無かった。source は `main` の `72f68c2`、skill-tools は `AI-tools` の `main`（0.31.0）と 0.23.7（`e820157`）。
+  - 0.31.0: `skills install task-tracker` でフックも登録され、`templates install plans` で `review` も入った。どちらも `status --exit-code` は 0
+  - 0.23.7: `skills install`（`task-tracker`・`review`）と `hooks list` が動いた。必須のフックは入らない（この版は `needs_*` を知らない）
+- GitHub source は、未認証だと API の上限（60 回/時）に当たって途中で止まった。`GITHUB_TOKEN` を設定すると通った。
 
 ## 進め方
 

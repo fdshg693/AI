@@ -13,6 +13,8 @@ type: Plan Step
 - [ ] `claude-code-memory` スキルの本文が、今は無い `configuring-settings` スキルを案内している（59 行目。`claude-settings` の旧名と思われる）（Step 2）
 - [ ] `gh-pr` スキルは、GitHub の remote が無いリポジトリで読み込めず、fork からの PR 作成にも対応していない（Step 6。根拠は [progress/06-trial.md](progress/06-trial.md)）
 - [ ] `review` スキルの本文が、今は無い `pr-check` スキルを案内している（`gh-pr` の旧名と思われる）（Step 6）
+- [ ] `skill-tools --version` は、`git+https` で入れた版だと `pyproject.toml` が見つからず `FileNotFoundError` で落ちる（0.31.0 と 0.23.7 で確認。このプランより前から。この端末に入れてある版では起きない。`cli/__init__.py` の `tool_version`）（Step 7）
+- [ ] GitHub source は未認証だと、`skills install` や `templates install` を数回試すだけで API の上限に当たる。`GITHUB_TOKEN` の案内は README に無い（Step 7）
 
 ## 完了記録
 
