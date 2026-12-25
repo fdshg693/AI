@@ -55,7 +55,10 @@ Step 07 の後に行う（番号は実行順を表さない）。
 
 ## 作業単位
 
-Step 07 の後に決める。
+- [ ] 文書とスキル（`maintenance/docs/auto-refactor.md`・`running-auto-refactor`・`maintenance/auto-refactor/` の入口）
+- [ ] 既存文書の更新（矛盾の解消と一覧への追加）
+- [ ] 初見での通し確認（2 サイクル、約 $2、上限 $3）と、詰まった箇所の修正
+- [ ] 残ったクローンの片付け（ユーザーの了承を得てから）
 
 ## 進め方
 

@@ -8,7 +8,7 @@ steps:
   04-dogfood: done
   06-targeting: done
   07-targeted-trial: done
-  05-finish: todo
+  05-finish: in-progress
   99-wrap-up: todo
 ---
 

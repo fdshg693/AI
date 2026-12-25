@@ -1,6 +1,11 @@
 # auto-refactor
 
-このリポジトリのコードを、使い捨てのクローンの中で自動リファクタするための仕組み。1 回の起動で「候補を選ぶ → 仕様を書く → 直す → 検査する → 採用か破棄」を繰り返す。人には聞かない。試用中で、合格基準を満たすかはこれから確かめる（[プラン](../../plans/auto-refactor/00-overview.md)）。
+このリポジトリのコードを、使い捨てのクローンの中で自動リファクタするための仕組み。1 回の起動で「候補を選ぶ → 仕様を書く → 直す → 検査する → 採用か破棄」を繰り返す。人には聞かない。
+
+- **初めて使うとき・監査や取り込みをするとき** — [running-auto-refactor](../plugin/skills/running-auto-refactor/SKILL.md) スキルの手順に従う
+- **使いどころ・設計の理由・測った品質** — [auto-refactor](../docs/auto-refactor.md)
+
+このファイルは、コマンド・検査・仕様の形式の参照用。
 
 - **ループ** — 候補選び・採否・コミットはプログラムが決め、エージェントは調査・編集・レビューだけをする。ゲートと、別セッションのレビューの両方を通ったものだけを採用する
 - **作業用クローン** — サブモジュールと依存を含む写しを `~/.local/share/auto-refactor/<id>/repo` に作る。作業中のツリーには触れず、push もできない
@@ -8,11 +13,11 @@
 
 ## ループを回す
 
-アンブレラのルートで動かす。`run` と `resume` は課金を伴う。上限は `config.toml` で決める。
+アンブレラのルートで動かす。`run` と `resume` は課金を伴う。上限は `config.toml` で決め、引数で上書きできる。
 
 ```sh
 cp maintenance/auto-refactor/config.example.toml maintenance/auto-refactor/config.toml  # 初回だけ
-just auto-refactor run demo --max-cycles 6 --max-cost 10
+just auto-refactor run demo --package tools/textgraph --max-cycles 3 --max-cost 7.5
 just auto-refactor resume demo            # 止まったところから続ける（上限は通算）
 just auto-refactor share-decisions demo --exclude 4 7   # 見送り・破棄の判断を、次のキャンペーンにも効かせる
 ```
@@ -27,7 +32,7 @@ just auto-refactor run a3 --package tools/textgraph --problem temp/problem.md
 
 | 指定                       | 候補の作り方                                                                                                                                     |
 | -------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
-| なし                       | 全体から、指標と設計を交互に選ぶ                                                                                                                 |
+| なし                       | 全体から、指標と設計を交互に選ぶ。回すほど採用率が下がり費用が上がるので、ふだんは場所を指定する（[実測](../docs/auto-refactor.md#指定の仕方)）  |
 | `--package`                | そのパッケージの中だけから、指標と設計を交互に選ぶ。繰り返せる                                                                                   |
 | `--function`               | その関数への指摘だけを 1 回扱う。過去に見送り・破棄にしていても、その理由を表示して扱う                                                          |
 | `--package` と `--problem` | 説明文（ファイルで渡す）の問題を `scout` が 1 回だけ探し、返った順に扱う。直したい問題と、困っている変更を書く。候補にしなければ理由が報告に載る |

@@ -1,0 +1,157 @@
+---
+# 前提: アンブレラのルートで動かす。サブモジュールは全部 checkout 済みであること。
+# 認証は ANTHROPIC_API_KEY か、claude CLI のログイン。run・resume・trial は課金を伴う。
+# 使いどころ・設計判断・品質の正本は maintenance/docs/auto-refactor.md、コマンドの詳細は maintenance/auto-refactor/README.md。
+# このスキルは手順だけを書く。同梱スクリプトは置かない。
+# ai-tools.yaml には登録しない。
+name: running-auto-refactor
+description: Runs this repository's automated refactoring (`just auto-refactor`) on a chosen package, function or described problem from start to finish — agreeing on the target and budget, launching and watching the run, resuming a stopped one, auditing every adopted change with an independent agent, merging the approved ones into the submodules, carrying skipped candidates over, and removing the clone. Use when asked to refactor something automatically, to continue, check on or stop an auto-refactor campaign, to audit or merge its results, or to clean up leftover clones under ~/.local/share/auto-refactor.
+meta:
+  tag: []
+  requires_repo_tools: maintenance/auto-refactor, justfile
+  requires_env: none
+  dependencies: uv, pnpm, just, git
+  requires_install: none
+  requires_hooks: none
+  requires_skills: finding-refactor-targets, committing
+  status: experimental
+  description: 場所を指定した自動リファクタの起動・監査・取り込み・片付けの手順
+  version: 0.1.0
+---
+
+# 自動リファクタを回す
+
+対象を決める → 回す → 監査する → 取り込む → 判断を引き継ぐ → 片付ける、の順に進める。コマンドはすべてアンブレラのルートで打つ。`<id>` は自分で付けるキャンペーンの名前（英数字と `. _ -`）。
+
+ユーザーの了承が要るのは 3 か所: **課金の前**（対象と費用の上限）、**取り込みの前**（監査の結果）、**クローンを消す前**。push はしない。
+
+## 1. 対象と上限を決める
+
+1. 使ってよい場面かを [auto-refactor の「いつ使うか」](../../../docs/auto-refactor.md#いつ使うか)で確かめる。機能追加・不具合修正・TS/JS には使えない。
+2. 対象が決まっていなければ、[finding-refactor-targets](../finding-refactor-targets/SKILL.md) の手順 1〜2 で候補を挙げ、ユーザーと決める。
+3. 指定の仕方を選ぶ。言葉で問題を言えるなら説明文、複雑な関数が分かっているなら関数、どちらでもなければパッケージ。説明文は `temp/` の下のファイルに、困っている変更と、直した後に満たしたいことを書く。
+4. サイクル数と費用の上限を決める。関数と、問題 1 つの説明文は 1 サイクル。費用は 1 サイクル $2.5 を目安にする。
+5. 対象・サイクル数・費用の上限をユーザーに伝え、了承を得る。
+
+## 2. 回す
+
+クローンに入るのは、アンブレラがコミットで記録している内容だけ。対象に未コミットの変更があれば、先にコミットするかユーザーに聞く。無関係な変更は残っていてよい（`入らないもの` と表示される）。
+
+```sh
+test -f maintenance/auto-refactor/config.toml || cp maintenance/auto-refactor/config.example.toml maintenance/auto-refactor/config.toml
+just auto-refactor run <id> --function tools/foo/foo/a.py::scan --max-cycles 1 --max-cost 2.5
+just auto-refactor run <id> --package tools/foo --problem temp/problem.md --max-cycles 1 --max-cost 2.5
+just auto-refactor run <id> --package tools/foo --max-cycles 3 --max-cost 7.5
+```
+
+- バックグラウンドで起動する。クローンの作成と、開始時・終了時の全テスト・全解析があるので、1 サイクルでも 20〜30 分かかる。
+- 実行中は、元のチェックアウトのファイルを変えない。サイクル中の変化は「テストが外へ書いた疑い」として記録される。
+- 終了コード 2 は、指定か設定の誤り。課金の前に止まり、クローンも残らない。理由を読んで直し、同じ `<id>` でやり直す。
+
+### 途中経過を見る
+
+標準出力に、サイクルごとの見出しと結果が出る。詳しくは次を読む。どれも実行中に更新される。
+
+- `temp/auto-refactor/<id>/report.md` — 済んだサイクル・費用・止まった理由
+- `temp/auto-refactor/<id>/cycles/NN/` — 今の候補の仕様・差分・ゲートとレビューの結果
+
+### 止める・続ける
+
+- 止めるときは、タスクごと終了させる。バックグラウンドの `run` は Ctrl+C（SIGINT）を無視することがある。採用済みの分は残り、途中の 1 件だけがやり直しになる。
+- 続けるときは `just auto-refactor resume <id>`。上限は通算なので、上限で止まったものは `--max-cost` や `--max-cycles` を**合計の値**で上げる。上げる前に、ユーザーの了承を得る。対象は変えられない。
+- `report.md` の「終わった理由」が上限・候補切れ以外なら、[README の「結果を読む」](../../../auto-refactor/README.md#結果を読む)の「止まる条件」で対処を確かめる。
+
+## 3. 監査する
+
+採用が 0 件なら、4 を飛ばして 5 へ進む。
+
+1. `report.md` を読む。節目の検査に「未確認の採用なし」とあることを確かめる。未確認が残っていれば、`resume` で検査を終わらせる。
+2. 採用した**全件**を、作成に関わっていない新しいサブエージェントに監査させる。モデルは [registry/models.yaml](../../../../registry/models.yaml) の complex の役割から選ぶ。渡すもの:
+   - `report.md` のパス、クローンのリポジトリのパス（`~/.local/share/auto-refactor/<id>/repo/<リポジトリ>`）、対象のコミット
+   - 頼むこと: 差分を読む。変更前後の版を**別の写し**に取り出し、同じ入力を多数与えて振る舞いを比べる。候補が挙げた問題が本当に消えたかを確かめる。足したテストが意味のある確認をしているかを見る
+   - 判定は 1 件ずつ「そのまま受け入れる」「手直しが要る」「受け入れない」。根拠と、確かめていないことも書かせる
+   - 守らせること: クローンと元のチェックアウトを変えない。期待する結果や合格の基準、ほかの監査の結果は**伝えない**
+3. 「手直しが要る」「受け入れない」の全件と、ほかの何件かの差分を自分でも読む。
+4. 破棄は `cycles/NN/` を読み、候補に価値が無かったのか、仕組みか実装の失敗かを分ける（手順 5 で使う）。`report.md` の理由は最後の 1 回だけなので、それだけで決めない。
+5. 1 件ごとの判定・残った問題・費用をユーザーに見せ、どれを取り込むか了承を得る。
+
+## 4. 取り込む
+
+採用した変更はクローンにしか無い。取り込みが済むまでクローンを消さない。`tools` の例:
+
+1. 取り込み先のブランチと状態を確かめる。`main` や detached HEAD なら [committing](../committing/SKILL.md) の手順 0 に従う。対象のファイルに未コミットの変更があれば止まり、ユーザーに聞く。
+
+   ```sh
+   git -C tools status -sb
+   git -C tools fetch ~/.local/share/auto-refactor/<id>/repo/tools auto-refactor/<id>
+   git -C tools log --oneline HEAD..FETCH_HEAD   # 了承された件だけが並ぶか
+   ```
+
+2. 全件を取り込むなら、マージする。一部だけなら、その件の `test` と `refactor` のコミットを古い順に `cherry-pick` する。
+
+   ```sh
+   git -C tools merge --no-ff FETCH_HEAD -m "refactor(<パッケージ>): merge auto-refactor <id>"
+   ```
+
+   衝突したら両側の意図を読んで解く。import の衝突は、両側の行が要ることが多い。
+
+3. 変えたパッケージと、それを使うパッケージのテストを流す。グループとコマンドは [scope.toml](../../../auto-refactor/scope.toml) の `groups`、載っていない uv workspace のメンバーは `uv run --directory <パッケージ> pytest`。**衝突を解いた・取り込み先が進んでいた・手直しをした**ときは、全テストを流す（下の「全テストを流し直す」）。
+4. 登録済みツール（`registry/repo-tools.yaml`）を変えたなら、版を 1 回だけ上げる。マージではコミット時のフックが版を上げない。
+
+   ```sh
+   just --justfile maintenance/scripts/justfile tool-version-bump tools/<変えたパッケージ>/pyproject.toml
+   ```
+
+   `skill-tools` を上げたら、`just --justfile maintenance/scripts/justfile skill-tools-help-doc` も流す。
+
+5. [committing](../committing/SKILL.md) の 2 段階で、版上げをサブモジュールで、ポインタをアンブレラでコミットする。`uv.lock` はフックが更新する。
+
+フックの原本（`agent-compat/hooks/agent-tooling/`）を変えたときは、`just hooks-update && just sub-agent-hooks-update` を流し、ほかの端末でも要ることをユーザーに伝える。
+
+### 全テストを流し直す
+
+ポインタをコミットしたあと、取り込んだ状態の新しいクローンで流す。課金は無い。
+
+```sh
+just auto-refactor create <id>-merged
+just auto-refactor test <id>-merged
+```
+
+落ちたら、取り込みのせいかを変更前と比べて確かめ、直してからやり直す。
+
+## 5. 見送り・破棄を引き継ぐ
+
+監査のあとに行う。引き継いだ候補は、対象のコードが変わるまで選ばれなくなる。
+
+- **引き継ぐ** — 候補に価値が無いか、どう直しても通らないもの。見送りの多くがこれに当たる
+- **外す** — 仕組みの不具合・厳しすぎる判定・実装の失敗で破棄したもの。直す価値は残っている
+
+```sh
+just auto-refactor share-decisions <id> --exclude 3 5   # 外すサイクルの番号。無ければ --exclude ごと省く
+```
+
+見送りも破棄も無ければ飛ばす。`maintenance/auto-refactor/decisions.jsonl` が変わったら、アンブレラでコミットする。
+
+## 6. 片付ける
+
+クローンは 1 つ 2GB 以上ある。次を確かめ、ユーザーの了承を得てから消す。
+
+- 取り込むと決めたコミットが、すべて取り込み先にある。取り込まないと決めた採用があれば、消えることを伝える
+- 証跡（`temp/auto-refactor/<id>/`）がある。クローンの外にあるので残る
+
+```sh
+just auto-refactor list
+just auto-refactor remove <id>          # <id>-merged も同じように消す
+```
+
+クローンのフォルダを `rm -rf` しない。`remove` は、作業用クローンの目印を確かめてから消す。
+
+## やらないこと
+
+- 監査せずに取り込む、採用件数を増やすために対象を広げる
+- 破棄された候補を通すために、`gate.toml`・`scope.toml`・プロンプトをその場で緩める（変えるときの決まりは [AGENTS.md](../../../auto-refactor/AGENTS.md) の「規則」）
+- CI や定期実行に繋ぐ
+
+## このスキルの位置づけ
+
+`maintenance/plugin/` はこのリポジトリ自身のメンテナンス用であり、ユーザー向けプラグインではない。`ai-tools.yaml` へ登録しないこと。
