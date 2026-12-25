@@ -16,6 +16,7 @@ on:
 jobs:
   codex:
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     # リポジトリのOWNER/COLLABORATORによるissue/コメントのみ起動する（誰でも
     # 書ける本文で無制限にAPI課金・プロンプトインジェクションを許さないための制限）
     if: >-
@@ -48,6 +49,7 @@ jobs:
 
   post_feedback:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     needs: codex
     if: needs.codex.outputs.final_message != ''
     permissions:
