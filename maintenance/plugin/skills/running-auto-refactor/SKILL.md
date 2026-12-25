@@ -16,7 +16,7 @@ meta:
   requires_skills: finding-refactor-targets, committing
   status: experimental
   description: 場所を指定した自動リファクタの起動・監査・取り込み・片付けの手順
-  version: 0.1.2
+  version: 0.1.3
 ---
 
 # 自動リファクタを回す
@@ -110,7 +110,7 @@ just auto-refactor run <id> --package tools/foo --max-cycles 3 --max-cost 7.5
 
    `skill-tools` を上げたら、`just --justfile maintenance/scripts/justfile skill-tools-help-doc` も流す。
 
-6. [committing](../committing/SKILL.md) の 2 段階で、版上げをサブモジュールで、ポインタをアンブレラでコミットする。`uv.lock` はフックが更新する。版上げも手直しも無ければ、サブモジュール側はマージのコミットだけでよく、アンブレラのポインタだけをコミットする。
+6. [committing](../committing/SKILL.md) の 2 段階で、版上げをサブモジュールで、ポインタをアンブレラでコミットする。`uv.lock` はフックが更新する。ポインタのコミットは、作業ツリーに元からある `uv.lock` の未コミットの変更も一緒に入れてしまう。先に `git status` で確かめ、あればどうするかをユーザーに聞く。版上げも手直しも無ければ、サブモジュール側はマージのコミットだけでよく、アンブレラのポインタだけをコミットする。
 
 フックの原本（`agent-compat/hooks/agent-tooling/`）を変えたときは、`just hooks-update && just sub-agent-hooks-update` を流し、ほかの端末でも要ることをユーザーに伝える。
 
