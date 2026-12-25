@@ -88,20 +88,20 @@ flowchart TD
 
 ## 変更/新規ファイル一覧
 
-| パス | 種別 | 内容 |
-| ---- | ---- | ---- |
-| `maintenance/auto-refactor/` | 新規 | `README.md`・`AGENTS.md`・`CLAUDE.md`・`pyproject.toml`・`config.example.toml`・`scope.toml`・`gate.toml`・`decisions.jsonl`・`auto_refactor/`・`prompts/`・`tests/` |
-| `pyproject.toml`・`uv.lock` | 変更 | uv workspace のメンバーに追加 |
-| `justfile` | 変更 | `just auto-refactor ...` |
-| `registry/models.yaml` | 変更 | Sonnet 5.6 の登録と確認日 |
-| `registry/local-configs.yaml` | 変更 | `config.toml` と example の宣言 |
-| `workflow/agentflow/` | 変更 | 書き込み範囲の制限（Step 02）、利用上限の判別（Step 03）。SDK の更新が要るなら `pyproject.toml` も |
-| `maintenance/docs/auto-refactor.md` | 新規 | 設計判断・ゲートの基準・限界 |
-| `maintenance/docs/static-analysis.md`・`maintenance/docs/repo-layout.md` | 変更 | 自動化との関係、置き場所 |
-| `maintenance/plugin/skills/running-auto-refactor/SKILL.md` | 新規 | 起動・監査・取り込みの手順 |
-| `maintenance/plugin/skills/finding-refactor-targets/SKILL.md` | 変更 | 自動で回す場合の入口と例外 |
-| `README.md`・`maintenance/README.md`・`maintenance/plugin/README.md` | 変更 | 一覧に追加 |
-| `plans/auto-refactor/progress/` | 新規 | 調査結果・各ラウンドの結果・完了記録 |
+| パス                                                                     | 種別 | 内容                                                                                                                                                                 |
+| ------------------------------------------------------------------------ | ---- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `maintenance/auto-refactor/`                                             | 新規 | `README.md`・`AGENTS.md`・`CLAUDE.md`・`pyproject.toml`・`config.example.toml`・`scope.toml`・`gate.toml`・`decisions.jsonl`・`auto_refactor/`・`prompts/`・`tests/` |
+| `pyproject.toml`・`uv.lock`                                              | 変更 | uv workspace のメンバーに追加                                                                                                                                        |
+| `justfile`                                                               | 変更 | `just auto-refactor ...`                                                                                                                                             |
+| `registry/models.yaml`                                                   | 変更 | Sonnet 5.6 の登録と確認日                                                                                                                                            |
+| `registry/local-configs.yaml`                                            | 変更 | `config.toml` と example の宣言                                                                                                                                      |
+| `workflow/agentflow/`                                                    | 変更 | 書き込み範囲の制限（Step 02）、利用上限の判別（Step 03）。SDK の更新が要るなら `pyproject.toml` も                                                                   |
+| `maintenance/docs/auto-refactor.md`                                      | 新規 | 設計判断・ゲートの基準・限界                                                                                                                                         |
+| `maintenance/docs/static-analysis.md`・`maintenance/docs/repo-layout.md` | 変更 | 自動化との関係、置き場所                                                                                                                                             |
+| `maintenance/plugin/skills/running-auto-refactor/SKILL.md`               | 新規 | 起動・監査・取り込みの手順                                                                                                                                           |
+| `maintenance/plugin/skills/finding-refactor-targets/SKILL.md`            | 変更 | 自動で回す場合の入口と例外                                                                                                                                           |
+| `README.md`・`maintenance/README.md`・`maintenance/plugin/README.md`     | 変更 | 一覧に追加                                                                                                                                                           |
+| `plans/auto-refactor/progress/`                                          | 新規 | 調査結果・各ラウンドの結果・完了記録                                                                                                                                 |
 
 ## ルール更新ポイント
 

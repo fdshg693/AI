@@ -19,7 +19,7 @@ in-process instead, in a fixed dependency order:
                 local config files tracked/ignored, retired model IDs in staged
                 files, device-setup.yaml coverage, duplicate YAML keys and
                 registry list order, skill-tools CLI reference version,
-                format of the staged plans)
+                format of the staged plans, links broken by the staged change)
 
 Inside a hook, ``--origin`` names the repository being committed (just passes
 its invocation directory). Tasks read only that repository's staged files and
@@ -284,6 +284,14 @@ CHECK_TASKS = (
         ("plans/**",),
         call="list",
         umbrella_only=True,
+    ),
+    Task(
+        # Links that the staged change breaks. Runs on every commit: deleting or moving
+        # any file, not only a document, can break a link in a file that is not staged.
+        "text-links-check",
+        "check.check_text_links",
+        ("**",),
+        call="list",
     ),
 )
 
