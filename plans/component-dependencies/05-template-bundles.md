@@ -48,7 +48,6 @@ type: Plan Step
 - `templates remove` は、同梱で入れた部品を残し、残ることを 1 行で知らせる。
 - `[bundle]` を変えたら、既存の規則どおりテンプレートの版を上げる（追加は minor）。
 - 検索結果に出るのは、利用者が `index build` をし直してから。docs に書く。
-- [template-distribution](../template-distribution/06-feedback-and-telemetry.md) のデプロイは済んだので、`templates` の書き込みコマンドに `SKILL_TOOLS_TELEMETRY_DISABLE=1` を付ける必要はもう無い。
 
 ## ルール更新ポイント
 

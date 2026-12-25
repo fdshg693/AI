@@ -8,7 +8,7 @@ type: Plan Step
 
 カタログ・コマンド・フィードバックの種別 `workflow`・生成コピー・文書の記述を消す。載っている 2 件（`microsoft-official-research`・`multi-source-web-research`）の内容は、`ms-learn`・`tav-cli` スキルとその `digest.md` にあるので移さない。消す前に、`handoff` と `when` の内容がスキル側にあることだけ確かめる。
 
-先に、skill-tools が `template.toml` の知らないキーを警告して無視するようにする。今は 1 件でも知らないキーがあると `templates` の全コマンドが止まる（`templates/catalog.py` の `_check_declaration`）。template-distribution の公開より前に入れておけば、Step 5 でキーを足しても公開版は止まらない。
+先に、skill-tools が `template.toml` の知らないキーを警告して無視するようにする。今は 1 件でも知らないキーがあると `templates` の全コマンドが止まる（`templates/catalog.py` の `_check_declaration`）。0.24〜0.26 の公開より前に入れておけば、Step 5 でキーを足しても公開版は止まらない。
 
 ## 読むべきファイル・実行推奨Grep
 

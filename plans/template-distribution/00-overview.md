@@ -1,6 +1,6 @@
 ---
 type: Plan
-status: implementing-in-progress
+status: implementing-done
 steps:
   01-template-versioning: done
   02-catalog-and-search: done
@@ -8,7 +8,7 @@ steps:
   04-rollout: done
   05-ingest-api: done
   06-feedback-and-telemetry: done
-  99-wrap-up: todo
+  99-wrap-up: done
 ---
 
 # テンプレートの配布と版管理 実装プラン - 概要
