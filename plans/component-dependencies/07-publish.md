@@ -12,7 +12,7 @@ type: Plan Step
 
 **公開してよいかを確かめるため（優先度: 高）**
 
-- 読む: [template-distribution](../template-distribution/00-overview.md) の `steps` — 収集 API の `template` 対応は 2026-12-25 にデプロイと送信の確認が済んでいる
+- 収集 API の `template` 対応は、2026-12-25 にデプロイと送信の確認が済んでいる（追加の確認は不要）
 - 読む: `maintenance/docs/branch-and-pr-workflow.md`
 
 ## 触るファイル
