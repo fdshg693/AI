@@ -78,11 +78,6 @@ paths = [
 reason = "進行中のプランが触る"
 plan = "repo-learning-coach"
 
-[[exclude]]
-paths = ["plans/auto-refactor/"]
-reason = "この仕組みのプラン"
-plan = "auto-refactor"
-
 # --- 生成物: when を変えたら command が outputs を作り直す。{python} はクローンの venv ---
 
 [[generated]]
