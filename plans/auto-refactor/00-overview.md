@@ -9,7 +9,7 @@ steps:
   06-targeting: done
   07-targeted-trial: done
   05-finish: done
-  99-wrap-up: todo
+  99-wrap-up: paused
 ---
 
 # 自動リファクタの仕組み（maintenance/auto-refactor）
