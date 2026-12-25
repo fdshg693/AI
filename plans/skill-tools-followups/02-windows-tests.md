@@ -50,8 +50,8 @@ type: Plan Step
 
 ## 作業単位
 
-- [ ] `tools/skill-tools` のテスト 7 件
-- [ ] アンブレラで `tools` のポインタを更新
+- [x] `tools/skill-tools` のテスト 7 件
+- [x] アンブレラで `tools` のポインタを更新
 - [ ] `refresh_and_diff.py` の表示と `test_upstream_docs_sync.py`
 
 ## 進め方

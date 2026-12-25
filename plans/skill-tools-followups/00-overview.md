@@ -3,7 +3,7 @@ type: Plan
 status: implementing-in-progress
 steps: # 上から実行順
   01-skill-tools-fixes: done
-  02-windows-tests: todo
+  02-windows-tests: in-progress
   03-skill-docs: todo
   99-wrap-up: todo
 ---
