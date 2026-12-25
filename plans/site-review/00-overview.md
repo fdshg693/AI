@@ -6,7 +6,7 @@ steps: # 上から実行順
   01-map: done
   02-first-review: done
   03-dogfood-first: done
-  04-accumulate: todo
+  04-accumulate: paused
   05-scenarios: todo
   06-dogfood-long: todo
   99-wrap-up: todo

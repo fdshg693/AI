@@ -10,6 +10,7 @@ type: Plan Step
 
 - `skills-site` の `ai-chat-apps` の詳細ページに、壊れたリンクが 5 件ある（`SKILL.md` の中の `chatgpt.md` などへの相対リンクが 404）。`site-review map` で見つけた。直していない。
 - `workflow/agentflow` のテストは、Windows では 13 件失敗する。どれも元からで、期待する値のパスの区切り（`/` と `\`）の違いによる。直していない。
+- AI の利用上限・過負荷での待ち方（待つ秒数、やり直す回数、解ける時刻の扱い）が、`workflow/site-review/site_review/ai.py` と `maintenance/auto-refactor/auto_refactor/agents.py` でほぼ同じ形になっている。agentflow の共通層へ移す候補。
 
 ## 完了記録
 
