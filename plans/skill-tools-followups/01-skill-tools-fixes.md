@@ -45,7 +45,7 @@ type: Plan Step
 確かめ方:
 
 - `uv run pytest` で `tests/test_projects_events.py`・`test_file_lock.py`・`test_cli.py`・`test_help_doc.py`・`test_changelog.py` が通る。
-- wheel で入れた状態の確認: `uv tool run --no-cache --from ./tools/skill-tools skill-tools --version` が版を出す（editable でない一時環境で動く）。修正前に `FileNotFoundError` になることも先に見ておく。
+- wheel で入れた状態の確認: `uv tool run --no-cache --from ./tools/skill-tools skill-tools --version` が版を出す（editable でない一時環境で動く）。`tools/skill-tools/build/` が残り、git にも無視されないので、確認後に消す。修正前に `FileNotFoundError` になることも先に見ておく。
 
 ## ルール更新ポイント
 
@@ -54,10 +54,10 @@ type: Plan Step
 
 ## 作業単位
 
-- [ ] ロックの修正とテスト（`file_lock.py`・`events.py`）
-- [ ] `--version` の修正とテスト
-- [ ] README の `GITHUB_TOKEN` の案内
-- [ ] アンブレラで `tools` のポインタを更新
+- [x] ロックの修正とテスト（`file_lock.py`・`events.py`）
+- [x] `--version` の修正とテスト
+- [x] README の `GITHUB_TOKEN` の案内
+- [x] アンブレラで `tools` のポインタを更新
 
 ## 進め方
 
