@@ -5,7 +5,7 @@ steps: # 上から実行順
   01-skill-tools-fixes: done
   02-windows-tests: done
   03-skill-docs: done
-  99-wrap-up: todo
+  99-wrap-up: paused
 ---
 
 # skill-tools とスキルの細かい不具合の修正 - 概要
