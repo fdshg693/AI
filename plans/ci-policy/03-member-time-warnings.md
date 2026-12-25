@@ -21,6 +21,7 @@ type: Plan Step
 - 変更 `maintenance/scripts/check/ci_budget.py` — 上限と例外
 - 変更 `maintenance/scripts/check/run_workspace_tests.py` — サマリーと警告
 - 変更 `maintenance/scripts/tests/test_run_workspace_tests.py`
+- 変更 `maintenance/scripts/AGENTS.md` — `run_workspace_tests.py` と `ci_budget.py` の説明
 - 変更 `maintenance/docs/ci-policy.md` — 警告が出たときにすること、例外の書き方
 
 ## 決定事項・注意点
@@ -38,9 +39,22 @@ type: Plan Step
 
 - `ci-policy.md`: 警告の読み方と、例外を足す条件
 
+## 実行中に判明した変更
+
+- 書式を作る `Result.line` と読む `parse_line` は `run_workspace_tests.py` に置いた。Step 5 は `parse_line` を使う。過去の CI ログの行（先頭に時刻が付く）も同じ形なので読める。
+- 上限は CI の速さに合わせた値なので、手元では超えることがある。`maintenance/scripts` は CI で 8〜12 秒、手元の Mac で約 80 秒。`ci-policy.md` に、手元だけの超過は直さなくてよいと書いた。
+
+## 中断メモ
+
+- **済んだこと**: 実装・テスト・文書。`GITHUB_ACTIONS` と `GITHUB_STEP_SUMMARY` を手元で設定して流し、表と警告が出ることを確かめた
+- **残り**: PR の CI での表示の確認。`maintenance/auto-refactor` の例外は仮の 180 秒で、Step 2 の最後の作業単位で実測に合わせて直す
+- **次にやること**: Step 2 と同じ PR の CI で、`workspace-tests` と `auto-refactor-tests` のサマリーを見る
+- **再開条件**: ユーザーから push と PR の指示がある
+
 ## 作業単位
 
-- [ ] 上限・例外の定義と、サマリー・警告の出力（テストと文書を含む）
+- [x] 上限・例外の定義と、サマリー・警告の出力（テストと文書を含む）
+- [ ] PR の CI で、サマリーの表が両方のジョブに出ることを確かめる
 
 ## 進め方
 

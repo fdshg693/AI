@@ -1,7 +1,7 @@
 ---
 type: Design Decision
 title: CI の方針（テストをいつ・どこで動かすか）
-description: "Explains which tests run when and where in this repository: the time targets (all PR checks within 5 minutes, about 60 seconds per workspace member), what to do in which order when a test suite gets too slow (make it lighter, split it into a parallel job, run it only on related changes, and only as a last resort move it to main or nightly), why every workspace member is tested in the umbrella's CI and not in the submodules, why the same tests run again on pushes to main, and what to check when adding a workspace member or a CI job. Use when a test suite or a PR check becomes slow, when adding a workspace member, a test suite or a CI job, or when deciding whether a test belongs in PR CI, a submodule, main or a nightly run."
+description: "Explains which tests run when and where in this repository: the time targets (all PR checks within 5 minutes, about 60 seconds per workspace member), what to do when CI warns that a member is over its time limit and when an exception is allowed, what to do in which order when a test suite gets too slow (make it lighter, split it into a parallel job, run it only on related changes, and only as a last resort move it to main or nightly), why every workspace member is tested in the umbrella's CI and not in the submodules, why the same tests run again on pushes to main, and what to check when adding a workspace member or a CI job. Use when a test suite or a PR check becomes slow, when CI warns about a member's test time, when adding a workspace member, a test suite or a CI job, or when deciding whether a test belongs in PR CI, a submodule, main or a nightly run."
 tags: [repo-wide]
 generated: { by: reference_agent/claude-opus-5-6, at: 2026-12-25T00:00:00Z }
 status: draft
@@ -30,6 +30,22 @@ status: draft
 2. **別ジョブにして並列にする。** ジョブを分けると checkout や依存の準備がもう 1 回かかるので、短いメンバーは分けない。手順は[別ジョブに分けるとき](#別ジョブに分けるとき)。
 3. **関係する変更があるときだけ動かす。** 依存先の変更を条件から漏らすと、壊れたことに気づけない。
 4. **`main` や夜間だけで動かす。** マージする前に気づけなくなるので、最後の手段にする。
+
+## 時間の警告が出たとき
+
+`workspace-tests` と `auto-refactor-tests` のジョブは、メンバーごとの時間をジョブのサマリーに表で出す。上限を超えたメンバーには警告を付けるが、CI は落とさない。同じテストでも回ごとに最大 3 倍ほど違い、落とすと無関係な PR が止まるため。
+
+1. ほかの回の時間と比べる。1 回だけなら、ランナーの揺れとみて何もしなくてよい。
+2. 続けて出るなら、[目標を超えたとき](#目標を超えたとき)の順で縮める。その PR で足したテストが原因なら、その PR で直す。
+3. 軽量化も並列化もしたうえで届かないときだけ、例外を足す。
+
+上限と例外は [`ci_budget.py`](../scripts/check/ci_budget.py) の `MEMBER_LIMIT_SECONDS` と `LIMIT_EXCEPTIONS` に置く。例外には次の 3 つを書く。
+
+- `seconds` — 上限の秒数。CI で測った時間の約 1.5 倍にする
+- `reason` — これ以上縮められない理由
+- `review_by` — 見直し日。過ぎると警告が出るので、もう一度測り、例外を消すか、上限と日付を直す
+
+手元の `workspace-test` でも、上限を超えると `warning:` の行が出る。上限は CI の速さに合わせた値なので、手元だけで超えても直さなくてよい。
 
 ## 別ジョブに分けるとき
 
@@ -65,7 +81,7 @@ status: draft
    just --justfile maintenance/scripts/justfile workspace-test <メンバーのパス>
    ```
 
-2. PR を出したら、CI での時間もジョブのログで見る。手元と CI では速さが違う。
+2. PR を出したら、CI での時間もジョブのサマリーで見る。手元と CI では速さが違う。
 3. 目標を超えるなら、[目標を超えたとき](#目標を超えたとき)の順で扱う。
 4. テストが端末の設定に頼っていないことを確かめる（[tool-conventions の「テストの OS 依存」](./tool-conventions.md#テストの-os-依存)）。
 
