@@ -1,6 +1,6 @@
 ---
 type: Plan
-status: planning-breakdown
+status: ready
 steps:
   implement: todo
   wrap-up: todo
@@ -8,11 +8,11 @@ steps:
 
 # setup-uv・setup-node を Node.js 24 対応の版へ上げる 実装プラン
 
-> CI の方針のプラン（`ci-policy`）の報告事項から移した。着手する前に「決めること」を決め、[プランレビュー](guides/plan-writing.md#プランレビューサブエージェントに1回依頼する必須)を受けて `ready` にする。
+> CI の方針のプラン（`ci-policy`）の報告事項から移した。
 
 ## やること
 
-`astral-sh/setup-uv@v6` と `actions/setup-node@v4` を、Node.js 24 で動く版へ上げ、CI の「Node.js 20 is deprecated」の警告を消す。
+`astral-sh/setup-uv@v6` と `actions/setup-node@v4` を、Node.js 24 で動く `setup-uv@v7` と `setup-node@v7` へ上げ、CI の「Node.js 20 is deprecated」の警告に、この 2 つが出ないようにする。ほかの Action の警告は対象外（報告事項）。
 
 今は GitHub が Node.js 24 で強制的に動かしているので、壊れてはいない（2026-12-25 の run 51824963370 で警告を確認）。
 
@@ -32,15 +32,23 @@ steps:
 - v9: キャッシュの整理（`prune-cache`）が既定で無効になった
 - v10: `enable-cache: auto` のとき、`pull_request_target`・`workflow_run`・`release` ではキャッシュを使わない
 
+`setup-node` の互換性の無い変更（2026-12-26 にリリースノートと v7 の `action.yml` で確かめた）:
+
+- v5: `packageManager` があると自動でキャッシュする。pnpm も対象
+- v6: 自動のキャッシュを npm だけに限った。このリポジトリは pnpm なので効かない
+- v7: ESM に移行し、ダミーの `NODE_AUTH_TOKEN` を出さなくなった（`registry-url` を使っていないので影響なし）。v4 にあった入力 `always-auth` も無い（使っていない）
+
+使っている入力は、`setup-uv` が `version`、`setup-node` が `node-version`・`cache`・`cache-dependency-path` だけで、どれも v7 に残っている。`setup-uv@v7` の `prune-cache` と `enable-cache` の既定は v6 と同じ。
+
 ## 読むべきファイル・推奨Grep
 
 - Grep: `setup-uv@|setup-node@`（`.github/workflows/` と `tools/.github/workflows/`。隠しフォルダなので `rg --hidden`）— 使っている場所と `with` の入力
 - `maintenance/docs/dependency-policy.md` — 版を上げるときの方針
-- `setup-node` の v5・v6・v7 のリリースノート — 互換性の無い変更（まだ読んでいない）
 
 ## 触るファイル
 
 - 変更 `.github/workflows/` の `umbrella-check.yml`・`ci-time-report.yml`・`dependency-refresh.yml`・`model-refresh.yml`（両方の Action か `setup-uv`）、`skill-site.yml`・`openrouter-site.yml`・`tools-site.yml`（`setup-node`）
+- 変更 `maintenance/docs/dependency-policy.md`
 - 変更 `tools/.github/workflows/tool-release.yml`（サブモジュール。`setup-uv` 2 か所、`setup-node` 1 か所）
 
 `gaw-issue-triage.lock.yml` は生成物で、すでに `setup-node` v7.0.0 を使っているので触らない。
@@ -48,19 +56,33 @@ steps:
 ## 決定事項・注意点
 
 - GitHub Actions はタグ指定のままにし、`actions.lock` は使わない（`dependency-policy` のプランで決めた）。
-- **決めること**: `setup-uv` を `@v7` にするか、最新を完全な版で書くか。完全な版は、自動では上がらない代わりに、中身が変わらない。
+- `setup-uv` は `@v7` にする。目的の警告が消える最小の更新で、キャッシュの既定も変わらない。`dependency-policy.md` の「メジャー更新は、理由があるときだけ」にも合う。v7 は 2026-03 の v7.6.0 から更新が無いので、次に上げる理由ができたら、完全な版で書くことになる。
+- `setup-node` は `@v7` にする。v5 は pnpm でも自動でキャッシュするので、pnpm を入れないジョブ（`umbrella-check.yml` の `check`・`workspace-tests`）で落ちるおそれがある。
 - `umbrella-check.yml` の 4 つのジョブは必須チェック。落ちると、すべての PR がマージできなくなる。ジョブの名前は変えない。
-- `tool-release.yml` は PR の CI では動かない。次のリリースで初めて試されるので、入力の変更を先に読んで確かめる。
-- キャッシュの既定が変わるので、上げる前後で CI の時間を比べる（`just ci-time-report`）。
+- `tool-release.yml` は PR の CI では動かない。`setup-uv` は `tools` の `main` への push で毎回試される。`setup-node` は、Node のパッケージに新しい版があるときまで試されない。
+- `skill-site.yml`・`openrouter-site.yml`・`tools-site.yml` は、PR でビルドまで試せる。`main` へマージすると、本番へのデプロイも走る。
+- `model-refresh.yml`・`dependency-refresh.yml`・`ci-time-report.yml` は毎月 1 日と手動でだけ動く。手動で動かすと issue が作られることがあるので、2027-01-01 の定期実行で確かめる。
+- push は `tools` を先にする。逆だと、サブモジュールの checkout が失敗して必須チェックが全部落ちる。
+- `dependency-policy` の Step 8（uv 0.14 系へ）も `tool-release.yml` の近い行を変える。こちらを先に入れる。
+- `setup-uv` のキャッシュのキーが変わるので、最初の 1 回は必ず外れる。CI の時間は、何回か動いたあとに `just ci-time-report` で比べる。
 
 ## ルール更新ポイント
 
-- 完全な版で書くことにしたら、`maintenance/docs/dependency-policy.md` に、誰がいつ上げるかを書く。
+- `maintenance/docs/dependency-policy.md` に、`setup-uv` は v8 以降に短いタグが無いことを書く。
+
+## 作業単位
+
+- [ ] `tools` の `tool-release.yml` を上げ、サブモジュールでコミットする
+- [ ] アンブレラの 7 つのワークフローを上げ、`tools` のポインタと一緒にコミットする（`dependency-policy.md` も）
+
+確かめ方: 古い版の参照が残っていないこと、`actionlint`（`mise x actionlint -- actionlint`）、`just versions-check`。2 つの Action が警告に出ないことと必須チェックの成功は、push したあとの CI で見る。
 
 ## 進め方
 
 - **実行主体**: メインエージェント。サブモジュールの `tools` は 2 段階でコミットする。
 
 ## 報告事項
+
+- Node.js 20 の Action がほかにも残っていて、警告は全部は消えない。`skill-site.yml` の `upload-artifact@v4`・`download-artifact@v4`、`tools-site.yml` の `configure-pages@v5`・`upload-pages-artifact@v3`・`deploy-pages@v4`、`codex-issue-triage.yml` の `github-script@v7`。
 
 ## 完了記録
