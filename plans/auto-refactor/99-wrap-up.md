@@ -18,7 +18,9 @@ type: Plan Step
 - [ ] `round3` の検査が起動した `learning.py ... _serve` のプロセスが残っていた（Step 07）。守りの強さの検査が、テストの起動したサーバーを片付けられていない
 - [ ] skill-tools: 値の無い `meta:` を、カタログは「meta なし」と読むが、`needs` は `frontmatter metadata must be a mapping` で落ちる（Step 07）。`s7-pkg` 6 で足した `test_needs.py` の例がこの動きを固定しているので、直すときは一緒に変える
 - [ ] 実装役が「決まりのせいで直せない」と返しても破棄になる（Step 07）。仕様かテストの段階へ戻す案は、直した版でもまだ起きるなら考える
-- [ ] 採用した 5 件に対する任意の改善（Step 07）。[記録](progress/07-targeted-trial.md)の「任意の改善」
+- [ ] skill-tools: フックの登録ファイルの `hooks` が `{"hooks": []}` のように型違いだと、`status` が一覧を出さずに終了コード 4 で終わる（Step 07）。`status_cmd.py` の `remove_recorded` が投げる `InstallError` を受けていない
+- [ ] pyinspect: Ctrl-C で止めると、キャッシュの横に `<版>.tmp-<pid>` が残る（Step 07）。後始末が `except Exception` なので `KeyboardInterrupt` で動かない
+- [ ] 採用した 7 件に対する任意の改善（Step 07）。[記録](progress/07-targeted-trial.md)の「任意の改善」
 
 ## 完了記録
 
