@@ -1,8 +1,8 @@
 ---
 type: Plan
-status: ready
+status: implementing-in-progress
 steps:
-  implement: todo
+  implement: done
   wrap-up: todo
 ---
 
@@ -72,8 +72,8 @@ steps:
 
 ## 作業単位
 
-- [ ] `tools` の `tool-release.yml` を上げ、サブモジュールでコミットする
-- [ ] アンブレラの 7 つのワークフローを上げ、`tools` のポインタと一緒にコミットする（`dependency-policy.md` も）
+- [x] `tools` の `tool-release.yml` を上げ、サブモジュールでコミットする
+- [x] アンブレラの 7 つのワークフローを上げ、`tools` のポインタと一緒にコミットする（`dependency-policy.md` も）
 
 確かめ方: 古い版の参照が残っていないこと、`actionlint`（`mise x actionlint -- actionlint`）、`just versions-check`。2 つの Action が警告に出ないことと必須チェックの成功は、push したあとの CI で見る。
 
@@ -83,6 +83,7 @@ steps:
 
 ## 報告事項
 
+- 未確認: push のあと、必須チェックが通ることと、2 つの Action が警告に出ないことを CI で見る。
 - Node.js 20 の Action がほかにも残っていて、警告は全部は消えない。`skill-site.yml` の `upload-artifact@v4`・`download-artifact@v4`、`tools-site.yml` の `configure-pages@v5`・`upload-pages-artifact@v3`・`deploy-pages@v4`、`codex-issue-triage.yml` の `github-script@v7`。
 
 ## 完了記録
