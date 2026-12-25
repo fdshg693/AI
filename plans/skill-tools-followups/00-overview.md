@@ -4,7 +4,7 @@ status: implementing-in-progress
 steps: # 上から実行順
   01-skill-tools-fixes: done
   02-windows-tests: done
-  03-skill-docs: todo
+  03-skill-docs: done
   99-wrap-up: todo
 ---
 
@@ -57,6 +57,7 @@ steps: # 上から実行順
 ### 新規
 
 - `tools/skill-tools/tests/test_file_lock.py`
+- `skills/plugins/coding/skills/gh-pr/pr-list.py`
 
 ### 変更
 

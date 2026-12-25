@@ -31,6 +31,7 @@ type: Plan Step
 - 変更: `skills/plugins/cc-knowledge/skills/claude-code-memory/SKILL.md`
 - 変更: `skills/plugins/coding/skills/review/SKILL.md`
 - 変更: `skills/plugins/coding/skills/gh-pr/SKILL.md`、`README.md`
+- 新規: `skills/plugins/coding/skills/gh-pr/pr-list.py`
 
 3 つの `SKILL.md` は `meta.version` も 1 つ上げる。
 
@@ -48,15 +49,19 @@ type: Plan Step
 - `.claude/skills/gh-pr/` は導入済みのコピーで、source を直しても変わらない。先に `skill-tools skills update` で更新してから、このリポジトリで、これまでどおりブランチ・リポジトリ・PR 一覧が出る。
 - `rg "configuring-settings|pr-check" skills tools maintenance registry templates` が 0 件になる。
 
+## 実行中に判明した変更
+
+- PR 一覧の `"$(git branch --show-current)"` は、通常の権限モードでは事前に検査できず、修正前から読み込みが止まっていた（`|| echo` を足しても同じ。引用符を外しても止まる。Claude Code 2.1.354 で確認）。許可は増やさず、一覧の取得を `pr-list.py` に移した。
+
 ## ルール更新ポイント
 
 - `gh-pr/README.md` の「対象リポジトリの決まり方」に、remote が無いときの扱いと、fork が対象外である理由を足す。
 
 ## 作業単位
 
-- [ ] 古いスキル名 2 件
-- [ ] `gh-pr` の読み込みと fork の注意書き
-- [ ] アンブレラで `skills` のポインタを更新
+- [x] 古いスキル名 2 件
+- [x] `gh-pr` の読み込みと fork の注意書き
+- [x] アンブレラで `skills` のポインタを更新
 
 ## 進め方
 
