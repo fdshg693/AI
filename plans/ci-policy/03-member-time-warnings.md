@@ -46,10 +46,10 @@ type: Plan Step
 
 ## 中断メモ
 
-- **済んだこと**: 実装・テスト・文書。`GITHUB_ACTIONS` と `GITHUB_STEP_SUMMARY` を手元で設定して流し、表と警告が出ることを確かめた
-- **残り**: PR の CI での表示の確認。`maintenance/auto-refactor` の例外は仮の 180 秒で、Step 2 の最後の作業単位で実測に合わせて直す
-- **次にやること**: Step 2 と同じ PR の CI で、`workspace-tests` と `auto-refactor-tests` のサマリーを見る
-- **再開条件**: ユーザーから push と PR の指示がある
+- **済んだこと**: 実装・テスト・文書。PR [#36](https://github.com/fdshg693/AI/pull/36) の CI で、`auto-refactor` が仮の上限 180 秒を超えた回に、警告が PR の注釈として出た。上限は 260 秒に直した
+- **残り**: サマリーの表の見た目の確認。ログインした画面でしか見られず、API でも読めないので、エージェントは確かめられない。書き込みで失敗した回は無い
+- **次にやること**: [CI の実行](https://github.com/fdshg693/AI/actions/runs/51783456914)のページを開き、`workspace-tests` と `auto-refactor-tests` の両方に「Test time per workspace member」の表があることを見る。あれば最後の作業単位に印を付け、このステップを `done` にする
+- **再開条件**: ユーザーが画面で表を確かめる
 
 ## 作業単位
 

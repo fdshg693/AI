@@ -29,11 +29,11 @@ class LimitException:
 # Members allowed to take longer. Past ``review_by`` the run warns.
 LIMIT_EXCEPTIONS = {
     "maintenance/auto-refactor": LimitException(
-        seconds=180,
+        seconds=260,
         reason=(
             "Its tests run whole campaigns in cloned repositories, and no single test stands "
-            "out. It already runs in a job of its own with 4 workers. The limit is provisional: "
-            "set it to about 1.5 times the time measured in CI."
+            "out. It already runs in a job of its own with 4 workers. CI took 139 to 221 seconds "
+            "in 4 runs. Above 260 the job, with its setup, no longer fits in 5 minutes."
         ),
         review_by=dt.date(2027, 6, 30),
     ),
