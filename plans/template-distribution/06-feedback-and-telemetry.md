@@ -60,6 +60,8 @@ editable install の端末では、push の前でもこの版が動く。デプ�
 - 送る形は、`infra` の `handler.py` の `build_item` に手元で通して確かめた（`event` の 3 操作と `fb`）。
 - `read_events`（厳格な読み取り）を使うコマンドは無かった。集計は `read_events_lenient` だけ。
 - Windows では `test_concurrent_appends_keep_every_line` と `test_tool_entry_uses_the_readme_for_lexical_text_only` が、この変更の前から失敗する。
+- 公開（2026-12-24）が収集 API のデプロイ（2026-12-25）より先になった。その間に `template` を記録した端末があれば、その記録は失われている可能性がある。
+- デプロイの確認が済んだので、`SKILL_TOOLS_TELEMETRY_DISABLE=1` はもう要らない。
 
 ## ルール更新ポイント
 
@@ -68,15 +70,8 @@ editable install の端末では、push の前でもこの版が動く。デプ�
 ## 作業単位
 
 - [x] 実装・テスト・docs・スキル — skill-tools 0.26.0。`tools` の `windows` ブランチの `89f1b07`
-- [ ] 公開 — [Step 5](05-ingest-api.md) の「mac の結果の確認」が済んでから `tools` → アンブレラの順に push する
-- [ ] 公開後の確認 — 実際の収集 API へ `event` と `fb` を 1 件ずつ送り、`telemetry/sent.jsonl` で `sent` になる
-
-## 中断メモ
-
-- **済んだこと**: 送る側の実装・テスト・文書（`tools` の `89f1b07`）。ローカルのコミットだけで、**未 push**
-- **残り**: 公開と、公開後の確認
-- **次にやること**: `tools` → アンブレラの順に push する（ユーザーの指示を得てから）
-- **再開条件**: Step 5 のデプロイの確認が済むこと
+- [x] 公開 — `89f1b07` は 2026-12-24 に `tools` の `main` に入った（PR #22）
+- [x] 公開後の確認 — mac の `telemetry/sent.jsonl` で、`event`（0.31.0、`plans` の導入 2 件）と `fb`（0.31.3、2026-12-26 に送った確認用 1 件）が `sent`
 
 ## 進め方
 

@@ -6,8 +6,8 @@ steps:
   02-catalog-and-search: done
   03-install-and-update: done
   04-rollout: done
-  05-ingest-api: paused
-  06-feedback-and-telemetry: paused
+  05-ingest-api: done
+  06-feedback-and-telemetry: done
   99-wrap-up: todo
 ---
 

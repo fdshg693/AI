@@ -116,4 +116,4 @@ steps:
 
 - 実行主体は、Step 2 の候補出しだけサブエージェント、ほかはメイン。
 - ステップごとに、サブモジュールでコミット → アンブレラでポインタ更新、まで終えてから次へ進む。
-- [template-distribution](../template-distribution/00-overview.md) は、`tools` の `windows` ブランチにある未公開の 0.24〜0.26 の公開を待っている。このプランのコミットは同じ履歴に積まれるので、**どのステップの終わりでも公開できる状態を保つ**。着手は妨げないので `depends_on` には書かない。
+- [template-distribution](../template-distribution/00-overview.md) の 0.24〜0.26 は公開済みで、収集 API も `template` を受け取る（2026-12-26 に確認）。**どのステップの終わりでも公開できる状態を保つ**。

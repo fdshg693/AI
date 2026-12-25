@@ -61,6 +61,8 @@ type: Plan Step
 
 - `_SKILL_KINDS` は `template` も含むので `_EVENT_KINDS` に改名した。
 - Step 1〜4 のコミットも未 push だった。アンブレラだけを push するとポインタの先が無くなるので、「やること」2 に対象のサブモジュールを足した。
+- 結果の確認は Windows でなく mac で行った（2026-12-26）。
+- plan には収集 Lambda のほかに `aws_iam_role_policy.stopper` の更新も出た。README にある既知の表示で中身は同じ。実際に変わったのは収集 Lambda だけ。
 
 ## ルール更新ポイント
 
@@ -70,14 +72,7 @@ type: Plan Step
 
 - [x] handler とテスト — `infra` の `c959c7f`（`windows` ブランチ）。`just test` は 56 件成功
 - [x] push と依頼の送信 — 2026-12-23 に送信。依頼の ID: `864e6b46-e222-440a-a5ed-14cd54017b3d`（宛先は端末 `mac`）
-- [ ] mac の結果の確認
-
-## 中断メモ
-
-- **済んだこと**: 受け側のコードとテスト（`infra` の `c959c7f`）、push、mac への依頼
-- **残り**: mac でのデプロイと、その結果の確認
-- **次にやること**: `agent-mailbox show 864e6b46-e222-440a-a5ed-14cd54017b3d` で返信を見る。2026-12-24 の時点では未着手
-- **再開条件**: mac から `done` の返信が届くこと
+- [x] mac の結果の確認 — 2026-12-25 にデプロイ済み。`template` の `event`・`fb` と `skill` の `event` は、どれも 202 で `rejected` は空。適用後の plan は差分なし
 
 ## 進め方
 
