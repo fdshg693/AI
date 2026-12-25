@@ -1,9 +1,9 @@
 ---
 type: Plan
-status: implementing-in-progress
+status: implementing-done
 steps:
   implement: done
-  wrap-up: todo
+  wrap-up: done
 ---
 
 # setup-uv・setup-node を Node.js 24 対応の版へ上げる 実装プラン
@@ -88,3 +88,5 @@ steps:
 - Node.js 20 の Action がほかにも残っていて、警告は全部は消えない。`skill-site.yml` の `upload-artifact@v4`・`download-artifact@v4`、`tools-site.yml` の `configure-pages@v5`・`upload-pages-artifact@v3`・`deploy-pages@v4`、`codex-issue-triage.yml` の `github-script@v7`。
 
 ## 完了記録
+
+2026-12-26 に完了。AI-tools#26 と AI#40 で `main` に入れ、マージ後の CI とデプロイも成功した。未確認の項目と残りの Action は `remaining-actions-node24.md` に書き写した。ユーザーの了承を得て、このプランを削除する。
