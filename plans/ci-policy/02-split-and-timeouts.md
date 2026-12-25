@@ -88,12 +88,19 @@ type: Plan Step
 - `ci-policy.md`: 別ジョブに分けたメンバーの一覧の置き場所と、分けるときの手順。制限時間の決め方（普段の最大の 3 倍、最低 10 分）
 - `tool-conventions.md`: CI のジョブの説明（全メンバーを 1 ジョブで流す、という記述）を直す
 
+## 中断メモ
+
+- **済んだこと**: 作業単位の 1〜4。手元の Mac の 4 並列で 174 件が 3 回続けて成功した（128・125・120 秒）。`os.fork` のテストは、新しいプロセスで動かす形に書き換えられたので、並列の外で流す手順は要らない。`auto-refactor-tests` は Node を使わないので、準備から外した
+- **残り**: PR の CI での時間の確認（作業単位の 5）
+- **次にやること**: `tools` を先に push してからアンブレラを push し、PR の CI の時間を 3 回分見る。`auto-refactor-tests` の件数が 174 件であることも見る
+- **再開条件**: ユーザーから push と PR の指示がある
+
 ## 作業単位
 
-- [ ] `pytest-xdist` を足し、`os.fork` を使うテストを直して、4 並列で全件通す
-- [ ] `run_workspace_tests.py` に除外と並列数を足し、`umbrella-check.yml` に `auto-refactor-tests` を作る（テストと文書を含む）
-- [ ] アンブレラのワークフローに `timeout-minutes` を付け、決め方を `ci-policy.md` に書く
-- [ ] `tool-release.yml` に `timeout-minutes` を付ける（`tools` でコミットし、ポインタを更新）
+- [x] `pytest-xdist` を足し、`os.fork` を使うテストを直して、4 並列で全件通す
+- [x] `run_workspace_tests.py` に除外と並列数を足し、`umbrella-check.yml` に `auto-refactor-tests` を作る（テストと文書を含む）
+- [x] アンブレラのワークフローに `timeout-minutes` を付け、決め方を `ci-policy.md` に書く
+- [x] `tool-release.yml` に `timeout-minutes` を付ける（`tools` でコミットし、ポインタを更新）
 - [ ] PR の CI で時間を確かめ、結果をこのファイルに書く。Step 3 の例外の上限が仮の値なら、実測に合わせて直す
 
 ## 進め方
