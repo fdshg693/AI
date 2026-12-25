@@ -2581,7 +2581,7 @@ wheels = [
 
 [[package]]
 name = "pyinspect-cli"
-version = "0.1.18"
+version = "0.1.19"
 source = { editable = "tools/pyinspect" }
 dependencies = [
     { name = "packaging" },
@@ -3104,7 +3104,7 @@ wheels = [
 
 [[package]]
 name = "skill-tools"
-version = "0.31.2"
+version = "0.31.3"
 source = { editable = "tools/skill-tools" }
 dependencies = [
     { name = "pathspec" },
