@@ -23,6 +23,7 @@ from __future__ import annotations
 
 import argparse
 import datetime as dt
+import functools
 import json
 import subprocess
 import sys
@@ -113,10 +114,21 @@ Measured = dict[Key, Times]
 # --- Reading ------------------------------------------------------------------
 
 
+@functools.cache
+def gh_api_options() -> tuple[str, ...]:
+    """Newer versions of ``gh`` refuse to print the color codes in job logs without this option,
+    and older ones do not know it. The output is never shown in a terminal."""
+    option = "--allow-escape-sequences"
+    result = subprocess.run(
+        ["gh", "api", "--help"], capture_output=True, encoding="utf-8", errors="replace", timeout=30
+    )
+    return (option,) if option in result.stdout else ()
+
+
 def gh_api(path: str) -> str:
     """The response body. ``gh`` fills in {owner}/{repo} from the git remote."""
     result = subprocess.run(
-        ["gh", "api", path],
+        ["gh", "api", *gh_api_options(), path],
         cwd=REPO_ROOT,
         capture_output=True,
         encoding="utf-8",
