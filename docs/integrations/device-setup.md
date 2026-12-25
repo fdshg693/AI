@@ -88,6 +88,7 @@ status: stable
 | `workflow-automation-timer`<br>automation の定期実行 | `automation timer` を使う | 登録するジョブが無く、定期実行されない | 見本から `timer.yaml` を作り、`automation timer sync` で登録する（**本人が行う**） | [手順](../../workflow/automation/README.md) |
 | `workflow-automation-issue`<br>automation の ISSUE トリガー | `automation issue` を使う | 起動時にエラーになる | 見本から `github-issue.yaml` を作る（**本人が行う**） | [手順](../../workflow/automation/README.md#issue-トリガー) |
 | `workflow-playwright-app`<br>playwright-app の API キー | `playwright-app` を使う | AI を使う機能がエラーになる | 見本から `.env` を作り、`OPENAI_API_KEY` を入れる（**本人が行う**） | [手順](../../workflow/playwright-app/README.md) |
+| `workflow-site-review-config`<br>site-review の評価の設定 | `site-review run`（課金あり）を使う。`map` だけなら要らない | `site-review run` が起動時にエラーになる | 見本から `config.toml` を作る。`ANTHROPIC_API_KEY` が無ければ claude CLI のログインを使う（**本人が行う**） | [手順](../../workflow/site-review/README.md) |
 | `mcps-memo`<br>memo の設定 | MCP サーバー `memo` を手元で動かす | 意味検索が使えない | 見本から `.env` を作り、`OPENAI_API_KEY` を入れる（**本人が行う**） | [手順](../../mcps/memo/README.md) |
 | `mcps-dynamic-prompt`<br>dynamic_prompt の設定（HTTP で動かすとき） | MCP サーバー `dynamic_prompt` を手元で HTTP で動かす | HTTP での起動と認証の設定が入らない。stdio なら無くても動く | 見本から `.env` を作る（**本人が行う**） | [手順](../../mcps/dynamic_prompt/README.md) |
 | `mcps-dynamic-prompt-admin`<br>dynamic_prompt の管理画面の設定 | `dynamic_prompt` の管理画面を手元で動かす | 管理画面にログインできない | 見本から `.env` を作る（**本人が行う**） | [手順](../../mcps/dynamic_prompt/admin-web/README.md) |
