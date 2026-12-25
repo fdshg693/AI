@@ -83,7 +83,8 @@ steps:
 
 ## 報告事項
 
-- 未確認: push のあと、必須チェックが通ることと、2 つの Action が警告に出ないことを CI で見る。
+- 確認済み（2026-12-26）: AI#40 の CI は、必須の 4 ジョブを含めてすべて成功し、2 つの Action は Node.js 20 の警告に出なくなった。`tool-release.yml` は AI-tools#26 のマージ後の run 51827756939 で成功した（新しい版が無いので、`setup-node` は動いていない）。
+- 未確認: `model-refresh.yml`・`dependency-refresh.yml`・`ci-time-report.yml` は、2027-01-01 の定期実行で見る。`tool-release.yml` の `setup-node` は、次に Node のパッケージをリリースするときに見る。
 - Node.js 20 の Action がほかにも残っていて、警告は全部は消えない。`skill-site.yml` の `upload-artifact@v4`・`download-artifact@v4`、`tools-site.yml` の `configure-pages@v5`・`upload-pages-artifact@v3`・`deploy-pages@v4`、`codex-issue-triage.yml` の `github-script@v7`。
 
 ## 完了記録
