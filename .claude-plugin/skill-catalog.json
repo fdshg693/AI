@@ -670,7 +670,7 @@
     {
       "path": "tools/_plugin/my-tools/skills/skill-tools-cli",
       "name": "skill-tools-cli",
-      "description": "ai-tools.yamlに登録済みのAgent Skillを一覧・他プロジェクトへ配置し、スキル・フック・CLIツール・テンプレートを横断検索し、repo-hooks.yamlのエージェントフックを配置・登録し、テンプレートを導入・更新する`skill-tools` CLIの使い方を説明する。手元のプロジェクトへスキル・フック・テンプレートを導入したい、テンプレートの更新で出た衝突を片付けたい、配布対象を確認したい、自然文や本文語彙でスキル・フック・ツールを検索したい、source（local clone / GitHub）やindexの解決結果を確認したい、入れたスキルやフックが黙って動かない・端末に足りない設定を`skill-tools doctor`で調べたい、スキル・ツール・フック・テンプレートの使い方フィードバックを`skill-tools feedback add`で残したい場合に使う。スキルの新規作成・SKILL.mdの編集自体は対象外。"
+      "description": "ai-tools.yamlに登録済みのAgent Skillを一覧・他プロジェクトへ配置し、スキル・フック・CLIツール・テンプレートを横断検索し、repo-hooks.yamlのエージェントフックを配置・登録し、テンプレートを導入・更新する`skill-tools` CLIの使い方を説明する。手元のプロジェクトへスキル・フック・テンプレートを導入したい、テンプレートの更新で出た衝突を片付けたい、配布対象を確認したい、自然文や本文語彙でスキル・フック・ツールを検索したい、source（local clone / GitHub）やindexの解決結果を確認したい、入れたスキルやフックが黙って動かない・端末に足りない設定を`skill-tools doctor`で調べたい、他リポジトリで使っているスキル・フック・ツールの不具合を直してsource（AIリポジトリのclone）へ反映したい（`skills upstream`・`hooks upstream`・`tools reinstall`）、直せないときに使い方フィードバックを`skill-tools feedback add`で残したい場合に使う。スキルの新規作成は対象外（配置先で直したスキルをsourceへ書き戻す手順は含む）。"
     },
     {
       "path": "tools/_plugin/my-tools/skills/task-tracker",

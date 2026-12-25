@@ -64,6 +64,7 @@ fb/
 .codex/config.toml
 .mcp.json
 /skill-tools.yaml
+/maintenance/auto-refactor/config.toml
 
 # skill-tools skills install でこの checkout に入れたスキルのコピー（実体はプラグインに 1 か所だけ置く）
 /.claude/skills/

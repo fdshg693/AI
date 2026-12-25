@@ -41,21 +41,18 @@ local_configs:
   - path: infra/agent-mailbox/terraform/terraform.tfvars
     example: infra/agent-mailbox/terraform/terraform.tfvars.example
     reason: Budget notification email for the agent-mailbox AWS stack.
-  - path: infra/ai-logs/terraform/archive/terraform.tfvars
-    example: infra/ai-logs/terraform/archive/terraform.tfvars.example
-    reason: Azure subscription ID and storage account name for the ai-logs Blob archive.
   - path: infra/ai-logs/terraform/ingest/terraform.tfvars
     example: infra/ai-logs/terraform/ingest/terraform.tfvars.example
     reason: Budget notification email and the accepted token hashes for the ai-logs AWS receiver.
-  - path: infra/ai-logs/terraform/terraform.tfvars
-    example: infra/ai-logs/terraform/terraform.tfvars.example
-    reason: Sakura Cloud API key/secret and SSH public key for the ai-logs VM.
   - path: infra/azure-speech/terraform/terraform.tfvars
     example: infra/azure-speech/terraform/terraform.tfvars.example
     reason: Azure subscription ID and Speech resource name for the azspeech CLI's Azure AI Speech resource.
   - path: infra/skill-tools-telemetry/terraform/terraform.tfvars
     example: infra/skill-tools-telemetry/terraform/terraform.tfvars.example
     reason: Budget notification email and the client ingest key for the skill-tools telemetry AWS stack.
+  - path: maintenance/auto-refactor/config.toml
+    example: maintenance/auto-refactor/config.example.toml
+    reason: Models, per-role limits and campaign limits for the automated refactoring loop.
   - path: mcps/dynamic_prompt/.env
     example: mcps/dynamic_prompt/.env.example
     reason: dynamic_prompt runtime settings (DB backend, GCS/Firestore, OAuth) for local runs.

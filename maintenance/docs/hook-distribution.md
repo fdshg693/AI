@@ -18,6 +18,7 @@ agent-compat/hooks/agent-tooling/agent_tooling/adapters/<agent>/<id>.py         
         ▼
 agent-compat/hooks/agent-tooling/agent_tooling/hooks/generated/<agent>/<id>.*   ← 相対 import をインライン化した単一ファイル（コミットする生成物）
 agent-compat/hooks/agent-tooling/agent_tooling/hooks/generated/catalog.json     ← 全 hook.yaml とファイル一覧の集約
+agent-compat/hooks/agent-tooling/agent_tooling/hooks/generated/sourcemap.json   ← 配布ファイルの行 → 元のソースの行と再ビルドのコマンド（skill-tools hooks upstream が読む）
         │  registry/repo-hooks.yamlがカタログの所在を指す
         ▼
 skill-tools hooks list / install / installed / update / remove

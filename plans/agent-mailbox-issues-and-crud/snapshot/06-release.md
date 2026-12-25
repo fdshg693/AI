@@ -1,0 +1,56 @@
+---
+type: Plan Step
+status: ready
+---
+
+# Step 6: 文書・版・配備
+
+## やること
+
+- `infra/agent-mailbox/README.md` の API の表（新経路・新しい本文の項目）と Web UI の画面表を更新する。
+- `tools/agent-mailbox/README.md`・`AI_HELP_NOTES` は Step1・3 で更新済みのものを、読み直して食い違いが無いかだけ見る。
+- `tools/_plugin/my-tools/skills/agent-mailbox-cli/SKILL.md` と同じフォルダの `README.md`（設計意図）を直し、`meta.version` を上げる。プラグインの `plugin.json` の版を上げる必要があるかは `changing-skills-and-tools` の手順で確かめる。
+- `tools/agent-mailbox/pyproject.toml` の minor を手で上げる。
+- `infra/agent-mailbox` で `just test`・`just plan`・`just apply`（Lambda の更新だけで、削除・作り直しが無いことを plan で確かめる）・`just web-deploy`。
+- tools の `main` に CLI が入りタグができた後、`lambda/versions.py` の `RECOMMENDED_CLI` を上げて再度 `just apply`。
+- 各サブモジュールでコミットし、アンブレラでポインタを更新する。
+
+## 読むべきファイル・実行推奨Grep
+
+**手順と規則（優先度: 高）**
+
+- 読む: `infra/agent-mailbox/AGENTS.md`「CLI の版」「実機での確認」
+- 読む: `maintenance/plugin/skills/committing/SKILL.md`（2 段階コミット）
+- 読む: `maintenance/plugin/skills/changing-skills-and-tools/SKILL.md`（スキルとツールの変更手順）
+
+**直す箇所（優先度: 中）**
+
+- Grep: `claim できない`・`できる人`・`宛先の端末` を `tools/_plugin/my-tools/skills/agent-mailbox-cli/SKILL.md` と `tools/agent-mailbox/` で — 撤廃した制限の記述の残り
+
+## 触るファイル
+
+### 変更
+
+- `infra/agent-mailbox/README.md`
+- `infra/agent-mailbox/lambda/versions.py`（タグの後）
+- `tools/agent-mailbox/README.md`・`pyproject.toml`
+- `tools/_plugin/my-tools/skills/agent-mailbox-cli/SKILL.md`・`README.md`
+
+## 決定事項・注意点／落とし穴
+
+| 決定・注意                                                                                                                                                                                                                                                                                                                                       | 理由                                                        |
+| ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------- |
+| `MINIMUM_CLI` は上げない                                                                                                                                                                                                                                                                                                                         | API の変更はすべて追加。古い CLI と受信フックはそのまま動く |
+| スキルの「着手者が別にいる依頼は `claim` できない」は残す（`already_claimed` は状態の検査として残る）。そのうえで「ほかの環境が着手した依頼も `done`・`decline`・`release` でき、ほかの環境宛の依頼も読める・`show --mark-read` で既読にできる。ただしユーザーの了承を得てから」を書き足す。届いた依頼を報告して了承を得てから操作する手順は残す | 権限は撤廃したが、勝手に他環境の作業を奪わない運用は保つ    |
+| 配備は Lambda を先、Web UI を後                                                                                                                                                                                                                                                                                                                  | 新しい UI が古い API を呼ぶと 404 になる                    |
+| 実機での確認は続けて呼ぶと 429 に当たる。間を空けて、`inbox --all`・`show --mark-read`・`issue` を 1 回ずつ確かめる                                                                                                                                                                                                                              | AGENTS.md「実機での確認」                                   |
+
+## ルール更新ポイント
+
+- `tools/_plugin/my-tools/skills/agent-mailbox-cli/SKILL.md`: 上の表のとおり。スキル本文にスキル外のパスを書かない
+- 発行済みの URL を文書・コミットメッセージに書かない（AGENTS.md）
+
+## 進め方
+
+- **実行主体**: メインのエージェント。`just apply`・`just web-deploy` は外部に影響するので、実行前にユーザーの確認を取る。
+- **TODO化**: 「文書とスキル」「版と配備」「推奨版の引き上げ」「ポインタ更新」の 4 項目。
