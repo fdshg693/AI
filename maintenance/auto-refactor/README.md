@@ -156,7 +156,7 @@ just auto-refactor trial trial1 --gate-only shapes # 課金なし。見本の名
 ## テスト
 
 ```sh
-uv run --directory maintenance/auto-refactor pytest
+uv run --directory maintenance/auto-refactor pytest -n 4 --dist worksteal
 ```
 
-直列で 5 分ほど（ファイルや `-k` で分けて並列に流せる）。小さな Git リポジトリを一時フォルダに作り、本物の解析とテストを流す。実 API は呼ばず、エージェントは `FakeCore` の台本で動かす。
+4 並列で 2 分ほど、`-n` を付けずに直列で流すと 5〜6 分かかる。小さな Git リポジトリを一時フォルダに作り、本物の解析とテストを流す。実 API は呼ばず、エージェントは `FakeCore` の台本で動かす。

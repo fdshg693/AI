@@ -237,8 +237,7 @@ def ws(origin, tmp_path) -> workspace.Workspace:
     return created
 
 
-@pytest.fixture
-def scope() -> config.Scope:
+def make_scope() -> config.Scope:
     return config.Scope(
         judge_paths=("maintenance/", "pyproject.toml"),
         exclusions=(config.Exclusion(("*/frozen.py",), "テスト用の対象外"),),
@@ -248,10 +247,19 @@ def scope() -> config.Scope:
 
 
 @pytest.fixture
-def gate_config() -> config.GateConfig:
+def scope() -> config.Scope:
+    return make_scope()
+
+
+def make_gate_config() -> config.GateConfig:
     # knip と jscpd は node_modules が要るので、ここでは外す（jscpd の複製の判定は単体で試す）。
     real = config.load_gate()
     return dataclasses.replace(real, collectors=("lizard", "ruff", "size", "vulture"), jobs=4)
+
+
+@pytest.fixture
+def gate_config() -> config.GateConfig:
+    return make_gate_config()
 
 
 @pytest.fixture

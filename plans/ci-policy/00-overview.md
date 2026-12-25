@@ -3,7 +3,7 @@ type: Plan
 status: implementing-in-progress
 steps:
   01-policy-doc: done
-  02-split-and-timeouts: todo
+  02-split-and-timeouts: in-progress
   03-member-time-warnings: todo
   04-required-checks: todo
   05-ci-time-report: todo

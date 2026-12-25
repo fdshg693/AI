@@ -6,6 +6,9 @@ import dataclasses
 import json
 import os
 import signal
+import subprocess
+import sys
+from pathlib import Path
 
 import pytest
 from agentflow.common.fake_core import FakeCore, FakeStep
@@ -20,7 +23,7 @@ from auto_refactor.settings import load_settings
 from auto_refactor.state import ADOPTED, ANYWHERE, DISCARDED, REVERTED, SKIPPED, Focus, Store
 from auto_refactor.workspace import open_workspace
 
-from .conftest import CORE, PACKAGE
+from .conftest import CORE, PACKAGE, make_gate_config, make_scope
 from .test_samples import CLASSIFY, GOOD_CLASSIFY
 
 CORE_PATH = f"{PACKAGE}/shapes/core.py"
@@ -150,45 +153,57 @@ def shared_cache(tmp_path_factory):
     return tmp_path_factory.mktemp("cache")
 
 
+def make_campaign(
+    home: Path,
+    tmp_path: Path,
+    core: Script,
+    scope: config.Scope,
+    gate_config: config.GateConfig,
+    focus: Focus = ANYWHERE,
+    **limits,
+) -> Campaign:
+    values = {
+        "max_cycles": 9,
+        "max_cost_usd": 50,
+        "max_minutes": 600,
+        "max_consecutive_discards": 5,
+        "checkpoint_every": 5,
+    } | limits
+    roles = "".join(
+        f"[workflows.auto_refactor.components.{role}]\nlimits.timeout_seconds = 60\n"
+        "limits.fake = { max_budget_usd = 1.0 }\n"
+        for role in ("scout", "spec", "test", "refactor", "review")
+    )
+    path = tmp_path / "config.toml"
+    path.write_text(
+        '[models]\ndefault = "m"\n[models.m]\ncore = "fake"\nid = "fake-1"\nnote = "x"\n'
+        "[workflows.auto_refactor]\n"
+        + "".join(f"{key} = {value}\n" for key, value in values.items())
+        + roles
+    )
+    waits: list[float] = []
+    campaign = Campaign(
+        open_workspace(home),
+        Store(tmp_path / "evidence"),
+        scope,
+        gate_config,
+        load_settings(path, registry=Registry(cores={"fake": core})),
+        focus=focus,
+        shared=tmp_path / "shared.jsonl",
+        sleep=waits.append,
+    )
+    campaign.waits = waits
+    return campaign
+
+
 @pytest.fixture
 def start(ws, scope, gate_config, shared_cache, tmp_path):
     """キャンペーンを作る関数。同じテストの中で 2 回呼ぶと再開になる。"""
     (ws.home / "cache").symlink_to(shared_cache)
-    waits: list[float] = []
 
     def make(core: Script, checkpoints: tuple = (), focus: Focus = ANYWHERE, **limits) -> Campaign:
-        values = {
-            "max_cycles": 9,
-            "max_cost_usd": 50,
-            "max_minutes": 600,
-            "max_consecutive_discards": 5,
-            "checkpoint_every": 5,
-        } | {k: v for k, v in limits.items()}
-        roles = "".join(
-            f"[workflows.auto_refactor.components.{role}]\nlimits.timeout_seconds = 60\n"
-            "limits.fake = { max_budget_usd = 1.0 }\n"
-            for role in ("scout", "spec", "test", "refactor", "review")
-        )
-        path = tmp_path / "config.toml"
-        path.write_text(
-            '[models]\ndefault = "m"\n[models.m]\ncore = "fake"\nid = "fake-1"\nnote = "x"\n'
-            "[workflows.auto_refactor]\n"
-            + "".join(f"{key} = {value}\n" for key, value in values.items())
-            + roles
-        )
-        settings = load_settings(path, registry=Registry(cores={"fake": core}))
-        campaign = Campaign(
-            open_workspace(ws.home),
-            Store(tmp_path / "evidence"),
-            dataclasses.replace(scope, checkpoints=checkpoints),
-            gate_config,
-            settings,
-            focus=focus,
-            shared=tmp_path / "shared.jsonl",
-            sleep=waits.append,
-        )
-        campaign.waits = waits
-        return campaign
+        checked = dataclasses.replace(scope, checkpoints=checkpoints)
+        return make_campaign(ws.home, tmp_path, core, checked, gate_config, focus, **limits)
 
     return make
 
@@ -591,27 +606,40 @@ def test_broken_environment_stops_without_blaming_the_candidate(start, tmp_path,
     assert outcomes(state) == [("metric", SKIPPED)] and state.cycles[0].candidate["title"] == title
 
 
-def test_resume_after_a_kill(ws, start, tmp_path):
-    """1 件目を採用し、2 件目の編集中に SIGKILL されても、採用した状態から続けられる。"""
+def run_until_killed(home: Path, tmp_path: Path) -> None:
+    """1 件目を採用し、2 件目の編集中に自分へ SIGKILL を送る。別の Python プロセスで呼ぶ。"""
 
     def die(request) -> None:
         (request.workdir / REPORT_PATH).write_text("broken(", encoding="utf-8")
         os.kill(os.getpid(), signal.SIGKILL)
 
-    first = accepting(
+    core = accepting(
         spec=[answer(plan()), answer(plan(REPORT_PATH, "summary"))],
         scout=[answer({"candidates": [LABEL_TWICE]})],
         refactor=[edits(CORE_PATH, CLASSIFY, GOOD_CLASSIFY), FakeStep(action=die)],
     )
-    campaign = start(first, max_cycles=2)
-    child = os.fork()
-    if child == 0:
-        with campaign.store.lock():
-            campaign.run()
-        os._exit(0)
-    assert os.waitstatus_to_exitcode(os.waitpid(child, 0)[1]) == -signal.SIGKILL
+    campaign = make_campaign(home, tmp_path, core, make_scope(), make_gate_config(), max_cycles=2)
+    with campaign.store.lock():
+        campaign.run()
+
+
+def test_resume_after_a_kill(ws, start, tmp_path):
+    """1 件目を採用し、2 件目の編集中に SIGKILL されても、採用した状態から続けられる。"""
+    # xdist のワーカーはスレッドを持ち、os.fork だと子が止まりうるので、新しいプロセスで動かす。
+    code = (
+        "import sys; from pathlib import Path; from tests.test_campaign import run_until_killed; "
+        "run_until_killed(*map(Path, sys.argv[1:]))"
+    )
+    child = subprocess.run(
+        [sys.executable, "-c", code, str(ws.home), str(tmp_path)],
+        cwd=Path(__file__).resolve().parents[1],
+        capture_output=True,
+        text=True,
+        timeout=300,
+    )
+    assert child.returncode == -signal.SIGKILL, child.stderr
     assert ws.dirty("libs") == [REPORT_PATH]
-    killed = campaign.store.load()
+    killed = Store(tmp_path / "evidence").load()
     assert killed.inflight["role"] == "refactor"
     second = accepting(
         spec=[answer(plan(REPORT_PATH, "summary"))],
