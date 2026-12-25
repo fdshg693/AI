@@ -3,7 +3,7 @@ type: Plan
 status: implementing-in-progress
 steps: # 上から実行順
   07-login-check: done # ログインの要望で足した。最初に行う
-  01-map: paused
+  01-map: done
   02-first-review: done
   03-dogfood-first: paused
   04-accumulate: todo

@@ -32,6 +32,7 @@ type: Plan Step
 
 ## 触るファイル
 
+- `workflow/agentflow/src/agentflow/cores/claude/`・`AGENTS.md`（変更） — 大きい画像で止まる不具合の修正
 - `workflow/site-review/`（変更） — 判断を記録する `feedback` コマンド、感想を受けた修正
 - `plans/site-review/progress/03-round-*.md`（新規） — 対象、費用、時間、感想、直したこと
 - [04-accumulate.md](04-accumulate.md)・[05-scenarios.md](05-scenarios.md)・[06-dogfood-long.md](06-dogfood-long.md)（変更） — 決まった方針の反映
@@ -55,18 +56,14 @@ type: Plan Step
 
 - `feedback` は感想の内容によらず要るので、ラウンド 1 より先に作った。最初の感想から、評価の記録（`reviews/<評価 ID>/feedback.json`）に残せる。評価への反映は Step 04 で行う。
 - `skills-site` は Step 01 の巡回がサイトの最後の変更より新しいので、`--reuse` でそのまま評価できる。ローカルのサーバーは要らない。サイトを変えたら、ビルドして `http://127.0.0.1:4390/` で配信し、`--reuse` を外す。
+- ラウンド 1 は、約 390KB を超える画像を読んだところで止まった。agentflow の claude コアの受信の上限を上げて直した。詳細は [03-round-1.md](progress/03-round-1.md)。
 
 ## 中断メモ
 
-- **済んだこと**: `feedback` コマンドとテスト。ラウンド 1 の対象の確認
-- **残り**: ラウンド 1 以降のすべて。`run` は `skills-site` ではまだ一度も流していない
-- **次にやること**: ユーザーが次を実行し、レポートの感想を返す（上限 $3）。返ってきたら「1 ラウンドの流れ」の 4 から進める
-
-  ```bash
-  uv run --package site-review site-review run http://127.0.0.1:4390/ --name skills-site --reuse
-  ```
-
-- **再開条件**: ユーザーがレポートを読み、感想を伝える
+- **済んだこと**: `feedback` コマンド。ラウンド 1 の実行（途中で停止）と、停止の原因の修正。地図の感想（問題ない）
+- **残り**: ラウンド 1 のレポートへの感想と、それ以降
+- **次にやること**: 評価 `20261226-001031` のレポートへの感想を受け、「1 ラウンドの流れ」の 4 から進める。そのあとのラウンド 2 で、大きい画像でも最後まで終わることも確かめる
+- **再開条件**: ユーザーがレポートの感想を伝える
 
 ## 作業単位
 
