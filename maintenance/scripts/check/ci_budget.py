@@ -1,7 +1,8 @@
 """Which workspace members CI tests in a job of their own, and how long each may take.
 
-Read by ``check.run_workspace_tests``. When and how to split a member out, and when
-to add an exception, is described in ``maintenance/docs/ci-policy.md``.
+Read by ``check.run_workspace_tests`` and ``check.ci_time_report``. When and how to split
+a member out, and when to add an exception, is described in
+``maintenance/docs/ci-policy.md``.
 """
 
 from __future__ import annotations
@@ -14,9 +15,23 @@ from dataclasses import dataclass
 # (``tests/test_run_workspace_tests.py`` checks this).
 SEPARATE_JOB_MEMBERS = ("maintenance/auto-refactor",)
 
+# The jobs of ``umbrella-check.yml`` that run ``check.run_workspace_tests``. The monthly
+# report reads the time of each member from their logs.
+MEMBER_TEST_JOBS = ("workspace-tests", "auto-refactor-tests")
+
 # Seconds the tests of one member may take in CI. Going over only warns, because the
 # time of the same tests varies up to threefold between runs.
 MEMBER_LIMIT_SECONDS = 60
+
+
+# Seconds all the checks of a pull request may take.
+PR_LIMIT_SECONDS = 5 * 60
+
+# The monthly report compares the medians of two periods. Slower means both of these: a ratio
+# alone would flag 5 seconds becoming 10. With fewer runs in a period it does not compare.
+SLOWER_RATIO = 1.5
+SLOWER_SECONDS = 30
+MIN_RUNS_TO_COMPARE = 5
 
 
 @dataclass(frozen=True)
