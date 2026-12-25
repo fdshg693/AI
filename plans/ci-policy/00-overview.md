@@ -5,7 +5,7 @@ steps:
   01-policy-doc: done
   02-split-and-timeouts: done
   03-member-time-warnings: paused
-  04-required-checks: todo
+  04-required-checks: paused
   05-ci-time-report: todo
   99-wrap-up: todo
 ---

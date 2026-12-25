@@ -1,7 +1,7 @@
 ---
 type: Design Decision
 title: CI の方針（テストをいつ・どこで動かすか）
-description: "Explains which tests run when and where in this repository: the time targets (all PR checks within 5 minutes, about 60 seconds per workspace member), what to do when CI warns that a member is over its time limit and when an exception is allowed, what to do in which order when a test suite gets too slow (make it lighter, split it into a parallel job, run it only on related changes, and only as a last resort move it to main or nightly), why every workspace member is tested in the umbrella's CI and not in the submodules, why the same tests run again on pushes to main, and what to check when adding a workspace member or a CI job. Use when a test suite or a PR check becomes slow, when CI warns about a member's test time, when adding a workspace member, a test suite or a CI job, or when deciding whether a test belongs in PR CI, a submodule, main or a nightly run."
+description: "Explains which tests run when and where in this repository: the time targets (all PR checks within 5 minutes, about 60 seconds per workspace member), what to do when CI warns that a member is over its time limit and when an exception is allowed, what to do in which order when a test suite gets too slow (make it lighter, split it into a parallel job, run it only on related changes, and only as a last resort move it to main or nightly), why every workspace member is tested in the umbrella's CI and not in the submodules, why the same tests run again on pushes to main, which CI jobs are required checks on main and in which order to rename or remove such a job, and what to check when adding a workspace member or a CI job. Use when a test suite or a PR check becomes slow, when CI warns about a member's test time, when adding a workspace member, a test suite or a CI job, when renaming or removing a CI job, or when deciding whether a test belongs in PR CI, a submodule, main or a nightly run."
 tags: [repo-wide]
 generated: { by: reference_agent/claude-opus-5-6, at: 2026-12-25T00:00:00Z }
 status: draft
@@ -73,6 +73,20 @@ status: draft
 
 **`main` への push でも、PR と同じテストを流す。** 複数の端末の作業ブランチが別々にマージされるので、それぞれの PR で通っていても、合わせた `main` で通るとは限らない。
 
+## 必須チェック
+
+`main` への PR は、`umbrella-check.yml` の `check`・`workspace-tests`・`auto-refactor-tests`・`npminspect` が通らないとマージできない。設定の内容と変え方は [configuring-github スキル](../plugin/skills/configuring-github/SKILL.md#main-の必須チェックruleset)にある。
+
+**必須にするのは、すべての PR で動くジョブだけ。** サイトのワークフローは `paths` で絞っている。`paths` で動かなかったチェックは待ち状態のまま残り、関係の無い PR がマージできなくなる。必須のジョブを「関係する変更があるときだけ」にするなら、ワークフローの `paths` でなくジョブの `if` で飛ばす。`if` で飛んだジョブは成功として扱われる。
+
+ジョブの名前が、そのままチェックの名前になる。順番を間違えると、すべての PR がマージできなくなる。
+
+- **足すとき**: ジョブが `main` に入って 1 回以上通ってから、必須に加える。加える前に CI が終わった open の PR は、push し直して CI を動かす。
+- **消すとき**: 先に必須から外し、それからジョブを消す PR をマージする。
+- **名前を変えるとき**: 古い名前を必須から外し、変更を `main` に入れ、新しい名前を必須に加える。
+
+「`main` の最新を取り込んでいること」は求めない。複数の端末が並行して PR を出すので、マージのたびに CI の待ちが増えるため。食い違いは、`main` への push で動く CI で見つける。
+
 ## メンバーやジョブを足すとき
 
 1. 手元で時間を測る。次のコマンドは、メンバーごとに結果と秒数を出す。
@@ -84,6 +98,8 @@ status: draft
 2. PR を出したら、CI での時間もジョブのサマリーで見る。手元と CI では速さが違う。
 3. 目標を超えるなら、[目標を超えたとき](#目標を超えたとき)の順で扱う。
 4. テストが端末の設定に頼っていないことを確かめる（[tool-conventions の「テストの OS 依存」](./tool-conventions.md#テストの-os-依存)）。
+
+ジョブを足すときは、必須チェックにするかも決める（[必須チェック](#必須チェック)）。
 
 ## 関連
 
