@@ -13,13 +13,14 @@ from dataclasses import asdict
 from typing import Any
 
 from auto_refactor.agents import OutputError
-from auto_refactor.config import GateConfig, Scope, is_test_path
+from auto_refactor.config import ConfigError, GateConfig, Scope, is_test_path
 from auto_refactor.guard import functions_of
 from auto_refactor.ledger import Anchor, Decision, locate_all, make_anchor, overlap
-from auto_refactor.measure import Measurement, Ranges, copy_ranges, overlapping
+from auto_refactor.measure import Measurement, Ranges, copy_ranges, measure, overlapping
 from auto_refactor.proc import git
+from auto_refactor.state import Focus
 from auto_refactor.testing import load_groups, package_dir
-from auto_refactor.workspace import Workspace
+from auto_refactor.workspace import Workspace, WorkspaceError
 
 # 1 件の重み。複雑度は「変更回数 × 認知的複雑度」で、ほかは変更回数にこれを掛ける。
 # 1 行の書き換えで済む simplification・performance は、1 件ずつ仕様とレビューを通す価値が無いので扱わない。
@@ -156,6 +157,67 @@ def _score(finding: dict, changes: int) -> float:
     return changes * _WEIGHTS[finding["category"]]
 
 
+# --- 対象の指定 ---
+
+
+def is_function(candidate: dict, function: str) -> bool:
+    return f"{candidate['anchors'][0]['path']}::{candidate.get('function')}" == function
+
+
+def check_focus(ws: Workspace, scope: Scope, gate: GateConfig, focus: Focus) -> None:
+    """候補にできない指定を、理由をつけて断る。課金の前、状態を保存する前に呼ぶ。"""
+    allowed = packages(ws, scope)
+    for package in focus.packages:
+        if excluded := scope.excluded(f"{package}/_"):
+            raise ConfigError(f"{package}: 対象外です（{excluded.reason}）")
+        if package not in allowed:
+            raise ConfigError(
+                f"{package}: パッケージではないか、テストの起動方法が分かりません。"
+                f"指定できるもの: {', '.join(sorted(allowed))}"
+            )
+    if focus.function:
+        _check_function(ws, scope, gate, focus.function)
+
+
+def _check_function(ws: Workspace, scope: Scope, gate: GateConfig, function: str) -> None:
+    path, _, name = function.partition("::")
+    if excluded := scope.excluded(path):
+        raise ConfigError(f"{path}: 対象外です（{excluded.reason}）")
+    source = ws.read(path)
+    if source is None:
+        raise ConfigError(f"{path}: ファイルがありません")
+    if _package(path, packages(ws, scope), ws, scope) is None:
+        raise ConfigError(
+            f"{path}: Python のコードではないか、テストか、テストの起動方法が分からないファイルです"
+        )
+    try:
+        spans = [
+            (node.lineno, node.end_lineno or node.lineno)
+            for found, node in functions_of(ast.parse(source))
+            if found == name
+        ]
+    except SyntaxError as exc:
+        raise ConfigError(f"{path}: 構文の誤りで読めません: {exc}") from exc
+    if not spans:
+        raise ConfigError(f"{function}: その関数がありません（メソッドは クラス.メソッド と書く）")
+    measured = measure(ws, gate)
+    if measured.errors:
+        raise WorkspaceError(f"解析が失敗しました: {'; '.join(measured.errors)}")
+    found = metric_candidates(ws, scope, gate, measured, {}, {})
+    if any(is_function(candidate, function) for candidate in found):
+        return
+    copies = copy_ranges(measured)
+    if any(overlapping(copies, path, *span) for span in spans):
+        raise ConfigError(f"{function}: 意図的な複製の範囲にあり、片方だけは変えられません")
+    others = [
+        f"{f['tool']}:{f['rule']}"
+        for f in measured.findings
+        if f["path"] == path and any(a <= (f["line"] or 0) <= b for a, b in spans)
+    ]
+    detail = f"（扱わない指摘だけがある: {', '.join(sorted(set(others)))}）" if others else ""
+    raise ConfigError(f"{function}: 直す対象になる指摘がありません{detail}")
+
+
 # --- 設計の候補 ---
 
 
@@ -240,6 +302,27 @@ def parse_scout(
         candidate["claim"] = {"change": _text(claim, "change", f"{where}.claim"), **places}
         result["candidates"].append(candidate)
     return result
+
+
+def limit_to(found: dict, raw: dict, focus: Focus) -> dict:
+    """``parse_scout`` の結果を、指定に合わせて絞る。"""
+    if focus.problem:
+        # 説明文の問題は、使う側のパッケージに及んでよい。候補にしないなら、その理由が答えになる。
+        if not raw["candidates"]:
+            found["rejected"].append({"title": "", "reason": _text(raw, "reason", "答え")})
+        return found
+    if not focus.packages:
+        return found
+    folders = tuple(f"{package}/" for package in focus.packages)
+    kept = []
+    for candidate in found["candidates"]:
+        outside = [a["path"] for a in candidate["anchors"] if not a["path"].startswith(folders)]
+        if outside:
+            reason = f"根拠が指定したパッケージの外にある: {', '.join(outside)}"
+            found["rejected"].append({"title": candidate["title"], "reason": reason})
+        else:
+            kept.append(candidate)
+    return {**found, "candidates": kept}
 
 
 # --- 選ぶ ---

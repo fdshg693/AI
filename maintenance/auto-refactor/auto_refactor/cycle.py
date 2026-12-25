@@ -116,6 +116,7 @@ class Runner:
             [
                 section("候補", material("candidate", as_json(shown))),
                 section("行数の上限", self._line_limits(cycle.candidate["package"], paths)),
+                section("新しい関数の上限", self._function_limits()),
                 section("意図的な複製の範囲", copies_in(copies, candidate["package"])),
                 section("近くの規約", rules_for(self.ws, cycle.repo, paths)),
             ]
@@ -125,6 +126,18 @@ class Runner:
             prompt,
             cycle.calls,
             lambda raw: parse_plan(self.ws, self.scope, candidate, raw, copies),
+        )
+
+    def _function_limits(self) -> str:
+        gate = self.gate
+        return (
+            "新しく作る関数がどれか 1 つでも超えると不合格になる。"
+            "仕様で変える前から超えている既存の関数の引数は数えない。\n\n"
+            f"- 引数: {gate.max_arguments} 個（キーワード専用の引数と `self` も数える）\n"
+            f"- 認知的複雑度: {gate.cognitive_threshold}（入れ子が深い分岐ほど重い）\n"
+            f"- 循環的複雑度: {gate.max_complexity}\n"
+            f"- 分岐: {gate.max_branches}、文: {gate.max_statements}、"
+            f"return: {gate.max_returns}"
         )
 
     def _line_limits(self, package: str, anchors: list[str]) -> str:
@@ -170,6 +183,8 @@ class Runner:
                 f"テストの守りが足りず、足す先も無い: {'; '.join(before.problems[:3])}"
             )
         problems = _describe([before])
+        # 前からある使い方は、仕様の test_rewrites で直せると確かめてある。
+        known = set(direct_uses(self.ws, list(plan.test_files), plan.removed))
         for attempt in (1, 2):
             prompt = "\n".join(
                 [
@@ -186,7 +201,8 @@ class Runner:
             )
             self.agents.call("test", prompt, cycle.calls, writable=plan.test_files)
             checks.format_changed(self.ws, cycle.repo)
-            if uses := direct_uses(self.ws, list(plan.test_files), plan.removed):
+            uses = direct_uses(self.ws, list(plan.test_files), plan.removed)
+            if uses := [use for use in uses if use not in known]:
                 result = GateResult(
                     [
                         CheckResult(

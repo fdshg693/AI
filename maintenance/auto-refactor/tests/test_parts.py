@@ -5,6 +5,8 @@ from __future__ import annotations
 import ast
 import dataclasses
 import json
+import subprocess
+import sys
 from types import SimpleNamespace
 
 import pytest
@@ -40,6 +42,43 @@ def test_file_size_threshold_matches_the_analysis():
     source = config.PROJECT_DIR.parent / "scripts/analysis/collectors/size.py"
     value = config.load_gate().large_file_lines
     assert f"FILE_LINES_THRESHOLD = {value}\n" in source.read_text(encoding="utf-8")
+
+
+def test_function_limits_match_the_analysis(tmp_path):
+    """ちょうどなら指摘が無く、1 つ超えると出る。"""
+    gate = config.load_gate()
+    names = ("arguments", "branches", "statements", "returns", "complexity")
+    limits = {name: getattr(gate, f"max_{name}") for name in names}
+    profile = config.PROJECT_DIR.parent / "scripts/analysis/ruff-analysis.toml"
+
+    def rules(extra: int) -> set[str]:
+        size = {name: value + extra for name, value in limits.items()}
+        blocks = {
+            "arguments": f"def f(*, {', '.join(f'a{i}' for i in range(size['arguments']))}):\n    pass\n",
+            "branches": "def f(a):\n" + "    if a:\n        a()\n" * size["branches"],
+            "statements": "def f(a):\n" + "    a()\n" * size["statements"],
+            "returns": "def f(a):\n" + "    return a\n" * size["returns"],
+            "complexity": "def f(a):\n" + "    if a:\n        a()\n" * (size["complexity"] - 1),
+        }
+        found = set()
+        for name, code in blocks.items():
+            file = tmp_path / f"{name}.py"
+            file.write_text(code, encoding="utf-8")
+            command = [sys.executable, "-m", "ruff", "check", "--config", str(profile)]
+            command += ["--no-cache", "--output-format", "json", str(file)]
+            done = subprocess.run(command, capture_output=True, text=True, check=False)
+            found |= {(name, item["code"]) for item in json.loads(done.stdout)}
+        return found
+
+    expected = {
+        ("arguments", "PLR0913"),
+        ("branches", "PLR0912"),
+        ("statements", "PLR0915"),
+        ("returns", "PLR0911"),
+        ("complexity", "C901"),
+    }
+    assert not expected & rules(0)
+    assert expected <= rules(1)
 
 
 @pytest.mark.parametrize(
@@ -136,6 +175,16 @@ def test_shards_are_merged(ws):
     result = testing.run_groups(ws, [group], timeout=60, jobs=2)[PACKAGE]
     assert result.exit == 1 and result.failed() == {"tests/test_more.py::test_more"}
     assert len(result.passed()) == 5
+
+
+def test_shards_keep_folders_together(tmp_path):
+    """大きさで分けても、渡す順番はパスの順にする。"""
+    sizes = {"a/test_1.py": 60, "b/test_2.py": 50, "test_3.py": 40, "a/test_4.py": 30}
+    write(tmp_path, {f"pkg/{name}": "#" * size for name, size in sizes.items()})
+    group = config.Group("pkg", "pkg", shards=1)
+    assert testing._shards(tmp_path, group) == [[]]
+    one, two = testing._shards(tmp_path, dataclasses.replace(group, shards=2))
+    assert (one, two) == (["a/test_1.py", "test_3.py"], ["a/test_4.py", "b/test_2.py"])
 
 
 def test_command_group_and_timeout(ws):

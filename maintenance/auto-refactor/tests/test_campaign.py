@@ -6,6 +6,9 @@ import dataclasses
 import json
 import os
 import signal
+import subprocess
+import sys
+from pathlib import Path
 
 import pytest
 from agentflow.common.fake_core import FakeCore, FakeStep
@@ -13,13 +16,14 @@ from agentflow.common.interface import AgentResult, CoreCapabilities
 from agentflow.common.registry import Registry
 
 from auto_refactor import config, ledger, measure
+from auto_refactor.agents import CONNECTORS
 from auto_refactor.campaign import Campaign
 from auto_refactor.proc import git
 from auto_refactor.settings import load_settings
-from auto_refactor.state import ADOPTED, DISCARDED, REVERTED, SKIPPED, Store
+from auto_refactor.state import ADOPTED, ANYWHERE, DISCARDED, REVERTED, SKIPPED, Focus, Store
 from auto_refactor.workspace import open_workspace
 
-from .conftest import CORE, PACKAGE
+from .conftest import CORE, PACKAGE, make_gate_config, make_scope
 from .test_samples import CLASSIFY, GOOD_CLASSIFY
 
 CORE_PATH = f"{PACKAGE}/shapes/core.py"
@@ -71,6 +75,7 @@ class Script(FakeCore):
     async def run(self, request):
         role = next(r for title, r in ROLE_TITLES.items() if title in request.system_prompt)
         assert (request.access == "workspace-write") == (role in ("test", "refactor"))
+        assert os.environ[CONNECTORS] == "false"  # アカウントのコネクタを見せない
         self.prompts.append((role, request.prompt))
         assert self.script.get(role), f"台本に無い呼び出し: {role}"
         self.steps = [self.script[role].pop(0)]
@@ -148,44 +153,57 @@ def shared_cache(tmp_path_factory):
     return tmp_path_factory.mktemp("cache")
 
 
+def make_campaign(
+    home: Path,
+    tmp_path: Path,
+    core: Script,
+    scope: config.Scope,
+    gate_config: config.GateConfig,
+    focus: Focus = ANYWHERE,
+    **limits,
+) -> Campaign:
+    values = {
+        "max_cycles": 9,
+        "max_cost_usd": 50,
+        "max_minutes": 600,
+        "max_consecutive_discards": 5,
+        "checkpoint_every": 5,
+    } | limits
+    roles = "".join(
+        f"[workflows.auto_refactor.components.{role}]\nlimits.timeout_seconds = 60\n"
+        "limits.fake = { max_budget_usd = 1.0 }\n"
+        for role in ("scout", "spec", "test", "refactor", "review")
+    )
+    path = tmp_path / "config.toml"
+    path.write_text(
+        '[models]\ndefault = "m"\n[models.m]\ncore = "fake"\nid = "fake-1"\nnote = "x"\n'
+        "[workflows.auto_refactor]\n"
+        + "".join(f"{key} = {value}\n" for key, value in values.items())
+        + roles
+    )
+    waits: list[float] = []
+    campaign = Campaign(
+        open_workspace(home),
+        Store(tmp_path / "evidence"),
+        scope,
+        gate_config,
+        load_settings(path, registry=Registry(cores={"fake": core})),
+        focus=focus,
+        shared=tmp_path / "shared.jsonl",
+        sleep=waits.append,
+    )
+    campaign.waits = waits
+    return campaign
+
+
 @pytest.fixture
 def start(ws, scope, gate_config, shared_cache, tmp_path):
     """キャンペーンを作る関数。同じテストの中で 2 回呼ぶと再開になる。"""
     (ws.home / "cache").symlink_to(shared_cache)
-    waits: list[float] = []
 
-    def make(core: Script, checkpoints: tuple = (), **limits) -> Campaign:
-        values = {
-            "max_cycles": 9,
-            "max_cost_usd": 50,
-            "max_minutes": 600,
-            "max_consecutive_discards": 5,
-            "checkpoint_every": 5,
-        } | {k: v for k, v in limits.items()}
-        roles = "".join(
-            f"[workflows.auto_refactor.components.{role}]\nlimits.timeout_seconds = 60\n"
-            "limits.fake = { max_budget_usd = 1.0 }\n"
-            for role in ("scout", "spec", "test", "refactor", "review")
-        )
-        path = tmp_path / "config.toml"
-        path.write_text(
-            '[models]\ndefault = "m"\n[models.m]\ncore = "fake"\nid = "fake-1"\nnote = "x"\n'
-            "[workflows.auto_refactor]\n"
-            + "".join(f"{key} = {value}\n" for key, value in values.items())
-            + roles
-        )
-        settings = load_settings(path, registry=Registry(cores={"fake": core}))
-        campaign = Campaign(
-            open_workspace(ws.home),
-            Store(tmp_path / "evidence"),
-            dataclasses.replace(scope, checkpoints=checkpoints),
-            gate_config,
-            settings,
-            shared=tmp_path / "shared.jsonl",
-            sleep=waits.append,
-        )
-        campaign.waits = waits
-        return campaign
+    def make(core: Script, checkpoints: tuple = (), focus: Focus = ANYWHERE, **limits) -> Campaign:
+        checked = dataclasses.replace(scope, checkpoints=checkpoints)
+        return make_campaign(ws.home, tmp_path, core, checked, gate_config, focus, **limits)
 
     return make
 
@@ -252,6 +270,88 @@ def accepting(**steps) -> Script:
     return core
 
 
+def test_named_function_is_handled_once(start, tmp_path):
+    """名指しした関数は、過去に見送っていても 1 回だけ扱う。設計の候補は探さない。"""
+    focus = Focus(function=f"{CORE_PATH}::_forgotten")
+    past = start(Script(spec=[answer(SKIP)]), focus=focus)
+    state = past.run()
+    assert outcomes(state) == [("metric", SKIPPED)] and state.stop_reason == "no_candidates"
+    assert state.cycles[0].candidate["function"] == "_forgotten"
+    assert ledger.share(past.store.decisions, tmp_path / "shared.jsonl") == (1, 0)
+    # 再開しても、もう扱わない。指定は保存したものを使う。
+    state = start(Script()).run()
+    assert len(state.cycles) == 1 and state.focus == focus
+    report = (tmp_path / "evidence/report.md").read_text()
+    assert f"- 対象: 関数 `{CORE_PATH}::_forgotten`" in report
+    (tmp_path / "evidence").rename(tmp_path / "first")
+    state = start(Script(spec=[answer(SKIP)]), focus=focus).run()
+    assert outcomes(state) == [("metric", SKIPPED)]
+
+
+def test_package_focus_limits_both_kinds(ws, start, monkeypatch):
+    """指定の外からは選ばず、候補が残っている間は scout を足さない。"""
+    first = design("表示", REPORT_PATH, "count = len(items)", 7)
+    second = design("分類", CORE_PATH, "def classify", 4)
+    core = Script(scout=[answer({"candidates": [first, second]})], spec=[answer(SKIP)] * 5)
+    state = start(core, focus=Focus((PACKAGE,))).run()
+    kinds = [kind for kind, _ in outcomes(state)]
+    assert kinds == ["metric", "design", "metric", "design", "metric"]
+    assert state.stop_reason == "no_candidates" and len(core.asked("scout")) == 1
+
+
+def test_package_focus_ignores_other_packages(start):
+    state = start(Script(), focus=Focus(("libs/other",))).run()
+    assert state.cycles == [] and state.stop_reason == "no_candidates"
+
+
+def test_problem_is_scouted_once_and_kept_in_order(ws, start, tmp_path):
+    """説明文は scout に 1 回だけ渡し、返った順に扱う。採用で内容が変わっても読み直さない。"""
+    second = design("分類", CORE_PATH, "def classify", 4)
+    same = {**LABEL_TWICE, "title": "同じ根拠"}
+    core = accepting(
+        scout=[answer({"candidates": [LABEL_TWICE, second, same]})],
+        spec=[answer(plan(REPORT_PATH, "summary")), answer(SKIP)],
+        refactor=[edits(REPORT_PATH, REPORT_OLD, REPORT_NEW)],
+    )
+    state = start(core, focus=Focus((PACKAGE,), problem="単数形の規則が散っている")).run()
+    assert outcomes(state) == [("design", ADOPTED), ("design", SKIPPED)]
+    assert "件数の文言" in state.cycles[0].candidate["title"]
+    assert state.stop_reason == "no_candidates"
+    (prompt,) = core.asked("scout")
+    assert "## 探す問題\n\n単数形の規則が散っている" in prompt
+    assert [item["reason"] for item in state.dropped] == ["ほかの候補と根拠が重なる"]
+    report = (tmp_path / "evidence/report.md").read_text()
+    assert f"- 対象: パッケージ `{PACKAGE}` の問題「単数形の規則が散っている」" in report
+    # scout 0.1 + 採用した 1 件（0.3）+ 見送り 0.1
+    assert "- 採用 1 件あたり: $0.50（" in report
+    assert "同じ根拠: ほかの候補と根拠が重なる" in report
+
+
+def test_problem_without_candidates_needs_a_reason(start, tmp_path):
+    core = Script(
+        scout=[answer(NO_DESIGN), answer({**NO_DESIGN, "reason": "規則は label だけにある"})]
+    )
+    state = start(core, focus=Focus((PACKAGE,), problem="x")).run()
+    assert state.cycles == [] and state.stop_reason == "no_candidates"
+    assert "reason" in core.asked("scout")[1].split("前回の答えの誤り")[1]
+    assert [item["reason"] for item in state.dropped] == ["規則は label だけにある"]
+    report = (tmp_path / "evidence/report.md").read_text()
+    assert f"## 候補にしなかったもの\n\n- {PACKAGE}: 規則は label だけにある" in report
+    assert "- 採用 1 件あたり: 採用なし" in report
+
+
+def test_problem_already_decided_is_explained(start, tmp_path):
+    focus = Focus((PACKAGE,), problem="x")
+    core = Script(scout=[answer({"candidates": [LABEL_TWICE]})], spec=[answer(SKIP)])
+    first = start(core, focus=focus)
+    first.run()
+    ledger.share(first.store.decisions, tmp_path / "shared.jsonl")
+    (tmp_path / "evidence").rename(tmp_path / "first")
+    state = start(Script(scout=[answer({"candidates": [LABEL_TWICE]})]), focus=focus).run()
+    assert state.cycles == []
+    assert "過去に扱った（t1 の 1）: 平らな分岐" in state.dropped[0]["reason"]
+
+
 def test_gate_failure_is_fixed_once(ws, start):
     broken = GOOD_CLASSIFY.replace("item > limit * 10", "item > limit * 11")
     core = accepting(
@@ -286,8 +386,8 @@ def test_rejections_are_discarded_and_not_retried(ws, start, tmp_path):
     assert ws.rev("libs") == base and ws.dirty("libs") == []
     # 台帳にあるので、次のキャンペーンでも選ばない。コードが変われば、また選べる。
     source = tmp_path / "evidence/decisions.jsonl"
-    assert ledger.share(source, tmp_path / "shared.jsonl") == 3
-    assert ledger.share(source, tmp_path / "shared.jsonl") == 0
+    assert ledger.share(source, tmp_path / "shared.jsonl") == (3, 0)
+    assert ledger.share(source, tmp_path / "shared.jsonl") == (0, 0)
     decision, *_ = ledger.load(tmp_path / "shared.jsonl")
     anchors = [ledger.Anchor(**a) for a in state.cycles[0].candidate["anchors"]]
     assert decision.covers("metric", anchors, ws.read)
@@ -350,6 +450,55 @@ def test_tests_are_added_before_the_change(ws, start, tmp_path):
     first, last = (next(c["details"] for c in g["checks"] if c["name"] == "guard") for g in gates)
     assert last == {"before_change": first} and first[PACKAGE]["killed"]
     assert "tests/test_more.py" in core.asked("review")[0]
+
+
+def _design_at(function: str) -> dict:
+    line = CORE[: CORE.index(f"def {function}")].count("\n") + 1
+    head = CORE.splitlines()[line - 1]
+    return answer({"candidates": [design(f"{function} の置き場所", CORE_PATH, head, line)]})
+
+
+def test_added_tests_must_not_call_a_moved_function(start, tmp_path):
+    """移すだけの関数を元の場所で呼ぶテストを足すと、リファクタで消せなくなる。"""
+    moved = plan(CORE_PATH, "unguarded", removed=[f"{CORE_PATH}::unguarded"])
+    core = accepting(
+        scout=[_design_at("unguarded")],
+        spec=[answer(SKIP), answer(moved)],
+        test=[edits(TESTS_PATH, "", UNGUARDED_TESTS), answer("変えない")],
+    )
+    state = start(core, max_cycles=2).run()
+    assert outcomes(state)[1] == ("design", DISCARDED)
+    assert "消える関数を直接使っている" in state.cycles[1].reason
+    first, second = core.asked("test")
+    assert f"- {CORE_PATH}::unguarded" in first.split("リファクタで消える関数")[1].split("##")[0]
+    assert "消える関数を直接使っている" in second.split("いま足りないこと")[1]
+    # 仕様を書く役には、新しい関数の上限を伝える。
+    assert "引数: 5 個" in core.asked("spec")[0]
+
+
+def test_tests_that_already_use_a_moved_function_may_stay(ws, start, tmp_path):
+    """前からある使い方は、test_rewrites で import 先を直せるので止めない。"""
+    path = f"{PACKAGE}/tests/test_shapes.py"
+    moved = plan(
+        CORE_PATH,
+        "weakly_tested",
+        removed=[f"{CORE_PATH}::weakly_tested"],
+        test_files=[path],
+        test_rewrites=[path],
+    )
+    added = (
+        "def test_weak_values():\n"
+        "    assert [weakly_tested(n, 0) for n in (4, 5, 6, 10, 11, 12)] == [4, 6, 6, 10, 10, 11]\n"
+        "    assert weakly_tested(7, 2) == 9\n\n\ndef test_cli(capsys):"
+    )
+    core = accepting(
+        scout=[_design_at("weakly_tested")],
+        spec=[answer(SKIP), answer(moved)],
+        test=[edits(path, "def test_cli(capsys):", added)],
+        refactor=[edits(CORE_PATH, "total = total - 1", "total -= 1")],
+    )
+    state = start(core, max_cycles=2).run()
+    assert outcomes(state)[1] == ("design", ADOPTED), state.cycles[1].reason
 
 
 def test_scout_output_is_checked(start, tmp_path):
@@ -457,27 +606,40 @@ def test_broken_environment_stops_without_blaming_the_candidate(start, tmp_path,
     assert outcomes(state) == [("metric", SKIPPED)] and state.cycles[0].candidate["title"] == title
 
 
-def test_resume_after_a_kill(ws, start, tmp_path):
-    """1 件目を採用し、2 件目の編集中に SIGKILL されても、採用した状態から続けられる。"""
+def run_until_killed(home: Path, tmp_path: Path) -> None:
+    """1 件目を採用し、2 件目の編集中に自分へ SIGKILL を送る。別の Python プロセスで呼ぶ。"""
 
     def die(request) -> None:
         (request.workdir / REPORT_PATH).write_text("broken(", encoding="utf-8")
         os.kill(os.getpid(), signal.SIGKILL)
 
-    first = accepting(
+    core = accepting(
         spec=[answer(plan()), answer(plan(REPORT_PATH, "summary"))],
         scout=[answer({"candidates": [LABEL_TWICE]})],
         refactor=[edits(CORE_PATH, CLASSIFY, GOOD_CLASSIFY), FakeStep(action=die)],
     )
-    campaign = start(first, max_cycles=2)
-    child = os.fork()
-    if child == 0:
-        with campaign.store.lock():
-            campaign.run()
-        os._exit(0)
-    assert os.waitstatus_to_exitcode(os.waitpid(child, 0)[1]) == -signal.SIGKILL
+    campaign = make_campaign(home, tmp_path, core, make_scope(), make_gate_config(), max_cycles=2)
+    with campaign.store.lock():
+        campaign.run()
+
+
+def test_resume_after_a_kill(ws, start, tmp_path):
+    """1 件目を採用し、2 件目の編集中に SIGKILL されても、採用した状態から続けられる。"""
+    # xdist のワーカーはスレッドを持ち、os.fork だと子が止まりうるので、新しいプロセスで動かす。
+    code = (
+        "import sys; from pathlib import Path; from tests.test_campaign import run_until_killed; "
+        "run_until_killed(*map(Path, sys.argv[1:]))"
+    )
+    child = subprocess.run(
+        [sys.executable, "-c", code, str(ws.home), str(tmp_path)],
+        cwd=Path(__file__).resolve().parents[1],
+        capture_output=True,
+        text=True,
+        timeout=300,
+    )
+    assert child.returncode == -signal.SIGKILL, child.stderr
     assert ws.dirty("libs") == [REPORT_PATH]
-    killed = campaign.store.load()
+    killed = Store(tmp_path / "evidence").load()
     assert killed.inflight["role"] == "refactor"
     second = accepting(
         spec=[answer(plan(REPORT_PATH, "summary"))],

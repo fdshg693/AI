@@ -49,6 +49,7 @@ jobs:
     name: Check deployment secret
     if: (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     outputs:
       # トークンが無いときは 'false'。verify は走らせ、deploy だけスキップする
       deployable: ${{ steps.token.outputs.available }}
@@ -73,6 +74,7 @@ jobs:
     needs: check-secrets
     if: always() && (needs.check-secrets.result == 'success' || needs.check-secrets.result == 'skipped')
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     outputs:
       # OPENROUTER_API_KEY が無くビルドをスキップしたときは 'false'。deploy はこれを見てスキップする
       built: ${{ steps.key.outputs.available }}
@@ -152,6 +154,7 @@ jobs:
     if: (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && github.ref == 'refs/heads/main' && needs.check-secrets.outputs.deployable == 'true' && needs.verify.outputs.built == 'true'
     needs: [check-secrets, verify]
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     environment:
       name: production
     permissions:

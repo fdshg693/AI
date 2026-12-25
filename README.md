@@ -94,6 +94,7 @@ pull のあとは `just sub-init`。サブモジュールの中でコミット�
 - [maintenance/](maintenance/) — このリポジトリ自体の保守用。配布しないので、マーケットプレイス・スキル公開サイト・`ai-tools.yaml` には載せない
   - [maintenance/plugin/](maintenance/plugin/) — 保守用の Claude Code プラグイン（コミット手順、リポジトリの地図、スキル・ツールの変更手順など）。[maintenance/plugin/README.md](maintenance/plugin/README.md)
   - [maintenance/scripts/](maintenance/scripts/) — カタログ・マーケットプレイスの生成、SKILL.md の meta 補完、pre-commit、Junction（`links`）のスクリプト
+  - [maintenance/auto-refactor/](maintenance/auto-refactor/README.md) — 指定した場所を使い捨てのクローンでリファクタし、機械判定と独立レビューで採否を決める仕組み。使いどころは [auto-refactor](maintenance/docs/auto-refactor.md)
   - [maintenance/docs/](maintenance/docs/index.md) — 保守の規約・設計判断（OKF 概念ドキュメント）。構成と境界の規約は [repo-layout](maintenance/docs/repo-layout.md)
 - [registry/](registry/) — SSOT yaml（`ai-tools.yaml`・`repo-tools.yaml`・`meta_field.yaml`・`skill-tags.yaml`・`repo-hooks.yaml`・`repo-templates.yaml`・`local-configs.yaml`・`models.yaml`・`device-setup.yaml`・`versions.yaml`）
 - [docs/](docs/index.md) — 利用者向けの知識バンドル（[OKF](skills/plugins/coding/skills/okf-spec/)）。他の環境への導入手順 [docs/integrations/](docs/integrations/) など。端末ごとに要る API キー・登録などの一覧は [docs/integrations/device-setup.md](docs/integrations/device-setup.md)

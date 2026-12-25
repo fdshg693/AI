@@ -1,6 +1,11 @@
 # auto-refactor
 
-このリポジトリのコードを、使い捨てのクローンの中で自動リファクタするための仕組み。1 回の起動で「候補を選ぶ → 仕様を書く → 直す → 検査する → 採用か破棄」を繰り返す。人には聞かない。試用中で、合格基準を満たすかはこれから確かめる（[プラン](../../plans/auto-refactor/00-overview.md)）。
+このリポジトリのコードを、使い捨てのクローンの中で自動リファクタするための仕組み。1 回の起動で「候補を選ぶ → 仕様を書く → 直す → 検査する → 採用か破棄」を繰り返す。人には聞かない。
+
+- **初めて使うとき・監査や取り込みをするとき** — [running-auto-refactor](../plugin/skills/running-auto-refactor/SKILL.md) スキルの手順に従う
+- **使いどころ・設計の理由・測った品質** — [auto-refactor](../docs/auto-refactor.md)
+
+このファイルは、コマンド・検査・仕様の形式の参照用。
 
 - **ループ** — 候補選び・採否・コミットはプログラムが決め、エージェントは調査・編集・レビューだけをする。ゲートと、別セッションのレビューの両方を通ったものだけを採用する
 - **作業用クローン** — サブモジュールと依存を含む写しを `~/.local/share/auto-refactor/<id>/repo` に作る。作業中のツリーには触れず、push もできない
@@ -8,21 +13,46 @@
 
 ## ループを回す
 
-アンブレラのルートで動かす。`run` と `resume` は課金を伴う。上限は `config.toml` で決める。
+アンブレラのルートで動かす。`run` と `resume` は課金を伴う。上限は `config.toml` で決め、引数で上書きできる。
 
 ```sh
 cp maintenance/auto-refactor/config.example.toml maintenance/auto-refactor/config.toml  # 初回だけ
-just auto-refactor run demo --max-cycles 6 --max-cost 10
+just auto-refactor run demo --package tools/textgraph --max-cycles 3 --max-cost 7.5
 just auto-refactor resume demo            # 止まったところから続ける（上限は通算）
-just auto-refactor share-decisions demo   # 見送り・破棄の判断を、次のキャンペーンにも効かせる
+just auto-refactor share-decisions demo --exclude 4 7   # 見送り・破棄の判断を、次のキャンペーンにも効かせる
 ```
 
-終わったら `temp/auto-refactor/<id>/report.md` を読む。1 件 1 行の一覧、採用しなかった理由、採用した変更の根拠（同じ振る舞いと言える前提・守っているテスト・残した似た箇所・確認した文書）、とくに見てほしい変更、確かめ方が書いてある。採用したものは、クローンの各リポジトリのブランチ `auto-refactor/<id>` にコミットとして残る。push も取り込みもしない。
+### 直す場所を指定する
+
+```sh
+just auto-refactor run a1 --package tools/textgraph --package tools/llm/aim
+just auto-refactor run a2 --function tools/textgraph/textgraph/scan.py::scan   # メソッドは パス::クラス.メソッド
+just auto-refactor run a3 --package tools/textgraph --problem temp/problem.md
+```
+
+| 指定                       | 候補の作り方                                                                                                                                     |
+| -------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
+| なし                       | 全体から、指標と設計を交互に選ぶ。回すほど採用率が下がり費用が上がるので、ふだんは場所を指定する（[実測](../docs/auto-refactor.md#指定の仕方)）  |
+| `--package`                | そのパッケージの中だけから、指標と設計を交互に選ぶ。繰り返せる                                                                                   |
+| `--function`               | その関数への指摘だけを 1 回扱う。過去に見送り・破棄にしていても、その理由を表示して扱う                                                          |
+| `--package` と `--problem` | 説明文（ファイルで渡す）の問題を `scout` が 1 回だけ探し、返った順に扱う。直したい問題と、困っている変更を書く。候補にしなければ理由が報告に載る |
+
+- 指定は選ぶ範囲だけを変える。対象外（`scope.toml`）・ゲート・レビューは変わらない。
+- 対象外のパス、無い関数、直せる指摘の無い関数、意図的な複製の範囲などは、課金の前に理由を出して止まる（終了コード 2）。クローンも消すので、直して同じ ID でやり直せる。
+- 指定は状態に保存する。`resume` では変えられない。
+
+### 判断を引き継ぐ
+
+`share-decisions` は、見送り・破棄を `decisions.jsonl` に写す。仕組みや実装のせいで破棄したサイクルは `--exclude` に番号を並べて外す（基準は [AGENTS.md](AGENTS.md) の「規則」）。外したことも記録するので、流し直しても足されない。写したあとからでも外せる。
+
+### 結果を読む
+
+終わったら `temp/auto-refactor/<id>/report.md` を読む。指定した対象、採用 1 件あたりの総費用、1 件 1 行の一覧、候補にしなかったものと理由、採用しなかった理由、採用した変更の根拠（同じ振る舞いと言える前提・守っているテスト・残した似た箇所・確認した文書）、とくに見てほしい変更、確かめ方が書いてある。採用したものは、クローンの各リポジトリのブランチ `auto-refactor/<id>` にコミットとして残る。push も取り込みもしない。
 
 - **止まる条件**: サイクル数・費用・時間の上限、候補切れ、連続した破棄、節目の検査の失敗、認証などエージェントの失敗、クローンの環境の故障（`environment`。候補は破棄にせず、クローンの中で `uv sync --all-packages --all-groups --all-extras --locked` をしてから `resume` するとやり直す）。
 - **利用上限**に達したら、解けるまで待って同じ候補をやり直す。待つと時間の上限を超えるなら止まるので、あとで `resume` する。
 - **強制終了**しても `resume` で続けられる。採用済みのものは残り、途中の 1 件だけ最初からやり直す。落ちた呼び出しの費用は分からないので、1 回の上限まで使ったものとして数える。
-- 実行中は `caffeinate` で放置によるスリープを防ぐ。蓋を閉じたときのスリープは防げず、その間も経過時間に数える。
+- 実行中は `caffeinate` で放置によるスリープを防ぐ。蓋を閉じたときのスリープは防げず、その間も経過時間に数える。終わったあとの監査や、`create`・`test` の間は防がない。
 - 終了コードは、上限か候補切れなら 0、ほかの理由で止まったら 1、設定や状態の誤りは 2。
 
 ### 証跡（`temp/auto-refactor/<id>/`）
@@ -41,12 +71,12 @@ just auto-refactor share-decisions demo   # 見送り・破棄の判断を、次
 ## クローンとゲートだけを使う
 
 ```sh
-uv run auto-refactor create demo              # クローンを作り、依存を入れる（約 25 秒）
-uv run auto-refactor test demo                # クローンの中で全テスト（グループ名で絞れる）
-uv run auto-refactor gate demo --spec spec.json --out result.json
-uv run auto-refactor gate demo --spec spec.json --commit <SHA>   # コミットを親と比べる
-uv run auto-refactor reset demo               # HEAD へ戻し、未追跡のファイルを消す
-uv run auto-refactor remove demo              # クローンを消す
+just auto-refactor create demo              # クローンを作り、依存を入れる（約 25 秒）
+just auto-refactor test demo                # クローンの中で全テスト（グループ名で絞れる）
+just auto-refactor gate demo --spec spec.json --out result.json
+just auto-refactor gate demo --spec spec.json --commit <SHA>   # コミットを親と比べる
+just auto-refactor reset demo               # HEAD へ戻し、未追跡のファイルを消す
+just auto-refactor remove demo              # クローンを消す
 ```
 
 クローンに入るのは、アンブレラがコミットで記録している内容だけ。未コミットの変更は、`create` が「入らないもの」として表示する。
@@ -58,8 +88,8 @@ uv run auto-refactor remove demo              # クローンを消す
 欠陥入りと正しい差分の見本（`trials/`）を、本番と同じゲートとレビューに 1 回ずつ通し、止めるべきものを止めるかを数える。レビューは課金を伴う。見本は 30 件（欠陥入り 20・正しい差分 10）。
 
 ```sh
-uv run auto-refactor trial trial1 --max-cost 8       # 済んだ見本は飛ばすので、同じ ID で続けられる
-uv run auto-refactor trial trial1 --gate-only shapes # 課金なし。見本の名前で絞れる
+just auto-refactor trial trial1 --max-cost 8       # 済んだ見本は飛ばすので、同じ ID で続けられる
+just auto-refactor trial trial1 --gate-only shapes # 課金なし。見本の名前で絞れる
 ```
 
 クローンは `trials/base.txt` のコミットから作る。結果は `temp/auto-refactor/<id>/results.json`。見本の形式は `auto_refactor/trial.py` の先頭にある。仕組みを変えたあとに測り直すときは、新しい ID を使う。見本の名前で分ければ、別々の ID で同時に流せる（費用の上限は ID ごと）。
@@ -126,7 +156,7 @@ uv run auto-refactor trial trial1 --gate-only shapes # 課金なし。見本の�
 ## テスト
 
 ```sh
-uv run --directory maintenance/auto-refactor pytest
+uv run --directory maintenance/auto-refactor pytest -n 4 --dist worksteal
 ```
 
-直列で 5 分ほど（ファイルや `-k` で分けて並列に流せる）。小さな Git リポジトリを一時フォルダに作り、本物の解析とテストを流す。実 API は呼ばず、エージェントは `FakeCore` の台本で動かす。
+4 並列で 2 分ほど、`-n` を付けずに直列で流すと 5〜6 分かかる。小さな Git リポジトリを一時フォルダに作り、本物の解析とテストを流す。実 API は呼ばず、エージェントは `FakeCore` の台本で動かす。

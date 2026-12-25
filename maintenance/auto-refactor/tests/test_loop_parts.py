@@ -2,17 +2,20 @@
 
 from __future__ import annotations
 
+import json
+import os
+
 import pytest
 from agentflow.common.fake_core import FakeCore
 from agentflow.common.registry import Registry
 
 from auto_refactor import candidates, cli, ledger
-from auto_refactor.agents import OutputError, last_json
+from auto_refactor.agents import CONNECTORS, OutputError, last_json, without_connectors
 from auto_refactor.config import PROJECT_DIR, ConfigError
 from auto_refactor.measure import Measurement
 from auto_refactor.plan import commit_message, direct_uses, parse_plan, parse_review
 from auto_refactor.settings import load_settings
-from auto_refactor.state import Store
+from auto_refactor.state import Focus, State, Store
 from auto_refactor.workspace import WorkspaceError, open_workspace, unlock
 
 from .conftest import CORE, PACKAGE, write
@@ -44,6 +47,45 @@ def test_overlap_is_a_share_of_the_evidence():
     assert ledger.overlap([a, c], [b]) == 0.5
     assert ledger.overlap([a], [ledger.Anchor("g.py", 1, 9, "")]) == 0
     assert ledger.overlap([], [a]) == 0
+
+
+def test_excluded_decisions_are_remembered_but_not_applied(tmp_path, monkeypatch, capsys):
+    text = "a\nb\nc\n"
+    source, target = tmp_path / "c1" / "decisions.jsonl", tmp_path / "shared.jsonl"
+    found = [
+        {
+            "kind": "metric",
+            "title": str(n),
+            "anchors": [vars(ledger.make_anchor("f.py", text, n, n))],
+        }
+        for n in (1, 2, 3)
+    ]
+    ledger.append(
+        source,
+        [
+            ledger.decide(c, "discarded", "x", campaign="c1", cycle=n)
+            for n, c in enumerate(found, 1)
+        ],
+    )
+
+    def live() -> list[int]:
+        return [
+            d.cycle
+            for d in ledger.load(target)
+            if d.covers("metric", list(d.anchors), lambda path: text)
+        ]
+
+    assert ledger.share(source, target, [2]) == (2, 1) and live() == [1, 3]
+    assert ledger.share(source, target) == (0, 0) and live() == [1, 3]  # 流し直しても足さない
+    assert ledger.share(source, target, [3]) == (0, 1) and live() == [1]  # 写したあとでも外せる
+    assert len(ledger.load(target)) == 3
+    with pytest.raises(ValueError, match="9"):
+        ledger.share(source, target, [9])
+    monkeypatch.setattr(ledger, "SHARED", tmp_path / "other.jsonl")
+    base = ["--evidence", str(tmp_path), "share-decisions"]
+    assert cli.main([*base, "c1", "--exclude", "1", "2"]) == 0
+    assert "1 件を足し、2 件を外しました" in capsys.readouterr().out
+    assert cli.main([*base, "typo"]) == 2
 
 
 # --- 指標の候補 ---
@@ -105,10 +147,74 @@ def test_scout_candidates_skip_intentional_copies(ws, scope):
     assert not found["rejected"]
 
 
+def test_package_focus_keeps_evidence_inside(ws, scope):
+    raw = {"candidates": [LABEL_TWICE]}
+    for focus, kept in (
+        (Focus((PACKAGE,)), 1),
+        (Focus(("libs/other",)), 0),
+        (Focus(("libs/other",), problem="x"), 1),  # 説明文の問題は、使う側にも及んでよい
+    ):
+        found = candidates.limit_to(candidates.parse_scout(ws, scope, PACKAGE, raw), raw, focus)
+        assert len(found["candidates"]) == kept
+        assert ["外にある" in item["reason"] for item in found["rejected"]] == [True] * (1 - kept)
+
+
 def test_candidates_are_spread_over_packages():
     found = [{"package": p, "score": s} for p, s in (("a", 90), ("a", 80), ("b", 50))]
     assert [c["score"] for c in candidates.spread(found, {})] == [90, 80, 50]
     assert [c["score"] for c in candidates.spread(found, {"a": 1})] == [50, 90, 80]
+
+
+# --- 対象の指定 ---
+
+
+@pytest.mark.parametrize(
+    ("focus", "message"),
+    [
+        (Focus(("libs/nope",)), "指定できるもの: libs/shapes"),
+        (Focus(function="libs/shapes/shapes/nope.py::f"), "ファイルがありません"),
+        (Focus(function=f"{PACKAGE}/shapes/frozen.py::fixed"), "対象外です（テスト用の対象外）"),
+        (Focus(function=f"{PACKAGE}/tests/test_shapes.py::test_label"), "テスト"),
+        (Focus(function="README.md::x"), "Python のコードではない"),
+        (Focus(function=f"{CORE_PATH}::nope"), "その関数がありません"),
+        (Focus(function=f"{CORE_PATH}::label"), "指摘がありません"),
+    ],
+)
+def test_impossible_focus_is_refused(ws, scope, gate_config, focus, message):
+    with pytest.raises(ConfigError, match=message):
+        candidates.check_focus(ws, scope, gate_config, focus)
+
+
+def test_focus_explains_copies_and_findings_not_targeted(ws, scope, gate_config, monkeypatch):
+    line = CORE[: CORE.index("def classify")].count("\n") + 1
+    copy = finding("jscpd", "intentional-copy", line, "intentional-copy", 5.0, symbol=None)
+    functions = [{"path": CORE_PATH, "start": line, "end": line + 24}]
+    focus = Focus(function=f"{CORE_PATH}::classify")
+
+    def check(*findings):
+        measured = Measurement(findings=list(findings), functions=functions)
+        monkeypatch.setattr(candidates, "measure", lambda ws, gate: measured)
+        candidates.check_focus(ws, scope, gate_config, focus)
+
+    check(finding("ruff", "C901", line))
+    with pytest.raises(ConfigError, match="意図的な複製"):
+        check(finding("ruff", "C901", line), copy)
+    with pytest.raises(ConfigError, match="扱わない指摘だけがある: ruff:PLR0913"):
+        check(finding("ruff", "PLR0913", line))
+    monkeypatch.setattr(candidates, "measure", lambda ws, gate: Measurement(errors=["壊れた"]))
+    with pytest.raises(WorkspaceError, match="壊れた"):
+        candidates.check_focus(ws, scope, gate_config, focus)
+
+
+def test_focus_is_kept_in_the_state(tmp_path):
+    store = Store(tmp_path)
+    state = State("c", {}, {}, {}, focus=Focus(("a", "b"), problem="x"))
+    store.save(state)
+    assert store.load() == state
+    old = json.loads((tmp_path / "state.json").read_text())
+    del old["focus"]  # 指定ができる前の状態
+    (tmp_path / "state.json").write_text(json.dumps(old))
+    assert store.load().focus == Focus() and not store.load().focus
 
 
 # --- 仕様とレビュー ---
@@ -180,6 +286,19 @@ def test_direct_uses_of_removed_functions(ws):
     assert uses() == []
 
 
+def test_moved_function_needs_its_tests_in_rewrites(ws, scope):
+    """移すだけの関数も removed に書く。既存のテストの import 先は、test_rewrites なら直せる。"""
+    moved = {**plan(), "removed": [f"{CORE_PATH}::classify"]}
+    with pytest.raises(OutputError, match="test_rewrites に書き"):
+        parse_plan(ws, scope, METRIC, moved)
+    users = [
+        f.relative_to(ws.root).as_posix()
+        for f in (ws.root / PACKAGE / "tests").glob("*.py")
+        if "classify" in f.read_text(encoding="utf-8")
+    ]
+    assert parse_plan(ws, scope, METRIC, {**moved, "test_rewrites": users}).removed
+
+
 def test_review_must_answer_every_note(ws):
     assert parse_review(ws, review(checks=2), 2).accepted
     for notes in (1, 3):
@@ -212,6 +331,17 @@ def test_accepting_reviews_need_checkable_evidence(ws):
         with pytest.raises(OutputError, match="evidence"):
             parse_review(ws, review(evidence=bad), 0)
     assert parse_review(ws, review(False, evidence=None), 0).evidence == {}
+
+
+@pytest.mark.parametrize("before", [None, "true"])
+def test_connectors_are_hidden_only_during_a_call(monkeypatch, before):
+    monkeypatch.delenv(CONNECTORS, raising=False)
+    if before is not None:
+        monkeypatch.setenv(CONNECTORS, before)
+    with pytest.raises(KeyError), without_connectors():
+        assert os.environ[CONNECTORS] == "false"
+        raise KeyError
+    assert os.environ.get(CONNECTORS) == before
 
 
 def test_last_json():
@@ -285,4 +415,16 @@ def test_cli_checks_before_cloning(tmp_path, capsys):
     assert "キャンペーンがありません" in capsys.readouterr().err
     assert cli.main([*base, "run", "x", *config, "--max-cost", "0"]) == 2
     assert cli.main([*base, "run", "x", "--config", str(tmp_path / "none.toml")]) == 2
+    empty, text = tmp_path / "empty.md", tmp_path / "problem.md"
+    empty.write_text(" \n")
+    text.write_text("規則が散っている\n")
+    for bad in (
+        ["--function", "a.py"],
+        ["--function", "a.py::f", "--package", "a"],
+        ["--problem", str(text)],
+        ["--problem", str(text), "--package", "a", "--package", "b"],
+        ["--problem", str(empty), "--package", "a"],
+        ["--problem", str(tmp_path / "none.md"), "--package", "a"],
+    ):
+        assert cli.main([*base, "run", "x", *config, *bad]) == 2
     assert not (tmp_path / "home").exists()

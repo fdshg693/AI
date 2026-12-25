@@ -89,6 +89,7 @@ just --justfile .github/workflows/justfile compile        # 全ワークフロ�
 
 ## 関連
 
+- [ci-policy](./ci-policy.md) — テストをいつ・どこで動かすか、時間の目標、遅くなったときの扱い
 - [configuring-github](../plugin/skills/configuring-github/SKILL.md) — ワークフローが依存する GitHub 設定（Actions シークレット、workflow 権限、Pages の Source）
 - [CONTRIBUTING.md](../../CONTRIBUTING.md) — MITライセンスでのFork可否と、GitHub Actions自動化を第三者に開放しない方針の説明
 - [site/skills-site/AGENTS.md](../../site/skills-site/AGENTS.md) — skills-siteのビルド・検証・デプロイ・障害時対応の詳細（このドキュメントが要約する一次情報源）

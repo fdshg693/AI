@@ -11,6 +11,14 @@ cognitive_threshold = 15
 # 仕様を書く役に、しきい値に近いファイルを知らせるために使う。
 large_file_lines = 500
 
+# 新しく作る関数がこれを超えると「新しい指摘」になる（ruff の既定値と ruff-analysis.toml の値。テストが確かめる）。
+# 仕様を書く役に知らせるために使う。判定は解析の結果でする。
+max_arguments = 5
+max_branches = 12
+max_statements = 50
+max_returns = 6
+max_complexity = 10
+
 # テストのファイルでは数えない規則。引数の数は、pytest の fixture を使うとすぐ超える。
 ignored_in_tests = ["PLR0913"]
 

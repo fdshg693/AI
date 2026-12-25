@@ -92,6 +92,11 @@ class GateConfig:
     collectors: tuple[str, ...]
     cognitive_threshold: int
     large_file_lines: int
+    max_arguments: int
+    max_branches: int
+    max_statements: int
+    max_returns: int
+    max_complexity: int
     ignored_in_tests: tuple[str, ...]
     min_excess_reduction: int
     min_line_coverage: float

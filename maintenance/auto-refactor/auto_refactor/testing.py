@@ -149,7 +149,9 @@ def _shards(root: Path, group: Group) -> list[list[str]]:
     ]
     files.sort(key=lambda file: (-file.stat().st_size, str(file)))
     names = [file.relative_to(base).as_posix() for file in files]
-    return [part for i in range(group.shards) if (part := names[i :: group.shards])] or [[]]
+    # pytest は渡した順に流す。同じフォルダのファイルが離れると、conftest.py のフィクスチャを見失う。
+    parts = [sorted(names[i :: group.shards]) for i in range(group.shards)]
+    return [part for part in parts if part] or [[]]
 
 
 def run_group(

@@ -2,8 +2,18 @@
 
 from __future__ import annotations
 
-from auto_refactor.state import ADOPTED, DISCARDED, REVERTED, RUNNING, SKIPPED, Cycle, State, Store
-from auto_refactor.state import write_atomic
+from auto_refactor.state import (
+    ADOPTED,
+    DISCARDED,
+    REVERTED,
+    RUNNING,
+    SKIPPED,
+    Cycle,
+    Focus,
+    State,
+    Store,
+    write_atomic,
+)
 from auto_refactor.workspace import Workspace
 
 LABELS = {
@@ -64,6 +74,35 @@ def _row(cycle: Cycle) -> list[str]:
     return [*cells, change, commits, f"${cycle.cost:.2f}", f"{cycle.seconds / 60:.1f} 分"]
 
 
+def _target(focus: Focus) -> str:
+    if focus.function:
+        return f"関数 `{focus.function}`"
+    if not focus.packages:
+        return "指定なし（全体から選ぶ）"
+    packages = ", ".join(f"`{package}`" for package in focus.packages)
+    return f"パッケージ {packages}" + (
+        f" の問題「{_cell(focus.problem, 400)}」" * bool(focus.problem)
+    )
+
+
+def _unit_cost(state: State) -> str:
+    adopted = sum(cycle.outcome == ADOPTED for cycle in state.cycles)
+    if not adopted:
+        return "採用なし"
+    return f"${state.cost / adopted:.2f}（候補探し・見送り・破棄を含む総費用 ÷ 採用 {adopted} 件）"
+
+
+def _dropped(state: State) -> list[str]:
+    """候補が少ない・無い理由。指定した問題がなぜ扱われなかったかは、ここで分かる。"""
+    if not state.dropped:
+        return []
+    lines = [
+        f"- {_cell(item['title']) or item['package']}: {_cell(item['reason'], 500)}"
+        for item in state.dropped
+    ]
+    return ["## 候補にしなかったもの", "", *lines, ""]
+
+
 def render(ws: Workspace, store: Store, state: State) -> str:
     counts = {k: sum(c.outcome == k for c in state.cycles) for k in LABELS}
     summary = "、".join(f"{LABELS[k]} {n}" for k, n in counts.items() if n) or "なし"
@@ -74,9 +113,11 @@ def render(ws: Workspace, store: Store, state: State) -> str:
         f"# 自動リファクタの結果: {state.id}",
         "",
         f"- 終わった理由: {REASONS.get(state.stop_reason, state.stop_reason)}{detail}",
+        f"- 対象: {_target(state.focus)}",
         f"- サイクル: {summary}",
         f"- 費用: ${state.cost:.2f}（うち候補探し ${sum(c['cost_usd'] for c in state.scout_calls):.2f}）"
         + ("。費用が分からない呼び出しは上限の額で数えた" if estimated else ""),
+        f"- 採用 1 件あたり: {_unit_cost(state)}",
         f"- 時間: {state.seconds / 60:.0f} 分",
         "- 節目の検査（全テスト・全解析）: "
         + (
@@ -116,6 +157,7 @@ def render(ws: Workspace, store: Store, state: State) -> str:
             f"- {c.number}（{LABELS[c.outcome]}）{_cell(c.candidate['title'])}: {_cell(c.reason, 500)}"
             for c in rejected
         ] + [""]
+    lines += _dropped(state)
     notes = [f"- {c.number}: {note}" for c in state.cycles for note in c.notes]
     if notes:
         lines += ["## 実行中の注意", "", *notes, ""]

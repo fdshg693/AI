@@ -12,10 +12,10 @@ meta:
   dependencies: uv, pnpm, just
   requires_install: none
   requires_hooks: none
-  requires_skills: codegraph-docs, committing
+  requires_skills: codegraph-docs, committing, running-auto-refactor
   status: experimental
   description: just analyze のレポートからリファクタ対象を 1 件選んで着手するまでと、大きいファイル・クラスを分けるか判定する手順
-  version: 0.1.2
+  version: 0.1.3
 ---
 
 # リファクタ対象を探す
@@ -59,6 +59,16 @@ just analyze
 
 大きな対象（複数ファイルにまたがる分割など）は、着手前に `plans/` にプランを書く。
 
+### 手で直すか、自動リファクタに渡すか
+
+1 で決めた対象が次をすべて満たすなら、2〜5 の代わりに [running-auto-refactor](../running-auto-refactor/SKILL.md) に渡せる。課金を伴うので、費用の上限もユーザーと決める。
+
+- Python のコードで、振る舞いを変えない
+- 1 つのリポジトリの、1 つの関数かパッケージに収まる
+- `maintenance/auto-refactor/scope.toml` の対象外に入っていない
+
+数分で直せるもの、未使用の削除、ファイルやクラスの分割は、手で直す。使いどころと実測は [auto-refactor](../../../docs/auto-refactor.md)。
+
 ## 4. 大きいファイル・クラスを読んで判定する
 
 大きさの表から 1〜3 件を選ぶ。[static-analysis](../../../docs/static-analysis.md) の「大きくてもそのままにするもの」に載っているものは、行数が記録の 1.25 倍以上に増えたときだけ選び直す。コードを読み、次の観点で確かめる。
@@ -91,7 +101,7 @@ just analyze
 ## やらないこと
 
 - レポートの件数を減らすためだけに `# noqa` を足す、`EXCLUDE_PATTERNS` に足す
-- ランキング上位を順に機械的に書き換える
+- ランキング上位を順に機械的に書き換える。例外は、ユーザーが頼んだ、対象を指定しない自動リファクタだけ（候補ごとの仕様・ゲート・独立レビューが選択の代わりになる）
 - `just analyze` を lefthook・CI に繋ぐ（ゲートにしない方針は [static-analysis](../../../docs/static-analysis.md)）
 
 ## このスキルの位置づけ

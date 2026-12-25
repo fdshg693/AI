@@ -16,7 +16,7 @@ just analyze                      # collector 7 本＋レポート（約 30 秒�
 just analyze --report-only --top 50   # collector を回さず、レポートだけ作り直す
 ```
 
-実装は [maintenance/scripts/analysis/](../scripts/analysis/)（責務は [maintenance/scripts/AGENTS.md](../scripts/AGENTS.md)）。リファクタに着手するまでの流れは [finding-refactor-targets](../plugin/skills/finding-refactor-targets/SKILL.md) スキル。
+実装は [maintenance/scripts/analysis/](../scripts/analysis/)（責務は [maintenance/scripts/AGENTS.md](../scripts/AGENTS.md)）。リファクタに着手するまでの流れは [finding-refactor-targets](../plugin/skills/finding-refactor-targets/SKILL.md) スキル。選んだ場所は手で直すか、[自動リファクタ](./auto-refactor.md)に渡す。
 
 ## 何を使って何を見るか
 
@@ -119,6 +119,8 @@ just analyze --report-only --top 50   # collector を回さず、レポートだ
 ## ゲートにしていない理由
 
 導入時点で ruff の C901 だけで 241 件、全体で千件を超える指摘がある。lefthook や CI のゲートにするとコミットが止まるだけで、どこから直すかの判断には役立たない。まずレポートで順位を見て直し、ゲート化（件数を増やさない ratchet など）は件数が落ち着いてから別に決める。
+
+[自動リファクタ](./auto-refactor.md)は、同じ collector を変更の前後で流し、狙った指摘が消えて新しい指摘が増えていないかを採否に使う。これは自分の変更だけを比べるもので、リポジトリ全体のコミットは止めない。しきい値（認知的複雑度 15・500 行・ruff の上限）を変えるときは、`maintenance/auto-refactor/gate.toml` も同じ値にする（テストが確かめる）。
 
 ## codegraph との棲み分け
 

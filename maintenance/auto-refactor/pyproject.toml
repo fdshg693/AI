@@ -23,6 +23,7 @@ auto-refactor = "auto_refactor.cli:main"
 # maintenance/scripts/analysis をテストの中で動かすのに要る（ルートの analysis グループと同じもの）。
 dev = [
     "pytest>=9.1.1",
+    "pytest-xdist>=3.8.0",
     "ruff>=0.14.0",
     "grimp>=3.21",
     "lizard>=1.26.1",
