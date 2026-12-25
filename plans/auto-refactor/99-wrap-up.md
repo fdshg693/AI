@@ -21,6 +21,8 @@ type: Plan Step
 - [ ] skill-tools: フックの登録ファイルの `hooks` が `{"hooks": []}` のように型違いだと、`status` が一覧を出さずに終了コード 4 で終わる（Step 07）。`status_cmd.py` の `remove_recorded` が投げる `InstallError` を受けていない
 - [ ] pyinspect: Ctrl-C で止めると、キャッシュの横に `<版>.tmp-<pid>` が残る（Step 07）。後始末が `except Exception` なので `KeyboardInterrupt` で動かない
 - [ ] 採用した 7 件に対する任意の改善（Step 07）。[記録](progress/07-targeted-trial.md)の「任意の改善」
+- [ ] レビューの 1 回目の指摘が、直されないまま 2 回目で採用になる（Step 05 の通し確認、`doc1` の 1）。指摘先が仕様の `files` に無い文書で、直す役には直せない。2 回目のレビューは 1 回目の指摘を知らない。監査の手順で補ったが、仕組みは直していない
+- [ ] 足したテストが仕様と両立しない入力を固定し、直す役が何も変えられずに破棄になる（`doc1` の 2、$0.52）。`round4` の 6 と同じ候補・同じ種類の原因
 
 ## 完了記録
 

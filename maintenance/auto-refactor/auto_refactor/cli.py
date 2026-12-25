@@ -1,4 +1,4 @@
-"""``auto-refactor`` コマンド。``run``・``resume`` だけが AI を呼ぶ。ほかはクローンの管理と機械判定。"""
+"""``auto-refactor`` コマンド。``run``・``resume``・``trial`` だけが AI を呼ぶ。ほかはクローンの管理と機械判定。"""
 
 from __future__ import annotations
 
