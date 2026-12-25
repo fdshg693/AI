@@ -25,6 +25,7 @@ concurrency:
 jobs:
   check:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - name: Check out repository with submodules
         uses: actions/checkout@v6
@@ -95,10 +96,12 @@ jobs:
           git submodule foreach --quiet 'git diff --exit-code'
 
   # Workspace members live in submodules whose own CI does not run their tests,
-  # so tests that only fail on Linux went unnoticed. Run them all here on Ubuntu.
-  # See maintenance/docs/tool-conventions.md ("テストの OS 依存").
+  # so tests that only fail on Linux went unnoticed. Run them all here on Ubuntu,
+  # except the members that have a job of their own (maintenance/scripts/check/ci_budget.py).
+  # See maintenance/docs/tool-conventions.md ("テストの OS 依存") and ci-policy.md.
   workspace-tests:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - name: Check out repository with submodules
         uses: actions/checkout@v6
@@ -116,13 +119,34 @@ jobs:
       - name: Install the workspace
         run: uv sync --all-packages --locked
 
-      - name: Test every workspace member
+      - name: Test the workspace members without a job of their own
         working-directory: maintenance/scripts
-        run: uv run python -m check.run_workspace_tests
+        run: uv run python -m check.run_workspace_tests --skip-separate-jobs
+
+  # Too slow to share the job above. 4 workers: the CPUs of a standard runner.
+  auto-refactor-tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Check out repository with submodules
+        uses: actions/checkout@v6
+        with:
+          submodules: recursive
+
+      - name: Set up uv
+        uses: astral-sh/setup-uv@v6
+
+      - name: Install the workspace
+        run: uv sync --all-packages --locked
+
+      - name: Test maintenance/auto-refactor
+        working-directory: maintenance/scripts
+        run: uv run python -m check.run_workspace_tests --workers 4 maintenance/auto-refactor
 
   # Not in the uv workspace, and the tools repository has no pnpm workspace of its own.
   npminspect:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - name: Check out repository with submodules
         uses: actions/checkout@v6

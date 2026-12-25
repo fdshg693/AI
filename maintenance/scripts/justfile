@@ -163,7 +163,8 @@ locks-update ecosystem *args:
     uv run --frozen python -m check.update_locks {{ ecosystem }} {{ args }}
 
 # Run pytest for every uv workspace member (one member at a time) and for
-# maintenance/scripts. Pass member paths to test only those. CI runs this on Ubuntu.
+# maintenance/scripts. Pass member paths to test only those, and --workers N to run
+# the members that have pytest-xdist in parallel. CI runs this on Ubuntu.
 workspace-test *paths:
     uv run python -m check.run_workspace_tests {{ paths }}
 

@@ -274,7 +274,7 @@ maintenance/scripts/release/bump_tool_versions.py
 - **gitignore したローカル設定を前提にしない。** 実体（例: `tools/llm/aim/models.json`）ではなくコミット済みの example を読む。製品コードも import 時や `--version` では読まない
 - **端末の設定やログイン状態を前提にしない。** git の作者名、`~/.gitconfig`、`gh` などのログインは CI には無い。テストの中でコミットするなら、作者名を fixture で渡す。環境変数の `GIT_*` を落とすコードを通るときは、`XDG_CONFIG_HOME` を一時フォルダに向け、その `git/config` に書く（例: `maintenance/auto-refactor/tests/conftest.py` の `_git_identity`）
 
-CI（`.github/workflows/umbrella-check.yml` の `workspace-tests` ジョブ）は main への push・PR で uv workspace の全メンバーのテストを Ubuntu で回す。メンバーを足したら手元でも `just --justfile maintenance/scripts/justfile workspace-test <メンバーのパス>` で通ることを確かめる。ネットワーク・API キーが要るテストは、無いときにスキップする（CI には秘密情報を渡していない）。時間の目標と、遅くなったときの扱いは [ci-policy](./ci-policy.md) を参照
+CI（`.github/workflows/umbrella-check.yml`）は main への push・PR で uv workspace の全メンバーのテストを Ubuntu で回す。ほとんどは `workspace-tests` ジョブで 1 つずつ順に流し、時間のかかるメンバーだけを別ジョブに分ける。メンバーを足したら手元でも `just --justfile maintenance/scripts/justfile workspace-test <メンバーのパス>` で通ることを確かめる。ネットワーク・API キーが要るテストは、無いときにスキップする（CI には秘密情報を渡していない）。時間の目標と、遅くなったときの扱いは [ci-policy](./ci-policy.md) を参照
 
 ## 検査
 

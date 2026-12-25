@@ -27,9 +27,27 @@ status: draft
 次の順に試し、足りなければ次へ進む。
 
 1. **テストを軽くする。** 飛び抜けて遅いテスト、繰り返している準備、要らない待ち時間を減らす。どこが遅いかは `uv run pytest --durations=20` で見る。
-2. **別ジョブにして並列にする。** ジョブを分けると checkout や依存の準備がもう 1 回かかるので、短いメンバーは分けない。
+2. **別ジョブにして並列にする。** ジョブを分けると checkout や依存の準備がもう 1 回かかるので、短いメンバーは分けない。手順は[別ジョブに分けるとき](#別ジョブに分けるとき)。
 3. **関係する変更があるときだけ動かす。** 依存先の変更を条件から漏らすと、壊れたことに気づけない。
 4. **`main` や夜間だけで動かす。** マージする前に気づけなくなるので、最後の手段にする。
+
+## 別ジョブに分けるとき
+
+分けたメンバーの一覧は [`maintenance/scripts/check/ci_budget.py`](../scripts/check/ci_budget.py) の `SEPARATE_JOB_MEMBERS` に置く。`workspace-tests` ジョブは、この一覧のメンバーを除いて流す。
+
+1. `SEPARATE_JOB_MEMBERS` にメンバーのパスを足す。
+2. `umbrella-check.yml` に、`check.run_workspace_tests <メンバーのパス>` を流すジョブを足す。足し忘れるとどこでも動かなくなるので、`maintenance/scripts/tests/test_run_workspace_tests.py` が確かめる。
+3. ジョブの中でも並列にするなら、メンバーの `dev` に `pytest-xdist` を足し、ジョブで `--workers 4`（標準ランナーの CPU 数）を渡す。`pyproject.toml` の `addopts` には書かない。手元でも、ほかのコマンドから呼ばれたときでも、いつも並列になってしまうため。
+
+並列にするテストでは `os.fork` を使わない。`pytest-xdist` のワーカーはスレッドを持つので、子プロセスが止まることがある。新しい Python プロセスを起動する（例: `maintenance/auto-refactor/tests/test_campaign.py` の `test_resume_after_a_kill`）。
+
+## 制限時間
+
+手で書くワークフローの全ジョブに `timeout-minutes` を付ける。付けないと、止まったジョブが GitHub の既定の 6 時間まで動き続ける。
+
+値は、普段の最大の 3 倍にし、最低 10 分とする。速さの目標ではなく、止まったジョブを切るためのもの。測れないジョブ（成功した実行が残っていないものなど）は、余裕を見て 30 分にする。
+
+生成物の `gaw-issue-triage.lock.yml` と `agentics-maintenance.yml` には、手で付けない。
 
 ## どこで動かすか
 
@@ -47,7 +65,7 @@ status: draft
    just --justfile maintenance/scripts/justfile workspace-test <メンバーのパス>
    ```
 
-2. PR を出したら、CI での時間も `workspace-tests` ジョブのログで見る。手元と CI では速さが違う。
+2. PR を出したら、CI での時間もジョブのログで見る。手元と CI では速さが違う。
 3. 目標を超えるなら、[目標を超えたとき](#目標を超えたとき)の順で扱う。
 4. テストが端末の設定に頼っていないことを確かめる（[tool-conventions の「テストの OS 依存」](./tool-conventions.md#テストの-os-依存)）。
 
