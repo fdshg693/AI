@@ -3,6 +3,7 @@ from __future__ import annotations
 import datetime as dt
 import json
 import re
+import subprocess
 import sys
 from pathlib import Path
 from urllib.parse import parse_qs, urlsplit
@@ -97,6 +98,26 @@ class FakeGitHub:
 @pytest.fixture
 def github() -> FakeGitHub:
     return FakeGitHub()
+
+
+@pytest.mark.parametrize(
+    ("usage", "options"),
+    [("--allow-escape-sequences  Allow", ["--allow-escape-sequences"]), ("--jq", [])],
+)
+def test_color_codes_are_allowed_when_gh_has_the_option(monkeypatch, usage, options):
+    calls = []
+
+    def run(command, **_):
+        calls.append(command)
+        return subprocess.CompletedProcess(command, 0, usage if "--help" in command else "log", "")
+
+    monkeypatch.setattr(ctr.subprocess, "run", run)
+    ctr.gh_api_options.cache_clear()
+    try:
+        assert ctr.gh_api("some/path") == "log"
+    finally:
+        ctr.gh_api_options.cache_clear()
+    assert calls[-1] == ["gh", "api", *options, "some/path"]
 
 
 def test_periods_and_events_are_apart(github):

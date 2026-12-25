@@ -65,19 +65,21 @@ type: Plan Step
 - テストのジョブの名前は `ci_budget.py` の `MEMBER_TEST_JOBS` に置き、`umbrella-check.yml` との一致をテストで確かめる。
 - 手元の実データ（2026-12-25、約 30 秒）で、読み取り漏れは 0 件。`umbrella-check.yml` 全体の中央値（PR 34 回で 2 分 24 秒、push 28 回で 2 分 18 秒）は、`gh run list` から別に計算した値と合った。
 - 同じ実データで、`umbrella-check.yml` 全体の「悪化」が PR と push の両方に出た（28 秒 → 2 分 24 秒、26 秒 → 2 分 18 秒）。テストのジョブを足したためで、初回の実行では issue が立つ見込み。
+- 初回の CI の実行で、ジョブのログが 1 件も読めなかった。新しい `gh` は、色コードを含む応答を `--allow-escape-sequences` なしでは出力しない。古い `gh` にはこのオプションが無いので、`gh api --help` にあるときだけ付ける。
 
 ## 作業単位
 
 - [x] 集計スクリプトとレシピ（テストを含む）。手元で実データの集計を確かめる
 - [x] ワークフローと文書
+- [x] CI の `gh` でログを読めない不具合を直す
 - [ ] `main` に入った後、`workflow_dispatch` で 1 回動かして結果を見る
 
 ## 中断メモ
 
-- **済んだこと**: 集計スクリプト・レシピ・テスト・ワークフロー・文書
-- **残り**: `workflow_dispatch` での確認
-- **次にやること**: `gh workflow run ci-time-report.yml` で動かし、サマリーと issue を見る
-- **再開条件**: `ci-time-report.yml` が `main` に入ること（push と PR はユーザーの指示を待つ）
+- **済んだこと**: PR #37 で `main` に入れ、`workflow_dispatch` で 1 回動かした（run 51824963370、51 秒）。issue #38 は立ったが、メンバーの時間は読めなかった。原因を直し、手元で `gh` 2.95.0 と 2.108.0 の両方で確かめた
+- **残り**: 直した版を GitHub 上で動かす
+- **次にやること**: `gh workflow run ci-time-report.yml` でもう 1 回動かし、issue #38 が更新され、`Not read` が消えることを見る
+- **再開条件**: 修正が `main` に入ること（push と PR はユーザーの指示を待つ）
 
 ## 進め方
 
