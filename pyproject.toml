@@ -39,6 +39,7 @@ members = [
     "tools/web-research/grepapp",
     "tools/coding-agent/ai-usage",
     "workflow/playwright-app",
+    "workflow/site-review",
     "skills/plugins/cc-knowledge/skills/writing-skill-web",
     "tools/skill-tools",
     "tools/textgraph",

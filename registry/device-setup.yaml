@@ -639,6 +639,18 @@ items:
     covers:
       local_configs: [workflow/playwright-app/.env]
 
+  - id: workflow-site-review
+    title: site-review が使う playwright-cli
+    why: 起動時にエラーになる
+    level: optional
+    scope: device
+    when:
+      note: "`site-review` を使う"
+    checks:
+      - command: { name: playwright-cli }
+    fix: "`pnpm add -g @playwright/cli` で入れる"
+    doc: workflow/site-review/README.md
+
   - id: mcps-memo
     title: memo の設定
     why: 意味検索が使えない
