@@ -49,10 +49,10 @@ type: Plan Step
   - 古い `review.json` は形が違う。`20261226-001031` には `check` が無く、指摘の `goals` が `goal`（数 1 つ）になっている。
   - `20261226-004808` の指摘 2 は、隠した画面の影響を受けている。取り込まない。
 - ユーザーの判断は、`skills-site` の `20261226-001031` に 8 件（すべて当たり）ある。`ai-bot` には全体への感想だけがある。
-- `ai-bot` に流すコマンド（アンブレラのルートで。`--reuse` を付けると巡回しない）:
+- `ai-bot` に流すコマンド（アンブレラのルートで。URL は `site-review list` に出る。`--reuse` を付けると巡回しない）:
 
   ```bash
-  uv run --package site-review site-review run https://ai-bot-367141686431.us-west1.run.app/ --name ai-bot --max-pages 60
+  uv run --package site-review site-review run "<URL>" --name ai-bot --max-pages 60
   ```
 
   巡回が約 4 分、評価が約 4 分かかる。
