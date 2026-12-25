@@ -8,8 +8,8 @@ steps:
   04-install-with-needs: done
   05-template-bundles: done
   06-first-bundles: done
-  07-publish: todo
-  99-wrap-up: todo
+  07-publish: done
+  99-wrap-up: paused
 ---
 
 # 部品どうしの依存の明示と一括導入 実装プラン - 概要
