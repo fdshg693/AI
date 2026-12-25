@@ -155,7 +155,7 @@ text-links *args:
 auto-refactor *args:
     uv run --frozen --package auto-refactor auto-refactor {{args}}
 
-# Map a site with screenshots. No AI, no cost. See workflow/site-review/README.md.
+# `map` draws a site map with screenshots (no AI, no cost); `run` also reviews it with a paid model. See workflow/site-review/README.md.
 # A URL with "&" is cut by the shell of just: call `uv run --package site-review site-review` instead.
 site-review *args:
     uv run --frozen --package site-review site-review {{args}}

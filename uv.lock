@@ -101,7 +101,7 @@ dev = [{ name = "pyyaml", specifier = ">=6.0" }]
 
 [[package]]
 name = "agentflow"
-version = "0.2.44"
+version = "0.2.46"
 source = { editable = "workflow/agentflow" }
 dependencies = [
     { name = "anyio" },
@@ -3107,6 +3107,11 @@ wheels = [
 name = "site-review"
 version = "0.1.0"
 source = { editable = "workflow/site-review" }
+dependencies = [
+    { name = "agentflow", extra = ["claude"] },
+    { name = "anyio" },
+    { name = "pillow" },
+]
 
 [package.dev-dependencies]
 dev = [
@@ -3114,6 +3119,11 @@ dev = [
 ]
 
 [package.metadata]
+requires-dist = [
+    { name = "agentflow", extras = ["claude"], editable = "workflow/agentflow" },
+    { name = "anyio", specifier = ">=4.14.2,<5" },
+    { name = "pillow", specifier = ">=12,<14" },
+]
 
 [package.metadata.requires-dev]
 dev = [{ name = "pytest", specifier = ">=9.1.1" }]

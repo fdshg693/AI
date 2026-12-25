@@ -38,6 +38,7 @@ type: Plan Step
 - `workflow/site-review/site_review/`（変更） — AI の呼び出し、目的、歩く、デザイン、レポート
 - `workflow/agentflow/src/agentflow/common/`・`cores/claude/`・`AGENTS.md`（変更） — 読み取り範囲の制限とテスト
 - `workflow/site-review/prompts/`・`config.example.toml`（新規）
+- `workflow/site-review/README.md`・`pyproject.toml`・`uv.lock`・`workflow/README.md`・`justfile`（変更） — 使い方、依存、一覧
 - `workflow/site-review/tests/`（変更） — `FakeCore` で全経路を通す
 - `registry/local-configs.yaml`・`registry/device-setup.yaml`（変更）
 
@@ -58,13 +59,36 @@ type: Plan Step
 
 - `workflow/site-review/AGENTS.md` に、役割、見せないもの、上限、`FakeCore` でのテストを書く。
 
+## 実行中に判明した変更
+
+- 画像は claude コアの `Read` で見られる。長い辺が 2576px を超えると縮み、1280×12000 では小さい文字が読めない。最初の 1 画面と、その下を 2000px ごとに切って渡す（Pillow を足した）。
+- `design` の費用は、取り置かずに `walker` より先に実行して確保した。順番は `goals` → `design` → `walker`。
+- サイトの文字列はプロンプトに入れず、見せるフォルダの `task.md` に書く。プロンプトの `@パス` が展開されると、手元のファイルが読まれうるため（展開されるかは未確認で、避ける側に倒した）。
+- 指摘の番号は評価 1 回ごとに振り直す。巡回と評価の記録は分け、`run --reuse` で同じ巡回を何度でも評価できる。
+- AI に見せない画面と、いつも確かめる目的は、サイトの記録の `site.toml` に書く（`hide`・`goals`）。
+- `agentflow` は workspace のメンバーなので `workspace = true` しか書けない。workflow だけを clone したときは、README の `uv run --no-project --no-sources --with-editable ...` で動く（確認済み）。
+- claude コアは、アカウントのコネクタ（Gmail など）のツールを毎回読み込んでいた。費用の大半を占め、サイトの文章を読む AI に見せるべきでもないので、agentflow で外した。
+
+## 確認の結果
+
+`/catalog/` を 2 回流し、どちらも無人でレポートまで終わった。モデルは `claude-sonnet-5-6`。
+
+| 回  | 費用  | 評価の時間 | 結果                                                                 |
+| --- | ----- | ---------- | -------------------------------------------------------------------- |
+| 1   | $2.37 | 2.1 分     | 目的 4 件（1 件達成）、指摘 9 件。コネクタの読み込みあり             |
+| 2   | $0.22 | 1.8 分     | 目的 3 件（1 件達成）、指摘 8 件。読み込みなし、`--reuse` で同じ巡回 |
+
+1 歩の費用は、$0.21 から $0.02 に下がった。達成できなかった目的は、どちらの回も「商品の詳しい説明を読む」で、商品ページに説明が無いことによる。道に迷ったのではない。
+
+2 回目のあとに、指摘の文で画面を番号でなく名前で呼ぶ指示を足した。この版では流していない。
+
 ## 作業単位
 
-- [ ] 画像の確認（課金あり、1 回だけ）。結果で以降の設計を確定する
-- [ ] agentflow の読み取り範囲の制限と、AI の呼び出し部分
-- [ ] `goals` と `walker`
-- [ ] `design` と指摘の検証
-- [ ] レポートと `run`。`FakeCore` で通したあと、`/catalog/` で最後まで流す（課金あり）
+- [x] 画像の確認（課金あり、1 回だけ）。結果で以降の設計を確定する
+- [x] agentflow の読み取り範囲の制限と、AI の呼び出し部分
+- [x] `goals` と `walker`
+- [x] `design` と指摘の検証
+- [x] レポートと `run`。`FakeCore` で通したあと、`/catalog/` で最後まで流す（課金あり）
 
 ## 進め方
 
