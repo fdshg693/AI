@@ -116,10 +116,13 @@ def parse_plan(
     package = ws.root / candidate["package"]
     tests = [file.relative_to(ws.root).as_posix() for file in package.rglob("*.py")]
     tests = [path for path in tests if is_test_path(path) and ".venv" not in path]
+    # 移した関数の import 先は test_rewrites で直せる。
+    tests = [path for path in tests if path not in lists["test_rewrites"]]
     if uses := direct_uses(ws, tests, lists["removed"]):
         raise OutputError(
-            "removed の関数を、既存のテストが直接使っています。名前と引数を残す仕様にするか、skip に"
-            f"してください: {'; '.join(uses[:5])}"
+            "removed の関数を、既存のテストが直接使っています。別のモジュールへ移すだけならテストを "
+            "test_rewrites に書き、それ以外は名前と引数を残す仕様にするか、skip にしてください"
+            f": {'; '.join(uses[:5])}"
         )
     for item in lists["allowed_surface"]:
         # CLI と設定キーは利用者から見えるので、仕様では認めない。

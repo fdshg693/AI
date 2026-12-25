@@ -437,6 +437,55 @@ def test_tests_are_added_before_the_change(ws, start, tmp_path):
     assert "tests/test_more.py" in core.asked("review")[0]
 
 
+def _design_at(function: str) -> dict:
+    line = CORE[: CORE.index(f"def {function}")].count("\n") + 1
+    head = CORE.splitlines()[line - 1]
+    return answer({"candidates": [design(f"{function} の置き場所", CORE_PATH, head, line)]})
+
+
+def test_added_tests_must_not_call_a_moved_function(start, tmp_path):
+    """移すだけの関数を元の場所で呼ぶテストを足すと、リファクタで消せなくなる。"""
+    moved = plan(CORE_PATH, "unguarded", removed=[f"{CORE_PATH}::unguarded"])
+    core = accepting(
+        scout=[_design_at("unguarded")],
+        spec=[answer(SKIP), answer(moved)],
+        test=[edits(TESTS_PATH, "", UNGUARDED_TESTS), answer("変えない")],
+    )
+    state = start(core, max_cycles=2).run()
+    assert outcomes(state)[1] == ("design", DISCARDED)
+    assert "消える関数を直接使っている" in state.cycles[1].reason
+    first, second = core.asked("test")
+    assert f"- {CORE_PATH}::unguarded" in first.split("リファクタで消える関数")[1].split("##")[0]
+    assert "消える関数を直接使っている" in second.split("いま足りないこと")[1]
+    # 仕様を書く役には、新しい関数の上限を伝える。
+    assert "引数: 5 個" in core.asked("spec")[0]
+
+
+def test_tests_that_already_use_a_moved_function_may_stay(ws, start, tmp_path):
+    """前からある使い方は、test_rewrites で import 先を直せるので止めない。"""
+    path = f"{PACKAGE}/tests/test_shapes.py"
+    moved = plan(
+        CORE_PATH,
+        "weakly_tested",
+        removed=[f"{CORE_PATH}::weakly_tested"],
+        test_files=[path],
+        test_rewrites=[path],
+    )
+    added = (
+        "def test_weak_values():\n"
+        "    assert [weakly_tested(n, 0) for n in (4, 5, 6, 10, 11, 12)] == [4, 6, 6, 10, 10, 11]\n"
+        "    assert weakly_tested(7, 2) == 9\n\n\ndef test_cli(capsys):"
+    )
+    core = accepting(
+        scout=[_design_at("weakly_tested")],
+        spec=[answer(SKIP), answer(moved)],
+        test=[edits(path, "def test_cli(capsys):", added)],
+        refactor=[edits(CORE_PATH, "total = total - 1", "total -= 1")],
+    )
+    state = start(core, max_cycles=2).run()
+    assert outcomes(state)[1] == ("design", ADOPTED), state.cycles[1].reason
+
+
 def test_scout_output_is_checked(start, tmp_path):
     good = design("a", REPORT_PATH, "count = len(items)", 7)
     core = Script(

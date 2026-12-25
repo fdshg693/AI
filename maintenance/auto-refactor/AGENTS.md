@@ -59,6 +59,6 @@
 - 消す・戻す操作は `workspace.py` にだけ置き、目印（`workspace.json`）を確かめてから行う。
 - 子プロセスは `proc.run()` で起動する。環境変数の掃除をここに集めている。
 - `requires-python` は uv workspace 全体の範囲を決めるので、ほかのメンバーより狭くしない。
-- `cognitive_threshold` は `maintenance/scripts/analysis/collectors/lizard.py`、`large_file_lines` は同じフォルダの `size.py` と同じ値にする（テストが確かめる）。
+- `cognitive_threshold` は `maintenance/scripts/analysis/collectors/lizard.py`、`large_file_lines` は同じフォルダの `size.py`、`max_*` は ruff（`ruff-analysis.toml` と既定値）と同じ値にする（テストが確かめる）。`max_*` は `spec` に知らせるためだけに使い、判定は解析の結果でする。
 - `plans/` のプランが終わったら、`scope.toml` の `plan` 付きの対象外を消す。`create` が警告を出す。
 - テストの無いパッケージにテストを足して起動方法が特殊なら、`scope.toml` の `groups` に書く。uv workspace のメンバーは自動で入る。

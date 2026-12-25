@@ -286,6 +286,19 @@ def test_direct_uses_of_removed_functions(ws):
     assert uses() == []
 
 
+def test_moved_function_needs_its_tests_in_rewrites(ws, scope):
+    """移すだけの関数も removed に書く。既存のテストの import 先は、test_rewrites なら直せる。"""
+    moved = {**plan(), "removed": [f"{CORE_PATH}::classify"]}
+    with pytest.raises(OutputError, match="test_rewrites に書き"):
+        parse_plan(ws, scope, METRIC, moved)
+    users = [
+        f.relative_to(ws.root).as_posix()
+        for f in (ws.root / PACKAGE / "tests").glob("*.py")
+        if "classify" in f.read_text(encoding="utf-8")
+    ]
+    assert parse_plan(ws, scope, METRIC, {**moved, "test_rewrites": users}).removed
+
+
 def test_review_must_answer_every_note(ws):
     assert parse_review(ws, review(checks=2), 2).accepted
     for notes in (1, 3):
