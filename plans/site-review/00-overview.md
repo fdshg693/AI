@@ -1,8 +1,8 @@
 ---
 type: Plan
-status: ready
+status: implementing-in-progress
 steps: # 上から実行順
-  07-login-check: todo # ログインの要望で足した。最初に行う
+  07-login-check: done # ログインの要望で足した。最初に行う
   01-map: todo
   02-first-review: todo
   03-dogfood-first: todo
