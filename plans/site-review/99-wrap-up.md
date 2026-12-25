@@ -8,7 +8,7 @@ type: Plan Step
 
 ## 報告事項
 
-（気づいたこと・残る課題を足す）
+- `skills-site` の `ai-chat-apps` の詳細ページに、壊れたリンクが 5 件ある（`SKILL.md` の中の `chatgpt.md` などへの相対リンクが 404）。`site-review map` で見つけた。直していない。
 
 ## 完了記録
 
