@@ -16,7 +16,7 @@ meta:
   requires_skills: finding-refactor-targets, committing
   status: experimental
   description: 場所を指定した自動リファクタの起動・監査・取り込み・片付けの手順
-  version: 0.1.1
+  version: 0.1.2
 ---
 
 # 自動リファクタを回す
@@ -100,8 +100,9 @@ just auto-refactor run <id> --package tools/foo --max-cycles 3 --max-cost 7.5
 
    衝突したら両側の意図を読んで解く。import の衝突は、両側の行が要ることが多い。
 
-3. 変えたパッケージと、それを使うパッケージのテストを流す。グループとコマンドは [scope.toml](../../../auto-refactor/scope.toml) の `groups`、載っていない uv workspace のメンバーは `uv run --directory <パッケージ> pytest`。**衝突を解いた・取り込み先が進んでいた・手直しをした**ときは、全テストを流す（下の「全テストを流し直す」）。
-4. 登録済みツール（`registry/repo-tools.yaml`）を変えたなら、版を 1 回だけ上げる。マージではコミット時のフックが版を上げない。
+3. 監査で決めた手直しは、マージのあとに取り込み先で直し、別のコミットにする（クローンの中は直さない）。
+4. 変えたパッケージと、それを使うパッケージのテストを流す。グループとコマンドは [scope.toml](../../../auto-refactor/scope.toml) の `groups`、載っていない uv workspace のメンバーは `uv run --directory <パッケージ> pytest`。**衝突を解いた・取り込み先が進んでいた・手直しをした**ときは、全テストを流す（下の「全テストを流し直す」）。
+5. 登録済みツール（`registry/repo-tools.yaml`）を変えたなら、版を 1 回だけ上げる。マージではコミット時のフックが版を上げない。
 
    ```sh
    just --justfile maintenance/scripts/justfile tool-version-bump tools/<変えたパッケージ>/pyproject.toml
@@ -109,13 +110,13 @@ just auto-refactor run <id> --package tools/foo --max-cycles 3 --max-cost 7.5
 
    `skill-tools` を上げたら、`just --justfile maintenance/scripts/justfile skill-tools-help-doc` も流す。
 
-5. [committing](../committing/SKILL.md) の 2 段階で、版上げをサブモジュールで、ポインタをアンブレラでコミットする。`uv.lock` はフックが更新する。
+6. [committing](../committing/SKILL.md) の 2 段階で、版上げをサブモジュールで、ポインタをアンブレラでコミットする。`uv.lock` はフックが更新する。版上げも手直しも無ければ、サブモジュール側はマージのコミットだけでよく、アンブレラのポインタだけをコミットする。
 
 フックの原本（`agent-compat/hooks/agent-tooling/`）を変えたときは、`just hooks-update && just sub-agent-hooks-update` を流し、ほかの端末でも要ることをユーザーに伝える。
 
 ### 全テストを流し直す
 
-ポインタをコミットしたあと、取り込んだ状態の新しいクローンで流す。課金は無い。
+手順 4 の条件に当たるときだけ要る。ポインタをコミットしたあと、取り込んだ状態の新しいクローンで流す。課金は無い。
 
 ```sh
 just auto-refactor create <id>-merged
