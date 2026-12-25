@@ -4,8 +4,8 @@ status: implementing-in-progress
 steps:
   01-policy-doc: done
   02-split-and-timeouts: done
-  03-member-time-warnings: paused
-  04-required-checks: paused
+  03-member-time-warnings: done
+  04-required-checks: done
   05-ci-time-report: todo
   99-wrap-up: todo
 ---
