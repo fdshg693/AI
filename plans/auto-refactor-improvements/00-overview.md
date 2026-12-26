@@ -1,8 +1,8 @@
 ---
 type: Plan
-status: ready
+status: implementing-started
 steps: # 上から実行順
-  01-report-and-list: todo
+  01-report-and-list: in-progress
   02-leaked-processes: todo
   03-review-followup: todo
   04-test-inputs: todo
