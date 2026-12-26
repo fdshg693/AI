@@ -224,7 +224,7 @@ items:
 
   - id: openrouter-key
     title: OpenRouter の API キー
-    why: "`aim`・`aim2`・`pwdo` と `pwq` の LLM 機能、`skill-tools index` がエラーになるか、その機能だけ使えない"
+    why: "`aim`・`aim2`・`pwdo` と `pwq` の LLM 機能がエラーになるか、その機能だけ使えない。`skill-tools index` は意味検索を使わず、語彙検索だけになる"
     level: optional
     scope: device
     when:

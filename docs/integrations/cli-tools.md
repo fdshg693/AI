@@ -51,7 +51,8 @@ tav search "Microsoft Fabric overview" --topic msfabric_overview
 - `skill-tools index build` は CLI 専用のグローバルキャッシュを作成し、`skill-tools index search --query "<検索語>"` は CWD に依存せずその snapshot を検索する。対象はスキル・配布するフック・`repo-tools.yaml` のツール・テンプレートで、`--kind skill|hook|tool|template` で絞れる（`template` は 0.24.0 以降）。GitHub source は build 時に解決済み commit SHA へ固定する。
 - `skill-tools templates install <名前>` で、テンプレート（`templates/core/` のプラン運用など）を CWD のプロジェクトに導入する。更新は `templates update`、記録はコミットする `skill-tools.templates.lock`（0.25.0 以降。[tools/skill-tools/docs/templates.md](../../tools/skill-tools/docs/templates.md)）。
 - インデックスは既定で7日間キャッシュされ、その間の `index build` は再生成せずスキップする。強制的に作り直すなら `skill-tools index build --force`（日数を変えるなら `--max-age-days N`、`0` は常に再生成）。再生成時も `name` / `description` が変わっていない項目は前回のベクトルを再利用し、`embedded: N, reused: M` として件数が出る。
-- `index search` は fingerprint 不一致やインデックスの古さでは失敗せず、stderr の警告にとどめる。別 source のインデックス・未作成・APIキー未設定は従来どおり非ゼロ終了。
+- `index search` は fingerprint 不一致やインデックスの古さでは失敗せず、stderr の警告にとどめる。別 source のインデックス・未作成は非ゼロ終了。
+- `OPENROUTER_API_KEY` は任意（0.33.0 以降）。無いとき、または `index search` で API につながらないときは、語彙検索だけで結果を返し、stderr に 1 行で知らせる。後からキーを設定して `index build` を実行すると、足りない埋め込みを足す。
 - APIキーはプロセス環境変数を優先し、ソース checkout から実行する場合は `tools/skill-tools/.env` に `OPENROUTER_API_KEY` を置けます。`site/skills-site/.env` は参照しません。
 - 新規に追加した skill が AI ツールに表示されない場合は、セッションまたは IDE を再起動する。
 

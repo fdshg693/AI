@@ -68,7 +68,7 @@ SSOT yaml は `registry/` に置く。skill-tools は `registry/<name>` を先�
 
 検索用インデックスの埋め込み入力は `name` と `description` だけで、本文はローカルのlexical検索（BM25）にのみ使う。つまり **`description` の書き方がそのまま意味検索の当たりやすさになる**。書き方は `skills/plugins/cc-knowledge/skills/writing-skill/bestpractices.md`、`meta:` フィールドは [skill-meta-fields](./skill-meta-fields.md) に従う。
 
-フック・ツール・テンプレートも同じインデックスに入り、それぞれの `description` が意味検索の入力になる（ツールとテンプレートは、フォルダ直下の `README.md` も語彙検索に使う。README は埋め込み API に送らない）。`hook.yaml` の `description` と、`repo-tools.yaml` の locator が指す概要、`template.toml` の `description` は、一行で何ができるかが分かるように書く。スキルと違い、フック・ツール・テンプレートのカタログが読めないときは、`index build` は警告してその種類だけを飛ばす。
+フック・ツール・テンプレートも同じインデックスに入り、それぞれの名前と `description` が意味検索と語彙検索の入力になる（`OPENROUTER_API_KEY` が無い環境では語彙検索だけなので、探す人が使う語をそのまま入れる。ツールとテンプレートは、フォルダ直下の `README.md` も語彙検索に使う。README は埋め込み API に送らない）。`hook.yaml` の `description` と、`repo-tools.yaml` の locator が指す概要、`template.toml` の `description` は、一行で何ができるかが分かるように書く。スキルと違い、フック・ツール・テンプレートのカタログが読めないときは、`index build` は警告してその種類だけを飛ばす。
 
 ### 3. `site/skills-site/site-overrides.yaml` — 公開除外
 
