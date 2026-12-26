@@ -7,7 +7,7 @@ depends_on:
 steps: # 上から実行順
   01-lexical-search: done
   02-telemetry-opt-in: done
-  03-github-live-check: todo
+  03-github-live-check: paused
   04-windows-ci: todo
   05-compatibility-and-onboarding: todo
   06-release-1-0: todo
@@ -55,7 +55,7 @@ steps: # 上から実行順
 ### 新規
 
 - `.github/workflows/skill-tools-live.yml`
-- `tools/skill-tools/scripts/live_check.py`
+- `tools/skill-tools/scripts/live_check.py`・`tests/test_live_check.py`
 - `tools/skill-tools/docs/compatibility.md`・`docs/getting-started.md`
 - `tools/skill-tools/tests/test_compatibility.py`・`tests/fixtures/compat/`
 

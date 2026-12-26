@@ -24,6 +24,7 @@ GitHub から入れた skill-tools で、GitHub source のスキル・フック�
 
 - 新規: `.github/workflows/skill-tools-live.yml`
 - 新規: `tools/skill-tools/scripts/live_check.py` — 手元でも動かせる確認のスクリプト
+- 新規: `tools/skill-tools/tests/test_live_check.py` — 実際の GitHub では起こしにくい分岐（レート制限、書庫の失敗）のテスト
 - 変更: `maintenance/docs/gh-actions-lifecycle.md`、`tools/skill-tools/AGENTS.md`
 
 ## 決定事項・注意点／落とし穴
@@ -51,9 +52,22 @@ GitHub から入れた skill-tools で、GitHub source のスキル・フック�
 
 ## 作業単位
 
-- [ ] `live_check.py` を作り、手元で実際の GitHub に対して通す
-- [ ] ワークフローと文書を足す
+- [x] `live_check.py` を作り、手元で実際の GitHub に対して通す
+- [x] ワークフローと文書を足す
 - [ ] `main` に入った後、手動実行で成功を確かめる。存在しない ref を渡し、失敗と issue の作成も確かめて、その issue を閉じる
+
+## 実行中に判明した変更
+
+- push 前のコミットも試せるよう、`live_check.py` に `--cli-repository`（`file://` の手元の clone）を足した。`source/` を変えたときに手元で動かす運用には、これが要る。
+- 1 周で API を 59 回使う（CLI の呼び出しを直接数えた値）。未認証の上限は 60 回/時なので、source を読むコマンドを足すと、毎回トークン付きのやり直しになる。同じ理由で `status` は、スキルとフックも一緒に入るテンプレートの導入後に 1 回だけ流す。
+- 互いに依存しない操作は、別々のホームで並列に流す（手元で約 40 秒）。
+
+## 中断メモ
+
+- **済んだこと**: `live_check.py` とテスト（tools `541bb3e`）、ワークフローと文書。手元の `mac`（0.34.1、`file://` から導入）と source の `main` で、13 コマンドすべてが成功した。ただし枠を使い切った状態だったので、source を読む 10 コマンドはトークン付きのやり直しでの成功。存在しない ref では終了コード 1 になった
+- **残り**: 最後の作業単位（GitHub Actions での成功と、失敗時の issue の作成・更新）
+- **次にやること**: `tools` → アンブレラの順に push し、`main` にマージする。その後に手動実行する
+- **再開条件**: ワークフローと、CLI の 0.33.0 以降が `main` に入ること（`main` の CLI は 0.31.4 で、キー無しの `index build` が失敗する）。push・マージ・手動実行にはユーザーの了承が要る
 
 ## 進め方
 
