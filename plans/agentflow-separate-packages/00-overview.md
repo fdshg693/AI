@@ -1,8 +1,8 @@
 ---
 type: Plan
-status: implementing-started
+status: implementing-in-progress
 steps:
-  01-split-packages: paused
+  01-split-packages: done
   02-core-without-todo: todo
   03-auto-refactor: todo
   99-wrap-up: todo
