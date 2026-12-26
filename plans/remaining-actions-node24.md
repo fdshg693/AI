@@ -4,7 +4,7 @@ status: implementing-in-progress
 steps:
   update-skill-site: done
   update-tools-site: done
-  update-codex-triage: todo
+  update-codex-triage: done
   verify-setup-actions: todo
   verify-deploy: todo
   wrap-up: todo
