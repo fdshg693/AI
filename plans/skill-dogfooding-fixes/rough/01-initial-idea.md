@@ -1,6 +1,6 @@
 ---
 type: Rough Plan
-status: drafting
+status: promoted
 ---
 
 # skill-dogfooding 自体の不具合修正 ラフプラン
