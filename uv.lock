@@ -26,10 +26,10 @@ members = [
     "agent-mailbox",
     "agent-tooling",
     "agentflow",
+    "agentflow-workflows",
     "agents-rules",
     "ai-usage-cli",
     "aim-cli",
-    "auto-refactor",
     "automation",
     "awsdocs-cli",
     "azspeech",
@@ -65,7 +65,7 @@ dev = [
 
 [[package]]
 name = "agent-hook-kit"
-version = "0.1.0"
+version = "0.1.8"
 source = { editable = "agent-compat/hooks/agent-hook-kit" }
 
 [package.optional-dependencies]
@@ -130,7 +130,7 @@ dev = [
 
 [[package]]
 name = "agentflow"
-version = "0.2.47"
+version = "0.3.0"
 source = { editable = "workflow/agentflow" }
 dependencies = [
     { name = "anyio" },
@@ -159,6 +159,70 @@ requires-dist = [
     { name = "openai-codex", marker = "extra == 'codex'", specifier = ">=0.172.0,<0.173" },
 ]
 provides-extras = ["claude", "codex", "cursor", "copilot"]
+
+[[package]]
+name = "agentflow-workflows"
+version = "0.3.2"
+source = { editable = "workflow/agentflow-workflows" }
+dependencies = [
+    { name = "agentflow" },
+    { name = "anyio" },
+]
+
+[package.optional-dependencies]
+auto-refactor = [
+    { name = "agentflow", extra = ["claude"] },
+    { name = "coverage" },
+]
+claude = [
+    { name = "agentflow", extra = ["claude"] },
+]
+codex = [
+    { name = "agentflow", extra = ["codex"] },
+]
+copilot = [
+    { name = "agentflow", extra = ["copilot"] },
+]
+cursor = [
+    { name = "agentflow", extra = ["cursor"] },
+]
+
+[package.dev-dependencies]
+dev = [
+    { name = "agentflow", extra = ["claude"] },
+    { name = "coverage" },
+    { name = "grimp" },
+    { name = "lizard" },
+    { name = "pytest" },
+    { name = "pytest-xdist" },
+    { name = "ruff" },
+    { name = "vulture" },
+]
+
+[package.metadata]
+requires-dist = [
+    { name = "agentflow", editable = "workflow/agentflow" },
+    { name = "agentflow", extras = ["claude"], marker = "extra == 'auto-refactor'", editable = "workflow/agentflow" },
+    { name = "agentflow", extras = ["claude"], marker = "extra == 'claude'", editable = "workflow/agentflow" },
+    { name = "agentflow", extras = ["codex"], marker = "extra == 'codex'", editable = "workflow/agentflow" },
+    { name = "agentflow", extras = ["copilot"], marker = "extra == 'copilot'", editable = "workflow/agentflow" },
+    { name = "agentflow", extras = ["cursor"], marker = "extra == 'cursor'", editable = "workflow/agentflow" },
+    { name = "anyio", specifier = ">=4.14.2,<5" },
+    { name = "coverage", marker = "extra == 'auto-refactor'", specifier = ">=7.10" },
+]
+provides-extras = ["claude", "codex", "cursor", "copilot", "auto-refactor"]
+
+[package.metadata.requires-dev]
+dev = [
+    { name = "agentflow", extras = ["claude"], editable = "workflow/agentflow" },
+    { name = "coverage", specifier = ">=7.10" },
+    { name = "grimp", specifier = ">=3.21" },
+    { name = "lizard", specifier = ">=1.26.1" },
+    { name = "pytest", specifier = ">=9.1.1" },
+    { name = "pytest-xdist", specifier = ">=3.8.0" },
+    { name = "ruff", specifier = ">=0.14.0" },
+    { name = "vulture", specifier = ">=2.16" },
+]
 
 [[package]]
 name = "agents-rules"
@@ -259,41 +323,6 @@ source = { registry = "https://pypi.org/simple" }
 sdist = { url = "https://files.pythonhosted.org/packages/9a/8e/82a0fe20a541c03148528be8cac2408564a6c9a0cc7e9171802bc1d26985/attrs-26.1.0.tar.gz", hash = "sha256:d03ceb89cb322a8fd706d4fb91940737b6642aa36998fe130a9bc96c985eff32", size = 952055, upload-time = "2026-03-19T14:22:25.026Z" }
 wheels = [
     { url = "https://files.pythonhosted.org/packages/64/b4/17d4b0b2a2dc85a6df63d1157e028ed19f90d4cd97c36717afef2bc2f395/attrs-26.1.0-py3-none-any.whl", hash = "sha256:c647aa4a12dfbad9333ca4e71fe62ddc36f4e63b2d260a37a8b83d2f043ac309", size = 67548, upload-time = "2026-03-19T14:22:23.645Z" },
-]
-
-[[package]]
-name = "auto-refactor"
-version = "0.1.0"
-source = { editable = "workflow/auto-refactor" }
-dependencies = [
-    { name = "agentflow", extra = ["claude"] },
-    { name = "coverage" },
-]
-
-[package.dev-dependencies]
-dev = [
-    { name = "grimp" },
-    { name = "lizard" },
-    { name = "pytest" },
-    { name = "pytest-xdist" },
-    { name = "ruff" },
-    { name = "vulture" },
-]
-
-[package.metadata]
-requires-dist = [
-    { name = "agentflow", extras = ["claude"], editable = "workflow/agentflow" },
-    { name = "coverage", specifier = ">=7.10" },
-]
-
-[package.metadata.requires-dev]
-dev = [
-    { name = "grimp", specifier = ">=3.21" },
-    { name = "lizard", specifier = ">=1.26.1" },
-    { name = "pytest", specifier = ">=9.1.1" },
-    { name = "pytest-xdist", specifier = ">=3.8.0" },
-    { name = "ruff", specifier = ">=0.14.0" },
-    { name = "vulture", specifier = ">=2.16" },
 ]
 
 [[package]]

@@ -83,14 +83,14 @@ local_configs:
   - path: tools/llm/aim2/models.json
     example: tools/llm/aim2/models.json.example
     reason: Per-machine model list for aim2.
-  - path: workflow/agentflow/.env
-    example: workflow/agentflow/.env.example
+  - path: workflow/agentflow-workflows/.env
+    example: workflow/agentflow-workflows/.env.example
     reason: Optional API credentials for the configured workflow cores.
-  - path: workflow/agentflow/config.toml
-    example: workflow/agentflow/config.example.toml
+  - path: workflow/agentflow-workflows/config.toml
+    example: workflow/agentflow-workflows/config.example.toml
     reason: Local multi-agent workflow model catalog and execution limits.
-  - path: workflow/auto-refactor/config.toml
-    example: workflow/auto-refactor/config.example.toml
+  - path: workflow/agentflow-workflows/src/agentflow_workflows/auto_refactor/config.toml
+    example: workflow/agentflow-workflows/src/agentflow_workflows/auto_refactor/config.example.toml
     reason: Models, per-role limits and campaign limits for the automated refactoring loop.
   - path: workflow/automation/config/github-issue.yaml
     example: workflow/automation/config/github-issue.example.yaml

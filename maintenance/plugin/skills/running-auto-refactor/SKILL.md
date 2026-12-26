@@ -1,14 +1,14 @@
 ---
 # 前提: アンブレラのルートで動かす。サブモジュールは全部 checkout 済みであること。
 # 認証は ANTHROPIC_API_KEY か、claude CLI のログイン。run・resume・trial は課金を伴う。
-# 使いどころ・設計判断・品質の正本は maintenance/docs/auto-refactor.md、コマンドの詳細は workflow/auto-refactor/README.md。
+# 使いどころ・設計判断・品質の正本は maintenance/docs/auto-refactor.md、コマンドの詳細は workflow/agentflow-workflows/src/agentflow_workflows/auto_refactor/README.md。
 # このスキルは手順だけを書く。同梱スクリプトは置かない。
 # ai-tools.yaml には登録しない。
 name: running-auto-refactor
 description: Runs this repository's automated refactoring (`just auto-refactor`) on a chosen package, function or described problem from start to finish — agreeing on the target and budget, launching and watching the run, resuming a stopped one, auditing every adopted change with an independent agent, merging the approved ones into the submodules, carrying skipped candidates over, and removing the clone. Use when asked to refactor something automatically, to continue, check on or stop an auto-refactor campaign, to audit or merge its results, or to clean up leftover clones under ~/.local/share/auto-refactor.
 meta:
   tag: []
-  requires_repo_tools: workflow/auto-refactor, justfile
+  requires_repo_tools: workflow/agentflow-workflows/src/agentflow_workflows/auto_refactor, justfile
   requires_env: none
   dependencies: uv, pnpm, just, git
   requires_install: none
@@ -16,7 +16,7 @@ meta:
   requires_skills: finding-refactor-targets, committing
   status: experimental
   description: 場所を指定した自動リファクタの起動・監査・取り込み・片付けの手順
-  version: 0.1.4
+  version: 0.1.5
 ---
 
 # 自動リファクタを回す
@@ -40,7 +40,7 @@ Mac では、始める前にスリープを防ぐ（`caffeinate -i -t 10800` を
 クローンに入るのは、アンブレラがコミットで記録している内容だけ。対象に未コミットの変更があれば、先にコミットするかユーザーに聞く。無関係な変更は残っていてよい（`入らないもの` と表示される）。
 
 ```sh
-test -f workflow/auto-refactor/config.toml || cp workflow/auto-refactor/config.example.toml workflow/auto-refactor/config.toml
+(cd workflow/agentflow-workflows/src/agentflow_workflows/auto_refactor && [ -f config.toml ] || cp config.example.toml config.toml)
 just auto-refactor run <id> --function tools/foo/foo/a.py::scan --max-cycles 1 --max-cost 2.5
 just auto-refactor run <id> --package tools/foo --problem temp/problem.md --max-cycles 1 --max-cost 2.5
 just auto-refactor run <id> --package tools/foo --max-cycles 3 --max-cost 7.5
@@ -62,7 +62,7 @@ just auto-refactor run <id> --package tools/foo --max-cycles 3 --max-cost 7.5
 
 - 止めるときは、タスクごと終了させる。バックグラウンドの `run` は Ctrl+C（SIGINT）を無視することがある。採用済みの分は残り、途中の 1 件だけがやり直しになる。
 - 続けるときは `just auto-refactor resume <id>`。上限は通算なので、上限で止まったものは `--max-cost` や `--max-cycles` を**合計の値**で上げる。上げる前に、ユーザーの了承を得る。対象は変えられない。
-- `report.md` の「終わった理由」が上限・候補切れ以外なら、[README の「結果を読む」](../../../../workflow/auto-refactor/README.md#結果を読む)の「止まる条件」で対処を確かめる。
+- `report.md` の「終わった理由」が上限・候補切れ以外なら、[README の「結果を読む」](../../../../workflow/agentflow-workflows/src/agentflow_workflows/auto_refactor/README.md#結果を読む)の「止まる条件」で対処を確かめる。
 
 ## 3. 監査する
 
@@ -77,7 +77,7 @@ just auto-refactor run <id> --package tools/foo --max-cycles 3 --max-cost 7.5
    - 守らせること: クローンと元のチェックアウトを変えない。期待する結果や合格の基準、ほかの監査の結果は**伝えない**
 3. 「手直しが要る」「受け入れない」の全件と、ほかの何件かの差分を自分でも読む。
 4. 採用したサイクルの `review-*.json` を全部読む。先の回の指摘が、直されないまま次の回で消えていることがある。残っていれば、取り込むときに直すかをユーザーと決める。
-5. 破棄は `cycles/NN/` を読み、候補に価値が無かったのか、仕組みか実装の失敗かを分ける（手順 5 で使う）。`report.md` の理由は最後の 1 回だけなので、それだけで決めない。「変更がありません」は直す役が何も変えずに終えたという意味で、理由はその役の答え（`agentflow runs show <run_id> --log-dir temp/auto-refactor/<id>/agents`。`run_id` は `report.md` の「確かめ方」）にある。
+5. 破棄は `cycles/NN/` を読み、候補に価値が無かったのか、仕組みか実装の失敗かを分ける（手順 5 で使う）。`report.md` の理由は最後の 1 回だけなので、それだけで決めない。「変更がありません」は直す役が何も変えずに終えたという意味で、理由はその役の答え（`agentflow-workflows runs show <run_id> --log-dir temp/auto-refactor/<id>/agents`。`run_id` は `report.md` の「確かめ方」）にある。
 6. 1 件ごとの判定・残った問題・費用をユーザーに見せ、どれを取り込むか了承を得る。
 
 ## 4. 取り込む
@@ -101,7 +101,7 @@ just auto-refactor run <id> --package tools/foo --max-cycles 3 --max-cost 7.5
    衝突したら両側の意図を読んで解く。import の衝突は、両側の行が要ることが多い。
 
 3. 監査で決めた手直しは、マージのあとに取り込み先で直し、別のコミットにする（クローンの中は直さない）。
-4. 変えたパッケージと、それを使うパッケージのテストを流す。グループとコマンドは [scope.toml](../../../../workflow/auto-refactor/scope.toml) の `groups`、載っていない uv workspace のメンバーは `uv run --directory <パッケージ> pytest`。**衝突を解いた・取り込み先が進んでいた・手直しをした**ときは、全テストを流す（下の「全テストを流し直す」）。
+4. 変えたパッケージと、それを使うパッケージのテストを流す。グループとコマンドは [scope.toml](../../../../workflow/agentflow-workflows/src/agentflow_workflows/auto_refactor/scope.toml) の `groups`、載っていない uv workspace のメンバーは `uv run --directory <パッケージ> pytest`。**衝突を解いた・取り込み先が進んでいた・手直しをした**ときは、全テストを流す（下の「全テストを流し直す」）。
 5. 登録済みツール（`registry/repo-tools.yaml`）を変えたなら、版を 1 回だけ上げる。マージではコミット時のフックが版を上げない。
 
    ```sh
@@ -138,7 +138,7 @@ just auto-refactor test <id>-merged
 just auto-refactor share-decisions <id> --exclude 3 5   # 外すサイクルの番号。無ければ --exclude ごと省く
 ```
 
-見送りも破棄も無ければ飛ばす。`workflow/auto-refactor/decisions.jsonl` が変わったら、`workflow` の中でコミットしてから、アンブレラでポインタを更新する。
+見送りも破棄も無ければ飛ばす。`workflow/agentflow-workflows/src/agentflow_workflows/auto_refactor/decisions.jsonl` が変わったら、`workflow` の中でコミットしてから、アンブレラでポインタを更新する。
 
 ## 6. 片付ける
 
@@ -157,7 +157,7 @@ just auto-refactor remove <id>          # <id>-merged も同じように消す
 ## やらないこと
 
 - 監査せずに取り込む、採用件数を増やすために対象を広げる
-- 破棄された候補を通すために、`gate.toml`・`scope.toml`・プロンプトをその場で緩める（変えるときの決まりは [AGENTS.md](../../../../workflow/auto-refactor/AGENTS.md) の「規則」）
+- 破棄された候補を通すために、`gate.toml`・`scope.toml`・プロンプトをその場で緩める（変えるときの決まりは [AGENTS.md](../../../../workflow/agentflow-workflows/src/agentflow_workflows/auto_refactor/AGENTS.md) の「規則」）
 - CI や定期実行に繋ぐ
 
 ## このスキルの位置づけ

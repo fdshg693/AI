@@ -49,7 +49,7 @@ steps: # 上から実行順。互いに独立しているので、着手でき�
 ### 変更
 
 - `workflow/agentflow/src/agentflow/cores/claude/`（`core.py`・`test_claude_core.py`・`AGENTS.md`）
-- `workflow/auto-refactor/`（`auto_refactor/agents.py`・`tests/test_loop_parts.py`・`tests/test_campaign.py`・`AGENTS.md`）
+- `workflow/agentflow-workflows/src/agentflow_workflows/auto_refactor/`（`agents.py`・`tests/test_loop_parts.py`・`tests/test_campaign.py`・`AGENTS.md`）
 - `tools/skill-tools/`（`skill_tools/locations.py`・`skill_tools/needs/__init__.py`・`skill_tools/cli/status_cmd.py`・テスト 3 つ・`pyproject.toml`・`CHANGELOG.md`）
 - `tools/pyinspect/`（`pyinspect_core/inspect.py`・`tests/test_inspect.py`）
 - `tools/azspeech/`（`azspeech_cli.py`・`azspeech_core/config.py`・`tests/test_cli.py`・`tests/test_config.py`）
@@ -61,7 +61,7 @@ steps: # 上から実行順。互いに独立しているので、着手でき�
 ## ルール更新ポイント
 
 - `workflow/agentflow/src/agentflow/cores/claude/AGENTS.md` の「挙動」（Step 1）: コネクタを常に外すこと
-- `workflow/auto-refactor/AGENTS.md`（Step 1）: `without_connectors()` で包む規則を削除
+- `workflow/agentflow-workflows/src/agentflow_workflows/auto_refactor/AGENTS.md`（Step 1）: `without_connectors()` で包む規則を削除
 - `mcps/memo/docs/FOLDER_STRUCTURE.md`（Step 4）: `.env` を読み込む場所の一覧
 
 ## 進め方

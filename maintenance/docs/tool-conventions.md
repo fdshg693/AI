@@ -174,7 +174,7 @@ TAVILY_API_KEY が解決できません。
 
 ### どこに置くか
 
-- **Pythonツール**: ツールのディレクトリ（`repo-tools.yaml`の`path`。例 `tools/<name>`・`workflow/agentflow`）の `pyproject.toml` の `project.version`
+- **Pythonツール**: ツールのディレクトリ（`repo-tools.yaml`の`path`。例 `tools/<name>`・`workflow/agentflow-workflows`）の `pyproject.toml` の `project.version`
 - **Nodeツール**: 同じく `package.json` の `version`
 
 `repo-tools.yaml`はツール登録・依存関係・Release対象のSSOTであり、版数は持たない。版数を別のYAMLやREADMEへ複写しない。
@@ -226,7 +226,8 @@ maintenance/scripts/release/bump_tool_versions.py
 
 ### ルール
 
-- 判定はフォルダ単位。`tools/<name>/README.md`や`workflow/agentflow/dogfood/`だけの変更でも、そのツールのpatchは上がる
+- 登録していないライブラリ（`workflow/agentflow` など）は対象外。版は要るときに手で上げる
+- 判定はフォルダ単位。`tools/<name>/README.md`や`workflow/agentflow-workflows/dogfood/`だけの変更でも、そのツールのpatchは上がる
 - バンプはコミットごとに起きる。1つの改善を複数コミットに分けると、その数だけpatchが上がる（例: 7コミットで0.1.0→0.1.7）。「作業の最後に1回だけ上げる」計画はこのフックと合わないので、プランでは版数を固定せず「フック任せ」と書く
   - 例外: 変更履歴（`CHANGELOG.md`）を持つツールは、挙動を変えるコミットごとに`HEAD`の次の版を手で上げ（新機能はminor、修正はpatch）、同じコミットでその版の見出しを`CHANGELOG.md`に足す。手で上げた版は下の規則でフックが尊重する。この場合もプランには版番号を書かない（コミットの分け方次第で番号が逆行するため）。docs・テストだけのコミットはフック任せでよく、変更履歴に載らない版があってよい。`CHANGELOG.md`は任意で、今あるのは`skill-tools`だけ
 - ただし **すでにHEADと異なるversionが入っている** 場合は、自動バンプしない。手動minor/majorや、同コミットで明示したversion変更を尊重する
@@ -272,7 +273,7 @@ maintenance/scripts/release/bump_tool_versions.py
 - **ホストに依存する判定は固定する。** wheel の互換タグ（`packaging.tags.sys_tags`）のようにホストで結果が変わるものは monkeypatch で固定する
 - **OS 専用の依存はモジュール単位でスキップしてから import する。** `pytestmark = skipif(...)` は import の後に効くので、`pywinpty` のような Windows 専用ライブラリを読むモジュールでは、import より前に `pytest.skip(..., allow_module_level=True)` を置く。OS 非依存のサブモジュールまで巻き込まないよう、パッケージの `__init__` で OS 専用モジュールを即時 import しない
 - **gitignore したローカル設定を前提にしない。** 実体（例: `tools/llm/aim/models.json`）ではなくコミット済みの example を読む。製品コードも import 時や `--version` では読まない
-- **端末の設定やログイン状態を前提にしない。** git の作者名、`~/.gitconfig`、`gh` などのログインは CI には無い。テストの中でコミットするなら、作者名を fixture で渡す。環境変数の `GIT_*` を落とすコードを通るときは、`XDG_CONFIG_HOME` を一時フォルダに向け、その `git/config` に書く（例: `workflow/auto-refactor/tests/conftest.py` の `_git_identity`）
+- **端末の設定やログイン状態を前提にしない。** git の作者名、`~/.gitconfig`、`gh` などのログインは CI には無い。テストの中でコミットするなら、作者名を fixture で渡す。環境変数の `GIT_*` を落とすコードを通るときは、`XDG_CONFIG_HOME` を一時フォルダに向け、その `git/config` に書く（例: `workflow/agentflow-workflows/src/agentflow_workflows/auto_refactor/tests/conftest.py` の `_git_identity`）
 
 CI（`.github/workflows/umbrella-check.yml`）は main への push・PR で uv workspace の全メンバーのテストを Ubuntu で回す。ほとんどは `workspace-tests` ジョブで 1 つずつ順に流し、時間のかかるメンバーだけを別ジョブに分ける。メンバーを足したら手元でも `just --justfile maintenance/scripts/justfile workspace-test <メンバーのパス>` で通ることを確かめる。ネットワーク・API キーが要るテストは、無いときにスキップする（CI には秘密情報を渡していない）。時間の目標と、遅くなったときの扱いは [ci-policy](./ci-policy.md) を参照
 

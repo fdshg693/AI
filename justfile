@@ -151,9 +151,9 @@ text-links *args:
     just --justfile maintenance/scripts/justfile text-links {{args}}
 
 # Automated refactoring in a disposable clone, judged by a gate and an independent review.
-# `run` and `resume` call a paid model; see workflow/auto-refactor/README.md.
+# `run` and `resume` call a paid model; see workflow/agentflow-workflows/src/agentflow_workflows/auto_refactor/README.md.
 auto-refactor *args:
-    uv run --frozen --package auto-refactor auto-refactor {{args}}
+    uv run --frozen --package agentflow-workflows --extra auto-refactor agentflow-workflows auto_refactor {{args}}
 
 # Model IDs vs registry/models.yaml (retired = error, unknown / overdue = warning).
 # See maintenance/docs/model-selection.md.

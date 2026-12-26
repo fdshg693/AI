@@ -55,7 +55,7 @@ agentflow の claude コアは `setting_sources=[]` で動くが、アカウン�
 
 - 無人のエージェントに、メールなどを操作するツールが見える。自動リファクタの記録では、呼んだ形跡は無かった。
 - ツールの定義が約 126KB あり、レビュー 1 回の平均が $0.10 から $0.31 になった。
-- 自動リファクタは、呼び出しの間だけ `ENABLE_CLAUDEAI_MCP_SERVERS=false` を設定して外した（`workflow/auto-refactor/auto_refactor/agents.py` の `without_connectors`）。ほかのワークフローには入ったまま。
+- 自動リファクタは、呼び出しの間だけ `ENABLE_CLAUDEAI_MCP_SERVERS=false` を設定して外した（`workflow/agentflow-workflows/src/agentflow_workflows/auto_refactor/agents.py` の `without_connectors`）。ほかのワークフローには入ったまま。
 
 コアの既定で外し、要るワークフローだけが有効にする形がよさそう。コネクタを使っているワークフローが無いかを先に確かめる。コア側で外したら、`without_connectors` は消せる。
 

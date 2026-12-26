@@ -14,7 +14,7 @@ type: Plan Step
 
 **消し残しを見つけるため（優先度: 高）**
 
-- Grep: `adapters` を `agent-compat/`・`maintenance/`・`registry/`・`workflow/auto-refactor/`・`skills/plugins/cc-knowledge/`・`tools/_plugin/my-tools/` に
+- Grep: `adapters` を `agent-compat/`・`maintenance/`・`registry/`・`workflow/agentflow-workflows/src/agentflow_workflows/auto_refactor/`・`skills/plugins/cc-knowledge/`・`tools/_plugin/my-tools/` に
 - 読む: `agent-compat/hooks/agent-hook-kit/agent_hook_kit/build/{project,hook_specs,builder,inliner}.py` の、`module` が無いときの分岐
 
 **公開の手順を合わせるため（優先度: 中）**

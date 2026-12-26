@@ -31,7 +31,7 @@ def test_a_workflow_pointer_update_refreshes_the_aggregate_outputs() -> None:
 @pytest.mark.parametrize(
     ("origin", "path"),
     [
-        ("workflow", "workflow/agentflow/src/agentflow/cli.py"),
+        ("workflow", "workflow/agentflow-workflows/src/agentflow_workflows/cli.py"),
         ("agent-compat", "agent-compat/logs/agent-logs/agent_logs/cli.py"),
     ],
 )

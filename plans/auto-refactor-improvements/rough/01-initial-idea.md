@@ -7,7 +7,7 @@ status: drafting
 
 ## 何がしたいか（ざっくり）
 
-`workflow/auto-refactor` は完成して使える状態にある（[設計判断](../../../maintenance/docs/auto-refactor.md)）。ここには、作っている間に見つかり、直さずに残した問題を集める。採用した変更の質には大きく響いておらず、多くは破棄の無駄と `report.md` の読みにくさの問題。
+`workflow/agentflow-workflows/src/agentflow_workflows/auto_refactor` は完成して使える状態にある（[設計判断](../../../maintenance/docs/auto-refactor.md)）。ここには、作っている間に見つかり、直さずに残した問題を集める。採用した変更の質には大きく響いておらず、多くは破棄の無駄と `report.md` の読みにくさの問題。
 
 全部を直すつもりはない。次に使って同じ問題が起きたら、その分を直す。
 

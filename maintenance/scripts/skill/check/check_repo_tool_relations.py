@@ -3,7 +3,9 @@
 Checks: target is a key in the same file, kind is library/subprocess/family,
 no extra-repo names, no self-edges, and library edges match uv workspace
 deps in that tool's pyproject.toml (both directions). A registered tool
-without pyproject.toml is skipped unless it declared a library edge.
+without pyproject.toml is skipped unless it declared a library edge. A workspace
+dependency that installs no command (e.g. workflow/agentflow) needs neither an
+entry nor an edge: repo-tools.yaml lists tools that have a command.
 
 Does not rewrite files. Run via the same just recipe as
 check_skill_repo_tools.py (`skill-repo-tools-check`).
@@ -22,9 +24,11 @@ from skill.util.repo_tools_registry import (
     requires_tools_of,
 )
 from skill.util.workspace_deps import (
+    is_library_only,
     load_pyproject,
     tool_keys_by_project_name,
     workspace_dependency_names,
+    workspace_members_by_project_name,
 )
 
 KINDS_DISPLAY = " / ".join(sorted(REQUIRES_TOOLS_KINDS))
@@ -38,6 +42,7 @@ def find_relation_failures(
     root = repo_root if repo_root is not None else REPO_ROOT
     registry = tools if tools is not None else load_repo_tools()
     name_to_key = tool_keys_by_project_name(registry, root)
+    members = workspace_members_by_project_name(root)
     failures: list[str] = []
 
     for tool_name, entry in registry.items():
@@ -90,6 +95,8 @@ def find_relation_failures(
         for pkg_name in workspace_dependency_names(data):
             mapped = name_to_key.get(pkg_name)
             if mapped is None:
+                if pkg_name in members and is_library_only(members[pkg_name]):
+                    continue
                 failures.append(
                     f"{tool_name}: workspace dependency {pkg_name!r} is not a registered "
                     "tool (add it to repo-tools.yaml if it is first-class)"

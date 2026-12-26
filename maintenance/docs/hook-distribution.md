@@ -91,11 +91,11 @@ uv run --project tools/skill-tools skill-tools hooks installed --global
 
 ## 別のリポジトリで使うとき
 
-| したいこと                                         | 入口                                                                                                                                                                                                                                                             |
-| -------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| ここで配っているフックを入れる                     | `skill-tools hooks list` / `install`。`agent-hook-kit` は要らない                                                                                                                                                                                                |
-| そのリポジトリに固有のフックや、新しいフックを作る | `agent-hook-kit`。入れ方と最初の 1 本は [README](../../agent-compat/hooks/agent-hook-kit/README.md#入れ方)、判断基準は [agent-hook-kit-cli](../../agent-compat/_plugin/agent-compat-tools/skills/agent-hook-kit-cli/SKILL.md) スキル。`agent-tooling` は使わない |
-| 作ったフックをほかのリポジトリにも配る             | そのリポジトリの `registry/repo-hooks.yaml`（`init` が書く）を入口に、`skill-tools hooks install --source local --repo <パス>`                                                                                                                                   |
+| したいこと                                         | 入口                                                                                                                                                                                                                                                                   |
+| -------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| ここで配っているフックを入れる                     | `skill-tools hooks list` / `install`。`agent-hook-kit` は要らない                                                                                                                                                                                                      |
+| そのリポジトリに固有のフックや、新しいフックを作る | `agent-hook-kit`。入れ方からコード例・登録までは [writing-agent-hooks](../../agent-compat/_plugin/agent-compat-tools/skills/writing-agent-hooks/SKILL.md) スキル、仕様の正本は [README](../../agent-compat/hooks/agent-hook-kit/README.md)。`agent-tooling` は使わない |
+| 作ったフックをほかのリポジトリにも配る             | そのリポジトリの `registry/repo-hooks.yaml`（`init` が書く）を入口に、`skill-tools hooks install --source local --repo <パス>`                                                                                                                                         |
 
 キットは AI-agent-compat の git タグ `agent-hook-kit-v<pyproject の版>` で配る。自動リリースは無く、タグは手で打つ（`tool-release.yml` は `tools/` だけが対象）。コミットのたびに patch が上がるので、タグの無い版もある。タグを打つ前に、手元のコミットから `git+file://` で入れて動くことを確かめ、README の導入例の版をそのタグに合わせる。
 

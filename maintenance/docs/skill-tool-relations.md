@@ -117,6 +117,7 @@ tools:
 
 - `maintenance/scripts/**` — リポジトリ保守用
 - スキルも他ツールも参照しない実験・単発スクリプト
+- コマンドを持たない（`[project.scripts]` の無い）ライブラリ。登録ツールの workspace 依存でも、登録も `requires_tools` の辺も要らない（例: `agentflow-workflows` が使う `workflow/agentflow`）。変えたときに下流として出てこないので、そのライブラリの `AGENTS.md` に使う側を書く
 
 ## 変更時に見る場所
 

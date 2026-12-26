@@ -73,12 +73,13 @@ tools:
     install: "uv tool install --editable tools/agent-mailbox"
     description: tools/agent-mailbox/pyproject.toml#project.description
     release: true
-  agentflow:
-    path: workflow/agentflow
+  # The core it uses (workflow/agentflow) has no command, so it is not registered.
+  agentflow-workflows:
+    path: workflow/agentflow-workflows
     # One extra only: meta.requires_install is comma-separated. The inner double quotes
     # keep the shell from expanding [claude] (cmd.exe does not treat '...' as quotes).
-    install: 'uv tool install --editable "workflow/agentflow[claude]"'
-    description: workflow/agentflow/pyproject.toml#project.description
+    install: 'uv tool install --editable "workflow/agentflow-workflows[claude]"'
+    description: workflow/agentflow-workflows/pyproject.toml#project.description
   agents-rules:
     path: tools/coding-agent/agents-rules
     install: "uv tool install --editable tools/coding-agent/agents-rules"

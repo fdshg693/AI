@@ -81,7 +81,7 @@ just analyze --report-only --top 50   # collector を回さず、レポートだ
 | `skills/plugins/cicd/skills/diagnosing-actions/actions_report.py`                  | 2026-12-20 | 1197 | 役割は失敗した Actions の報告 1 つで、取得 → 整形 → 出力の段階が順に並ぶ。複雑だった `classify_rollup` は小さくした。残る `split_markdown`（20）と `render_job_markdown`（18）はしきい値を少し超えるだけ |
 | `agent-compat/hooks/agent-hook-kit/agent_hook_kit/build/inliner.py`                | 2026-12-26 |  537 | 役割は 1 モジュールのインライン化 1 つ。import の解決・衝突の検査・組み立てが同じ構文木の判定を使う。個々の関数は場合分けが平らに並ぶだけ                                                                |
 | `maintenance/plugin/skills/upstream-docs-sync/scripts/refresh_and_diff.py`         | 2026-12-21 |  713 | スキルに同梱し、`python <path>` で直接起動する 1 ファイルのスクリプト。`run_target` は段階ごとの関数に分けた。取得 → 比較 → 基準の更新 → 束と索引 → 表示が順に並ぶだけ                                   |
-| `workflow/agentflow/src/agentflow/runs.py`                                         | 2026-12-21 |  650 | 役割は実行記録の表示 1 つ。コアごとに違う記録の読み方は `core_views.py` に分けた。一覧・実行・反復の表示の関数が順に並び、どれも複雑度はしきい値以下                                                     |
+| `workflow/agentflow-workflows/src/agentflow_workflows/runs.py`                     | 2026-12-21 |  650 | 役割は実行記録の表示 1 つ。コアごとに違う記録の読み方は `core_views.py` に分けた。一覧・実行・反復の表示の関数が順に並び、どれも複雑度はしきい値以下                                                     |
 | `workflow/agentflow/src/agentflow/cores/agy/core.py`                               | 2026-12-21 |  629 | コア 1 つを `core.py` 1 ファイルに置く、ほかのコアと同じ構成。`_process_event`・`to_result` はイベント・段階ごとの関数に分けた（分けた分だけ 558 行から増えた）。残る `run` もしきい値以下               |
 
 ## スコアとレポート
@@ -120,7 +120,7 @@ just analyze --report-only --top 50   # collector を回さず、レポートだ
 
 導入時点で ruff の C901 だけで 241 件、全体で千件を超える指摘がある。lefthook や CI のゲートにするとコミットが止まるだけで、どこから直すかの判断には役立たない。まずレポートで順位を見て直し、ゲート化（件数を増やさない ratchet など）は件数が落ち着いてから別に決める。
 
-[自動リファクタ](./auto-refactor.md)は、同じ collector を変更の前後で流し、狙った指摘が消えて新しい指摘が増えていないかを採否に使う。これは自分の変更だけを比べるもので、リポジトリ全体のコミットは止めない。しきい値（認知的複雑度 15・500 行・ruff の上限）を変えるときは、`workflow/auto-refactor/gate.toml` も同じ値にする（テストが確かめる）。
+[自動リファクタ](./auto-refactor.md)は、同じ collector を変更の前後で流し、狙った指摘が消えて新しい指摘が増えていないかを採否に使う。これは自分の変更だけを比べるもので、リポジトリ全体のコミットは止めない。しきい値（認知的複雑度 15・500 行・ruff の上限）を変えるときは、`workflow/agentflow-workflows/src/agentflow_workflows/auto_refactor/gate.toml` も同じ値にする（テストが確かめる）。
 
 ## codegraph との棲み分け
 

@@ -150,7 +150,7 @@ Pareto 外の採用モデル（`claude-haiku-5-5` など）の現在の単価は
 
 ClinePass・Copilot・Cursor・agy の ID と Claude Code のエイリアスの解決先は、ログインやキーが要るので Actions では確かめない。`verified_at` が期限切れになったもの（レポートの「Overdue surface verification」）は手元で次のように確かめ、`verified_at` と `how` を更新する。
 
-- Claude Code のエイリアス: claude コアで `haiku` などを指す agentflow のモデルエイリアス（`config.toml` の `[models.*]`）で `agentflow minimal_agent --model <エイリアス>` を 1 回動かし、`result.json` の `model` に出る解決後の ID を見る
+- Claude Code のエイリアス: claude コアで `haiku` などを指す agentflow のモデルエイリアス（`config.toml` の `[models.*]`）で `agentflow-workflows minimal_agent --model <エイリアス>` を 1 回動かし、`result.json` の `model` に出る解決後の ID を見る
 - Codex: `codex debug models`
 - Cursor: `agent --list-models`
 - agy: `agy models`。一覧に出るのは effort 付きの ID（`<モデル>-medium` など）だけなので、effort を付けない ID は、agy を指す agentflow のエイリアスで `minimal_agent` を 1 回動かして確かめる

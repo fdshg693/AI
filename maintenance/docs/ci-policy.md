@@ -70,7 +70,7 @@ status: draft
 2. `umbrella-check.yml` に、`check.run_workspace_tests <メンバーのパス>` を流すジョブを足す。足し忘れるとどこでも動かなくなるので、`maintenance/scripts/tests/test_run_workspace_tests.py` が確かめる。ジョブの名前は `ci_budget.py` の `MEMBER_TEST_JOBS` にも足す。月次レポートが、メンバーの時間をこの一覧のジョブのログから読むため。
 3. ジョブの中でも並列にするなら、メンバーの `dev` に `pytest-xdist` を足し、ジョブで `--workers 4`（標準ランナーの CPU 数）を渡す。`pyproject.toml` の `addopts` には書かない。手元でも、ほかのコマンドから呼ばれたときでも、いつも並列になってしまうため。
 
-並列にするテストでは `os.fork` を使わない。`pytest-xdist` のワーカーはスレッドを持つので、子プロセスが止まることがある。新しい Python プロセスを起動する（例: `workflow/auto-refactor/tests/test_campaign.py` の `test_resume_after_a_kill`）。
+並列にするテストでは `os.fork` を使わない。`pytest-xdist` のワーカーはスレッドを持つので、子プロセスが止まることがある。新しい Python プロセスを起動する（例: `workflow/agentflow-workflows/src/agentflow_workflows/auto_refactor/tests/test_campaign.py` の `test_resume_after_a_kill`）。
 
 ## 制限時間
 

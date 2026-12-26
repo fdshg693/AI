@@ -559,38 +559,38 @@ items:
     covers:
       local_configs: [workflow/issue-to-pr/config.toml, workflow/issue-to-pr/.env]
 
-  - id: workflow-agentflow
-    title: agentflow の設定
+  - id: workflow-agentflow-workflows
+    title: agentflow-workflows の設定
     why: 起動時にエラーになる
     level: optional
     scope: checkout
     when:
       any:
-        - command: agentflow
+        - command: agentflow-workflows
     checks:
       # .env is needed only for the cores that use an API key.
-      - file: workflow/agentflow/config.toml
+      - file: workflow/agentflow-workflows/config.toml
     fix: 見本から `config.toml` を作る。API キーを使うコアだけ `.env` も作る
     by_user: true
-    doc: workflow/agentflow/AGENTS.md
+    doc: workflow/agentflow-workflows/AGENTS.md
     covers:
-      tools: [agentflow]
-      local_configs: [workflow/agentflow/config.toml, workflow/agentflow/.env]
+      tools: [agentflow-workflows]
+      local_configs: [workflow/agentflow-workflows/config.toml, workflow/agentflow-workflows/.env]
 
   - id: workflow-auto-refactor
     title: 自動リファクタの設定
-    why: "`auto-refactor run` が起動時にエラーになる"
+    why: "`just auto-refactor run` が起動時にエラーになる"
     level: optional
     scope: checkout
     when:
       note: このリポジトリで自動リファクタを回すときだけ
     checks:
-      - file: workflow/auto-refactor/config.toml
+      - file: workflow/agentflow-workflows/src/agentflow_workflows/auto_refactor/config.toml
     fix: 見本から `config.toml` を作る。`ANTHROPIC_API_KEY` が無ければ claude CLI のログインを使う
     by_user: true
-    doc: workflow/auto-refactor/README.md
+    doc: workflow/agentflow-workflows/src/agentflow_workflows/auto_refactor/README.md
     covers:
-      local_configs: [workflow/auto-refactor/config.toml]
+      local_configs: [workflow/agentflow-workflows/src/agentflow_workflows/auto_refactor/config.toml]
 
   - id: workflow-automation-timer
     title: automation の定期実行

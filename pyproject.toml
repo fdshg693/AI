@@ -26,6 +26,7 @@ fastmcp-slim = "2026-12-23T00:00:00Z"
 members = [
     "tools/llm/aim",
     "workflow/agentflow",
+    "workflow/agentflow-workflows",
     "workflow/automation",
     "tools/interactive-cli-wrapper",
     "workflow/issue-to-pr",
@@ -51,7 +52,6 @@ members = [
     "agent-compat/logs/agent-logs",
     "mcps/dynamic_prompt",
     "mcps/memo",
-    "workflow/auto-refactor",
 ]
 # Not members: other packages reach these through a path dependency, which also resolves when
 # their submodule is cloned on its own (maintenance/docs/uv-workspace.md).

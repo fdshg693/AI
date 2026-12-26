@@ -45,7 +45,7 @@ tools:
         - path: agent-compat/_plugin
           description: "agent-compat/ の CLI に付属する Claude Code プラグイン（`agent-compat-tools`。`agent-logs` などの使い方スキル）"
         - path: workflow/_plugin
-          description: "workflow/ の登録済み CLI に付属する Claude Code プラグイン（`workflow-tools`。`agentflow` の使い方スキル）"
+          description: "workflow/ の登録済み CLI に付属する Claude Code プラグイン（`workflow-tools`。`agentflow-workflows` の使い方スキル）"
         - path: .claude-plugin
           description: "上記プラグイン群をまとめるマーケットプレイス定義（`marketplace.json`）と skill カタログ（`skill-catalog.json`）"
     plugins:

@@ -127,7 +127,8 @@ jobs:
         working-directory: maintenance/scripts
         run: uv run python -m check.run_workspace_tests --skip-separate-jobs
 
-  # Too slow to share the job above. 4 workers: the CPUs of a standard runner.
+  # workflow/agentflow-workflows: its auto_refactor tests are too slow to share the job above.
+  # The job name is a required check on GitHub. 4 workers: the CPUs of a standard runner.
   auto-refactor-tests:
     runs-on: ubuntu-latest
     timeout-minutes: 15
@@ -143,9 +144,9 @@ jobs:
       - name: Install the workspace
         run: uv sync --all-packages --locked
 
-      - name: Test workflow/auto-refactor
+      - name: Test workflow/agentflow-workflows
         working-directory: maintenance/scripts
-        run: uv run python -m check.run_workspace_tests --workers 4 workflow/auto-refactor
+        run: uv run python -m check.run_workspace_tests --workers 4 workflow/agentflow-workflows
 
   # Not in the uv workspace, and the tools repository has no pnpm workspace of its own.
   npminspect:

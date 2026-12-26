@@ -15,7 +15,7 @@ meta:
   requires_skills: codegraph-docs, committing, running-auto-refactor
   status: experimental
   description: just analyze のレポートからリファクタ対象を 1 件選んで着手するまでと、大きいファイル・クラスを分けるか判定する手順
-  version: 0.1.4
+  version: 0.1.5
 ---
 
 # リファクタ対象を探す
@@ -65,7 +65,7 @@ just analyze
 
 - Python のコードで、振る舞いを変えない
 - 1 つのリポジトリの、1 つの関数かパッケージに収まる
-- `workflow/auto-refactor/scope.toml` の対象外に入っていない
+- `workflow/agentflow-workflows/src/agentflow_workflows/auto_refactor/scope.toml` の対象外に入っていない
 
 数分で直せるもの、未使用の削除、ファイルやクラスの分割は、手で直す。使いどころと実測は [auto-refactor](../../../docs/auto-refactor.md)。
 
@@ -89,14 +89,14 @@ just analyze
 
 ## 5. 機械的な指摘を agentflow でまとめて直す
 
-同じ種類の指摘が多く、直し方を 1 行ずつ書き切れるときは、`agentflow` の `todo_runner` に書き換えだけをさせる。課金を伴うので、件数と費用の見込みをユーザーに伝えてから始める。起動・記録・取り込み・片付けの手順は [agentflow-dogfood](../../../../workflow/.claude/skills/agentflow-dogfood/SKILL.md)、目標文の型と 1 実行の上限は [task-ideas](../../../../workflow/.claude/skills/agentflow-dogfood/references/task-ideas.md) の「まとめて直すとき」に従う。
+同じ種類の指摘が多く、直し方を 1 行ずつ書き切れるときは、`agentflow-workflows` の `todo_runner` に書き換えだけをさせる。課金を伴うので、件数と費用の見込みをユーザーに伝えてから始める。起動・記録・取り込み・片付けの手順は [agentflow-dogfood](../../../../workflow/.claude/skills/agentflow-dogfood/SKILL.md)、目標文の型と 1 実行の上限は [task-ideas](../../../../workflow/.claude/skills/agentflow-dogfood/references/task-ideas.md) の「まとめて直すとき」に従う。
 
 1. **選ぶのは自分でやる** — `report.json` の `findings` をカテゴリとリポジトリで絞り、1 件ずつコードを読んで、誤検知と直すと振る舞いが変わるものを外す。件数をそのまま渡さない。
 2. **切る** — 1 実行 = 1 リポジトリ・1 カテゴリ。機械的なもの（ruff の bug-risk・simplification・performance）→ 未使用 → 重複 → 循環 → 複雑な関数の順に進め、カテゴリが変わるたびに `just analyze` を流し直す。
 3. **決めてから渡す** — 共通関数・分割後の関数の名前とシグネチャ・置き場所・依存の向きは、起動する前に決めて目標文に書く。決められないものは agentflow に渡さず、手順 3 で 1 件ずつ直す。
 4. **取り込みも自分でやる** — 差分を読み、指摘の件数を前後で比べ、直した跡に出た別の指摘を手で直してからコミットする。
 
-モデルは sonnet と Codex の terra で直した結果に差が無かった。既定の sonnet でよい（根拠と数値は [model-comparison](../../../../workflow/agentflow/dogfood/model-comparison.md)）。
+モデルは sonnet と Codex の terra で直した結果に差が無かった。既定の sonnet でよい（根拠と数値は [model-comparison](../../../../workflow/agentflow-workflows/dogfood/model-comparison.md)）。
 
 ## やらないこと
 
