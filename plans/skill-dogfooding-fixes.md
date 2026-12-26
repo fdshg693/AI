@@ -4,8 +4,8 @@ status: implementing-in-progress
 steps: # 上から実行順。1 キー = 1 コミット以上
   slash-invocation: done
   nested-claude: done
-  add-dir-wording: todo
-  verify-and-record: todo
+  add-dir-wording: done
+  verify-and-record: in-progress
   wrap-up: todo
 ---
 

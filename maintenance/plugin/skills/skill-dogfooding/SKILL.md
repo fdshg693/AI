@@ -19,7 +19,7 @@ meta:
   requires_skills: writing-skill, changing-skills-and-tools, committing, skill-tools-cli
   status: experimental
   description: 危うさランキングで選んだスキルを隔離 claude -p でドッグフーディングし、台帳に記録して直す周回手順
-  version: 0.1.9
+  version: 0.1.10
 ---
 
 ## 危うさランキング（上位 5 件）
@@ -69,7 +69,7 @@ uv run python ${CLAUDE_SKILL_DIR}/scripts/run_dogfood.py \
   - 依頼文に、内側の `claude` へ `--max-budget-usd <少額>`・`--tools Read,Grep,Glob`・`--permission-mode plan`・`--strict-mcp-config` を付けるよう必ず書く。`--tools` は組み込みツールしか絞らないので、MCP は `--strict-mcp-config` で切り離す。
   - このオプションは拒否を緩めるだけで、`claude` を許可しない。スキルの `allowed-tools` に無ければ `--allow "Bash(claude:*)"` も渡す。権限確認を外す指定（`dangerously-skip-permissions`・`bypassPermissions`）を含む `claude` は、付けても拒否する。
   - 残るリスク: 内側の `claude` は利用者の設定で動くので、利用者のフックは走る。スクリプトの中から呼ばれる `claude` は、オプションの有無に関係なく止まらない。
-- リポジトリのファイルを読む・`just` を叩くスキルは `--add-dir C:/C/ai` などでリポジトリを読ませる。作業ディレクトリは scratchpad のままにする。
+- リポジトリのファイルを読む・`just` を叩くスキルは `--add-dir <アンブレラのルート>` でリポジトリを読ませる。値はアンブレラのルートで `git rev-parse --show-toplevel` を実行した出力（サブモジュールの中で実行するとサブモジュールのルートが返る）。作業ディレクトリは scratchpad のままにする。
 - 作業ディレクトリが scratchpad でも、`--allow` で渡したスクリプトはスキルの中のファイル（`output/` のスナップショットなど）を絶対パスで書き換えることがある。シナリオごとに対象リポジトリ（サブモジュールならその中）で `git status` を見て、走らせたことで変わったファイルは `git checkout -- <path>` で戻す。改善の材料にはしない。
 - スクリプトは `SKILL_TOOLS_TELEMETRY_DISABLE=1` を付けて走らせるので、シナリオ中の `skill-tools` の操作は利用記録として送られない。スクリプトを使わずに試すときは自分で付ける。手順 4 の `feedback add` は実際の FB なので付けない。
 - モデルの既定は `sonnet`。起動するかだけを見るなら `--model haiku` で安く済む。費用の上限は既定 $1（`--max-budget-usd`）。
