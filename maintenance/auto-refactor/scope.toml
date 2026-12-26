@@ -139,10 +139,6 @@ name = "skills/interactive-learning"
 dir = "skills/plugins/no-code/skills/interactive-learning"
 
 [[groups]]
-name = "skills/skill-group"
-dir = "skills/plugins/special/skills/skill-group"
-
-[[groups]]
 name = "skills/replit-docs"
 dir = "skills/plugins/topics/skills/replit-docs"
 

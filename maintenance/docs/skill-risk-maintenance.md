@@ -23,7 +23,7 @@ flowchart LR
 
 ## 対象
 
-5 ルート（`skills/plugins/`・`tools/_plugin/`・`agent-compat/_plugin/`・`workflow/_plugin/`・`maintenance/plugin/`）の `SKILL.md` から、祖先にも `SKILL.md` がある入れ子（`special` の `sub_skills/` など）と `meta.status: deprecated` を除いたもの。`.claude/skills/`（skills sync のコピー）・`temp/`・`templates/.claude/skills/` は同じスキルを二重に数えるので含めない。スキルのキーは skill-tools と同じ canonical ID（リポジトリ相対の `.../SKILL.md` パス）。
+5 ルート（`skills/plugins/`・`tools/_plugin/`・`agent-compat/_plugin/`・`workflow/_plugin/`・`maintenance/plugin/`）の `SKILL.md` から、祖先にも `SKILL.md` がある入れ子と `meta.status: deprecated` を除いたもの。`.claude/skills/`（skills sync のコピー）・`temp/`・`templates/.claude/skills/` は同じスキルを二重に数えるので含めない。スキルのキーは skill-tools と同じ canonical ID（リポジトリ相対の `.../SKILL.md` パス）。
 
 ## 危うさの要因
 

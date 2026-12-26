@@ -57,8 +57,6 @@ rules:
     level: low
   - prefix: skills/plugins/no-code/
     level: low
-  - prefix: skills/plugins/special/
-    level: low
 
 overrides:
   skills/plugins/coding/skills/gh-pr/SKILL.md:
