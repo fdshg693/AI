@@ -337,12 +337,27 @@ def has_unstaged_change(root: Path, rel_posix: str) -> bool:
     return result.returncode == 1
 
 
+def _only_plans(repo: Path, *args: str) -> bool:
+    """Whether every path a git command lists is in the ``plans/`` folder of ``repo``.
+
+    ``args`` print NUL-separated paths. False when the command fails (e.g. a commit that
+    is not in the local clone), so an undecidable difference is treated as a real one.
+    """
+    try:
+        paths = _list_paths(repo, *args)
+    except RuntimeError:
+        return False
+    return all(path.startswith("plans/") for path in paths)
+
+
 def submodule_freshness_errors(root: Path, submodules: tuple[str, ...]) -> list[str]:
     """Problems that make a checked-out submodule unfit as input for umbrella generators.
 
     A generator reads the submodule's working tree, but the umbrella commit
     records the staged gitlink. Both agree only when the submodule's HEAD is the
     staged gitlink and the submodule has no tracked changes or untracked files.
+    Differences inside the submodule's ``plans/`` do not count: no generator reads
+    them, and plans are committed far more often than the pointer is updated.
     """
     errors: list[str] = []
     checked_out = set(submodule_paths(root))
@@ -358,27 +373,16 @@ def submodule_freshness_errors(root: Path, submodules: tuple[str, ...]) -> list[
             text=True,
             check=False,
         )
-        head = subprocess.run(
-            ["git", "rev-parse", "HEAD"],
-            cwd=sub_dir,
-            env=_env_for(sub_dir),
-            capture_output=True,
-            text=True,
-            check=False,
-        )
-        if pointer.returncode or head.returncode or pointer.stdout != head.stdout:
+        # The trees are compared, not the commits: only the content matters here.
+        if pointer.returncode or not _only_plans(
+            sub_dir, "diff", "--name-only", "--no-renames", pointer.stdout.strip(), "HEAD"
+        ):
             errors.append(f"{sub}: HEAD is not the gitlink staged in the umbrella")
-        status = subprocess.run(
-            ["git", "status", "--porcelain", "--untracked-files=normal"],
-            cwd=sub_dir,
-            env=_env_for(sub_dir),
-            capture_output=True,
-            text=True,
-            encoding="utf-8",
-            errors="replace",
-            check=False,
-        )
-        if status.returncode or status.stdout.strip():
+        if not (
+            _only_plans(sub_dir, "diff", "--name-only", "--no-renames", "HEAD")
+            and _only_plans(sub_dir, "diff", "--name-only", "--no-renames", "--cached", "HEAD")
+            and _only_plans(sub_dir, "ls-files", "--others", "--exclude-standard")
+        ):
             errors.append(f"{sub}: has uncommitted or untracked changes")
     return errors
 

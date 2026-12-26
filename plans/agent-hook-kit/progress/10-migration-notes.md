@@ -1,4 +1,6 @@
-# Step 10 記録: 複数ツール向けの 5 本の移行（2026-12-26）
+# Step 10・11 記録: フック 16 本の移行（2026-12-26）
+
+Step 11（Claude Code 専用の 11 本）は[最後の節](#step-11-claude-code-専用の-11-本)。
 
 新旧の比較は、移行前の生成物を控え、同じペイロードを新旧へ流して行った（Python 3.9.6）。登録（`catalog.json`）は 5 本とも変わっていない。
 
@@ -102,3 +104,41 @@
 | -------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------- |
 | Kilo の `KiloSessionChanged` は、発言の間に何度も届く `session.updated` でも Python を起動する。終わりだけを知りたい `notify` には重い | 削除だけを受ける `KiloSessionDeleted` を足した |
 | `from datetime import datetime` と書いたフックが、キットの `log.py` の `import datetime` と重なってビルドエラーになる                  | `log.py` で `datetime` を使わない              |
+
+## Step 11: Claude Code 専用の 11 本
+
+`adapters/claude/` の 11 本と `common/` → 11 個の `body.py` と `hooks/common/` の 5 つ（`aim_client`・`env`・`long_run_state`・`skill_enquete_state`・`skill_frontmatter`）。`adapters/` にコードは残っていない。`catalog.json` は変わっていない。
+
+499 件の入力を新旧の成果物へ流し、応答・書き込んだファイル・`HOOK_LOG` の記録を比べた（標準ライブラリだけの 8 本は 3.9.6、`pyyaml` が要る 3 本は開発用の venv）。`aim` と `aim_cli` は偽物に差し替えた。終了コード 2 の拒否・継続は、JSON の応答と同じものとして比べた。違いは次の 5 組で、どれも旧版がエラー終了していた場面。新版は何もせずに終わる。
+
+- 標準入力が JSON の配列（`summarize_read`・`summarize_webfetch`・`translate_prompt` で確認）
+- `recommend_skills` で、`OPENROUTER_API_KEY` が無い。旧版は、記録の引数の名前が重なって落ちていた
+- `recommend_skills` で、`aim_cli` の `models.json` が無い
+
+意図した違い。
+
+- 拒否（`block_large_read`）と継続（`skill_enquete_stop`）は、終了コード 2 と標準エラーではなく、JSON で返す
+- イベント名の無いペイロードは受けない。テストの入力に、実物が必ず持つ項目を足した
+- `block_large_read` で、数でない `offset`・`limit` は、無いものとして扱う（コードを読んだ違い。旧版は例外になる）
+- `HOOK_LOG` の記録から `exit_code` と、応答の丸写し（`result`）が消えた。対象でないツールの呼び出しは、関数が呼ばれないので記録も無い（`AGENT_HOOK_KIT_LOG` で見られる）
+- `skill_usage_tracker` の PEP 723 の `requires-python` は、3.11 以上から 3.9 以上になった（ビルドが `min_python` から作る）
+
+`inject_env_vars` の環境変数の値が、2 種類の記録・標準エラー・ユーザーへの表示に出ないことは、テストにした。
+
+起動から終わりまでの時間（中央値、旧 → 新、3.9.6）: `inject_env_vars` は 45 → 68 ms、`long_run_collector` は 47 → 67 ms。どちらもツールの呼び出しごとに掛かる。
+
+キットの変更は要らなかった。
+
+### 実機での確認（Claude Code 2.1.354、`-p`）
+
+使い捨てのリポジトリに入れ、3 つのセッションを動かした。`AGENT_HOOK_KIT_LOG` にエラーは無い。
+
+| フック                                                       | 結果                                                                               |
+| ------------------------------------------------------------ | ---------------------------------------------------------------------------------- |
+| `block_large_read`                                           | `Read` が止まり、理由がモデルに届いた                                              |
+| `inject_env_vars`                                            | 注入した変数の値が、コマンドの出力に出た                                           |
+| `summarize_read`                                             | モデルに届いた本文が、偽の `aim` の要約に替わった                                  |
+| `skill_usage_tracker`・`skill_enquete_stop`                  | Skill の使用を記録し、終了を 3 回止め、4 回目は諦めて終わった                      |
+| `long_run_collector`・`long_run_statement_collector`         | 失敗 2 回（上限を 2 に下げた）で差し戻しを返した。発言の記録も同じファイルに入った |
+| `task_tracker_session`                                       | `sessions.md` にセッションを記録した                                               |
+| `summarize_webfetch`・`translate_prompt`・`recommend_skills` | 未確認（比較とテストだけ）                                                         |

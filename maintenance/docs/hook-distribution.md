@@ -14,7 +14,6 @@ status: stable
 ```text
 agent-compat/hooks/agent-tooling/agent_tooling/hooks/scenarios/<id>/hook.yaml   ← 登録イベント・matcher・配布可否・依存（正本）
 agent-compat/hooks/agent-tooling/agent_tooling/hooks/scenarios/<id>/body.py     ← 本体（agent-hook-kit で書いたフック。全ツールで 1 つ）
-agent-compat/hooks/agent-tooling/agent_tooling/adapters/<agent>/<id>.py         ← 本体（旧来のフック。Claude 専用フックの共通処理は adapters/claude/common/）
 agent-compat/hooks/agent-hook-kit/agent_hook_kit/                               ← 道具（ビルダーは build/。共通の型で書いたフックには、型と変換も入る）
         │  just --justfile agent-compat/hooks/agent-tooling/justfile generate（lefthook も、フックとキットのソースの変更で再生成）
         ▼
@@ -82,7 +81,7 @@ uv run --project tools/skill-tools skill-tools hooks installed --global
 
 ## フックを足す・変えるとき
 
-1. `scenarios/<id>/hook.yaml` と、`agent-hook-kit` で書いた本体 `scenarios/<id>/body.py` を書く（旧来のフックの本体は `adapters/<agent>/<id>.py`）。一覧への登録は要らない（書き方は [agent-compat/hooks/agent-tooling/agent_tooling/hooks/AGENTS.md](../../agent-compat/hooks/agent-tooling/agent_tooling/hooks/AGENTS.md)、ビルドの契約は [agent-hook-kit/AGENTS.md](../../agent-compat/hooks/agent-hook-kit/AGENTS.md#ビルドの契約)）
+1. `scenarios/<id>/hook.yaml` と、`agent-hook-kit` で書いた本体 `scenarios/<id>/body.py` を書く。一覧への登録は要らない（書き方は [agent-compat/hooks/agent-tooling/agent_tooling/hooks/AGENTS.md](../../agent-compat/hooks/agent-tooling/agent_tooling/hooks/AGENTS.md)、ビルドの契約は [agent-hook-kit/AGENTS.md](../../agent-compat/hooks/agent-hook-kit/AGENTS.md#ビルドの契約)）
 2. `just --justfile agent-compat/hooks/agent-tooling/justfile generate` → `test`
 3. このリポジトリで使うなら、新規 id は `.claude/skill-tools.hooks.yaml` の `hooks.install` に足して `just hooks-install`、既存フックの変更は `just hooks-update`。推奨にするならサンプル `.claude/skill-tools.hooks.example.yaml` にも足す
 4. スキルがそのフックを前提にするなら、`SKILL.md` の `meta.requires_hooks` に概要を書く。フックが無いと主な手順を終えられないなら、`meta.needs_hooks` にも hook id だけを書く。書いたフックは skill-tools がスキルと一緒に入れる対象になる（[skill-meta-fields](./skill-meta-fields.md#必須の部品を書くneeds_skillsneeds_hooks)）

@@ -57,10 +57,19 @@ type: Plan Step
 
 ## 作業単位
 
-- [ ] `block_large_read`・`inject_env_vars`・`task_tracker_session`
-- [ ] `summarize_read`・`summarize_webfetch`・`translate_prompt`
-- [ ] `long_run_collector`・`long_run_statement_collector`
-- [ ] `skill_usage_tracker`・`skill_enquete_stop`・`recommend_skills`
+- [x] `block_large_read`・`inject_env_vars`・`task_tracker_session`
+- [x] `summarize_read`・`summarize_webfetch`・`translate_prompt`
+- [x] `long_run_collector`・`long_run_statement_collector`
+- [x] `skill_usage_tracker`・`skill_enquete_stop`・`recommend_skills`
+
+## 計画との差分
+
+- `HOOK_LOG` の記録は、`hooks/common/hook_log.py` に足した `debug_log()` で書く
+- `long_run_state` は、キットの型ではなく、フックが組み立てた記録を受け取る。`hooks/common/` はキットを import できないため
+- 消えたファイルを指す文書は、ここで直した。書き方の統一は Step 12 のまま
+- アンブレラに入っているフックは更新していない。Step 12 の作業単位（`just hooks-update`）でまとめて行う
+
+記録: [10-migration-notes.md](progress/10-migration-notes.md#step-11-claude-code-専用の-11-本)
 
 ## 進め方
 
