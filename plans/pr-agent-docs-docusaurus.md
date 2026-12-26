@@ -5,7 +5,7 @@ steps:
   allow-placeholder-token: done
   update-skill: done
   update-template-docs: done
-  wrap-up: in-progress
+  wrap-up: paused
 ---
 
 # pr-agent-docs を上流の Docusaurus 移行に追従させる 実装プラン
@@ -120,8 +120,12 @@ steps:
 
 ## 報告事項
 
-- [ ] 上流の `/improve` は 0.51 から `/review` を実行するだけになり、旧 `pr_code_suggestions` の採点設定は消えた（プラン作成時）。このリポジトリは 0.51.0 のイメージを使うが、`.pr_agent.toml` に該当の設定は無い
-- [ ] `.github/workflows/pr-agent.yml` のコメントにあるツール一覧の URL（`https://docs.pr-agent.ai/tools/`）は 404 になった。今は `https://docs.pr-agent.ai/commands/`（プラン作成時）
-- [ ] `.secretlintrc.json` の既存の `/ghp_x+/` は前後を固定していないので、`ghp_x` で始まる本物のトークンを見逃す（プランレビュー）
+- [x] 上流の `/improve` は 0.51 から `/review` を実行するだけになり、旧 `pr_code_suggestions` の採点設定は消えた（プラン作成時）。このリポジトリは 0.51.0 のイメージを使うが、`.pr_agent.toml` に該当の設定は無い → ユーザーに報告
+- [x] `.github/workflows/pr-agent.yml` のコメントにあるツール一覧の URL（`https://docs.pr-agent.ai/tools/`）は 404 になった。今は `https://docs.pr-agent.ai/commands/`（プラン作成時） → ユーザーに報告
+- [x] `.secretlintrc.json` の既存の `/ghp_x+/` は前後を固定していないので、`ghp_x` で始まる本物のトークンを見逃す（プランレビュー） → ユーザーに報告
 
 ## 完了記録
+
+- できたこと: `pr-agent-docs` が上流の新しい構成から取得できる。スナップショットは 43 ページと索引で、消えた 14 件は削除した。`writing-skill-web` の実例の記述も直した。
+- 確認: テスト 12 件、配置先での `--force`・再実行・`gh` 無しの動作、コミット時のフック。
+- 報告事項は 3 件ともユーザーに報告する。残る作業は `pr-agent.yml` のコメントの URL と、`/ghp_x+/` の前後の固定の 2 つで、どちらも 1 行の修正。
