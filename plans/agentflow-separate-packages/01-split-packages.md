@@ -54,7 +54,7 @@ type: Plan Step
 - **済んだこと**: `workflow/` のコミット（`16688a4`）。アンブレラの変更は作業ツリーにあり、テストと検査は通った（未コミット。一覧は下）。ステップとしては完了
 - **残り**: アンブレラのコミット（`workflow` のポインタを含む）だけ
 - **次にやること**: 下のファイルをステージし、`feat` か `refactor` の 1 コミットにする。`.claude-plugin/` の 2 つはフックが作り直す。`registry/models.yaml` にステージ済みの `cores/*/AGENTS.md` の 1 行は別の作業のもの
-- **コミットできる条件**: `skills/` と `agent-compat/` の別の作業がコミットされること。汚れていると、アンブレラの集約生成が preflight で止まる。`skills/` の側は `registry/ai-tools.yaml` がステージされていれば進められる（[pr-agent-docs](../pr-agent-docs-docusaurus.md) の中断メモ）ので、ステージ済みにしてある
+- **コミットできる条件**: `skills/` と `agent-compat/` の別の作業がコミットされること。汚れていると、アンブレラの集約生成が preflight で止まる。`skills/` の側は `registry/ai-tools.yaml` がステージされていれば進められるので、ステージ済みにしてある（`skills/` の側は `3dd369b` でコミット済み）
 
 アンブレラの未コミットの変更: `README.md`・`README_EN.md`・`pyproject.toml`・`uv.lock`・`workflow`・`registry/{ai-tools,device-setup,local-configs,models,repo-tools}.yaml` とルートの生成物 2 つ・`docs/integrations/` の 4 つ・`maintenance/docs/`（`hook-distribution.md` 以外）・`maintenance/plugin/skills/` の 4 つ・`maintenance/scripts/`
 
