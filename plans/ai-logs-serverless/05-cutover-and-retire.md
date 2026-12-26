@@ -23,13 +23,17 @@ type: Plan Step
 
 ファイルを消す前に、その端末のユーザーの確認を取る。
 
-- `lenovo-windows`（`agent-mailbox` の依頼 `ce1093fc-06a8-4f30-a44e-7597e34c397f` で依頼済み。次の行の `.env` の旧キーも含む）: `infra/ai-logs/terraform/` と `terraform/archive/` の `terraform.tfstate`（`.backup` を含む）・`terraform.tfvars`・`.terraform/`、VM の SSH 鍵。`terraform/ingest/` には触れない
-- `lenovo-windows`・`lenovo-wsl`（`mac` は 2026-12-23 に済み。`.bak` は上の依頼に含めていない）: `.env` の `SERVER_IP`・`OTLP_AUTH_TOKEN`・`AZURE_STORAGE_*`、`~/.claude/settings.json.ai-logs.bak`・`~/.codex/config.toml.ai-logs.bak`（あれば）
-- 消し終えたら、`infra/ai-logs/.gitignore` の VM・Azure 用の行と、README の「既知の注意点」のその説明を消す
+- `lenovo-wsl`: `infra/ai-logs/.env` の `SERVER_IP`・`OTLP_AUTH_TOKEN`・`AZURE_STORAGE_*`（あれば）。まだ依頼していない
+- `lenovo-windows`・`lenovo-wsl`: `~/.claude/settings.json.ai-logs.bak`・`~/.codex/config.toml.ai-logs.bak`（あれば）。まだ依頼していない
+
+済んだもの:
+
+- `lenovo-windows` の state・`terraform.tfvars`・`.terraform/`・VM の SSH 鍵・`.env` の旧キー（2026-12-23、依頼 `ce1093fc-06a8-4f30-a44e-7597e34c397f` の完了報告）
+- `infra/ai-logs/.gitignore` の VM・Azure 用の行と、README のその説明（2026-12-25、infra の `b87ddee`）
 
 ## 実行中に判明した変更
 
-- `.gitignore` の VM・Azure 用の行は残した。先に消すと、`lenovo-windows` に残る鍵入りの state が未追跡ファイルとして見え、公開リポジトリに入りうる。
+- `.gitignore` の VM・Azure 用の行は、`lenovo-windows` に鍵入りの state が残る間だけ残し、削除の報告を受けて消した。先に消すと、state が未追跡ファイルとして見え、公開リポジトリに入りうるため。
 - 書き出し済みの日は 1〜3 を待たずに移せるので、4 を先に始めた。`just archive-import`（`scripts/import_archive.py`）は繰り返し実行でき、S3 に無い日だけを写して全日付を照合する。
 - 2026-12-24: 端末の切り替えと、状態ファイルの所在の問い合わせに、どちらも `agent-mailbox` で返信が届いていた。内容を「決定事項」に反映した。
 
@@ -108,9 +112,9 @@ type: Plan Step
 ## 中断メモ
 
 - **済んだこと**: 実行順 1〜7（上の「現在の状況」）
-- **残り**: `lenovo-windows`・`lenovo-wsl` に残る使わないファイルの削除（上の「残っている作業」）。`lenovo-windows` には依頼済み
-- **次にやること**: 依頼 `ce1093fc-06a8-4f30-a44e-7597e34c397f` の返信を見て、消し終えていれば `infra/ai-logs/.gitignore` と README の該当箇所を確かめ、最後のステップへ進む
-- **再開条件**: 両端末でファイルの削除が済むこと
+- **残り**: `lenovo-wsl` の `.env` の旧キーと、`lenovo-windows`・`lenovo-wsl` の `.bak`（上の「残っている作業」）。どちらも廃止した VM・Azure のもので、残っていても動作に影響しない
+- **次にやること**: 両端末で消すか、残りを報告事項に移して終えるかをユーザーに確認し、最後のステップへ進む
+- **再開条件**: 両端末でファイルの削除が済むこと、またはユーザーが残したまま終えると決めること
 
 ## 進め方
 
