@@ -5,7 +5,7 @@ steps:
   01-split-packages: done
   02-core-without-todo: done
   03-auto-refactor: done
-  99-wrap-up: todo
+  99-wrap-up: in-progress
 ---
 
 # agentflow（コア）と、それを利用するものを分ける 実装プラン - 概要
