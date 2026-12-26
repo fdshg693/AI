@@ -61,11 +61,11 @@ type: Plan Step
 
 ## 作業単位
 
-- [ ] Cursor
-- [ ] Copilot
-- [ ] Antigravity
-- [ ] Kilo（TS のひな形と 2 ファイルのビルド）
-- [ ] 1 つのフックを 6 ツール分ビルドして流すテストと、README の対応表
+- [x] Cursor
+- [x] Copilot
+- [x] Antigravity
+- [x] Kilo（TS のひな形と 2 ファイルのビルド）
+- [x] 1 つのフックを 6 ツール分ビルドして流すテストと、README の対応表
 
 ## 進め方
 
