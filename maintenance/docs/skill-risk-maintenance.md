@@ -64,6 +64,8 @@ flowchart LR
 
 隔離した `claude -p` に対象プラグインだけを `--plugin-dir` で読み込ませ、スキル名を出さない現実的な依頼を渡す。stream-json の `Skill` の `tool_use` で、description による自動起動まで確かめられる。Agent ツールのサブエージェントは親セッションと同じスキル集合しか持たないので、この確認には使えない。
 
+`disable-model-invocation: true` のスキルは `/plugin:skill <依頼>` で起動する。スラッシュ起動は stream-json に `Skill` の `tool_use` を残さず、存在しない名前を渡してもエラーにならない。そのため、依頼文の先頭の名前が期待するスキルで、かつ `init` イベントの `slash_commands` に載っているときに `INVOKED (slash command)` と判定する。
+
 [run_dogfood.py](../plugin/skills/skill-dogfooding/scripts/run_dogfood.py) が次の形で起動し、生の stream-json を作業ディレクトリに保存して要約だけを返す。
 
 - `--setting-sources ""`・`--strict-mcp-config` — ユーザー・プロジェクトの設定、フック、他のプラグイン、アカウントの MCP を切り離す

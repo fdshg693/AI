@@ -4,7 +4,8 @@ The main agent should not read the raw stream-json (it gets large). This script
 runs the scenario, saves the raw stream to ``<workdir>/stream.jsonl`` and prints
 only what the dogfooding cycle needs:
 
-- whether a skill was invoked through the Skill tool (and which one)
+- whether a skill was invoked, through the Skill tool (and which one) or by a
+  slash command at the start of the request
 - tool use counts, Bash commands, tool errors and permission denials
 - the final answer (which ends with the scenario report, see REPORT_TRAILER)
 - turns and cost
@@ -158,12 +159,34 @@ def _tool_result_text(content: Any) -> str:
     return str(content)
 
 
-def summarize(lines: list[str], expect_skill: str | None, prefix: str | None) -> dict[str, Any]:
+def slash_invoked(
+    prompt: str, expect_skill: str, prefix: str | None, slash_commands: list[str]
+) -> bool:
+    """Whether the request itself starts the expected skill as ``/plugin:skill`` or ``/skill``.
+
+    A slash command leaves no Skill tool_use in the stream, and an unknown one is
+    silently answered as plain text, so the name must also be in the init event's
+    ``slash_commands`` (always listed as ``plugin:skill``).
+    """
+    if not prompt.startswith("/"):
+        return False
+
+    def qualify(name: str) -> str:
+        return name if ":" in name or not prefix else f"{prefix}:{name}"
+
+    called = qualify(prompt.split(maxsplit=1)[0][1:])
+    return called == qualify(expect_skill) and called in slash_commands
+
+
+def summarize(
+    lines: list[str], expect_skill: str | None, prefix: str | None, prompt: str = ""
+) -> dict[str, Any]:
     tools: Counter[str] = Counter()
     skills: list[str] = []
     bash: list[str] = []
     errors: list[str] = []
     loaded: list[str] = []
+    slash_commands: list[str] = []
     plugin_errors: list[str] = []
     result: dict[str, Any] = {}
     for line in lines:
@@ -175,6 +198,7 @@ def summarize(lines: list[str], expect_skill: str | None, prefix: str | None) ->
         if kind == "system" and ev.get("subtype") == "init":
             names = ev.get("skills") or []
             loaded = [n for n in names if not prefix or str(n).startswith(prefix + ":")]
+            slash_commands = [str(n) for n in ev.get("slash_commands") or []]
             plugin_errors = [
                 _short(str(e.get("message") or e)) for e in ev.get("plugin_errors") or []
             ]
@@ -201,11 +225,17 @@ def summarize(lines: list[str], expect_skill: str | None, prefix: str | None) ->
             )
         elif kind == "result":
             result = ev
-    invoked = None
+    invoked = via = None
     if expect_skill:
-        invoked = any(
+        # Slash first: such a run says nothing about automatic invocation, even if
+        # the model also calls the Skill tool later.
+        if slash_invoked(prompt, expect_skill, prefix, slash_commands):
+            via = "slash-command"
+        elif any(
             s == expect_skill or s.split(":")[-1] == expect_skill.split(":")[-1] for s in skills
-        )
+        ):
+            via = "skill-tool"
+        invoked = via is not None
     denials = [
         f"{d.get('tool_name')}: {_short(json.dumps(d.get('tool_input'), ensure_ascii=False), 200)}"
         for d in result.get("permission_denials") or []
@@ -216,6 +246,7 @@ def summarize(lines: list[str], expect_skill: str | None, prefix: str | None) ->
         "skill_invocations": skills,
         "expected_skill": expect_skill,
         "expected_skill_invoked": invoked,
+        "expected_skill_invoked_via": via,
         "tool_uses": dict(tools.most_common()),
         "bash_commands": bash,
         "tool_errors": errors,
@@ -239,9 +270,10 @@ def print_report(report: dict[str, Any], raw_path: Path) -> None:
         print(f"  plugin error: {err}")
     print(f"skill invocations: {', '.join(report['skill_invocations']) or '(none)'}")
     if exp:
-        print(
-            f"expected skill {exp}: {'INVOKED' if report['expected_skill_invoked'] else 'NOT INVOKED'}"
+        status = {"skill-tool": "INVOKED", "slash-command": "INVOKED (slash command)"}.get(
+            report["expected_skill_invoked_via"], "NOT INVOKED"
         )
+        print(f"expected skill {exp}: {status}")
     print(
         "tool uses: " + (", ".join(f"{k}={v}" for k, v in report["tool_uses"].items()) or "(none)")
     )
@@ -340,7 +372,7 @@ def main(argv: list[str] | None = None) -> int:
     raw_path = workdir / "stream.jsonl"
     raw_path.write_text(proc.stdout, encoding="utf-8")
     lines = proc.stdout.splitlines()
-    report = summarize(lines, args.expect_skill, plugin_name(args.plugin_dir))
+    report = summarize(lines, args.expect_skill, plugin_name(args.plugin_dir), prompt)
     if proc.returncode != 0 and not report["subtype"]:
         print(f"error: claude exited {proc.returncode}", file=sys.stderr)
         print(_short(proc.stderr, 2000), file=sys.stderr)

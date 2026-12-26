@@ -1,8 +1,8 @@
 ---
 type: Plan
-status: ready
+status: implementing-in-progress
 steps: # 上から実行順。1 キー = 1 コミット以上
-  slash-invocation: todo
+  slash-invocation: done
   nested-claude: todo
   add-dir-wording: todo
   verify-and-record: todo
