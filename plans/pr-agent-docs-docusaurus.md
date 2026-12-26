@@ -3,9 +3,9 @@ type: Plan
 status: implementing-in-progress
 steps:
   allow-placeholder-token: done
-  update-skill: paused
-  update-template-docs: todo
-  wrap-up: todo
+  update-skill: done
+  update-template-docs: done
+  wrap-up: in-progress
 ---
 
 # pr-agent-docs を上流の Docusaurus 移行に追従させる 実装プラン
@@ -21,13 +21,6 @@ steps:
 - `update-template-docs`: `pr-agent-docs` を「目次方式の実例」と書いている `writing-skill-web` の説明を直す（同上）
 
 完了条件: `--force` で全ページが取れ、`output/` の中身が `_meta.json` の `files` と `_meta.json` 自身に一致し（古いページが残らない）、テストとコミット時のフックが通る。
-
-## 中断メモ
-
-- **済んだこと**: `.secretlintrc.json`（`8ae1a1a`）。`update-skill` と `update-template-docs` の変更は `skills/` の作業ツリーにあり、テスト 12 件と配置先での検証も通った（未コミット）
-- **残り**: `skills/` のコミット、アンブレラのポインタ、後片付け
-- **次にやること**: `skills/plugins/` の変更（生成された `CATALOG.md` を含む）をまとめてステージし、1 コミットにする。索引の検査が `plugins/` 全体のステージを求めるので、2 つには分けない
-- **再開条件**: 別の作業が編集中の `registry/ai-tools.yaml` がコミットされること。未ステージのままだと `skills/` のコミットが `validate skills plugin index` で止まる
 
 ## 確かめたこと
 
@@ -118,6 +111,12 @@ steps:
 
 - **実行主体**: メインエージェント単独。スクリプトの大半は移植で、分けると受け渡しの手間のほうが大きい。
 - `steps` の順に、[committing](../maintenance/plugin/skills/committing/SKILL.md) の手順でコミットする。`skills/` の変更は、サブモジュール → アンブレラのポインタの 2 段階。push はしない。
+
+## 計画との差分
+
+- `update-skill` と `update-template-docs` は 1 コミットにした（`skills/` の `3dd369b`）。索引の検査が `skills/plugins/` 全体のステージを求めるため。
+- 共有の作業ツリーでは別の作業の途中変更がフックを止めたので、別の worktree でフックを通してコミットし、`mac` に取り込んだ。
+- `_meta.json` が JSON のオブジェクトでないと落ちる、前からの不具合も直した。
 
 ## 報告事項
 
