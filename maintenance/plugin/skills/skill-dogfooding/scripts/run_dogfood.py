@@ -249,6 +249,7 @@ def summarize(
     slash_commands: list[str] = []
     plugin_errors: list[str] = []
     result: dict[str, Any] = {}
+    denied: list[dict[str, Any]] = []
     for line in lines:
         try:
             ev = json.loads(line)
@@ -286,7 +287,10 @@ def summarize(
                 )
             )
         elif kind == "result":
+            # A finished background agent starts another turn with its own result event,
+            # and each one lists only that turn's denials.
             result = ev
+            denied.extend(ev.get("permission_denials") or [])
     invoked = via = None
     if expect_skill:
         # Slash first: such a run says nothing about automatic invocation, even if
@@ -298,7 +302,7 @@ def summarize(
         ):
             via = "skill-tool"
         invoked = via is not None
-    denied_ids = {d.get("tool_use_id") for d in result.get("permission_denials") or []}
+    denied_ids = {d.get("tool_use_id") for d in denied}
     warnings = [
         w
         for tool_id, command in shell_calls
@@ -307,7 +311,7 @@ def summarize(
     ]
     denials = [
         f"{d.get('tool_name')}: {_short(json.dumps(d.get('tool_input'), ensure_ascii=False), 200)}"
-        for d in result.get("permission_denials") or []
+        for d in denied
     ]
     return {
         "loaded_plugin_skills": len(loaded),

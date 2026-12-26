@@ -167,3 +167,17 @@ def test_denied_call_is_not_warned_about() -> None:
     assert summarize(denied, result)["warnings"] == []
     # The same command run again under another id did run.
     assert len(summarize(denied, tool_use("Bash", "t2", command=command), result)["warnings"]) == 1
+
+
+def test_denials_of_every_result_event_are_kept() -> None:
+    """A background agent makes the stream end with a second result event."""
+    command = "claude -p hi"
+    denial = {"tool_name": "Bash", "tool_use_id": "t1", "tool_input": {"command": command}}
+    report = summarize(
+        tool_use("Bash", "t1", command=command),
+        {"type": "result", "subtype": "success", "result": "a", "permission_denials": [denial]},
+        {"type": "result", "subtype": "success", "result": "b", "permission_denials": []},
+    )
+    assert len(report["permission_denials"]) == 1
+    assert report["warnings"] == []
+    assert report["final"] == "b"
