@@ -137,6 +137,10 @@ text-links *args:
 device-setup-check *args:
     uv run python -m check.check_device_setup {{ args }}
 
+# List the unfinished plans of every repository (plans/ of the umbrella and submodules).
+plans *args:
+    uv run --frozen python -m plans {{ args }}
+
 # Compare model IDs in every repository's tracked files with registry/models.yaml:
 # retired IDs fail, unknown IDs and overdue reviews warn. Pass --warn-only to
 # always exit 0, --staged to check staged files for retired IDs only.

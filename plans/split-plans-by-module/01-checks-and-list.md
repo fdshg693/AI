@@ -62,7 +62,7 @@ type: Plan Step
 
 - [x] ルートの列挙と `check_plans.py`・pre-commit・CI
 - [x] 生成処理の前の検査で `plans/` だけの差を無視する
-- [ ] `just plans`
+- [x] `just plans`
 - [ ] 検査と解析の除外設定
 - [ ] `auto_refactor` の対象外と警告（`workflow` でコミットし、ポインタを更新する）
 
