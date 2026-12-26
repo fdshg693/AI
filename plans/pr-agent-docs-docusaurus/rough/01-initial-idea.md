@@ -1,6 +1,6 @@
 ---
 type: Rough Plan
-status: drafting
+status: promoted
 ---
 
 # pr-agent-docs を上流の Docusaurus 移行に追従させる ラフプラン
