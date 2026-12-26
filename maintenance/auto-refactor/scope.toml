@@ -63,15 +63,6 @@ plan = "agent-mailbox-issues-and-crud"
 
 [[exclude]]
 paths = [
-    "infra/ai-logs/",
-    "infra/agent-log-archive/",
-    "skills/plugins/cc-knowledge/skills/claude-code-debugging/",
-]
-reason = "進行中のプランが触る"
-plan = "ai-logs-serverless"
-
-[[exclude]]
-paths = [
     "skills/plugins/coding/skills/learning-codebase/",
     "skills/plugins/coding/skills/crafting-learning-prompts/",
 ]
