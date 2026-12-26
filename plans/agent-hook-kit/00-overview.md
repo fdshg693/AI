@@ -8,7 +8,7 @@ steps: # 上から実行順
   04-more-agents: done
   05-dogfood-this-repo: done
   06-docs-and-release: done
-  08-kit-types: todo
+  08-kit-types: in-progress
   09-kit-build-and-bridge: todo
   10-migrate-multi-agent-hooks: todo
   11-migrate-claude-hooks: todo

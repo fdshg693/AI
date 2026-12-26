@@ -26,7 +26,7 @@ type: Plan Step
 
 ### 新規
 
-- `agent-compat/_plugin/agent-compat-tools/skills/agent-hook-kit-cli/`（`SKILL.md`・`README.md`）
+- `agent-compat/_plugin/agent-compat-tools/skills/writing-agent-hooks/`（`SKILL.md`・`README.md`）
 
 ### 変更
 
