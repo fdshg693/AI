@@ -56,7 +56,7 @@ status: stable
 | 項目 | 要る端末 | 無いとどうなるか | 直し方 | 手順 |
 | --- | --- | --- | --- | --- |
 | `web-lookup-keys`<br>web-lookup の API キー | スキル `web-lookup` を入れた | Tavily と Context7 の系統が `unavailable` になる。他の系統は動く | `TAVILY_API_KEY`・`CONTEXT7_API_KEY` を、環境変数か入れたスキルの `.env` に設定する（**本人が行う**） | [手順](../../skills/plugins/web-lookup/skills/web-lookup/README.md) |
-| `openrouter-key`<br>OpenRouter の API キー | `aim` を入れた、または `aim2` を入れた、または `pwq` を入れた、または `pwdo` を入れた | `aim`・`aim2`・`pwdo` と `pwq` の LLM 機能、`skill-tools index` がエラーになるか、その機能だけ使えない | 環境変数 `OPENROUTER_API_KEY` を設定する（**本人が行う**） | [手順](../../tools/llm/aim/README.md) |
+| `openrouter-key`<br>OpenRouter の API キー | `aim` を入れた、または `aim2` を入れた、または `pwq` を入れた、または `pwdo` を入れた | `aim`・`aim2`・`pwdo` と `pwq` の LLM 機能がエラーになるか、その機能だけ使えない。`skill-tools index` は意味検索を使わず、語彙検索だけになる | 環境変数 `OPENROUTER_API_KEY` を設定する（**本人が行う**） | [手順](../../tools/llm/aim/README.md) |
 | `tav-key`<br>`tav` の API キー | `tav` を入れた | `tav` がエラーになる | `~/.config/tav/config.toml` の `api_key` か、環境変数 `TAVILY_API_KEY` を設定する（**本人が行う**） | [手順](../../tools/web-research/tav-cli/README.md) |
 | `gdevdocs-key`<br>`gdevdocs` の API キー | `gdevdocs` を入れた | `gdevdocs` がエラーになる | `~/.config/gdevdocs/config.toml` の `api_key` か、環境変数 `GDEVDOCS_API_KEY` を設定する（**本人が行う**） | [手順](../../tools/web-research/gdevdocs/README.md#設定) |
 | `azspeech-key`<br>`azspeech` のキーとリージョン | `azspeech` を入れた | `azspeech` がエラーになる | `~/.config/azspeech/config.toml` に `key` と `region` を書く（**本人が行う**） | [手順](../../tools/azspeech/README.md#セットアップキーとリージョン) |
