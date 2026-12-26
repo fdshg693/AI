@@ -2,7 +2,7 @@
 type: Plan
 status: implementing-started
 steps:
-  01-split-packages: in-progress
+  01-split-packages: paused
   02-core-without-todo: todo
   03-auto-refactor: todo
   99-wrap-up: todo
