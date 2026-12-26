@@ -5,8 +5,8 @@ steps: # 上から実行順。1 キー = 1 コミット以上
   slash-invocation: done
   nested-claude: done
   add-dir-wording: done
-  verify-and-record: in-progress
-  wrap-up: todo
+  verify-and-record: done
+  wrap-up: paused
 ---
 
 # skill-dogfooding 自体の不具合修正 実装プラン
@@ -125,9 +125,19 @@ steps: # 上から実行順。1 キー = 1 コミット以上
 - `slash-invocation`・`nested-claude`・`add-dir-wording` は互いに独立で、どこで止めても動く。スクリプト・テスト・説明は同じコミットに入れる。
 - 台帳の `--fix` にはコミット済みのハッシュが要るので、`verify-and-record` は実装のコミットが済んでから行う。`--fix` には `nested-claude` のコミットを、`--note` には 3 件の要点を 1 行で書く。
 
+## 計画との差分
+
+- `verify-and-record` で、`permission denials` が 0 件と出る既存の不具合が見つかり、`run_dogfood.py` で直した。バックグラウンドのサブエージェントが動くと `result` イベントが複数出て、最後の 1 件の拒否しか見ていなかった。拒否された呼び出しの警告を除く判定にも響く。
+- シナリオ 2 は 1 回目に `claude ...; echo "EXIT=$?"` の `echo` が許可されておらず拒否されたので、`--allow "Bash(echo:*)"` を足して走らせ直した。
+
 ## 報告事項
 
-- [ ] `EXTERNAL_WRITE_DENY` の既存の項目は `Bash(...)` だけで、`PowerShell(git push:*)` などが無い。Windows で `PowerShell(...)` を広く許可すると、外部への書き込みを止められない可能性がある（プラン作成時）
-- [ ] `PowerShell(claude ...)` の拒否（全面・部分とも）は macOS では確かめられない。Windows 端末での確認が要る（プラン作成時）
+- [x] `EXTERNAL_WRITE_DENY` の既存の項目は `Bash(...)` だけで、`PowerShell(git push:*)` などが無い。Windows で `PowerShell(...)` を広く許可すると、外部への書き込みを止められない可能性がある（プラン作成時） → 別のプランへ: [windows-tests-and-vault-sample](windows-tests-and-vault-sample.md) の `dogfood-powershell-deny`
+- [x] `PowerShell(claude ...)` の拒否（全面・部分とも）は macOS では確かめられない。Windows 端末での確認が要る（プラン作成時） → 別のプランへ: 同上
+- [x] `linear-docs` の `SKILL.md` は保存先を `output/temp/<slug>.txt` と書くが、`docs/use-cycles` の実際の名前は `docs__use-cycles.txt` だった（verify-and-record） → 報告のみ
 
 ## 完了記録
+
+- **完了範囲**: 不具合 3 件の修正（`6b1faa0`・`752bd60`・`b93b1b9`）と、検証中に見つかった拒否の取りこぼしの修正。台帳に `skill-dogfooding` を `fixed` で記録した。
+- **検証結果**: `test_run_dogfood.py` は 58 件すべて通過。実機（Claude Code 2.1.354、macOS、haiku）では、(1) フラグ無しのスラッシュ起動は `INVOKED (slash command)` で、内側の `claude` を拒否した（直した集計は、保存した stream を読み直して確かめた）。(2) `--allow-nested-claude` では内側の `claude -p` が決めた指定付きで実行され、警告は 0 件。(3) `linear-docs` はスキル名を出さない依頼で `INVOKED`。シナリオ 3 が更新した `linear-docs/output/llms.txt` は元に戻した。
+- **計画との差分**: 上の「計画との差分」のとおり。

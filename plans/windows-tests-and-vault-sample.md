@@ -7,13 +7,14 @@ blocks:
 steps:
   skill-tools-windows-tests: todo
   upstream-docs-sync-windows-tests: todo
+  dogfood-powershell-deny: todo
   knowledge-vault-sample: todo
   wrap-up: todo
 ---
 
 # Windows のテスト失敗と knowledge-vault サンプルの期限切れの修正 実装プラン
 
-テンプレートの配布を実装している間（2026-12-23）に見つかった、以前からある問題を直す。3 つのステップは独立していて、どちらから始めてもよい。
+テンプレートの配布を実装している間（2026-12-23）に見つかった、以前からある問題を直す。作業のステップは独立していて、どちらから始めてもよい。
 
 ## やること
 
@@ -21,6 +22,9 @@ steps:
   - `test_index_entries.py::test_tool_entry_uses_the_readme_for_lexical_text_only` — テストが README を CRLF で書き、LF と比べている。
   - `test_projects_events.py::test_concurrent_appends_keep_every_line` — 並行して追記すると、`_append_lock` の `lock_file.read(1)` が `PermissionError` になる。
 - **upstream-docs-sync-windows-tests**: `maintenance/scripts/tests/test_upstream_docs_sync.py` のうち、Windows で失敗する 7 件を直す。期待値のパス区切りが `/` になっている（2026-12-24 に確認）。
+- **dogfood-powershell-deny**: `run_dogfood.py` の拒否リストが、Windows の `PowerShell` ツールでも効くようにする（2026-12-26 に追加）。
+  - `EXTERNAL_WRITE_DENY` は `Bash(...)` だけなので、同じ項目を `PowerShell(...)` でも拒否する。今は `PowerShell(...)` を広く許可すると、`git push` などを止められない可能性がある。
+  - `PowerShell(claude:*)`（既定）と、`--allow-nested-claude` のときの `PowerShell(claude *dangerously-skip-permissions*)`・`PowerShell(claude *bypassPermissions*)` が実際に拒否することを確かめる。`Bash` の同じ書き方は macOS（Claude Code 2.1.354）で確認済み。
 - **knowledge-vault-sample**: サンプルを消さずに `validate.py --strict` を実行しても、終了コード 0 になるようにする。今は `next_due`（2026-10-25）が過ぎている警告 1 件で 1 になる（2026-12-26 に再現）。
 
 ## 読むべきファイル・実行推奨Grep
@@ -40,6 +44,7 @@ steps:
 - 変更: `tools/skill-tools/tests/test_index_entries.py` — README を LF で書く
 - 変更: `tools/skill-tools/skill_tools/projects/events.py` — Windows のロックの取り方
 - 変更: `maintenance/scripts/tests/test_upstream_docs_sync.py` — パス区切りに左右されない比べ方
+- 変更: `maintenance/plugin/skills/skill-dogfooding/scripts/run_dogfood.py`・`maintenance/scripts/tests/test_run_dogfood.py` — `PowerShell` の拒否
 - 変更: `templates/core/knowledge-vault/references/vault/scopes/personal/entities/acme-notes/index.md` — 期限切れにならない形
 - 変更: `templates/core/knowledge-vault/template.toml`・`CHANGELOG.md` — patch を上げる
 
@@ -59,7 +64,7 @@ steps:
 
 ## 進め方
 
-- **実行主体**: メイン。`skill-tools-windows-tests` と `upstream-docs-sync-windows-tests` は Windows の端末で行う（mac では失敗を再現できない）。`knowledge-vault-sample` はどの端末でもよい。
+- **実行主体**: メイン。`skill-tools-windows-tests`・`upstream-docs-sync-windows-tests`・`dogfood-powershell-deny` は Windows の端末で行う（mac では失敗を再現できない）。`knowledge-vault-sample` はどの端末でもよい。
 - 着手する前に、サンプルの直し方を決め、[plan-writing.md](guides/plan-writing.md) のプランレビューを 1 回受けて `ready` にする。
 - 検証: Windows で `skill-tools` のテストと `test_upstream_docs_sync.py` が全件通る。サンプル入りの knowledge-vault で `validate.py --strict` が 0 で終わり、`check_template_versions.py` が通る。
 
