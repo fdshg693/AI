@@ -1,6 +1,6 @@
 ---
 type: Rough Plan
-status: drafting
+status: promoted
 ---
 
 # skill-tools の GitHub source を未認証でも使えるようにする ラフプラン
