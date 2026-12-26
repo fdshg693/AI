@@ -51,7 +51,7 @@ members = [
     "agent-compat/logs/agent-logs",
     "mcps/dynamic_prompt",
     "mcps/memo",
-    "maintenance/auto-refactor",
+    "workflow/auto-refactor",
 ]
 # Not members: other packages reach these through a path dependency, which also resolves when
 # their submodule is cloned on its own (maintenance/docs/uv-workspace.md).

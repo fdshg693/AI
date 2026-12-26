@@ -15,7 +15,7 @@ meta:
   requires_skills: codegraph-docs, committing, running-auto-refactor
   status: experimental
   description: just analyze のレポートからリファクタ対象を 1 件選んで着手するまでと、大きいファイル・クラスを分けるか判定する手順
-  version: 0.1.3
+  version: 0.1.4
 ---
 
 # リファクタ対象を探す
@@ -65,7 +65,7 @@ just analyze
 
 - Python のコードで、振る舞いを変えない
 - 1 つのリポジトリの、1 つの関数かパッケージに収まる
-- `maintenance/auto-refactor/scope.toml` の対象外に入っていない
+- `workflow/auto-refactor/scope.toml` の対象外に入っていない
 
 数分で直せるもの、未使用の削除、ファイルやクラスの分割は、手で直す。使いどころと実測は [auto-refactor](../../../docs/auto-refactor.md)。
 

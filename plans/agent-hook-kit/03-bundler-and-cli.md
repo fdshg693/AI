@@ -40,7 +40,7 @@ type: Plan Step
 - 同 `pyproject.toml`（`[dependency-groups]` の `dev` にキットを足し、`[tool.uv.sources]` で `../agent-hook-kit` を editable で指す）・`justfile`・`tests/test_builder.py`
 - `maintenance/lefthook/submodule.yml` — キットのソースの変更でも `generate` を動かす。今の対象から漏れている `agent_tooling/notify/**` も足す
 - `maintenance/scripts/check/run_workspace_tests.py` — キットのテストも CI で走らせる。今は workspace のメンバーだけを回すので、`exclude` のキットは対象外
-- `maintenance/auto-refactor/scope.toml` — `[[generated]]` の対象にキットを足す
+- `workflow/auto-refactor/scope.toml` — `[[generated]]` の対象にキットを足す
 - `agent_tooling/hooks/generated/README.md` — ビルダーの場所とインライン化の説明
 - `maintenance/docs/hook-distribution.md`・`agent_tooling/hooks/AGENTS.md`
 

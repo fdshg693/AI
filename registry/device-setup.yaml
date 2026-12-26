@@ -577,7 +577,7 @@ items:
       tools: [agentflow]
       local_configs: [workflow/agentflow/config.toml, workflow/agentflow/.env]
 
-  - id: maintenance-auto-refactor
+  - id: workflow-auto-refactor
     title: 自動リファクタの設定
     why: "`auto-refactor run` が起動時にエラーになる"
     level: optional
@@ -585,12 +585,12 @@ items:
     when:
       note: このリポジトリで自動リファクタを回すときだけ
     checks:
-      - file: maintenance/auto-refactor/config.toml
+      - file: workflow/auto-refactor/config.toml
     fix: 見本から `config.toml` を作る。`ANTHROPIC_API_KEY` が無ければ claude CLI のログインを使う
     by_user: true
-    doc: maintenance/auto-refactor/README.md
+    doc: workflow/auto-refactor/README.md
     covers:
-      local_configs: [maintenance/auto-refactor/config.toml]
+      local_configs: [workflow/auto-refactor/config.toml]
 
   - id: workflow-automation-timer
     title: automation の定期実行

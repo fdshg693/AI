@@ -50,9 +50,6 @@ local_configs:
   - path: infra/skill-tools-telemetry/terraform/terraform.tfvars
     example: infra/skill-tools-telemetry/terraform/terraform.tfvars.example
     reason: Budget notification email and the client ingest key for the skill-tools telemetry AWS stack.
-  - path: maintenance/auto-refactor/config.toml
-    example: maintenance/auto-refactor/config.example.toml
-    reason: Models, per-role limits and campaign limits for the automated refactoring loop.
   - path: mcps/dynamic_prompt/.env
     example: mcps/dynamic_prompt/.env.example
     reason: dynamic_prompt runtime settings (DB backend, GCS/Firestore, OAuth) for local runs.
@@ -92,6 +89,9 @@ local_configs:
   - path: workflow/agentflow/config.toml
     example: workflow/agentflow/config.example.toml
     reason: Local multi-agent workflow model catalog and execution limits.
+  - path: workflow/auto-refactor/config.toml
+    example: workflow/auto-refactor/config.example.toml
+    reason: Models, per-role limits and campaign limits for the automated refactoring loop.
   - path: workflow/automation/config/github-issue.yaml
     example: workflow/automation/config/github-issue.example.yaml
     reason: Local GitHub ISSUE trigger settings (repository, allowed logins, label routes, state DB and logs).

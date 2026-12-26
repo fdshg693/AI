@@ -143,9 +143,9 @@ jobs:
       - name: Install the workspace
         run: uv sync --all-packages --locked
 
-      - name: Test maintenance/auto-refactor
+      - name: Test workflow/auto-refactor
         working-directory: maintenance/scripts
-        run: uv run python -m check.run_workspace_tests --workers 4 maintenance/auto-refactor
+        run: uv run python -m check.run_workspace_tests --workers 4 workflow/auto-refactor
 
   # Not in the uv workspace, and the tools repository has no pnpm workspace of its own.
   npminspect:

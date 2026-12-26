@@ -95,7 +95,7 @@ agent-tooling（このリポジトリが配るフック）      別のリポジ�
 - `agent-compat/hooks/agent-tooling/`（`build/`・`nested_agents_md`・`pyproject.toml`・`justfile`・`tests/`・`AGENTS.md`・生成物）
 - `agent-compat/` の `README.md`・`AGENTS.md`・`hooks/README.md`、`_plugin/agent-compat-tools/README.md`
 - `.agents/protect-generated.json`（アンブレラと `agent-compat`。新規）
-- `pyproject.toml`（workspace の `exclude`）と `uv.lock`、`maintenance/lefthook/submodule.yml`、`maintenance/auto-refactor/scope.toml`、`maintenance/skill-risk/dogfood.yaml`、`registry/repo-tools.yaml`・`registry/device-setup.yaml`、`.claude/skill-tools.hooks.example.yaml`
+- `pyproject.toml`（workspace の `exclude`）と `uv.lock`、`maintenance/lefthook/submodule.yml`、`workflow/auto-refactor/scope.toml`、`maintenance/skill-risk/dogfood.yaml`、`registry/repo-tools.yaml`・`registry/device-setup.yaml`、`.claude/skill-tools.hooks.example.yaml`
 - `maintenance/docs/hook-distribution.md`・`repo-layout.md`・`uv-workspace.md`
 
 ## ルール更新ポイント

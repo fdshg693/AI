@@ -1,7 +1,7 @@
 ---
 type: Design Decision
 title: 自動リファクタの使いどころと設計判断
-description: Explains when to use this repository's automated refactoring (`just auto-refactor run`, maintenance/auto-refactor/) and when not to, how the three ways of naming a target (function, package, described problem) performed, why it runs in a disposable clone and adopts a change only after a mechanical gate and an independent review, what quality was measured with which version, model and sample size, what it cannot judge, and what to re-measure after changing the model, the gate or a prompt. Use when deciding whether to refactor something by hand or automatically, choosing how to name the target or how much budget to give it, judging how far to trust an adopted change, or changing the auto-refactor mechanism itself.
+description: Explains when to use this repository's automated refactoring (`just auto-refactor run`, workflow/auto-refactor/) and when not to, how the three ways of naming a target (function, package, described problem) performed, why it runs in a disposable clone and adopts a change only after a mechanical gate and an independent review, what quality was measured with which version, model and sample size, what it cannot judge, and what to re-measure after changing the model, the gate or a prompt. Use when deciding whether to refactor something by hand or automatically, choosing how to name the target or how much budget to give it, judging how far to trust an adopted change, or changing the auto-refactor mechanism itself.
 tags: [maintenance, repo-wide]
 generated: { by: reference_agent/claude-opus-5-6, at: 2026-12-25T00:00:00Z }
 status: draft
@@ -12,8 +12,8 @@ status: draft
 `just auto-refactor run` は、使い捨てのクローンの中で「候補を選ぶ → 直す → 検査する → 採用か破棄」を人に聞かずに繰り返す。ここには、いつ使うか、なぜこの作りか、どこまで信じてよいかを書く。
 
 - 操作の手順（起動・監査・取り込み・片付け）: [running-auto-refactor](../plugin/skills/running-auto-refactor/SKILL.md) スキル
-- コマンド・検査の一覧・仕様の形式: [maintenance/auto-refactor/README.md](../auto-refactor/README.md)
-- コードを変えるときの規則: [maintenance/auto-refactor/AGENTS.md](../auto-refactor/AGENTS.md)
+- コマンド・検査の一覧・仕様の形式: [workflow/auto-refactor/README.md](../../workflow/auto-refactor/README.md)
+- コードを変えるときの規則: [workflow/auto-refactor/AGENTS.md](../../workflow/auto-refactor/AGENTS.md)
 - 直す場所の探し方: [static-analysis](./static-analysis.md)
 
 ## いつ使うか
@@ -24,7 +24,7 @@ status: draft
 
 - **機能追加・不具合修正。** ゲートは、外から見える形とテストが変わらないことを合格の条件にしている。振る舞いを変える変更は、正しくても判定できない。
 - **TS/JS のコード。** 守りの強さを測れるのは Python の関数だけで、TS/JS の変更は必ず不合格になる。
-- **対象外の場所。** 一覧と理由は [scope.toml](../auto-refactor/scope.toml)。判定する側のコード（`maintenance/`・agentflow）、生成物、進行中のプランが触る場所など。
+- **対象外の場所。** 一覧と理由は [scope.toml](../../workflow/auto-refactor/scope.toml)。判定する側のコード（`maintenance/`・自動リファクタ自身・agentflow）、生成物、進行中のプランが触る場所など。
 - **全体の指標を下げること。** 3 ラウンドで 51 件・約 $62 をかけても、指摘としきい値を超えた分の複雑度は 5〜6% しか減らなかった。
 - **自分で読んで数分で直せるもの。** 1 サイクルに数分から十数分、前後の全テストにも時間がかかり、監査と取り込みも要る。
 - **CI や定期実行。** 課金と取り込みの判断があるので、起動は人が決める。
@@ -55,7 +55,7 @@ status: draft
 
 ## ゲートの基準
 
-値の正本は [gate.toml](../auto-refactor/gate.toml)（決め方はコメント）、検査の一覧は [README の「検査」](../auto-refactor/README.md#検査)。考え方は次のとおり。
+値の正本は [gate.toml](../../workflow/auto-refactor/gate.toml)（決め方はコメント）、検査の一覧は [README の「検査」](../../workflow/auto-refactor/README.md#検査)。考え方は次のとおり。
 
 - 指標の候補は、狙った指摘が消え、新しい指摘が増えないこと。条件を 1 つ書き換えるだけで出る小さな差は、改善に数えない。
 - 変える関数は、変更前のテストが十分に通り、わざと入れた不具合に気づくこと。
@@ -85,7 +85,7 @@ status: draft
 
 ## 限界
 
-検査ごとの限界は [README の「限界」](../auto-refactor/README.md#限界)。使う側が知っておくことは次のとおり。
+検査ごとの限界は [README の「限界」](../../workflow/auto-refactor/README.md#限界)。使う側が知っておくことは次のとおり。
 
 - **レビュー役も実装役と同じモデル。** 同じ見落としをしうるので、取り込みの前に別のエージェントが監査する。
 - **設計の主張は言い過ぎることがある。** 振る舞いは同じでも、挙げた害が残っていることがある。監査では、問題が本当に消えたかを別に確かめる。

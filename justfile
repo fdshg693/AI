@@ -151,7 +151,7 @@ text-links *args:
     just --justfile maintenance/scripts/justfile text-links {{args}}
 
 # Automated refactoring in a disposable clone, judged by a gate and an independent review.
-# `run` and `resume` call a paid model; see maintenance/auto-refactor/README.md.
+# `run` and `resume` call a paid model; see workflow/auto-refactor/README.md.
 auto-refactor *args:
     uv run --frozen --package auto-refactor auto-refactor {{args}}
 
