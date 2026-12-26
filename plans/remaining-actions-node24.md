@@ -5,8 +5,8 @@ steps:
   update-skill-site: done
   update-tools-site: done
   update-codex-triage: done
-  verify-setup-actions: todo
-  verify-deploy: todo
+  verify-setup-actions: paused
+  verify-deploy: paused
   wrap-up: todo
 ---
 
@@ -107,6 +107,13 @@ steps:
 
 - **実行主体**: メインエージェント。
 - 更新の 3 つを先に行う。確認の 2 つは外部を待つので、順番は入れ替わってよい。
+
+## 中断メモ
+
+- **済んだこと**: 3 つのワークフローの更新（`26b5ff7`・`27203c0`・`e214ba5`）。`actionlint` と `just versions-check` は通った
+- **残り**: PR とデプロイの確認、定期実行の確認
+- **次にやること**: push して PR を作り、`skill-site.yml` の `skills-site-api` が 15 ファイルのままかを見る
+- **再開条件**: push はユーザーの指示、定期実行の確認は 2027-01-01 以降
 
 ## 報告事項
 
