@@ -81,7 +81,11 @@ plan = "repo-learning-coach"
 # --- 生成物: when を変えたら command が outputs を作り直す。{python} はクローンの venv ---
 
 [[generated]]
-when = ["agent-compat/hooks/agent-tooling/agent_tooling/*"]
+when = [
+    "agent-compat/hooks/agent-tooling/agent_tooling/*",
+    "agent-compat/hooks/agent-tooling/agent-hook-kit.toml",
+    "agent-compat/hooks/agent-hook-kit/agent_hook_kit/*",
+]
 outputs = ["agent-compat/hooks/agent-tooling/agent_tooling/hooks/generated/*"]
 command = ["{python}", "agent-compat/hooks/agent-tooling/agent_tooling/hooks/build/build.py"]
 

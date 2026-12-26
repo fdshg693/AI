@@ -38,6 +38,9 @@ pre-commit:
               - "hooks/agent-tooling/agent_tooling/hooks/scenarios/**"
               - "hooks/agent-tooling/agent_tooling/adapters/**"
               - "hooks/agent-tooling/agent_tooling/hooks/build/**"
+              - "hooks/agent-tooling/agent_tooling/notify/**"
+              - "hooks/agent-tooling/agent-hook-kit.toml"
+              - "hooks/agent-hook-kit/agent_hook_kit/**"
             run: just --justfile hooks/agent-tooling/justfile generate
             stage_fixed: true
     - name: format

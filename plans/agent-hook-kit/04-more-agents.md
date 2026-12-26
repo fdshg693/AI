@@ -53,6 +53,7 @@ type: Plan Step
 - 落とし穴: Kilo の MCP ツールは、`output.output` への追記が捨てられるので `output.content` に足す。`spawnSync` は Kilo 全体を止めるので、ひな形は非同期の `spawn` にする。
 - 落とし穴: Cursor は `.claude/settings.json` と `~/.claude/settings.json` のフックも既定で実行する。Claude 用の成果物にある判定は Copilot 用だけなので、同じフックを両方に入れると二重に動きうる。Cursor が渡す環境変数（`CURSOR_VERSION` など）で見分けられるかを確かめ、キットの Claude 用の成果物に判定を足す。
 - 落とし穴: 共通の型を変えたくなったら、Claude Code・Codex の側も同じコミットで直す。
+- 落とし穴: ビルドと CLI にもツールごとの対応が要る。`build/kit_hooks.py` の `KIT_AGENTS` と `version_guard`（ペイロードの `hook_event_name` を読む。Copilot には無い）、`cli.py` の `REGISTRATION` と `_command`、`testing/samples.py`。Kilo は、`module` のフックで `.ts` を作る所も要る。
 
 ## ルール更新ポイント
 

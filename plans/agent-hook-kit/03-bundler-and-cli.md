@@ -74,11 +74,20 @@ type: Plan Step
 
 ## 作業単位
 
-- [ ] ビルダーをキットへ移す（生成物はバイト一致。lefthook と `scope.toml` の対象も同時に変える）
-- [ ] パッケージ名・パス・出力先を設定で受け、`agent-tooling` 以外の一時プロジェクトでビルドできるようにする
-- [ ] キットの変換を含むフックのビルドと、対応しない応答の検査
-- [ ] CLI（`init`・`build`・`run`・`snippet`）
-- [ ] 一時プロジェクトで `init` → `build` → `skill-tools hooks install` → 起動までを通すテスト
+- [x] ビルダーをキットへ移す（生成物はバイト一致。lefthook と `scope.toml` の対象も同時に変える）
+- [x] パッケージ名・パス・出力先を設定で受け、`agent-tooling` 以外の一時プロジェクトでビルドできるようにする
+- [x] キットの変換を含むフックのビルドと、対応しない応答の検査
+- [x] CLI（`init`・`build`・`run`・`snippet`）
+- [x] 一時プロジェクトで `init` → `build` → `skill-tools hooks install` → 起動までを通すテスト
+
+## 実行中に判明した変更
+
+- 設定は `agent-hook-kit.toml` に置いた。Python のプロジェクトでないリポジトリでも使えるように、`pyproject.toml` には入れない。`agent-tooling` も同じファイルを使う。
+- `hook.yaml` のキーは `module`（`hook` を定義したモジュールのドット区切りの名前）。`module` と `adapters/<agent>/<id>.py` が両方あるとエラーにする。Step 5 でツールごとに順に移すなら、ここを緩める。
+- 呼ばれない関数（Codex の `tools=("read",)` だけなど）は警告、フック全体が呼ばれないときと、効かない `on_error="deny"` はエラーにした。同じ本体を複数のツールで使うと、片方だけ呼ばれない関数は普通にありうるため。
+- 平らにした後の未定義の名前も、`ruff` の F821 で見つけてエラーにする。
+- `build.py` が隣の `agent-hook-kit` を検索パスの先頭に入れるので、worktree で別の版のキットは混ざらない。
+- `hooks upstream` は、キットのソースがリポジトリの中（`kit_source`）なら書き戻せ、外なら書き戻しの対象外と報告されることを、`skill-tools` を実際に動かして確かめた。
 
 ## 進め方
 

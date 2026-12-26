@@ -1,8 +1,8 @@
 """Run pytest for every uv workspace member, one member at a time.
 
 Reads ``[tool.uv.workspace].members`` from the root ``pyproject.toml`` and runs
-``uv run pytest`` inside each member directory, then inside
-``maintenance/scripts``. A single ``pytest`` over the whole tree does not work:
+``uv run pytest`` inside each member directory, then inside ``EXTRA_DIRS``
+(``maintenance/scripts`` and the packages outside the workspace). A single ``pytest`` over the whole tree does not work:
 members keep ``tests/`` without ``__init__.py``, and identically named
 ``conftest.py`` files (e.g. ``mcps/dynamic_prompt`` and ``mcps/memo``) collide.
 
@@ -38,7 +38,10 @@ from pathlib import Path
 from check.ci_budget import LIMIT_EXCEPTIONS, SEPARATE_JOB_MEMBERS, limit_for
 
 REPO_ROOT = Path(__file__).resolve().parents[3]
-EXTRA_DIRS = ("maintenance/scripts",)
+# Packages in the workspace's `exclude`. A plain `uv run` there would create a lock file and a
+# .venv of its own, so their tests run with the dependencies their pyproject.toml lists.
+STANDALONE_DIRS = ("agent-compat/hooks/agent-hook-kit",)
+EXTRA_DIRS = ("maintenance/scripts", *STANDALONE_DIRS)
 NO_TESTS_COLLECTED = 5
 POLICY_DOC = "maintenance/docs/ci-policy.md"
 
@@ -149,8 +152,20 @@ def has_xdist(directory: Path) -> bool:
     )
 
 
-def pytest_command(directory: Path, workers: int | None) -> list[str]:
-    command = ["uv", "run", "pytest", "-q", "-p", "no:cacheprovider"]
+def standalone_options(directory: Path) -> list[str]:
+    """Options for ``uv run`` that install a package with its extras and its dev group."""
+    data = tomllib.loads((directory / "pyproject.toml").read_text(encoding="utf-8"))
+    extras = ",".join(data["project"].get("optional-dependencies", {}))
+    package = f"{directory}[{extras}]" if extras else str(directory)
+    options = ["--no-project", "--python", "3.13", "--with-editable", package]
+    for dependency in data.get("dependency-groups", {}).get("dev", []):
+        options += ["--with", dependency]
+    return options
+
+
+def pytest_command(directory: Path, workers: int | None, *, standalone: bool = False) -> list[str]:
+    options = standalone_options(directory) if standalone else []
+    command = ["uv", "run", *options, "pytest", "-q", "-p", "no:cacheprovider"]
     if workers and has_xdist(directory):
         command += ["-n", str(workers), "--dist", "worksteal"]
     return command
@@ -191,7 +206,8 @@ def main(argv: list[str] | None = None) -> int:
             continue
         print(f"::group::{rel}", flush=True)
         start = time.monotonic()
-        code = subprocess.run(pytest_command(directory, args.workers), cwd=directory).returncode
+        command = pytest_command(directory, args.workers, standalone=rel in STANDALONE_DIRS)
+        code = subprocess.run(command, cwd=directory).returncode
         print("::endgroup::", flush=True)
         elapsed = round(time.monotonic() - start)
         result = Result(rel, 0 if code == NO_TESTS_COLLECTED else code, elapsed)

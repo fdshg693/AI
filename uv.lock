@@ -64,6 +64,32 @@ dev = [
 ]
 
 [[package]]
+name = "agent-hook-kit"
+version = "0.1.0"
+source = { editable = "agent-compat/hooks/agent-hook-kit" }
+
+[package.optional-dependencies]
+build = [
+    { name = "pyyaml" },
+    { name = "ruff" },
+]
+
+[package.metadata]
+requires-dist = [
+    { name = "pyyaml", marker = "extra == 'build'", specifier = ">=6.0,<7" },
+    { name = "ruff", marker = "extra == 'build'", specifier = "==0.16.2" },
+]
+provides-extras = ["build"]
+
+[package.metadata.requires-dev]
+dev = [
+    { name = "mypy", specifier = ">=1.18,<3" },
+    { name = "pytest", specifier = ">=9.1.1" },
+    { name = "pytest-xdist", specifier = ">=3.8" },
+    { name = "types-pyyaml", specifier = ">=6.0" },
+]
+
+[[package]]
 name = "agent-logs"
 version = "0.1.6"
 source = { editable = "agent-compat/logs/agent-logs" }
@@ -90,13 +116,17 @@ source = { editable = "agent-compat/hooks/agent-tooling" }
 
 [package.dev-dependencies]
 dev = [
+    { name = "agent-hook-kit", extra = ["build"] },
     { name = "pyyaml" },
 ]
 
 [package.metadata]
 
 [package.metadata.requires-dev]
-dev = [{ name = "pyyaml", specifier = ">=6.0" }]
+dev = [
+    { name = "agent-hook-kit", extras = ["build"], editable = "agent-compat/hooks/agent-hook-kit" },
+    { name = "pyyaml", specifier = ">=6.0" },
+]
 
 [[package]]
 name = "agentflow"
