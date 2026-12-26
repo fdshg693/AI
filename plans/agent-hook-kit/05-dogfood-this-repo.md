@@ -32,7 +32,7 @@ type: Plan Step
 
 ### 新規
 
-- `agent-compat/hooks/agent-tooling/agent_tooling/hooks/scenarios/protect_generated/`（`hook.yaml`・本体・設定の seed）とテスト
+- `agent-compat/hooks/agent-tooling/agent_tooling/hooks/scenarios/protect_generated/`（`hook.yaml`・本体）とテスト
 - `plans/agent-hook-kit/progress/05-dogfood-notes.md` — 書いた行数、詰まった点、キットへ戻した変更
 
 ### 変更
@@ -58,17 +58,26 @@ type: Plan Step
 - 落とし穴: 拒否フックの不具合は、この端末で動くほかのエージェントの作業も止める。最初はこのリポジトリだけに入れ、グローバルには入れない。
 - 落とし穴: Codex は登録を変えたら `/hooks` で信頼し直すまで動かない。
 
+## 計画との差分
+
+詳細は [progress/05-dogfood-notes.md](progress/05-dogfood-notes.md)。
+
+- `protect_generated` の設定は、配置先ごとの seed ではなく、リポジトリにコミットする `.agents/protect-generated.json` にした。seed だとツールの数だけコピーができ、git に載らない
+- 既存のテストのペイロードに、実物が必ず持つイベント名とツール名を足した。キットはこれが無い入力を読めないものとして扱う
+- Codex の実機確認は、ユーザーが `/hooks` で信頼しないとできないので、Step 7 に移した
+- 導入は `just hooks-install` ではなく `skill-tools hooks install` で、`protect_generated` だけを入れた。この端末には `.claude/skill-tools.hooks.yaml` が無く、サンプルのまま同期すると、グローバルに入っている Codex の `nested_agents_md` と二重になる
+
 ## ルール更新ポイント
 
 - `agent-compat/hooks/agent-tooling/AGENTS.md`・`agent_tooling/hooks/AGENTS.md`・`adapters/README.md`: キットを使った書き方を標準にし、旧来の書き方のフックが残っていることを書く
 
 ## 作業単位
 
-- [ ] Kilo の `nested_agents_md.ts` に動作のテストを足す
-- [ ] `nested_agents_md` を書き直す
-- [ ] `protect_generated` を足す
-- [ ] このリポジトリに入れて実機で確かめる（`just hooks-update` と `just hooks-install`）
-- [ ] 詰まった点をキットに反映する
+- [x] Kilo の `nested_agents_md.ts` に動作のテストを足す
+- [x] `nested_agents_md` を書き直す
+- [x] `protect_generated` を足す
+- [x] このリポジトリに入れて、Claude Code と Copilot CLI の実機で確かめる（Codex は Step 7 へ）
+- [x] 詰まった点をキットに反映する
 
 ## 進め方
 

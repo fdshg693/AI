@@ -50,9 +50,9 @@ type: Plan Step
 
 ## 作業単位
 
-- [ ] README と使い方スキル、登録（`repo-tools.yaml`・`device-setup.yaml`）
-- [ ] 手元のコミットから、まっさらな環境に入れて最初の 1 本を作れることを確かめる
-- [ ] ユーザーの了承を得て push・タグを行い、公開した URL から入れ直して確かめる
+- [x] README と使い方スキル、登録（`repo-tools.yaml`・`device-setup.yaml`）
+- [x] 手元のコミットから、まっさらな環境に入れて最初の 1 本を作れることを確かめる
+- [x] ユーザーの了承を得て push・タグを行い、公開した URL から入れ直して確かめる（`agent-hook-kit-v0.1.0` = agent-compat の `a8e493b`。`uvx` と開発用の依存の両方で、`init`・`build`・テストまで通った）
 
 ## 進め方
 

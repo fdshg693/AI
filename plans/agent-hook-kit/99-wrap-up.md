@@ -13,5 +13,10 @@ type: Plan Step
 - Antigravity のアダプタの説明にある「`PreToolUse` の `decision` は必須」は、今の公式文書と違う（任意で、省略は `allow`）。
 - 知識スキルに古い記述がある: `writing-hooks`（終了コード 1・2 でも有効な JSON は読まれる）、`codex-hooks`（`Interrupt` などのイベントと、`SessionStart` の `source` の `fork` が無い）。詳細は [progress/01-contracts.md](progress/01-contracts.md) の「出典間の食い違い」。
 - Cursor の公式のフック文書は `docs.grok.com` へ転送され、製品名が Grok Build になっている。`cursor-docs` スキルの URL と説明の見直しが要る。
+- Codex での `protect_generated`・新しい `nested_agents_md` の動作は未確認（Step 7 で確かめる）。
+- `~/.codex/hooks/nested_agents_md.py`（グローバル）は旧版のまま。更新は `skill-tools hooks update --global` で、`/hooks` の信頼し直しが要る。
+- `agent-hook-kit` のタグは公開したが、`agent-compat` の `mac` は `main` に未マージ。使い方スキルの README へのリンクは `main` を指すので、マージするまで開けない（Step 7 の前にマージする）。
+- `writing-hooks` スキルの「このリポジトリでフックを足す」手順が古い（`build/entries.py` の `ENTRIES` はもう無い。本体は `scenarios/<id>/body.py`）。
+- `nested_agents_md` は、Codex のサブエージェントに、親が見た `AGENTS.md` を渡さない（前からの動作）。
 
 ## 完了記録

@@ -13,7 +13,8 @@ status: stable
 
 ```text
 agent-compat/hooks/agent-tooling/agent_tooling/hooks/scenarios/<id>/hook.yaml   ← 登録イベント・matcher・配布可否・依存（正本）
-agent-compat/hooks/agent-tooling/agent_tooling/adapters/<agent>/<id>.py         ← 本体（Claude 専用フックの共通処理は adapters/claude/common/）
+agent-compat/hooks/agent-tooling/agent_tooling/hooks/scenarios/<id>/body.py     ← 本体（agent-hook-kit で書いたフック。全ツールで 1 つ）
+agent-compat/hooks/agent-tooling/agent_tooling/adapters/<agent>/<id>.py         ← 本体（旧来のフック。Claude 専用フックの共通処理は adapters/claude/common/）
 agent-compat/hooks/agent-hook-kit/agent_hook_kit/                               ← 道具（ビルダーは build/。共通の型で書いたフックには、型と変換も入る）
         │  just --justfile agent-compat/hooks/agent-tooling/justfile generate（lefthook も、フックとキットのソースの変更で再生成）
         ▼
@@ -28,7 +29,7 @@ skill-tools hooks list / install / installed / update / remove
 利用先プロジェクト（このリポジトリ自身も `just hooks-install` で同じ経路に乗る）
 ```
 
-対象エージェントは Claude Code / Codex / Cursor / Antigravity / GitHub Copilot / Kilo（Copilot は `agent_sessions`・`notify` だけ。リポジトリのフックは `.github/hooks/` に置くと cloud agent も読むので gitignore して手元専用にする）。Cline は stdin JSON の command hook 契約が無いため対象外。
+対象エージェントは Claude Code / Codex / Cursor / Antigravity / GitHub Copilot / Kilo（Copilot は `agent_sessions`・`notify`・`protect_generated` だけ。リポジトリのフックは `.github/hooks/` に置くと cloud agent も読むので gitignore して手元専用にする）。Cline は stdin JSON の command hook 契約が無いため対象外。
 
 ## 主要な決定
 
@@ -81,12 +82,22 @@ uv run --project tools/skill-tools skill-tools hooks installed --global
 
 ## フックを足す・変えるとき
 
-1. `scenarios/<id>/hook.yaml` と `adapters/<agent>/<id>.py` を書く。一覧への登録は要らない（書き方は [agent-compat/hooks/agent-tooling/agent_tooling/hooks/AGENTS.md](../../agent-compat/hooks/agent-tooling/agent_tooling/hooks/AGENTS.md)、ビルドの契約は [agent-hook-kit/AGENTS.md](../../agent-compat/hooks/agent-hook-kit/AGENTS.md#ビルドの契約)）
+1. `scenarios/<id>/hook.yaml` と、`agent-hook-kit` で書いた本体 `scenarios/<id>/body.py` を書く（旧来のフックの本体は `adapters/<agent>/<id>.py`）。一覧への登録は要らない（書き方は [agent-compat/hooks/agent-tooling/agent_tooling/hooks/AGENTS.md](../../agent-compat/hooks/agent-tooling/agent_tooling/hooks/AGENTS.md)、ビルドの契約は [agent-hook-kit/AGENTS.md](../../agent-compat/hooks/agent-hook-kit/AGENTS.md#ビルドの契約)）
 2. `just --justfile agent-compat/hooks/agent-tooling/justfile generate` → `test`
 3. このリポジトリで使うなら、新規 id は `.claude/skill-tools.hooks.yaml` の `hooks.install` に足して `just hooks-install`、既存フックの変更は `just hooks-update`。推奨にするならサンプル `.claude/skill-tools.hooks.example.yaml` にも足す
 4. スキルがそのフックを前提にするなら、`SKILL.md` の `meta.requires_hooks` に概要を書く。フックが無いと主な手順を終えられないなら、`meta.needs_hooks` にも hook id だけを書く。書いたフックは skill-tools がスキルと一緒に入れる対象になる（[skill-meta-fields](./skill-meta-fields.md#必須の部品を書くneeds_skillsneeds_hooks)）
 
 `.claude/hooks/` や各ツールの登録 JSON を直接編集しない。skill-tools は手編集を drift として検出し、update/remove を止める。
+
+## 別のリポジトリで使うとき
+
+| したいこと                                         | 入口                                                                                                                                                                                                                                                             |
+| -------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| ここで配っているフックを入れる                     | `skill-tools hooks list` / `install`。`agent-hook-kit` は要らない                                                                                                                                                                                                |
+| そのリポジトリに固有のフックや、新しいフックを作る | `agent-hook-kit`。入れ方と最初の 1 本は [README](../../agent-compat/hooks/agent-hook-kit/README.md#入れ方)、判断基準は [agent-hook-kit-cli](../../agent-compat/_plugin/agent-compat-tools/skills/agent-hook-kit-cli/SKILL.md) スキル。`agent-tooling` は使わない |
+| 作ったフックをほかのリポジトリにも配る             | そのリポジトリの `registry/repo-hooks.yaml`（`init` が書く）を入口に、`skill-tools hooks install --source local --repo <パス>`                                                                                                                                   |
+
+キットは AI-agent-compat の git タグ `agent-hook-kit-v<pyproject の版>` で配る。自動リリースは無く、タグは手で打つ（`tool-release.yml` は `tools/` だけが対象）。コミットのたびに patch が上がるので、タグの無い版もある。タグを打つ前に、手元のコミットから `git+file://` で入れて動くことを確かめ、README の導入例の版をそのタグに合わせる。
 
 ## 関連
 

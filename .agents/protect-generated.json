@@ -1,0 +1,43 @@
+{
+  "rules": [
+    {
+      "paths": ["ai-tools.yaml", "repo-tools.yaml", "repo-hooks.yaml"],
+      "source": "the file of the same name in registry/",
+      "command": "uv run --directory maintenance/scripts python -m plugin_meta.generate.generate_registry_compat (pre-commit runs it too)"
+    },
+    {
+      "paths": [
+        ".claude-plugin/marketplace.json",
+        ".claude-plugin/skill-catalog.json",
+        ".agents/plugins/marketplace.json",
+        ".github/plugin/marketplace.json",
+        "**/skills/CATALOG.md"
+      ],
+      "source": "registry/ai-tools.yaml, the plugin manifests and the frontmatter of each SKILL.md",
+      "command": "just --justfile maintenance/scripts/justfile generate (pre-commit runs it too)"
+    },
+    {
+      "paths": [
+        ".github/workflows/*.lock.yml",
+        ".github/workflows/agentics-maintenance.yml"
+      ],
+      "source": "the .md file of the workflow, or .github/workflows/aw.json",
+      "command": "just --justfile .github/workflows/justfile compile"
+    },
+    {
+      "paths": ["tools/skill-tools/docs/cli-reference.md"],
+      "source": "the help texts of the parsers in tools/skill-tools/skill_tools/cli/",
+      "command": "python -m skill_tools.cli.help_doc --write docs/cli-reference.md (in tools/skill-tools)"
+    },
+    {
+      "paths": ["**/uv.lock"],
+      "source": "the pyproject.toml next to it, or the script it belongs to",
+      "command": "uv lock"
+    },
+    {
+      "paths": ["pnpm-lock.yaml"],
+      "source": "package.json",
+      "command": "pnpm install"
+    }
+  ]
+}

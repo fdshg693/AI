@@ -6,8 +6,8 @@ steps: # 上から実行順
   02-core-claude-codex: done
   03-bundler-and-cli: done
   04-more-agents: done
-  05-dogfood-this-repo: todo
-  06-docs-and-release: todo
+  05-dogfood-this-repo: done
+  06-docs-and-release: done
   07-dogfood-external: todo
   99-wrap-up: todo
 ---
@@ -72,14 +72,14 @@ agent-tooling（このリポジトリが配るフック）      別のリポジ�
 
 ## ユーザーへの確認事項と回答
 
-未回答の間は既定で進める。1・2・4 は Step 6 で公開した後に変えると利用者に影響するので、それまでに確定する。
+未回答の間は既定で進める。1・2・4 は Step 6 の公開前に確定した。
 
-| #   | 確認事項                   | 既定                                                                                                       | 回答   |
-| --- | -------------------------- | ---------------------------------------------------------------------------------------------------------- | ------ |
-| 1   | パッケージ名               | `agent-hook-kit`（2026-12-26 時点で PyPI に同名なし。`agent-hooks`・`cchooks` は使われている）             | 未回答 |
-| 2   | 配布方法                   | 公開リポジトリ AI-agent-compat の git タグから入れる。PyPI は試用の結果を見てから                          | 未回答 |
-| 3   | このリポジトリで足すフック | 生成物への直接編集を止める `protect_generated`（Step 5）。既存の複数ツール向けフックに無い「拒否」を試せる | 未回答 |
-| 4   | サブパッケージの形         | 1 つの配布物の中の `agent_hook_kit.claude`・`.codex` など（ツールごとに別々の配布物にはしない）            | 未回答 |
+| #   | 確認事項                   | 既定                                                                                                       | 回答                       |
+| --- | -------------------------- | ---------------------------------------------------------------------------------------------------------- | -------------------------- |
+| 1   | パッケージ名               | `agent-hook-kit`（2026-12-26 時点で PyPI に同名なし。`agent-hooks`・`cchooks` は使われている）             | 既定のとおり（2026-12-26） |
+| 2   | 配布方法                   | 公開リポジトリ AI-agent-compat の git タグから入れる。PyPI は試用の結果を見てから                          | 既定のとおり（2026-12-26） |
+| 3   | このリポジトリで足すフック | 生成物への直接編集を止める `protect_generated`（Step 5）。既存の複数ツール向けフックに無い「拒否」を試せる | 未回答                     |
+| 4   | サブパッケージの形         | 1 つの配布物の中の `agent_hook_kit.claude`・`.codex` など（ツールごとに別々の配布物にはしない）            | 既定のとおり（2026-12-26） |
 
 ## 変更/新規ファイル一覧
 
@@ -94,6 +94,7 @@ agent-tooling（このリポジトリが配るフック）      別のリポジ�
 
 - `agent-compat/hooks/agent-tooling/`（`build/`・`nested_agents_md`・`pyproject.toml`・`justfile`・`tests/`・`AGENTS.md`・生成物）
 - `agent-compat/` の `README.md`・`AGENTS.md`・`hooks/README.md`、`_plugin/agent-compat-tools/README.md`
+- `.agents/protect-generated.json`（アンブレラと `agent-compat`。新規）
 - `pyproject.toml`（workspace の `exclude`）と `uv.lock`、`maintenance/lefthook/submodule.yml`、`maintenance/auto-refactor/scope.toml`、`maintenance/skill-risk/dogfood.yaml`、`registry/repo-tools.yaml`・`registry/device-setup.yaml`、`.claude/skill-tools.hooks.example.yaml`
 - `maintenance/docs/hook-distribution.md`・`repo-layout.md`・`uv-workspace.md`
 

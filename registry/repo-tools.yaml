@@ -54,6 +54,12 @@
 # skill's user installs).
 
 tools:
+  agent-hook-kit:
+    path: agent-compat/hooks/agent-hook-kit
+    # `build` needs the extra. Other repositories install it from a git tag
+    # (agent-hook-kit-v<version>, pushed by hand); see its README.
+    install: 'uv tool install --editable "agent-compat/hooks/agent-hook-kit[build]"'
+    description: agent-compat/hooks/agent-hook-kit/pyproject.toml#project.description
   agent-logs:
     path: agent-compat/logs/agent-logs
     install: "uv tool install --editable agent-compat/logs/agent-logs"

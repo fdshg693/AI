@@ -47,6 +47,7 @@ type: Plan Step
 
 ## 作業単位
 
+- [ ] Codex の `/hooks` で `protect_generated` を信頼してもらい、アンブレラで生成物（`repo-hooks.yaml` など）の編集が拒否されることと、`nested_agents_md` の注入を確かめる
 - [ ] ケースと、ユーザーがそのまま貼れる依頼文を用意する
 - [ ] ユーザーの試用と観察の記録
 - [ ] 修正を反映し、版を上げて出し直す
