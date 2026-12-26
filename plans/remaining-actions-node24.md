@@ -1,8 +1,8 @@
 ---
 type: Plan
-status: ready
+status: implementing-in-progress
 steps:
-  update-skill-site: todo
+  update-skill-site: done
   update-tools-site: todo
   update-codex-triage: todo
   verify-setup-actions: todo

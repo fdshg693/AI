@@ -133,14 +133,14 @@ jobs:
         run: pnpm --filter ai-skill-catalog-site run test
       - name: Upload static site artifact
         if: steps.key.outputs.available == 'true'
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v6
         with:
           name: skills-site-dist
           path: site/skills-site/dist
           retention-days: 1
       - name: Upload API artifact
         if: steps.key.outputs.available == 'true'
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v6
         with:
           name: skills-site-api
           path: |
@@ -163,12 +163,12 @@ jobs:
       - name: Check out repository
         uses: actions/checkout@v6
       - name: Download static site artifact
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v7
         with:
           name: skills-site-dist
           path: site/skills-site/dist
       - name: Download API artifact
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v7
         with:
           name: skills-site-api
           path: site/skills-site/api
