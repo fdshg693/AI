@@ -35,6 +35,7 @@ type: Plan Step
 - 変更: `skill_tools/source/__init__.py` — `GitHubSource` の読み取りを書庫優先にする。tree の各項目から、リポジトリと commit を引けるようにする
 - 変更: `tests/conftest.py` — 本物の blob sha と tar.gz を返す偽の GitHub。API と書庫の要求を別々に記録する
 - 変更: `tests/test_source_catalog.py`・`tests/test_templates_catalog.py`・`tests/test_templates_install.py` — 上の偽の GitHub に乗せ換え、要求数の期待値を直す。不正な tree を渡すテストの偽の応答は残してよいが、書庫の取得も差し替える
+- 変更: `tests/test_projects_recording.py` — 1 件が本物の GitHub に接続していたので、local source の設定を使わせる
 - 変更: `skill_tools/cli/templates_cmd.py`（`templates list` の説明）・`skill_tools/cli/templates_bundle.py`・`skill_tools/cli/needs_notice.py`・`skill_tools/cli/status_cmd.py`（コメント） — 「1 件に 1 リクエスト」という説明を直す。動きは変えない
 - 変更: `docs/safety.md`・`docs/index-and-search.md`・`docs/needs.md`・`docs/hooks.md`、`docs/cli-reference.md`（`help_doc --write` で生成）
 - 変更: アンブレラの `registry/repo-hooks.yaml` — 「2 ファイルを取得するだけ」というコメントがあれば直す。ポインタ更新と同じコミットに入れる
@@ -74,6 +75,12 @@ type: Plan Step
 - リダイレクト先に `Authorization` が送られない
 - トークンの有無で URL が変わる
 
+## 実行中に判明した変更
+
+- `tests/test_projects_recording.py` の 1 件が、既定の source（本物の GitHub）に接続していた。`no_network` で見つかったので直した。`127.0.0.1` への接続だけは、テストが自分で立てたサーバーのために許す。
+- 実測は見込みどおり API 11 回で、4 つのコマンドすべてが 20 秒以内に終わった（[progress/01-measurements.md](progress/01-measurements.md)）。
+- 作業単位 1 のコミットで版が自動で 0.31.5 に上がったので、この変更の版は 0.31.6。
+
 ## ルール更新ポイント
 
 - `tools/skill-tools/docs/safety.md`: GitHub source の節に、書庫で読むこと・sha を照合すること・blob API へ切り替わる条件を足す。
@@ -82,8 +89,8 @@ type: Plan Step
 ## 作業単位
 
 - [x] テストの偽の GitHub を `conftest.py` に集め、本物の sha を返すようにする（動きは変えない）
-- [ ] 書庫の取得と照合を足し、`GitHubSource` をそれに切り替える。説明文・docs・CHANGELOG・版も同じコミットに入れる
-- [ ] トークン無しで実際の GitHub から `skills install task-tracker`・`templates install plans`・`hooks list`・`index build` を実行し、API の回数と時間を概要の表と比べて `progress/` に残す。`docs/index-and-search.md` の数値も直す
+- [x] 書庫の取得と照合を足し、`GitHubSource` をそれに切り替える。説明文・docs・CHANGELOG・版も同じコミットに入れる
+- [x] トークン無しで実際の GitHub から `skills install task-tracker`・`templates install plans`・`hooks list`・`index build` を実行し、API の回数と時間を概要の表と比べて `progress/` に残す。`docs/index-and-search.md` の数値も直す
 
 ## 進め方
 

@@ -1,8 +1,8 @@
 ---
 type: Plan
-status: implementing-started
+status: implementing-in-progress
 steps: # 上から実行順
-  01-archive-reads: in-progress
+  01-archive-reads: done
   02-lazy-submodule-trees: todo
   99-wrap-up: todo
 ---
@@ -60,7 +60,7 @@ steps: # 上から実行順
 - `skill_tools/source/__init__.py`・`skill_tools/models.py`・`skill_tools/projects/fleet.py`
 - `skill_tools/feedback/versions.py`・`skill_tools/cli/needs_notice.py`（tree を取れないときの扱い）
 - `skill_tools/cli/templates_cmd.py`・`skill_tools/cli/templates_bundle.py`・`skill_tools/cli/status_cmd.py`（説明文とコメントだけ）
-- `tests/conftest.py`・`tests/test_source_catalog.py`・`tests/test_templates_catalog.py`・`tests/test_templates_install.py`・`tests/test_index_search.py`・`tests/test_hooks_catalog.py`・`tests/test_fb.py`・`tests/test_needs.py`
+- `tests/conftest.py`・`tests/test_source_catalog.py`・`tests/test_templates_catalog.py`・`tests/test_templates_install.py`・`tests/test_index_search.py`・`tests/test_hooks_catalog.py`・`tests/test_fb.py`・`tests/test_needs.py`・`tests/test_projects_recording.py`
 - `docs/safety.md`・`docs/index-and-search.md`・`docs/needs.md`・`docs/hooks.md`・`docs/cli-reference.md`（生成物）
 - `CHANGELOG.md`・`pyproject.toml`
 - `registry/repo-hooks.yaml`（アンブレラ。コメントだけ）
