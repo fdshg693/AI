@@ -7,8 +7,8 @@ steps:
   03-issues: done
   04-web-ui-crud-and-issues: done
   05-human-tab: done
-  06-release: in-progress
-  99-wrap-up: todo
+  06-release: done
+  99-wrap-up: paused
 ---
 
 # agent-mailbox の改善（メッセージの CRUD・受信制限の撤廃・イシュー・人間宛タブ）実装プラン - 概要
