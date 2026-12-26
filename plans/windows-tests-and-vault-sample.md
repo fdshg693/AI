@@ -1,6 +1,9 @@
 ---
 type: Plan
 status: planning-breakdown
+order: 1/2
+blocks:
+  - ./skill-tools-1-0/00-overview.md # skill-tools-windows-tests が done になれば、04-windows-ci に着手できる
 steps:
   skill-tools-windows-tests: todo
   upstream-docs-sync-windows-tests: todo
