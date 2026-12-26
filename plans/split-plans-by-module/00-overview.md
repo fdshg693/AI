@@ -1,11 +1,11 @@
 ---
 type: Plan
-status: ready
+status: implementing-started
 order: 1/2
 blocks:
   - ../plan-locks/00-overview.md # 04-move-idle-plans まで完了すれば着手可
 steps: # 上から実行順
-  01-checks-and-list: todo
+  01-checks-and-list: in-progress
   02-template-guide: todo
   03-switch-links-and-rules: todo
   04-move-idle-plans: todo

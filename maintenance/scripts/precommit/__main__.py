@@ -278,12 +278,12 @@ CHECK_TASKS = (
         call="list",
     ),
     Task(
-        # Lints only the plans the staged files belong to (plans/lint_plans.py --only).
+        # Lints only the plans the staged files belong to (plans/lint_plans.py --only), in
+        # the umbrella and in a submodule. templates/core/plans is not a plan folder.
         "plans-check",
         "check.check_plans",
-        ("plans/**",),
+        ("plans/**", "*/plans/**"),
         call="list",
-        umbrella_only=True,
     ),
     Task(
         # Links that the staged change breaks. Runs on every commit: deleting or moving

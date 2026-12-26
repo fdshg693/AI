@@ -75,8 +75,9 @@ jobs:
         working-directory: maintenance/scripts
         run: uv run python -m check.check_versions
 
-      - name: Plans follow the plans template
-        run: uv run --no-project --python 3.13 python plans/lint_plans.py plans
+      - name: Plans of every repository follow the plans template
+        working-directory: maintenance/scripts
+        run: uv run python -m check.check_plans --all
 
       - name: No broken local links in the documents of any repository
         working-directory: maintenance/scripts

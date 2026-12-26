@@ -60,7 +60,7 @@ type: Plan Step
 
 ## 作業単位
 
-- [ ] ルートの列挙と `check_plans.py`・pre-commit・CI
+- [x] ルートの列挙と `check_plans.py`・pre-commit・CI
 - [ ] 生成処理の前の検査で `plans/` だけの差を無視する
 - [ ] `just plans`
 - [ ] 検査と解析の除外設定
