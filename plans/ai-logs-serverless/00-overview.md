@@ -1,13 +1,13 @@
 ---
 type: Plan
-status: implementing-in-progress
+status: implementing-done
 steps:
   01-research-otlp-json: done
   02-ingest: done
   03-reader: done
   04-client-switch: done
-  05-cutover-and-retire: paused
-  99-wrap-up: todo
+  05-cutover-and-retire: done
+  99-wrap-up: done
 ---
 
 # ai-logs のサーバーレス移行 実装プラン - 概要
