@@ -39,6 +39,7 @@ type: Plan Step
 - `agent-compat/hooks/agent-tooling/agent_tooling/hooks/build/` — キットを呼ぶ入口だけを残す。`entries.py` の `ENTRIES` は廃止する
 - 同 `pyproject.toml`（`[dependency-groups]` の `dev` にキットを足し、`[tool.uv.sources]` で `../agent-hook-kit` を editable で指す）・`justfile`・`tests/test_builder.py`
 - `maintenance/lefthook/submodule.yml` — キットのソースの変更でも `generate` を動かす。今の対象から漏れている `agent_tooling/notify/**` も足す
+- `maintenance/scripts/check/run_workspace_tests.py` — キットのテストも CI で走らせる。今は workspace のメンバーだけを回すので、`exclude` のキットは対象外
 - `maintenance/auto-refactor/scope.toml` — `[[generated]]` の対象にキットを足す
 - `agent_tooling/hooks/generated/README.md` — ビルダーの場所とインライン化の説明
 - `maintenance/docs/hook-distribution.md`・`agent_tooling/hooks/AGENTS.md`
@@ -62,6 +63,7 @@ type: Plan Step
 - 落とし穴: `agent-tooling` の生成物にキットのソースが混ざると、`sourcemap.json` の行の出どころが `agent-tooling` の外になる。`hooks upstream` がキットのソースへ書き戻せるかを確かめる。別のリポジトリのフックでは、出どころがインストール済みのパッケージの中になるので、書き戻しの対象外にする。キットのソースは `agent_tooling` の外にあり、今の `SOURCE_ROOT_PREFIX` とパッケージ内の相対パスの組では表せないので、パッケージごとに接頭辞を持たせる。`source` は安全な相対パスが必須なので、`sourceStart` の無い区間（ビルダーが書いた行と同じ扱い）で表す。
 - 落とし穴: アンブレラの venv の editable はメインのチェックアウトを指す。worktree でビルドすると別の版のキットが混ざる（今の `PYTHONPATH` の注意と同じ問題がキットにも起きる）。
 - 落とし穴: キットを変えると、配布中のフックの生成物も変わる。`generate-check` がキットの変更も検出することをテストで固定する。
+- 落とし穴: `on_error="deny"` でも、拒否できるイベント（`BeforeTool`・`PromptSubmit`）の関数が無ければ効かない。Codex で `tools=("read",)` だけにすると、一度も呼ばれない。どちらもビルドで知らせる（`Agent.responses`・`Agent.tool_names` から分かる）。
 - 落とし穴: ビルダーは `pyyaml` と `ruff` を使う。フックに入る部分は依存なしのまま保ち、ビルド用の依存は CLI 側に分ける。
 
 ## ルール更新ポイント

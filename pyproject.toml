@@ -53,9 +53,9 @@ members = [
     "mcps/memo",
     "maintenance/auto-refactor",
 ]
-# claude-docker is not a member: issue-to-pr reaches it through a path dependency,
-# which also resolves when the workflow repository is cloned on its own.
-exclude = ["workflow/claude-docker"]
+# Not members: other packages reach these through a path dependency, which also resolves when
+# their submodule is cloned on its own (maintenance/docs/uv-workspace.md).
+exclude = ["workflow/claude-docker", "agent-compat/hooks/agent-hook-kit"]
 
 [dependency-groups]
 dev = [

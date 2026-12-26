@@ -3,7 +3,7 @@ type: Plan
 status: implementing-in-progress
 steps: # 上から実行順
   01-research-contracts-and-design: done
-  02-core-claude-codex: todo
+  02-core-claude-codex: done
   03-bundler-and-cli: todo
   04-more-agents: todo
   05-dogfood-this-repo: todo

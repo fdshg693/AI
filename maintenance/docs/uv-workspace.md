@@ -39,6 +39,15 @@ status: stable
 
 現在のメンバーは`tools/llm/aim`、`tools/web-research/tav-cli`、`tools/skill-tools`（`skill-tools`パッケージ）等の`tools/`配下に加え、`skills/plugins/cc-knowledge/skills/writing-skill-web`（同梱スクリプトが本格的な依存を持つスキル）も含む。「独自の`pyproject.toml`を持ち、単発スクリプト以上の実体を持つディレクトリ」であれば`tools/`外でもメンバー候補になる。
 
+## メンバーにしないパッケージ
+
+同じサブモジュールの別のパッケージから参照され、サブモジュールだけの clone でも解決する必要があるものは、メンバーにせず`exclude`に入れ、参照側の`[tool.uv.sources]`で`path`（editable）を指定する。今は`workflow/claude-docker`（`issue-to-pr`から）と`agent-compat/hooks/agent-hook-kit`（`agent-tooling`から参照する予定）。
+
+- `workspace = true`で参照すると、ワークスペースのルートが無いサブモジュールだけの clone で解決できない。
+- メンバーのまま`path`で参照すると、アンブレラで`Workspace members must be declared as workspace sources`になる。
+- `exclude`に入れたフォルダで`uv run`を直接使うと、そこに`uv.lock`と`.venv`ができる。`uv run --no-project --with-editable <path>`で動かす（例: `agent-hook-kit`の`justfile`）。
+- `just workspace-test`はメンバーだけを回すので、`exclude`のパッケージのテストは走らない。
+
 ## pytestの`--import-mode=importlib`
 
 ルート`pyproject.toml`の`[tool.pytest.ini_options]`で`--import-mode=importlib`を指定している。各メンバーが`__init__.py`なしの独自`tests/`を持つため、同名のテストファイル（例: `tests/test_config.py`）が複数メンバーに存在すると、デフォルトのprependモードでは`sys.modules`上で衝突する。新しいメンバーを追加する際もこの制約を崩さないよう、`tests/`に`__init__.py`を足さない。
