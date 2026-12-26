@@ -493,18 +493,6 @@
       "description": "Use when answering questions about Visual Studio Code (the editor) features, settings, keybindings, extensions, tasks, debugging, source control, Copilot Chat/Agent mode in VS Code, etc. Grounds answers in the latest official docs (code.visualstudio.com) instead of training-data memory, which may be stale."
     }
   ],
-  "skills/plugins/special": [
-    {
-      "path": "skills/plugins/special/skills/command-group",
-      "name": "command-group",
-      "description": "指定したサブスキルの内容をまとめて読み込んで提供するユーザー呼び出し専用スキル"
-    },
-    {
-      "path": "skills/plugins/special/skills/skill-group",
-      "name": "skill-group",
-      "description": "様々なスキルをグループ化したスキル"
-    }
-  ],
   "skills/plugins/subagents": [
     {
       "path": "skills/plugins/subagents/skills/dispatching-parallel-agents",

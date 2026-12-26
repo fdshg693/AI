@@ -77,9 +77,6 @@ tools:
       - path: skills/plugins/others
         kind: plugin
         skills_layout: subdir
-      - path: skills/plugins/special
-        kind: plugin
-        skills_layout: subdir
       - path: skills/plugins/subagents
         kind: plugin
         skills_layout: subdir

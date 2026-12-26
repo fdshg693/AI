@@ -98,17 +98,6 @@
       "strict": true
     },
     {
-      "name": "special",
-      "source": {
-        "source": "git-subdir",
-        "url": "https://github.com/fdshg693/AI-skills.git",
-        "path": "plugins/special"
-      },
-      "description": "Skills for grouping and managing Claude Code skills and commands",
-      "version": "0.1.0",
-      "strict": true
-    },
-    {
       "name": "subagents",
       "source": {
         "source": "git-subdir",
