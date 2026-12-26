@@ -1,8 +1,8 @@
 ---
 type: Plan
-status: ready
+status: implementing-started
 steps: # 上から実行順
-  01-archive-reads: todo
+  01-archive-reads: in-progress
   02-lazy-submodule-trees: todo
   99-wrap-up: todo
 ---

@@ -81,7 +81,7 @@ type: Plan Step
 
 ## 作業単位
 
-- [ ] テストの偽の GitHub を `conftest.py` に集め、本物の sha を返すようにする（動きは変えない）
+- [x] テストの偽の GitHub を `conftest.py` に集め、本物の sha を返すようにする（動きは変えない）
 - [ ] 書庫の取得と照合を足し、`GitHubSource` をそれに切り替える。説明文・docs・CHANGELOG・版も同じコミットに入れる
 - [ ] トークン無しで実際の GitHub から `skills install task-tracker`・`templates install plans`・`hooks list`・`index build` を実行し、API の回数と時間を概要の表と比べて `progress/` に残す。`docs/index-and-search.md` の数値も直す
 
