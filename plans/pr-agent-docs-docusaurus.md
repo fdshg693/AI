@@ -1,9 +1,9 @@
 ---
 type: Plan
-status: ready
+status: implementing-in-progress
 steps:
-  allow-placeholder-token: todo
-  update-skill: todo
+  allow-placeholder-token: done
+  update-skill: in-progress
   update-template-docs: todo
   wrap-up: todo
 ---
