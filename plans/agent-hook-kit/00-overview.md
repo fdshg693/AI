@@ -8,6 +8,11 @@ steps: # 上から実行順
   04-more-agents: done
   05-dogfood-this-repo: done
   06-docs-and-release: done
+  08-kit-types: todo
+  09-kit-build-and-bridge: todo
+  10-migrate-multi-agent-hooks: todo
+  11-migrate-claude-hooks: todo
+  12-remove-legacy: todo
   07-dogfood-external: todo
   99-wrap-up: todo
 ---
@@ -16,94 +21,107 @@ steps: # 上から実行順
 
 ## 要件
 
-- フックを作るための道具（型・ツール差の吸収・ビルド・テスト）を、専用パッケージ `agent-hook-kit`（仮称）として `agent-tooling` から切り離す。`agent-tooling` は、このリポジトリが配布するフックの中身だけを持つ利用者側になる。
-- イベントと応答に型を付け、エディタと型検査でフックの誤りに気づけるようにする。
-- ツールごとの生 JSON と共通の型との変換をサブパッケージに分け、同じフックの本体を 1 回書けば複数のツールで動くようにする。
-- 別のリポジトリでも、パッケージを入れるだけで一からフックを作れるようにする。このリポジトリでの改修・追加と、ユーザーによる別リポジトリでの試用の、2 回のドッグフードで確かめる。
-- 対象外: 既存フック全部の移行、TypeScript 版の SDK、Cline 対応（stdin JSON の command hook が無い）、PyPI での公開、配置・登録の再実装（`skill-tools hooks` を使う）。
+**`agent-tooling` のフック 18 本すべてを、`agent-hook-kit` の共通の型で書く。** キットを切り出した目的はここにある。ビルドだけを共有しても、フックごとに生 JSON と型を自作していれば、切り出した意味がない。
 
-## 現状の問題（調査済み）
+- **道具と中身を分ける**: ツールごとの生 JSON の読み取り、型、出力の組み立て、失敗時の扱いは、キットだけが持つ。`agent-tooling` は、フックが何をするかだけを持つ。
+- **型安全**: イベントと応答の誤りに、エディタと型検査で気づける。ツール固有のイベントと応答にも型を付ける。
+- **DRY**: 複数ツール向けのフックは、本体を 1 つだけ書く。ツールの違いは設定の値で表す。
+- **別のリポジトリでも使える**: パッケージを入れれば、一からフックを作れる。
+- 対象外: フックの機能の追加や変更、TypeScript 版の SDK、Cline 対応、PyPI での公開、配置・登録の再実装（`skill-tools hooks` を使う）。
 
-- `adapters/` の 27 ファイルが、それぞれ標準入力の JSON を読む処理を持ち、例外時の素通しとツール別の出力 JSON の組み立ても個別に書いている。`nested_agents_md` は Claude Code・Codex・Cursor の 3 版の骨格がほぼ同じで、違うのはフィールド名・既定で読まれる範囲・出力の形だけ。
-- ペイロードは素の `dict` で、キーの綴りやイベントに無い応答の誤りは動かすまで分からない。
-- ビルダー（`agent_tooling/hooks/build/`）は import 元を `agent_tooling` に、パスを `agent-compat/hooks/agent-tooling/` に固定しており、別のリポジトリでは使えない。
-- `skill-tools hooks install` は、`repo-hooks.yaml` と `catalog.json` を持つ任意のリポジトリから入れられる。同じ形のカタログを出せば、配置と登録は作り直さなくてよい。
+### 完了条件
+
+1. フック 18 本すべてが `hook.yaml` の `module` でキットの `Hook` を指す
+2. `agent_tooling/adapters/` が無い。標準入力の JSON の読み取りと、ツールへの出力 JSON の組み立てが `agent-tooling` に無い
+3. `agent-tooling` のどのモジュールも、型の無い値からツールのキーを読まない（`event.raw`・`event.tool_input`・`event.result`・`<agent>_payload()`・`NativeEvent`・`NativeOutput`）。パッチやコマンドからのパスの取り出しも、キットの `event.paths` だけを使う
+4. 2 と 3 をテストが検査し、破ると失敗する
+5. 移行の前後で、登録と振る舞いが変わらない（意図した違いは記録する）
+
+## 現状（2026-12-26）
+
+キットは 6 ツール分の変換・ビルド・CLI・テスト補助まででき、`agent-hook-kit-v0.1.0` として公開した。しかし使っているのは 2 本だけで、残り 16 本は `adapters/` に入出力を自作し、キットをビルドにしか使っていない。
+
+| フック                                  | 本数 | 状態                                                               |
+| --------------------------------------- | ---- | ------------------------------------------------------------------ |
+| `nested_agents_md`・`protect_generated` | 2    | キットの型で書いた（前者は `event.raw` を 1 か所で読む）           |
+| 複数ツール向け（Step 10）               | 5    | ツールごとに別の本体。`notify` は 5 ツール分ある                   |
+| Claude Code 専用（Step 11）             | 11   | `adapters/claude/common/runtime.py` に、キットと重なる入出力を自作 |
+
+既存のフックは、今のキットにそのままでは載らない。足りないものは、Step 8（型）と Step 9（ビルドと Kilo の橋渡し）で埋める。
 
 ## 完成形
 
 ```text
-agent-hook-kit（道具。agent-compat/hooks/agent-hook-kit/）
-  共通の型・実行部 ← claude / codex / cursor / antigravity / copilot / kilo（生 JSON ⇄ 共通の型）
-  ビルド（1 ファイルにまとめる・カタログを出す）、テスト補助、CLI
-        ▲ 使う                                  ▲ 使う
-agent-tooling（このリポジトリが配るフック）      別のリポジトリのフック
-        └──────── catalog.json ────────┬────────┘
-                         skill-tools hooks install
+agent-hook-kit（道具）
+  共通のイベント・応答 ← claude / codex / cursor / antigravity / copilot / kilo
+                          （生 JSON ⇄ 型。ツール固有のイベント・応答の型もここ）
+  ビルド、テスト補助、CLI
+        ▲ すべてのフックが型を使う              ▲
+agent-tooling                                   別のリポジトリのフック
+  hooks/scenarios/<id>/body.py（本体は 1 つ）
+  hooks/common/・core/・notify/（JSON を知らない処理）
 ```
 
-依存の向きは「フック → キット」の一方向。キットは `agent-tooling` も `skill-tools` も import しない。
+依存の向きは「フック → キット」の一方向。
 
 ## 実装ステップ
 
-1. [01-research-contracts-and-design.md](01-research-contracts-and-design.md) — 6 ツールの契約の対応表、既存ライブラリの調査、試作による API とビルド方式の決定
-2. [02-core-claude-codex.md](02-core-claude-codex.md) — 共通の型・実行部と、Claude Code・Codex の変換、テスト補助
-3. [03-bundler-and-cli.md](03-bundler-and-cli.md) — ビルダーをキットへ移して汎用化し、CLI を付ける
-4. [04-more-agents.md](04-more-agents.md) — Cursor・Antigravity・Copilot・Kilo の変換
-5. [05-dogfood-this-repo.md](05-dogfood-this-repo.md) — `nested_agents_md` の改修と、新しいフックの追加
-6. [06-docs-and-release.md](06-docs-and-release.md) — 使い方スキル・文書・タグでの配布
-7. [07-dogfood-external.md](07-dogfood-external.md) — ユーザーが別のリポジトリで試し、結果を反映
+済んだステップ（1〜6）は、キットの土台を作った記録。
+
+1. [01](01-research-contracts-and-design.md)・[02](02-core-claude-codex.md)・[03](03-bundler-and-cli.md)・[04](04-more-agents.md)・[05](05-dogfood-this-repo.md)・[06](06-docs-and-release.md) — 調査、キットの実装、2 本での試用、`v0.1.0` の公開（済み）
+2. [08-kit-types.md](08-kit-types.md) — 16 本に要る型をそろえる
+3. [09-kit-build-and-bridge.md](09-kit-build-and-bridge.md) — 16 本をビルドできるようにし、Kilo の橋渡しを補う
+4. [10-migrate-multi-agent-hooks.md](10-migrate-multi-agent-hooks.md) — 複数ツール向けの 5 本を、本体 1 つずつにまとめる
+5. [11-migrate-claude-hooks.md](11-migrate-claude-hooks.md) — Claude Code 専用の 11 本を移す
+6. [12-remove-legacy.md](12-remove-legacy.md) — `adapters/` と旧来のビルドの道を消し、逆戻りをテストで止め、`v0.2.0` を出す
+7. [07-dogfood-external.md](07-dogfood-external.md) — ユーザーが別のリポジトリで試す
 8. [99-wrap-up.md](99-wrap-up.md) — 報告事項と完了記録
 
 ## 主要な決定事項
 
-| 決定                                                                                                           | 理由                                                                                                                                                                                |
-| -------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 1 つの配布パッケージの中に、ツール別のサブパッケージを置く（配布物は分けない）                                 | 変換は薄く、版を別々に上げると共通の型とずれる。使わないツールの分は、ビルド時に import されないので成果物に入らない                                                                |
-| 言語は Python、実行時の依存は標準ライブラリだけ                                                                | 既存のフックと同じ。フックは呼び出しのたびに起動するので、速さと配置の単純さを優先する。Kilo だけは TS が必須なので、共通の薄い橋渡しをキットが持つ                                 |
-| 既存のライブラリは使わず自作する                                                                               | Step 1 の調査で、6 ツールと、依存なしの 1 ファイル化を満たすものが無かった                                                                                                          |
-| フックに入る部分は Python 3.9 以上、ビルドと CLI は 3.11 以上                                                  | 登録は `python3` で起動し、macOS では 3.9.6 になりうる                                                                                                                              |
-| キットは uv workspace のメンバーにせず、`agent-tooling` から `path` で参照する                                 | アンブレラと、`agent-compat` だけの clone の両方で解決できるのがこの形だけだった                                                                                                    |
-| 配るフックは、キットを含めて 1 ファイルにまとめる                                                              | 配布先にキットを入れさせない。今の配布の形と `skill-tools` の契約も変わらない                                                                                                       |
-| 共通の型は、複数のツールで意味が揃うものだけにする。ツール固有の値は、型付きの生ペイロードから取れるようにする | 全ツールの和集合にすると、どこで何が使えるか分からなくなる                                                                                                                          |
-| ツールが対応しない応答は黙って捨てない。拒否を表せない組み合わせは、ビルド時にエラーにする                     | 「止めたつもりで止まっていない」が最も危険。ツールごとに可否が違う（例: `ask` を返すと、Codex と Cursor では確認されずに実行される。終了コード 2 は、Antigravity では素通しになる） |
-| 例外が起きたときは素通しを既定にし、拒否が目的のフックだけが「失敗したら止める」を選べる                       | 既存フックの方針と同じ。Antigravity の `PreToolUse` のように、素通しでも出力が必須のツールは変換側が面倒を見る                                                                      |
-| ビルダーの移設は、生成物のバイト一致で確かめる                                                                 | 挙動を変えない移動と、書き方の変更を分けて検証できる                                                                                                                                |
-| 既存フックの移行は `nested_agents_md` だけにし、残りは試用の後に別のプランで決める                             | API が固まる前に全部移すと、変更のたびに全フックを直すことになる                                                                                                                    |
+| 決定                                                                                                     | 理由                                                                                                                               |
+| -------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
+| 既存フックの移行を、外部での試用より先に全部終える                                                       | 切り出しの目的そのもの。16 本の実例に使えない API を、外で試してもらう意味は薄い                                                   |
+| キットに足りないものは、フックの側で補わずキットに足す                                                   | フックの側に抜け道を作ると、自作の入出力が別の形で残る                                                                             |
+| 2 つ以上のツールで意味が揃うものは共通の型、揃わないものはツール別サブパッケージの型付きの値             | 全ツールの和集合を共通の型にすると、どこで何が効くか分からなくなる。型の無い `dict` に落とすと、型安全にならない                   |
+| フック ID・成果物のファイル名・登録（イベント、matcher、timeout、async）・設定と状態の置き場所は変えない | 入れ済みの環境で、登録のし直しや状態の消失を起こさない。Codex の信頼が成果物の中身の変更でも外れるかは未確認（Step 10 で確かめる） |
+| 移行は、新旧の成果物に同じ入力を流した比較で確かめる                                                     | Step 5 の `nested_agents_md` で、テストに無い違いがこの方法で見つかった                                                            |
+| 旧来の書き方をビルドするキットの機能（`adapters` の設定）も消す                                          | 残すと、キットをビルドにだけ使う書き方にいつでも戻れる                                                                             |
+| 言語は Python、フックに入る部分は標準ライブラリだけで 3.9 以上、成果物は 1 ファイル（継続）              | 登録は `python3` で起動し、配布先にキットを入れさせない。外部ライブラリが要る 2 本だけは Step 9 の宣言で例外にする                 |
+| 出せない応答はビルド時エラー、例外時は素通しが既定（継続）                                               | 「止めたつもりで止まっていない」と、フックの不具合で作業が止まることの、両方を避ける                                               |
 
-## ユーザーへの確認事項と回答
+## 組み替えの記録
 
-未回答の間は既定で進める。1・2・4 は Step 6 の公開前に確定した。
-
-| #   | 確認事項                   | 既定                                                                                                       | 回答                       |
-| --- | -------------------------- | ---------------------------------------------------------------------------------------------------------- | -------------------------- |
-| 1   | パッケージ名               | `agent-hook-kit`（2026-12-26 時点で PyPI に同名なし。`agent-hooks`・`cchooks` は使われている）             | 既定のとおり（2026-12-26） |
-| 2   | 配布方法                   | 公開リポジトリ AI-agent-compat の git タグから入れる。PyPI は試用の結果を見てから                          | 既定のとおり（2026-12-26） |
-| 3   | このリポジトリで足すフック | 生成物への直接編集を止める `protect_generated`（Step 5）。既存の複数ツール向けフックに無い「拒否」を試せる | 未回答                     |
-| 4   | サブパッケージの形         | 1 つの配布物の中の `agent_hook_kit.claude`・`.codex` など（ツールごとに別々の配布物にはしない）            | 既定のとおり（2026-12-26） |
+- 2026-12-26 ユーザーの指摘で全面的に書き直した。前の版は、要件に「`agent-tooling` は中身だけを持つ」と書きながら、既存フックの移行を `nested_agents_md` 以外は対象外にし、その判断をユーザーに確認していなかった。移行を要件の中心に置き、Step 8〜12 を足し、外部での試用（Step 7）をその後ろへ移した。組み替え前: `5d105a8`
 
 ## 変更/新規ファイル一覧
 
 ### 新規
 
-- `agent-compat/hooks/agent-hook-kit/`（パッケージ・テスト・`README.md`・`AGENTS.md`・`CHANGELOG.md`・`justfile`）
-- `agent-compat/hooks/agent-tooling/agent_tooling/hooks/scenarios/protect_generated/` と、そのフックの本体
-- `agent-compat/_plugin/agent-compat-tools/skills/agent-hook-kit-cli/`
+- `agent-compat/hooks/agent-tooling/agent_tooling/hooks/scenarios/<id>/body.py`（16 本）
+- `agent-compat/hooks/agent-tooling/tests/test_hook_rules.py`（逆戻りの検査）
 - `experiments/cases/<ケース名>/`（Step 7）
 
 ### 変更
 
-- `agent-compat/hooks/agent-tooling/`（`build/`・`nested_agents_md`・`pyproject.toml`・`justfile`・`tests/`・`AGENTS.md`・生成物）
-- `agent-compat/` の `README.md`・`AGENTS.md`・`hooks/README.md`、`_plugin/agent-compat-tools/README.md`
-- `.agents/protect-generated.json`（アンブレラと `agent-compat`。新規）
-- `pyproject.toml`（workspace の `exclude`）と `uv.lock`、`maintenance/lefthook/submodule.yml`、`workflow/auto-refactor/scope.toml`、`maintenance/skill-risk/dogfood.yaml`、`registry/repo-tools.yaml`・`registry/device-setup.yaml`、`.claude/skill-tools.hooks.example.yaml`
-- `maintenance/docs/hook-distribution.md`・`repo-layout.md`・`uv-workspace.md`
+- `agent-compat/hooks/agent-hook-kit/`（型・6 ツールの変換・ビルド・`kilo/bridge.ts`・テスト補助・文書）
+- `agent-compat/hooks/agent-tooling/`（`hook.yaml`・`hooks/common/`・`tests/`・`agent-hook-kit.toml`・`README.md`・`AGENTS.md`・生成物）
+- `agent-compat/_plugin/agent-compat-tools/skills/writing-agent-hooks/`
+- `maintenance/docs/hook-distribution.md`、`maintenance/lefthook/submodule.yml`、`maintenance/scripts/analysis/collectors/jscpd.py` とそのテスト
+
+### 削除
+
+- `agent-compat/hooks/agent-tooling/agent_tooling/adapters/`、`core/bash.py`・`hooks/common/bash.py`（キットの `shell.py` と重複）
 
 ## ルール更新ポイント
 
-- `agent-compat/hooks/agent-hook-kit/AGENTS.md`（Step 2 で新規、3・4 で追記）、`agent-tooling` の `AGENTS.md` と `agent_tooling/hooks/AGENTS.md`（Step 3・5）、`agent-compat/AGENTS.md` の責務（Step 2）、`maintenance/docs/hook-distribution.md`（Step 3・6）。内容は各ステップを参照。
+- `agent-compat/hooks/agent-hook-kit/AGENTS.md`: 共通の型とツール固有の型の分け方（Step 8）、外部ライブラリの宣言と橋渡しの約束（Step 9）、`adapters` の廃止（Step 12）
+- `agent-compat/hooks/agent-tooling/AGENTS.md`・`agent_tooling/hooks/AGENTS.md`: 旧来の書き方の説明を消し、フックの書き方を 1 通りにする（Step 12）
+- `agent-compat/hooks/agent-tooling/agent_tooling/notify/AGENTS.md`・`maintenance/docs/hook-distribution.md`: `adapters/` への言及を直す（Step 12）
 
 ## 進め方
 
-- **実行主体**: メインのエージェントが `steps` の順に進める。Step 7 の試用はユーザーが行い、エージェントは準備と反映をする。
-- `agent-compat/` と `experiments/` はサブモジュールなので、1 つの作業単位を「サブモジュールでコミット → アンブレラでポインタを更新」の 2 段階でコミットする。
-- push・タグ・リリース・グローバルへのフックの導入は、その都度ユーザーの了承を得てから行う。
+- **実行主体**: メインのエージェントが `steps` の順に進める。Step 7 の試用はユーザーが行う。
+- 移行は作業単位ごとにコミットする（Step 10 は 1 本ずつ、Step 11 は似たものを 2〜3 本ずつ）。途中で止めても、移した分と旧来の分の両方がビルドできる状態を保つ（旧来の道を消すのは Step 12）。
+- `agent-compat/` はサブモジュールなので、「サブモジュールでコミット → アンブレラでポインタを更新」の 2 段階でコミットする。ほかの作業の変更が作業ツリーにあるので、自分のファイルだけを対象にする。
+- push・タグ・グローバルへの導入は、その都度ユーザーの了承を得る。
