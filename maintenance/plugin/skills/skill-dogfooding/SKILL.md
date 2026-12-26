@@ -19,7 +19,7 @@ meta:
   requires_skills: writing-skill, changing-skills-and-tools, committing, skill-tools-cli
   status: experimental
   description: 危うさランキングで選んだスキルを隔離 claude -p でドッグフーディングし、台帳に記録して直す周回手順
-  version: 0.1.8
+  version: 0.1.9
 ---
 
 ## 危うさランキング（上位 5 件）
@@ -59,12 +59,16 @@ meta:
 uv run python ${CLAUDE_SKILL_DIR}/scripts/run_dogfood.py \
   --plugin-dir <対象プラグインのディレクトリ> --expect-skill <スキル名> \
   --workdir <scratchpad>/dogfood-<スキル名>-<n> --prompt "<依頼>" \
-  [--allow "Bash(<必要なコマンド>:*)" ...] [--add-dir <読ませるディレクトリ>]
+  [--allow "Bash(<必要なコマンド>:*)" ...] [--allow-nested-claude] [--add-dir <読ませるディレクトリ>]
 ```
 
 - `--plugin-dir` は `SKILL.md` から上にたどって `.claude-plugin/plugin.json` がある最初のディレクトリ（例 `skills/plugins/topics`、`tools/_plugin/my-tools`、`workflow/_plugin/workflow-tools`、`maintenance/plugin`）。
 - スクリプトは設定・フック・他プラグイン・MCP を切り離し（`--setting-sources ""`・`--strict-mcp-config`）、`--permission-mode dontAsk` で許可リスト外のツールを確認なしに拒否する。既定の許可は読み取り系（`Read`・`Grep`・`Skill`・`WebFetch`・`git log` など）だけで、push・PR・Issue・`gh api`・クラウド CLI は常に拒否する。中身は `--dry-run` で確認できる。
-- **対象スキルが実行するコマンドは `--allow` で渡す**。動的コンテキスト（`` !`...` `` の行）と本文の手順にあるコマンドのうち、外部に書き込まないものを渡す（例: `--allow "Bash(uv run:*)"`）。渡し忘れると、スキル自体は起動しても動的コンテキストが「tool errors」に出て中身が空になる。それはスキルの不具合ではないので、許可を足して走らせ直す。
+- **対象スキルが実行するコマンドは `--allow` で渡す**。動的コンテキスト（`` !`...` `` の行）と本文の手順にあるコマンドのうち、外部に書き込まないものを渡す（例: `--allow "Bash(uv run:*)"`）。渡し忘れると、スキル自体は起動しても動的コンテキストが「tool errors」に出て中身が空になる。それはスキルの不具合ではないので、許可を足して走らせ直す。`--allow "Bash"` や `--allow "Bash(bash:*)"` のような広い許可は渡さない（`bash -c '...'` に包んだコマンドは拒否リストに掛からない）。
+- **対象スキルが内側で実行する `claude` は既定で拒否する**。外側の拒否リストも費用の上限も、内側の `claude` には効かないため。`claude` への委譲が中心の手順であるスキル（`claude-cli-use` など）を最後まで試すシナリオだけ、`--allow-nested-claude` を付ける。
+  - 依頼文に、内側の `claude` へ `--max-budget-usd <少額>`・`--tools Read,Grep,Glob`・`--permission-mode plan`・`--strict-mcp-config` を付けるよう必ず書く。`--tools` は組み込みツールしか絞らないので、MCP は `--strict-mcp-config` で切り離す。
+  - このオプションは拒否を緩めるだけで、`claude` を許可しない。スキルの `allowed-tools` に無ければ `--allow "Bash(claude:*)"` も渡す。権限確認を外す指定（`dangerously-skip-permissions`・`bypassPermissions`）を含む `claude` は、付けても拒否する。
+  - 残るリスク: 内側の `claude` は利用者の設定で動くので、利用者のフックは走る。スクリプトの中から呼ばれる `claude` は、オプションの有無に関係なく止まらない。
 - リポジトリのファイルを読む・`just` を叩くスキルは `--add-dir C:/C/ai` などでリポジトリを読ませる。作業ディレクトリは scratchpad のままにする。
 - 作業ディレクトリが scratchpad でも、`--allow` で渡したスクリプトはスキルの中のファイル（`output/` のスナップショットなど）を絶対パスで書き換えることがある。シナリオごとに対象リポジトリ（サブモジュールならその中）で `git status` を見て、走らせたことで変わったファイルは `git checkout -- <path>` で戻す。改善の材料にはしない。
 - スクリプトは `SKILL_TOOLS_TELEMETRY_DISABLE=1` を付けて走らせるので、シナリオ中の `skill-tools` の操作は利用記録として送られない。スクリプトを使わずに試すときは自分で付ける。手順 4 の `feedback add` は実際の FB なので付けない。
@@ -78,7 +82,8 @@ uv run python ${CLAUDE_SKILL_DIR}/scripts/run_dogfood.py \
 | `plugin skills loaded: 0`・`plugin error`     | プラグイン自体が読み込まれていない（マニフェストの `name` が不正など）。シナリオの結果は使えない。先にプラグインを直す                                                                                                       |
 | `expected skill ...: NOT INVOKED`             | スキル名を出さない依頼で起動しなかった。description の書き方を疑う（スキル名を出した依頼でも起動しないなら別の原因）。スラッシュ起動の依頼なら名前の間違いを疑う（存在しない名前でもエラーにならず、普通の依頼として答える） |
 | `expected skill ...: INVOKED (slash command)` | 依頼文の先頭の `/<プラグイン名>:<スキル名>` で起動した。自動起動は確かめていない                                                                                                                                             |
-| `tool errors` / `permission denials`          | 許可を渡し忘れたものか、スキルが前提にしているコマンド・パスが無いものかを切り分ける。前者は走らせ直す                                                                                                                       |
+| `tool errors` / `permission denials`          | 許可を渡し忘れたものか、スキルが前提にしているコマンド・パスが無いものかを切り分ける。前者は走らせ直す。`claude ...` の拒否は既定の動作で、スキルの不具合ではない（`claude mcp --help` のような無害なものも拒否する）        |
+| `warnings` の `nested claude: ...`            | 実行された内側の `claude -p` に費用の上限が無い、または `--tools` が読み取り専用に収まっていない。依頼文に指定を書いたか確かめ、書いたのに付かなかったならスキルの不具合の候補にする。文字列の検査なので見落としもある       |
 | 最終回答の 3・4                               | 古い仕様・存在しないパス・説明と違う挙動の候補。対象 `SKILL.md` と実物（`--help`、ファイル、公式ドキュメント）で裏を取る                                                                                                     |
 | `raw stream`                                  | 要約で判断できないときだけ、`Grep` で該当箇所を探す。全文は読まない                                                                                                                                                          |
 

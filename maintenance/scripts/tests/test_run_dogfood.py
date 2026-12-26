@@ -74,3 +74,96 @@ def test_not_invoked(expect: str, prompt: str, capsys) -> None:
 
 def test_no_expected_skill() -> None:
     assert summarize(prompt="/demo:manual x")["expected_skill_invoked"] is None
+
+
+def deny_rules(monkeypatch: pytest.MonkeyPatch, capsys, tmp_path: Path, *extra: str) -> list[str]:
+    """The --disallowedTools rules of the command main() would run."""
+    plugin = tmp_path / "plugin"
+    (plugin / ".claude-plugin").mkdir(parents=True)
+    (plugin / ".claude-plugin/plugin.json").write_text('{"name": "demo"}', encoding="utf-8")
+    monkeypatch.setattr(rd.shutil, "which", lambda _: "claude")
+    built: list[list[str]] = []
+    real = rd.build_command
+    monkeypatch.setattr(rd, "build_command", lambda *a: built.append(real(*a)) or built[-1])
+    argv = ["--plugin-dir", str(plugin), "--prompt", "x", "--workdir", str(tmp_path / "w")]
+    assert rd.main([*argv, "--dry-run", *extra]) == 0
+    capsys.readouterr()
+    cmd = built[0]
+    assert "claude" not in cmd[cmd.index("--allowedTools") + 1]
+    return cmd[cmd.index("--disallowedTools") + 1].split(",")
+
+
+def test_nested_claude_denied_by_default(monkeypatch, capsys, tmp_path) -> None:
+    rules = deny_rules(monkeypatch, capsys, tmp_path)
+    assert {"Bash(claude:*)", "PowerShell(claude:*)"} <= set(rules)
+    assert set(rd.EXTERNAL_WRITE_DENY) <= set(rules)
+
+
+def test_allow_nested_claude_still_denies_permission_bypass(monkeypatch, capsys, tmp_path) -> None:
+    rules = deny_rules(monkeypatch, capsys, tmp_path, "--allow-nested-claude")
+    assert not {"Bash(claude:*)", "PowerShell(claude:*)"} & set(rules)
+    for shell in ("Bash", "PowerShell"):
+        for word in ("dangerously-skip-permissions", "bypassPermissions"):
+            assert f"{shell}(claude *{word}*)" in rules
+    assert set(rd.EXTERNAL_WRITE_DENY) <= set(rules)
+
+
+SAFE = "--max-budget-usd 0.1 --tools Read,Grep,Glob"
+
+
+@pytest.mark.parametrize(
+    "command",
+    [
+        f'claude -p {SAFE} "hi"',
+        f'claude --model haiku {SAFE} --print "hi" 2>&1 | head',
+        'claude -p --max-budget-usd=0.1 --tools="Read,Grep" "hi"',
+        'claude -p --max-budget-usd 0.1 --tools Read Glob --model haiku "hi"',
+        'claude -p --max-budget-usd 0.1 --tools "" "hi"',
+        f'claude -p "{"x" * 300}" {SAFE}',
+        "claude --version",
+        "claude mcp --help",
+        "mkdir -p /tmp/claude",
+        "mkdir -p out && claude --version",
+        "git log -p -- claude",
+    ],
+)
+def test_no_nested_claude_warning(command: str) -> None:
+    assert summarize(tool_use("Bash", command=command))["warnings"] == []
+
+
+@pytest.mark.parametrize(
+    ("command", "problem"),
+    [
+        ("claude -p hi", "no --max-budget-usd; no --tools:"),
+        ("claude -p --tools Read hi.", "--tools not read-only (hi.)"),
+        ("claude -p --tools Read,Grep", "no --max-budget-usd:"),
+        ("claude -p --max-budget-usd 1 'hi'", "no --tools:"),
+        ("claude -p --max-budget-usd 1 --allowedTools Read 'hi'", "no --tools:"),
+        ("claude -p --max-budget-usd 1 --tools default", "--tools not read-only (default)"),
+        ("claude -p --max-budget-usd 1 --tools Read,Bash", "--tools not read-only (Bash)"),
+        ("claude -p --max-budget-usd 1 --tools Read Bash", "--tools not read-only (Bash)"),
+        ("claude --model haiku -p hi", "no --max-budget-usd; no --tools:"),
+        ("cd x && claude -p hi", "no --max-budget-usd; no --tools:"),
+        ("X=1 timeout 5 /opt/bin/claude -p hi", "no --max-budget-usd; no --tools:"),
+        ("echo hi | claude --print", "no --max-budget-usd; no --tools:"),
+        (f"claude {'--verbose ' * 40} -p hi", "no --max-budget-usd; no --tools:"),
+        (f"claude -p {SAFE} 'a'; claude -p 'b'", "no --max-budget-usd; no --tools:"),
+    ],
+)
+@pytest.mark.parametrize("shell", ["Bash", "PowerShell"])
+def test_nested_claude_warning(shell: str, command: str, problem: str, capsys) -> None:
+    report = summarize(tool_use(shell, command=command))
+    assert len(report["warnings"]) == 1
+    assert problem in report["warnings"][0]
+    rd.print_report(report, Path("x"))
+    assert "warnings: 1\n  - nested claude: " in capsys.readouterr().out
+
+
+def test_denied_call_is_not_warned_about() -> None:
+    command = "claude -p hi"
+    denial = {"tool_name": "Bash", "tool_use_id": "t1", "tool_input": {"command": command}}
+    result = {"type": "result", "subtype": "success", "permission_denials": [denial]}
+    denied = tool_use("Bash", "t1", command=command)
+    assert summarize(denied, result)["warnings"] == []
+    # The same command run again under another id did run.
+    assert len(summarize(denied, tool_use("Bash", "t2", command=command), result)["warnings"]) == 1

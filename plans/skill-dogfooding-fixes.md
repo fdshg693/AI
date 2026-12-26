@@ -3,7 +3,7 @@ type: Plan
 status: implementing-in-progress
 steps: # 上から実行順。1 キー = 1 コミット以上
   slash-invocation: done
-  nested-claude: todo
+  nested-claude: done
   add-dir-wording: todo
   verify-and-record: todo
   wrap-up: todo

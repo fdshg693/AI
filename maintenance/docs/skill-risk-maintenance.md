@@ -70,7 +70,7 @@ flowchart LR
 
 - `--setting-sources ""`・`--strict-mcp-config` — ユーザー・プロジェクトの設定、フック、他のプラグイン、アカウントの MCP を切り離す
 - `--permission-mode dontAsk` と許可リスト — 許可リスト外のツールは確認なしに拒否される。既定は読み取り系だけで、スキルが実行するコマンドはシナリオごとに足す
-- `--disallowedTools` — push・PR・Issue・`gh api`・クラウド CLI などの外部への書き込みを、広い許可を足しても常に拒否する
+- `--disallowedTools` — push・PR・Issue・`gh api`・クラウド CLI などの外部への書き込みを、広い許可を足しても常に拒否する。スキルが内側で実行する `claude` も既定で拒否する。外側の拒否リストと `--max-budget-usd` は内側に効かず、内側は利用者の設定で動くため。`claude` への委譲を試すシナリオだけ `--allow-nested-claude` を付けると、権限確認を外す指定を含む `claude` だけの拒否に替わり、費用の上限か読み取り専用の `--tools` が無い実行は要約の「warnings」に出る
 - 作業ディレクトリは scratch。`--no-session-persistence`
 
 スキルの動的コンテキスト（`` !`...` ``）も許可の対象になる。許可を渡し忘れると、スキルは起動しても中身が空のまま進むので、要約の「tool errors」で気づける。

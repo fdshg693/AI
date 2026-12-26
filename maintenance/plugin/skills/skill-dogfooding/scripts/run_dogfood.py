@@ -7,10 +7,11 @@ only what the dogfooding cycle needs:
 - whether a skill was invoked, through the Skill tool (and which one) or by a
   slash command at the start of the request
 - tool use counts, Bash commands, tool errors and permission denials
+- warnings about nested ``claude -p`` runs without a budget or read-only tools
 - the final answer (which ends with the scenario report, see REPORT_TRAILER)
 - turns and cost
 
-Safety model (decided in plans/skill-risk-dogfooding Step4):
+Safety model (see maintenance/docs/skill-risk-maintenance.md):
 
 - ``--setting-sources ""``: no user/project settings, hooks or other plugins;
   only the target plugin from ``--plugin-dir`` is loaded. ``--strict-mcp-config``
@@ -21,6 +22,11 @@ Safety model (decided in plans/skill-risk-dogfooding Step4):
   exact Bash patterns it needs with ``--allow``.
 - ``--disallowedTools`` (EXTERNAL_WRITE_DENY) blocks external writes even when a
   broad ``--allow`` pattern would match them. Deny wins over allow.
+- nested ``claude`` runs are denied by default (NESTED_CLAUDE_DENY): neither the
+  deny list nor ``--max-budget-usd`` reaches the inner session.
+  ``--allow-nested-claude`` narrows this to runs that skip permission checks
+  (NESTED_CLAUDE_BYPASS_DENY). A ``claude`` started inside another shell or
+  script (``bash -c``) is not matched by either.
 - the session runs in a scratch working directory and is not persisted.
 
 Stdlib only. Usage: ``python run_dogfood.py --help``.
@@ -31,6 +37,7 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -90,6 +97,31 @@ EXTERNAL_WRITE_DENY = [
     "Bash(rm -rf:*)",
 ]
 
+NESTED_CLAUDE_DENY = ["Bash(claude:*)", "PowerShell(claude:*)"]
+
+NESTED_CLAUDE_BYPASS_DENY = [
+    "Bash(claude *dangerously-skip-permissions*)",
+    "Bash(claude *bypassPermissions*)",
+    "PowerShell(claude *dangerously-skip-permissions*)",
+    "PowerShell(claude *bypassPermissions*)",
+]
+
+READ_ONLY_TOOLS = {"Read", "Grep", "Glob"}
+
+# `claude` in command position: at the start or after a separator, optionally behind
+# variable assignments, a few wrappers and a path. A plain text check, not a shell parser.
+_CLAUDE_RE = re.compile(
+    r"(?:^|[;&|(`\n])\s*"
+    r"(?:(?:env|command|exec|nohup|time|timeout\s+\S+|\w+=\S*)\s+)*"
+    r"(?:[^\s;&|]*[/\\])?claude(?:\.exe|\.cmd)?(?=\s|$)"
+)
+_PRINT_RE = re.compile(r"(?<!\S)(?:-p|--print)(?!\S)")
+_BUDGET_RE = re.compile(r"(?<!\S)--max-budget-usd(?=[\s=])")
+# --tools takes several values, so the bare words after the first one are tools too.
+_TOOLS_RE = re.compile(
+    r"""(?<!\S)--tools(?:=|\s+)("[^"]*"|'[^']*'|[^\s;&|<>]+)((?:\s+[A-Za-z][^\s;&|<>]*)*)"""
+)
+
 REPORT_TRAILER = """
 
 ---
@@ -119,6 +151,7 @@ def plugin_name(plugin_dir: Path) -> str | None:
 
 def build_command(args: argparse.Namespace, claude: str) -> list[str]:
     allow = READ_ONLY_ALLOW + list(args.allow)
+    nested = NESTED_CLAUDE_BYPASS_DENY if args.allow_nested_claude else NESTED_CLAUDE_DENY
     cmd = [
         claude,
         "-p",
@@ -142,7 +175,7 @@ def build_command(args: argparse.Namespace, claude: str) -> list[str]:
         "--allowedTools",
         ",".join(allow),
         "--disallowedTools",
-        ",".join(EXTERNAL_WRITE_DENY),
+        ",".join(EXTERNAL_WRITE_DENY + nested),
     ]
     for extra in args.add_dir:
         cmd += ["--add-dir", str(extra)]
@@ -157,6 +190,32 @@ def _tool_result_text(content: Any) -> str:
             c.get("text", "") for c in content if isinstance(c, dict) and c.get("type") == "text"
         )
     return str(content)
+
+
+def nested_claude_warnings(command: str) -> list[str]:
+    """What a nested ``claude -p`` in this command lacks to stay cheap and read-only."""
+    warnings: list[str] = []
+    starts = list(_CLAUDE_RE.finditer(command))
+    for i, match in enumerate(starts):
+        end = starts[i + 1].start() if i + 1 < len(starts) else len(command)
+        rest = command[match.end() : end]
+        if not _PRINT_RE.search(rest):
+            continue
+        problems = []
+        if not _BUDGET_RE.search(rest):
+            problems.append("no --max-budget-usd")
+        tools = _TOOLS_RE.search(rest)
+        if not tools:
+            problems.append("no --tools")
+        else:
+            value = tools[1].strip("\"'") + " " + tools[2]
+            if extra := [t for t in re.split(r"[\s,]+", value) if t and t not in READ_ONLY_TOOLS]:
+                problems.append(f"--tools not read-only ({', '.join(extra)})")
+        if problems:
+            warnings.append(
+                f"nested claude: {'; '.join(problems)}: {_short(command[match.start() : end], 200)}"
+            )
+    return warnings
 
 
 def slash_invoked(
@@ -184,6 +243,7 @@ def summarize(
     tools: Counter[str] = Counter()
     skills: list[str] = []
     bash: list[str] = []
+    shell_calls: list[tuple[Any, str]] = []  # (tool_use id, full command)
     errors: list[str] = []
     loaded: list[str] = []
     slash_commands: list[str] = []
@@ -212,7 +272,9 @@ def summarize(
                 if name == "Skill":
                     skills.append(str(inp.get("skill") or inp.get("command") or inp))
                 elif name in ("Bash", "PowerShell"):
-                    bash.append(_short(str(inp.get("command", "")), 200))
+                    command = str(inp.get("command", ""))
+                    shell_calls.append((block.get("id"), command))
+                    bash.append(_short(command, 200))
         elif kind == "user":
             errors.extend(
                 _short(_tool_result_text(block.get("content")))
@@ -236,6 +298,13 @@ def summarize(
         ):
             via = "skill-tool"
         invoked = via is not None
+    denied_ids = {d.get("tool_use_id") for d in result.get("permission_denials") or []}
+    warnings = [
+        w
+        for tool_id, command in shell_calls
+        if tool_id not in denied_ids
+        for w in nested_claude_warnings(command)
+    ]
     denials = [
         f"{d.get('tool_name')}: {_short(json.dumps(d.get('tool_input'), ensure_ascii=False), 200)}"
         for d in result.get("permission_denials") or []
@@ -251,6 +320,7 @@ def summarize(
         "bash_commands": bash,
         "tool_errors": errors,
         "permission_denials": denials,
+        "warnings": warnings,
         "subtype": result.get("subtype"),
         "is_error": result.get("is_error"),
         "num_turns": result.get("num_turns"),
@@ -281,6 +351,7 @@ def print_report(report: dict[str, Any], raw_path: Path) -> None:
         ("bash", "bash_commands"),
         ("tool errors", "tool_errors"),
         ("permission denials", "permission_denials"),
+        ("warnings", "warnings"),
     ):
         items = report[key]
         print(f"{title}: {len(items)}")
@@ -321,6 +392,12 @@ def main(argv: list[str] | None = None) -> int:
         action="append",
         default=[],
         help='extra allowed tool rule, e.g. "Bash(just --justfile maintenance/scripts/justfile skill-risk:*)" (repeatable)',
+    )
+    p.add_argument(
+        "--allow-nested-claude",
+        action="store_true",
+        help="deny only nested claude runs that skip permission checks, instead of all of them "
+        "(does not allow claude by itself; the skill's allowed-tools or --allow must)",
     )
     p.add_argument(
         "--model",
