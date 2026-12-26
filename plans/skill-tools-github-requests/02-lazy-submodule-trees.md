@@ -37,6 +37,8 @@ type: Plan Step
 - 変更: `skill_tools/feedback/versions.py`・`skill_tools/cli/needs_notice.py` — `SkillToolsError` で広く捕まえているので、新しい例外の扱いを決めて分ける
 - 変更: `tests/test_source_catalog.py` — 遅延取得のテストを足し、既存の期待値を直す
 - 変更: `tests/test_index_search.py`・`tests/test_hooks_catalog.py`・`tests/test_fb.py`・`tests/test_needs.py` — tree を取れないときの終了コードと、書き込みが無いこと
+- 変更: `skill_tools/cli/__init__.py` — 例外の型を並べて終了コードを決めていた所を `exit_code_for` に任せる
+- 変更: `tests/conftest.py`・`tests/test_templates_catalog.py`・`tests/test_upstream.py` — 偽の GitHub にサブモジュールへの分割と tree の失敗を足す。tree を取る時点の期待値と、`--patch` が止まることの確認
 - 変更: `docs/safety.md`・`docs/index-and-search.md` — サブモジュールの扱いと、API の回数
 - 変更: `CHANGELOG.md`・`pyproject.toml` — パッチ版を 1 つ上げる
 
@@ -59,15 +61,21 @@ type: Plan Step
 - `.gitmodules` を読むと、Step 1 によりそのリポジトリの書庫を取る。アンブレラの書庫はレジストリの読み取りにも使うので、無駄にはならない。
 - サイトの除外設定（`site/skills-site/site-overrides.yaml`）を読むため、`skills` の一覧には `site` の tree も要る。概要の表の 7 回はこれを含む。
 
+## 実行中に判明した変更
+
+- 新しい例外の名前は `SourceUnavailableError`。`cli/__init__.py` は型ごとに終了コードを決めていて、足さないと 1 になるので直した。
+- `needs_notice.py` の `hook_support` は `status` も使う。`status` は書き込まないので、今までどおり終了コード 3 で止める。警告だけで続けるのは `source_hook_support`（`--no-deps`・`skills sync`・各 `update` の最後の案内）。
+- 要件を満たした。5 回続けて実行し、API は見込みどおり 7 回か 8 回、どれも 13 秒以内（[progress/02-measurements.md](progress/02-measurements.md)）。版は 0.31.9。
+
 ## ルール更新ポイント
 
 - `tools/skill-tools/docs/safety.md`: サブモジュールの項の「リポジトリ数だけ API 呼び出しが増える」を、参照したものだけに直す。エラーになる時点と、「tree を取れない」を「ファイルが無い」と扱わない規約も書く。
 
 ## 作業単位
 
-- [ ] 新しい例外と終了コードの対応を足し、広く捕まえる箇所を分ける（まだどこからも出さない）
-- [ ] サブモジュールの tree の遅延取得。テスト・docs・CHANGELOG・版も同じコミットに入れる
-- [ ] トークン無しの実測をやり直し、概要の要件（5 回以上・20 秒以内）を満たすか確かめて `progress/` に残す
+- [x] 新しい例外と終了コードの対応を足し、広く捕まえる箇所を分ける（まだどこからも出さない）
+- [x] サブモジュールの tree の遅延取得。テスト・docs・CHANGELOG・版も同じコミットに入れる
+- [x] トークン無しの実測をやり直し、概要の要件（5 回以上・20 秒以内）を満たすか確かめて `progress/` に残す
 
 ## 進め方
 
