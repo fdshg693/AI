@@ -3,7 +3,7 @@ type: Plan
 status: implementing-in-progress
 steps:
   update-skill-site: done
-  update-tools-site: todo
+  update-tools-site: done
   update-codex-triage: todo
   verify-setup-actions: todo
   verify-deploy: todo
