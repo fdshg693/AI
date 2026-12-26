@@ -3,7 +3,7 @@ type: Plan
 status: implementing-in-progress
 steps:
   allow-placeholder-token: done
-  update-skill: in-progress
+  update-skill: paused
   update-template-docs: todo
   wrap-up: todo
 ---
@@ -21,6 +21,13 @@ steps:
 - `update-template-docs`: `pr-agent-docs` を「目次方式の実例」と書いている `writing-skill-web` の説明を直す（同上）
 
 完了条件: `--force` で全ページが取れ、`output/` の中身が `_meta.json` の `files` と `_meta.json` 自身に一致し（古いページが残らない）、テストとコミット時のフックが通る。
+
+## 中断メモ
+
+- **済んだこと**: `.secretlintrc.json`（`8ae1a1a`）。`update-skill` と `update-template-docs` の変更は `skills/` の作業ツリーにあり、テスト 12 件と配置先での検証も通った（未コミット）
+- **残り**: `skills/` のコミット、アンブレラのポインタ、後片付け
+- **次にやること**: `skills/plugins/` の変更（生成された `CATALOG.md` を含む）をまとめてステージし、1 コミットにする。索引の検査が `plugins/` 全体のステージを求めるので、2 つには分けない
+- **再開条件**: 別の作業が編集中の `registry/ai-tools.yaml` がコミットされること。未ステージのままだと `skills/` のコミットが `validate skills plugin index` で止まる
 
 ## 確かめたこと
 
