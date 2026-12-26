@@ -1,6 +1,6 @@
 ---
 type: Rough Plan
-status: drafting
+status: promoted
 ---
 
 # 自動リファクタの仕組みの改善 ラフプラン
