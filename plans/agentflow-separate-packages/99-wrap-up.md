@@ -13,5 +13,6 @@ type: Plan Step
 - コア（`agentflow`）は登録ツールでなくなったので、版は自動で上がらない
 - `dogfood.py` は、モデルを呼ばずに worktree の作成・起動・検証・片付けだけを確かめた。有料のモデルでは流していない
 - `skills/plugins/coding/skills/okf-spec/WRITING_REPO.md` の例示に古いパス `workflow/agentflow` が 1 か所残る（`skills/` が別の作業で編集中だった）
+- `uv run pytest workflow/agentflow-workflows` は、手元の `logs/codex_home/` にあるプラグインのキャッシュのテストも拾って 2 件失敗する。`workflow/agentflow-workflows/src` を渡せば通る
 
 ## 完了記録
