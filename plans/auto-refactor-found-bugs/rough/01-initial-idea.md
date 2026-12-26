@@ -1,6 +1,6 @@
 ---
 type: Rough Plan
-status: drafting
+status: promoted
 ---
 
 # 自動リファクタの途中で見つかった不具合 ラフプラン
