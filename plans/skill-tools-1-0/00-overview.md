@@ -1,11 +1,11 @@
 ---
 type: Plan
-status: ready
+status: implementing-started
 order: 2/2
 depends_on:
   - ../windows-tests-and-vault-sample.md # 待つのは 04-windows-ci だけ。着手前に skill-tools-windows-tests が done であること。ほかのステップは待たない
 steps: # 上から実行順
-  01-lexical-search: todo
+  01-lexical-search: in-progress
   02-telemetry-opt-in: todo
   03-github-live-check: todo
   04-windows-ci: todo
