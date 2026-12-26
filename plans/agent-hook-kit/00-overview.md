@@ -1,8 +1,8 @@
 ---
 type: Plan
-status: ready
+status: implementing-in-progress
 steps: # 上から実行順
-  01-research-contracts-and-design: todo
+  01-research-contracts-and-design: done
   02-core-claude-codex: todo
   03-bundler-and-cli: todo
   04-more-agents: todo
@@ -56,16 +56,19 @@ agent-tooling（このリポジトリが配るフック）      別のリポジ�
 
 ## 主要な決定事項
 
-| 決定                                                                                                           | 理由                                                                                                                                                |
-| -------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 1 つの配布パッケージの中に、ツール別のサブパッケージを置く（配布物は分けない）                                 | 変換は薄く、版を別々に上げると共通の型とずれる。使わないツールの分は、ビルド時に import されないので成果物に入らない                                |
-| 言語は Python、実行時の依存は標準ライブラリだけ                                                                | 既存のフックと同じ。フックは呼び出しのたびに起動するので、速さと配置の単純さを優先する。Kilo だけは TS が必須なので、共通の薄い橋渡しをキットが持つ |
-| 配るフックは、キットを含めて 1 ファイルにまとめる                                                              | 配布先にキットを入れさせない。今の配布の形と `skill-tools` の契約も変わらない                                                                       |
-| 共通の型は、複数のツールで意味が揃うものだけにする。ツール固有の値は、型付きの生ペイロードから取れるようにする | 全ツールの和集合にすると、どこで何が使えるか分からなくなる                                                                                          |
-| ツールが対応しない応答は黙って捨てない。拒否を表せない組み合わせは、ビルド時にエラーにする                     | 「止めたつもりで止まっていない」が最も危険。ツールごとに可否が違う（例: Codex は `ask` 未対応、Cursor の `preToolUse` は文脈を足せない）            |
-| 例外が起きたときは素通しを既定にし、拒否が目的のフックだけが「失敗したら止める」を選べる                       | 既存フックの方針と同じ。Antigravity の `PreToolUse` のように、素通しでも出力が必須のツールは変換側が面倒を見る                                      |
-| ビルダーの移設は、生成物のバイト一致で確かめる                                                                 | 挙動を変えない移動と、書き方の変更を分けて検証できる                                                                                                |
-| 既存フックの移行は `nested_agents_md` だけにし、残りは試用の後に別のプランで決める                             | API が固まる前に全部移すと、変更のたびに全フックを直すことになる                                                                                    |
+| 決定                                                                                                           | 理由                                                                                                                                                                                |
+| -------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1 つの配布パッケージの中に、ツール別のサブパッケージを置く（配布物は分けない）                                 | 変換は薄く、版を別々に上げると共通の型とずれる。使わないツールの分は、ビルド時に import されないので成果物に入らない                                                                |
+| 言語は Python、実行時の依存は標準ライブラリだけ                                                                | 既存のフックと同じ。フックは呼び出しのたびに起動するので、速さと配置の単純さを優先する。Kilo だけは TS が必須なので、共通の薄い橋渡しをキットが持つ                                 |
+| 既存のライブラリは使わず自作する                                                                               | Step 1 の調査で、6 ツールと、依存なしの 1 ファイル化を満たすものが無かった                                                                                                          |
+| フックに入る部分は Python 3.9 以上、ビルドと CLI は 3.11 以上                                                  | 登録は `python3` で起動し、macOS では 3.9.6 になりうる                                                                                                                              |
+| キットは uv workspace のメンバーにせず、`agent-tooling` から `path` で参照する                                 | アンブレラと、`agent-compat` だけの clone の両方で解決できるのがこの形だけだった                                                                                                    |
+| 配るフックは、キットを含めて 1 ファイルにまとめる                                                              | 配布先にキットを入れさせない。今の配布の形と `skill-tools` の契約も変わらない                                                                                                       |
+| 共通の型は、複数のツールで意味が揃うものだけにする。ツール固有の値は、型付きの生ペイロードから取れるようにする | 全ツールの和集合にすると、どこで何が使えるか分からなくなる                                                                                                                          |
+| ツールが対応しない応答は黙って捨てない。拒否を表せない組み合わせは、ビルド時にエラーにする                     | 「止めたつもりで止まっていない」が最も危険。ツールごとに可否が違う（例: `ask` を返すと、Codex と Cursor では確認されずに実行される。終了コード 2 は、Antigravity では素通しになる） |
+| 例外が起きたときは素通しを既定にし、拒否が目的のフックだけが「失敗したら止める」を選べる                       | 既存フックの方針と同じ。Antigravity の `PreToolUse` のように、素通しでも出力が必須のツールは変換側が面倒を見る                                                                      |
+| ビルダーの移設は、生成物のバイト一致で確かめる                                                                 | 挙動を変えない移動と、書き方の変更を分けて検証できる                                                                                                                                |
+| 既存フックの移行は `nested_agents_md` だけにし、残りは試用の後に別のプランで決める                             | API が固まる前に全部移すと、変更のたびに全フックを直すことになる                                                                                                                    |
 
 ## ユーザーへの確認事項と回答
 
@@ -91,8 +94,8 @@ agent-tooling（このリポジトリが配るフック）      別のリポジ�
 
 - `agent-compat/hooks/agent-tooling/`（`build/`・`nested_agents_md`・`pyproject.toml`・`justfile`・`tests/`・`AGENTS.md`・生成物）
 - `agent-compat/` の `README.md`・`AGENTS.md`・`hooks/README.md`、`_plugin/agent-compat-tools/README.md`
-- `pyproject.toml`（`members`）と `uv.lock`、`maintenance/lefthook/submodule.yml`、`maintenance/auto-refactor/scope.toml`、`maintenance/skill-risk/dogfood.yaml`、`registry/repo-tools.yaml`・`registry/device-setup.yaml`、`.claude/skill-tools.hooks.example.yaml`
-- `maintenance/docs/hook-distribution.md`・`repo-layout.md`
+- `pyproject.toml`（workspace の `exclude`）と `uv.lock`、`maintenance/lefthook/submodule.yml`、`maintenance/auto-refactor/scope.toml`、`maintenance/skill-risk/dogfood.yaml`、`registry/repo-tools.yaml`・`registry/device-setup.yaml`、`.claude/skill-tools.hooks.example.yaml`
+- `maintenance/docs/hook-distribution.md`・`repo-layout.md`・`uv-workspace.md`
 
 ## ルール更新ポイント
 
