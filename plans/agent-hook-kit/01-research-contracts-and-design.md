@@ -39,7 +39,7 @@ type: Plan Step
 
 ## 調査結果
 
-対応表と出典の URL は [progress/01-contracts.md](progress/01-contracts.md)、ライブラリの比較と試作の詳細は [progress/01-prototype.md](progress/01-prototype.md)。結論は Step 2〜6 と概要に反映済み。
+対応表と出典の URL は [progress/01-contracts.md](progress/01-contracts.md)、ライブラリの比較と試作の詳細は [progress/01-prototype.md](progress/01-prototype.md)。結論は Step 2〜5 と概要に反映済み。
 
 - **自作する**: 要件（型・6 ツール・依存なしの 1 ファイル化）を満たすものは無い。近いのは `typed-agent-hooks`（Python。3 ツールだけで pydantic が要る）と `agenthooks`（Go。Kilo が無い）。
 - **共通の型**: イベントは 6 つ（開始・終了・プロンプト送信・ツールの前・後・応答の終了）、応答は `None`・`AddContext`・`Deny`・`Ask`・`Continue`。許可の明示、入力の書き換え、ユーザーへの表示、許可要求・通知は、ツールごとに意味が違うか揃わないので入れない。
