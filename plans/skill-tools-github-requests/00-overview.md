@@ -1,10 +1,10 @@
 ---
 type: Plan
-status: implementing-in-progress
+status: implementing-done
 steps: # 上から実行順
   01-archive-reads: done
   02-lazy-submodule-trees: done
-  99-wrap-up: todo
+  99-wrap-up: done
 ---
 
 # skill-tools の GitHub source を未認証でも使えるようにする 実装プラン - 概要
