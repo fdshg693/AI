@@ -57,11 +57,6 @@ reason = "着手前のプランが触る"
 plan = "classify-rollup-cleanup"
 
 [[exclude]]
-paths = ["infra/agent-mailbox/", "tools/agent-mailbox/", "tools/_plugin/my-tools/skills/agent-mailbox-cli/"]
-reason = "進行中のプランが触る"
-plan = "agent-mailbox-issues-and-crud"
-
-[[exclude]]
 paths = [
     "skills/plugins/coding/skills/learning-codebase/",
     "skills/plugins/coding/skills/crafting-learning-prompts/",
