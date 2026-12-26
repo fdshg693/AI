@@ -9,7 +9,7 @@ steps: # 上から実行順
   05-dogfood-this-repo: done
   06-docs-and-release: done
   08-kit-types: done
-  09-kit-build-and-bridge: todo
+  09-kit-build-and-bridge: done
   10-migrate-multi-agent-hooks: todo
   11-migrate-claude-hooks: todo
   12-remove-legacy: todo

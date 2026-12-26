@@ -67,6 +67,8 @@ type: Plan Step
 - 落とし穴: `notify` の Antigravity・Copilot 版は、自分が出した通知の印をファイルに置き、消去の呼び出しを減らしている。印の場所と名前を変えない。
 - 落とし穴: Claude Code の `SessionEnd` は既定で 1.5 秒しか待たない。キットの起動は約 15〜20 ms 増える（Step 5 の計測）。`agent_sessions` と `notify` の終了処理の時間を測る。
 - 落とし穴: `notify` は、Claude Code では質問とプラン承認の `PermissionRequest` を無視している。同じ ID の通知を同時に出すと、macOS で互いに消し合うため。
+- 落とし穴: Kilo では、`notify` の関数に `@kilo_needs("root_session")`、完了通知には `"last_message"` も付ける（`tests/typing/real_hooks.py` に骨格がある）。`last_message` は切り詰めずに届くので、旧 TS の 500 文字の上限は本体で掛ける。子の idle でも Python が起動する（旧 TS は起動しなかった）。
+- 落とし穴: `stop_alert` の音の再生が Windows で 15 秒を超えると、次の idle はその分待つ。旧 TS は待たずに重ねて鳴らした。
 - 落とし穴: `hooks/common/paths.py` の `resolve_project_dir(payload)` は、生の payload から `cwd` を読む。`cwd` を受け取る形に変える。
 - 落とし穴: 旧アダプタのほうが、受け付ける入力が広い。次は意図した違いとして記録し、対応するテストの入力は実物の形に直す。
   - Copilot の PascalCase のペイロード（`test_copilot_resume_starts_and_pascal_case_is_accepted`）。登録は camelCase だけなので、実際には届かない。対応をやめてよいかは、ここで確かめて決める
