@@ -2,6 +2,11 @@
   "_generated_by": "maintenance/scripts/plugin_meta/generate/generate_skill_catalog.py (DO NOT EDIT MANUALLY)",
   "agent-compat/_plugin/agent-compat-tools": [
     {
+      "path": "agent-compat/_plugin/agent-compat-tools/skills/agent-hook-kit-cli",
+      "name": "agent-hook-kit-cli",
+      "description": "AI コーディングツール（Claude Code・Codex・Cursor・GitHub Copilot・Antigravity・Kilo Code）のフックを、型付きの Python で 1 回書いて複数のツールで動かす `agent-hook-kit`（ライブラリと CLI）の使い方と判断基準を説明する。「同じフックを Claude Code と Codex の両方で動かしたい」「自分のリポジトリでフックを一から作って配りたい」「フックをテスト付きで書きたい」「`agent-hook-kit` の build や run がエラーになる」「作ったフックが止めるはずの操作を止めない」ときに使う。各ツールのフックの仕様（イベント・JSON・設定ファイル）そのものは writing-hooks・codex-hooks・copilot-hooks、できあいのフックを入れるだけなら skill-tools-cli を使う。"
+    },
+    {
       "path": "agent-compat/_plugin/agent-compat-tools/skills/agent-logs-cli",
       "name": "agent-logs-cli",
       "description": "AI コーディングツール（Claude Code・Cursor・Cline・Kilo Code・Antigravity・Codex・GitHub Copilot）がこの PC に残すローカルログを、ツールをまたいで一覧・検索・集計する `agent-logs` CLI の使い方を説明する。「前にどのツールで何をしたか探したい」「過去のセッションで特定のコマンドやファイル名が出た箇所を横断検索したい」「ツール別・モデル別・日別のセッション数やトークンを集計したい」「どのツールのログがどこにあるか確かめたい」ときに使う。個々のツールのログ形式そのものを知りたいときは各ツールの `*-logs` 知識スキル（Claude Code は claude-logs-investigate）を使う。"
