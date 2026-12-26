@@ -37,13 +37,23 @@ type: Plan Step
 - 途中のキャンペーンは、作業用クローンの中のパスが古いままになる。着手前に残っていないかを確かめ、あれば扱いをユーザーに聞く。
 - 判定の基準・プロンプト・モデルは変えないので、`trial` の測り直しはしない。
 
+## 計画との差分
+
+`workflow/` のコミットは `3b94092`。アンブレラの変更は未コミット（[Step 1 の「残っているコミット」](01-split-packages.md#残っているコミット)にまとめた）。
+
+- `config.toml` は共有の設定と分けるので、`WORKFLOWS` の `spec` を `None` にできるようにした。共有の `config.toml` に `[workflows.auto_refactor]` を書くとエラーになる
+- extra `auto-refactor` には `coverage` のほかに claude の SDK も入れる。無いまま `run`・`resume`・`trial`・`gate` を起動すると、クローンを作る前に止まる
+- CI は extra を入れずに同期するので、同じものを `dev` にも書いた。無いと、コアの claude のテストが黙って飛ばされる
+- CI の別ジョブは `workflow/agentflow-workflows` 全体を流す。ジョブ名 `auto-refactor-tests` と上限の 260 秒は変えていない
+- 検証: 両パッケージの全テスト（383 件・422 件）、`just auto-refactor list`。変更を当てたクローンで `test`・`gate`（全検査が合格）・`trial textgraph --gate-only`。`test` で落ちたのは `agent-tooling` の 2 件だけで、`agent-compat` のコミット済みの `sourcemap.json` が古いため（この変更とは無関係）
+
 ## ルール更新ポイント
 
 - 移した `AGENTS.md`・`README.md`、`maintenance/docs/auto-refactor.md`、`workflow/README.md`
 
 ## 作業単位
 
-- [ ] 移動と、起動方法・参照の追随
+- [x] 移動と、起動方法・参照の追随
 
 ## 進め方
 

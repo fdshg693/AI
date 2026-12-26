@@ -52,11 +52,11 @@ type: Plan Step
 ## 残っているコミット
 
 - **済んだこと**: `workflow/` のコミット（`16688a4`）。アンブレラの変更は作業ツリーにあり、テストと検査は通った（未コミット。一覧は下）。ステップとしては完了
-- **残り**: アンブレラのコミットだけ。`workflow` のポインタには Step 2 の `2b483c4` も含まれる
+- **残り**: アンブレラのコミットだけ。`workflow` のポインタには Step 2 の `2b483c4` と Step 3 の `3b94092` も含まれる。Step 3 のアンブレラの変更も一緒に入れる（ポインタと `pyproject.toml` が対なので、分けられない）
 - **次にやること**: 下のファイルをステージし、`feat` か `refactor` の 1 コミットにする。`.claude-plugin/` の 2 つはフックが作り直す。`registry/models.yaml` にステージ済みの `cores/*/AGENTS.md` の 1 行は別の作業のもの
-- **コミットできる条件**: `skills/` と `agent-compat/` の別の作業がコミットされること。汚れていると、アンブレラの集約生成が preflight で止まる。`skills/` の側は `registry/ai-tools.yaml` がステージされていれば進められるので、ステージ済みにしてある（`skills/` の側は `3dd369b` でコミット済み）
+- **コミットできる条件**: 満たした（2026-12-26 21 時ごろ、`skills/` と `agent-compat/` がコミットされた）。ただしフックは、全サブモジュールのポインタが `HEAD` と同じことを求める。別の作業が進めた `agent-compat`（`7cf9618`。文書は `maintenance/docs/hook-distribution.md` と `plans/agent-hook-kit/06-docs-and-release.md`）と `skills`（`1ef5e09`）が先にコミットされるのを待つか、一緒に入れるかを、ユーザーに確かめる
 
-アンブレラの未コミットの変更: `README.md`・`README_EN.md`・`pyproject.toml`・`uv.lock`・`workflow`・`registry/{ai-tools,device-setup,local-configs,models,repo-tools}.yaml` とルートの生成物 2 つ・`docs/integrations/` の 4 つ・`maintenance/docs/`（`hook-distribution.md` 以外）・`maintenance/plugin/skills/` の 4 つ・`maintenance/scripts/`
+アンブレラの未コミットの変更: `README.md`・`README_EN.md`・`pyproject.toml`・`uv.lock`・`workflow`・`registry/{ai-tools,device-setup,local-configs,models,repo-tools}.yaml` とルートの生成物 2 つ・`docs/integrations/` の 4 つ・`maintenance/docs/`（`hook-distribution.md` 以外）・`maintenance/plugin/skills/` の 4 つ・`maintenance/scripts/`。Step 3 の分: `.github/workflows/umbrella-check.yml`・`justfile`・`maintenance/docs/`（`index.md` はフックが作り直す）・`plans/auto-refactor-found-bugs/`・`plans/auto-refactor-improvements/`・`plans/agent-hook-kit/12-remove-legacy.md`
 
 ## 作業単位
 
