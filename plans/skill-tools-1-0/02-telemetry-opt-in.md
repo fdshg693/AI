@@ -30,6 +30,7 @@ type: Plan Step
 - 変更: `tools/skill-tools/docs/telemetry.md`・`docs/configuration.md`・`docs/projects.md`、`README.md`、`skill-tools.yaml.example`、`CHANGELOG.md`、`pyproject.toml`
 - 変更: `registry/device-setup.yaml`・`maintenance/docs/tool-companion-skills.md` — 「既定で送る」という説明
 - 変更: `tools/_plugin/my-tools/skills/skill-tools-cli/` — 同じ説明があれば
+- 変更: `tools/skill-tools/skill_tools/cli/feedback_cmd.py`（`--help` の説明）、`infra/skill-tools-telemetry/README.md`（端末側の設定）
 - 変更（コミットしない）: この端末の `~/.config/skill-tools/skill-tools.yaml`
 
 ## 決定事項・注意点／落とし穴
@@ -56,11 +57,17 @@ type: Plan Step
 
 ## 作業単位
 
-- [ ] 既定・記録・送信待ち・案内の扱いをまとめて変え、テスト・`docs/telemetry.md`・README も同じコミットで直す
-- [ ] ほかの docs・設定例・`registry/`・スキルの説明を合わせる
+- [x] 既定・記録・送信待ち・案内の扱いをまとめて変え、テスト・`docs/telemetry.md`・README も同じコミットで直す
+- [x] ほかの docs・設定例・`registry/`・スキルの説明を合わせる
 - [ ] ユーザーの了承を得て、この端末のグローバル設定に `enabled: true` を足す。ほかの端末で要る作業を `報告事項` に書く
 
 ## 進め方
 
 - **実行主体**: メイン。
 - 検証: 設定なし・`true`・`false`・設定が壊れている・`CI` ありの 5 通りで、記録・通信・案内の有無と、送信待ちが残るかをテストで確かめる。既定のまま送っていた端末からの更新も試す。
+
+## 実行中に判明した変更
+
+- 同意済みの端末では、告知のために 1 回待つ動きを無くした。最初の記録を、そのコマンドの最後に送る。
+- `enabled: false` と書いた端末では案内を出さず、送信待ちも印も変えない。案内と破棄は、`enabled` が書かれていないときだけ。
+- 0.33.0 から更新する流れを、隔離した環境で実物の CLI とローカルの受信サーバーを使って試した。送信待ち 1 件は送られずに消え、案内は 1 度だけ出て、同意した後の操作だけが届いた。

@@ -6,7 +6,7 @@ depends_on:
   - ../windows-tests-and-vault-sample.md # 待つのは 04-windows-ci だけ。着手前に skill-tools-windows-tests が done であること。ほかのステップは待たない
 steps: # 上から実行順
   01-lexical-search: done
-  02-telemetry-opt-in: todo
+  02-telemetry-opt-in: in-progress
   03-github-live-check: todo
   04-windows-ci: todo
   05-compatibility-and-onboarding: todo
