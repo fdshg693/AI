@@ -149,6 +149,7 @@ jobs:
     "path",
     [
         "plans/a/Dockerfile",
+        "tools/plans/a/Dockerfile",
         "templates/a/Dockerfile",
         "tools/x/tests/data/Dockerfile",
         "skills/s/output/Dockerfile",

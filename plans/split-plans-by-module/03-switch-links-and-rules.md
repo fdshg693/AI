@@ -27,6 +27,7 @@ type: Plan Step
 - 変更: 各サブモジュールの `AGENTS.md`、`experiments/.gitignore`（`/plans` の行）・`experiments/README.md`
 - 変更: `AGENTS.md`・`README.md`・`README_EN.md`・`plans/AGENTS.md`（「導入先固有の運用」だけ）
 - 変更: `registry/device-setup.yaml` — 共有リンクの説明と、`infra` の `plans` を `no_setup` に足す（`infra/` 直下のフォルダは記載が必須で、足さないと `device-setup-check` が落ちる）。`docs/integrations/device-setup.md` は再生成される
+- 変更: `registry/models.yaml` — `allow` に `*/plans/**` を足す（`plans/**` と同じ理由）。`maintenance/docs/model-selection.md` の説明もそろえる
 - 変更: `maintenance/docs/repo-layout.md`、`committing`・`exploring-this-repo`・`finding-refactor-targets` の `SKILL.md`
 
 ## 決定事項・注意点／落とし穴

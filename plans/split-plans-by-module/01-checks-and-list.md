@@ -34,9 +34,9 @@ type: Plan Step
 - 変更: `maintenance/scripts/repo_git.py` の `submodule_freshness_errors`・`tests/test_repo_git.py` — `plans/` だけの差を無視する
 - 変更: `.github/workflows/umbrella-check.yml` — 全ルートの lint と、新しいテスト
 - 変更: `justfile`・`maintenance/scripts/justfile` — `plans` レシピ
-- 変更: `check_versions.py`・`dependency_refresh_report.py`・`analysis/targets.py`・`analysis/collectors/jscpd.py`・`registry/models.yaml`・`.textgraph.toml` — 除外
+- 変更: `check_versions.py`・`dependency_refresh_report.py`・`analysis/targets.py` — 除外
 - 変更: `auto_refactor/cli.py`（`plan_warnings` に `plans` を渡している）・`config.py`・`scope.toml`・`AGENTS.md` とテスト
-- 変更: `maintenance/docs/lefthook-automation.md`・`static-analysis.md`・`dependency-policy.md`・`model-selection.md` — 除外の説明
+- 変更: `maintenance/docs/lefthook-automation.md`・`static-analysis.md`・`dependency-policy.md` — 除外の説明
 
 ## 決定事項・注意点／落とし穴
 
@@ -58,12 +58,25 @@ type: Plan Step
 
 - `maintenance/docs/lefthook-automation.md`: `plans-check` は「アンブレラだけ」という説明を直す。
 
+## 実行中に判明した変更
+
+- `registry/models.yaml` の `*/plans/**` の許可は Step 3 に移した。当たるファイルが無い間は `models-check` が警告し、このファイルのコミットには `workflow` などのポインタが最新である必要があるため。
+- `analysis/collectors/jscpd.py` は変えない。外しているのは `plans/references/` のサンプルだけで、正本はアンブレラにしか無い。`.textgraph.toml` も上の注意点のとおり変えない。
+- 「`plans/` だけの差を無視する」の変更は、同時に動いていた別セッションのコミット `f25440f` に入った（内容はそのまま）。
+
+## 中断メモ
+
+- **済んだこと**: `auto_refactor` 以外の作業単位すべて
+- **残り**: `auto_refactor` の対象外と警告
+- **次にやること**: `auto_refactor/cli.py` が `plan_warnings` に渡す `plans` を、サブモジュール直下の実体の `plans/` にも広げ、`scope.toml` の対象外に足す
+- **再開条件**: `workflow` に未コミットの変更が無く、`auto-refactor-improvements` の Step 1 が区切りにあること。Step 2 は先に進めてよい
+
 ## 作業単位
 
 - [x] ルートの列挙と `check_plans.py`・pre-commit・CI
 - [x] 生成処理の前の検査で `plans/` だけの差を無視する
 - [x] `just plans`
-- [ ] 検査と解析の除外設定
+- [x] 検査と解析の除外設定
 - [ ] `auto_refactor` の対象外と警告（`workflow` でコミットし、ポインタを更新する）
 
 ## 進め方

@@ -56,6 +56,7 @@ EXCLUDED = (
     "**/*.lock.yml",
     "**/tests/**",
     "plans/**",
+    "*/plans/**",
     "templates/**",
     "infra/ai-logs/docker/**",
     "infra/ai-logs/terraform/*.tf",

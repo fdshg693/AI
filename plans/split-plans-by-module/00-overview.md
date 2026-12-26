@@ -5,7 +5,7 @@ order: 1/2
 blocks:
   - ../plan-locks/00-overview.md # 04-move-idle-plans まで完了すれば着手可
 steps: # 上から実行順
-  01-checks-and-list: in-progress
+  01-checks-and-list: paused
   02-template-guide: todo
   03-switch-links-and-rules: todo
   04-move-idle-plans: todo
@@ -67,7 +67,7 @@ steps: # 上から実行順
 
 ### 変更
 
-- `maintenance/scripts/check/check_plans.py`・`check_versions.py`・`dependency_refresh_report.py`、`maintenance/scripts/precommit/__main__.py`、`maintenance/scripts/repo_git.py`、`maintenance/scripts/analysis/`、`registry/models.yaml`、`.textgraph.toml`
+- `maintenance/scripts/check/check_plans.py`・`check_versions.py`・`dependency_refresh_report.py`、`maintenance/scripts/precommit/__main__.py`、`maintenance/scripts/repo_git.py`、`maintenance/scripts/analysis/`、`registry/models.yaml`
 - `.github/workflows/umbrella-check.yml`、`justfile`、`maintenance/scripts/justfile`
 - `workflow/agentflow-workflows/src/agentflow_workflows/auto_refactor/`（`cli.py`・`config.py`・`scope.toml`・`AGENTS.md`）
 - `templates/core/plans/`（ガイド・版・CHANGELOG）と、導入済みの `plans/`・`skill-tools.templates.lock`

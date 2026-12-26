@@ -24,14 +24,20 @@ def test_classify_splits_languages_and_excludes() -> None:
         "agent-compat/hooks/agent-tooling/agent_tooling/hooks/generated/claude/h.py",
         ".claude/workflows/audit.js",
         "plans/foo/rough/try.py",
+        "tools/plans/foo/rough/deep/try.py",
+        "templates/core/plans/foo/rough/kept.py",
         "templates/starter/kv/tools/vault/schema.py",
         "templates/core/kv/references/tools/vault/schema.py",
         "tools/a/main.py",  # duplicates are collapsed
     ]
     python, ts, excluded = targets.classify(paths)
-    assert python == ["templates/core/kv/references/tools/vault/schema.py", "tools/a/main.py"]
+    assert python == [
+        "templates/core/kv/references/tools/vault/schema.py",
+        "templates/core/plans/foo/rough/kept.py",
+        "tools/a/main.py",
+    ]
     assert ts == ["site/app/src/page.astro", "site/app/src/x.ts"]
-    assert excluded == 4
+    assert excluded == 5
 
 
 def test_classify_drops_missing_files_without_counting() -> None:

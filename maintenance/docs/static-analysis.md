@@ -39,7 +39,7 @@ just analyze --report-only --top 50   # collector を回さず、レポートだ
 
 - 対象は全リポジトリの `git ls-files --recurse-submodules` から拡張子で選ぶ。ファイルシステムを走査しないので、Junction・`node_modules`・gitignore 済みの生成コピー（`.cline/skills/` など）は最初から入らない。
 - **index に無いファイルは解析されない。** 新しく作ったファイルを見たいときは `git add` してから流す。checkout されていないサブモジュールは「解析しなかったもの」に出る。
-- 追跡されている生成物・意図的な複製は [targets.py](../scripts/analysis/targets.py) の `EXCLUDE_PATTERNS` で外す（agent-tooling の `hooks/generated/`、`.claude/workflows/`、`plans/*/rough/`、`templates/starter/`）。足すのは「手で直さないファイル」だけにする。複雑だから・指摘が多いから外す、はしない。
+- 追跡されている生成物・意図的な複製は [targets.py](../scripts/analysis/targets.py) の `EXCLUDE_PATTERNS` と `PLAN_SCRIPT_GLOBS` で外す（agent-tooling の `hooks/generated/`、`.claude/workflows/`、アンブレラと各サブモジュールの `plans/*/rough/`、`templates/starter/`）。足すのは「手で直さないファイル」だけにする。複雑だから・指摘が多いから外す、はしない。
 - knip はパッケージ（`package.json`）単位で動く。パッケージに属さない TS/JS（スキルのスクリプトなど）は knip の対象外で、lizard・jscpd だけが見る。knip の設定はパッケージに置かず [ts-config/](../scripts/analysis/ts-config/) から渡す。
 
 ## 誤検知の扱い
