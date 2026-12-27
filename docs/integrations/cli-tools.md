@@ -58,7 +58,7 @@ tav search "Microsoft Fabric overview" --topic msfabric_overview
 
 ## 4. textgraph
 
-文書にあるローカルファイルへのリンクを調べ、リンク切れ・移動で切れたリンクの修正・変更したファイルを指す文書の一覧を出す CLI。API キーも準備も不要で、git リポジトリの中で `textgraph check` を実行すれば動く。まだコミットしていない変更で生じた切れだけを見るなら `textgraph check --changed`。
+文書にあるローカルファイルへのリンクを調べ、リンク切れ・移動で切れたリンクの修正・変更したファイルを指す文書の一覧を出す CLI。API キーも準備も不要で、git リポジトリの中で `textgraph check` を実行すれば動く。まだコミットしていない変更で生じた切れだけを見るなら `textgraph check --changed`。文書に書いた http(s) の URL が切れていないかは `textgraph urls` で調べる（ネットワークを使う）。
 
 - 詳細は [tools/textgraph/README.md](../../tools/textgraph/README.md) を参照。
 - インストール: リポジトリルートから `just -f docs/integrations/justfile textgraph-local`（clone済み）または `just -f docs/integrations/justfile textgraph-git`（clone不要）。

@@ -24,19 +24,20 @@ steps: # 上から実行順
 - **ローカルリンク**: 対応は要らない。`text-links-check` が、全リポジトリのコミット（`textgraph check --staged`）と CI（全文書）で既に動いている。フックはこの端末の全 10 リポジトリに入っていて、`just text-links` の結果は 0 件。
 - **URL**: 検査は無い。`output/` を除く 826 件を試作のスクリプトで調べ、下の表の切れが見つかった。
 
-| リポジトリ     | 場所                                                                                    | URL                                                       | 直し方                                                                                                                                          |
-| -------------- | --------------------------------------------------------------------------------------- | --------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
-| `skills`       | `plugins/ai-tools-knowledge/skills/codex-memory/SKILL.md:62`                            | `developers.openai.com/codex/agents-md`                   | `developers.openai.com/codex/guides/agents-md`（転送先は `learn.chatgpt.com/docs/agent-configuration/agents-md`）                               |
-| `skills`       | `plugins/ai-tools-knowledge/skills/copilot-writing-plugins/references/components.md:66` | `docs.github.com/…/agents/about-hooks-for-github-copilot` | `docs.github.com/en/copilot/concepts/customizations/hooks`                                                                                      |
-| `skills`       | `plugins/ai-tools-knowledge/skills/ai-chat-apps/chatgpt.md:259`                         | `help.openai.com/…/11794368-chatgpt-agent-release-notes`  | 後継を探し、無ければリンクを消す。隣の `11752874-chatgpt-agent` も別の記事（`20001275-agentic-tools-in-chatgpt`）へ転送されるので、一緒に見直す |
-| `skills`       | `plugins/topics/skills/openrouter-docs/references/models-pricing-benchmarks.md:128`     | `designarena.org`（名前解決できない）                     | `designarena.ai` は `intelligence.ai` へ転送される。同じサービスかを確かめて直す                                                                |
-| `skills`       | `plugins/ai-tools-knowledge/skills/antigravity-docs/docs_url_map.md`（77 件）           | `antigravity.google/assets/docs/**`                       | `ignore_urls`。「廃止済み。使わない」と断って残した記録                                                                                         |
-| `skills`       | `plugins/coding/skills/review/README.md:48`                                             | `github.com/OWNER/REPO/pull/123`                          | `ignore_urls`。架空の例                                                                                                                         |
-| `infra`        | `ai-logs/references.md:38`                                                              | `docs.oodle.ai/ai-agent-observability/codex`              | 候補は `docs.oodle.ai/ai-cost-management/codex.md`。本文が説明するイベント種別が載っているかを確かめる                                          |
-| アンブレラ     | `docs/topics/browser-automation/browser-handoff.md:92`                                  | `getautonoma.com/blog/how-to-test-google-oauth-login`     | 後継を探し、無ければ消す。残りの 2 つの出典で本文の説明を支えられるかも見る                                                                     |
-| `site`         | `AGENTS.md:10`                                                                          | `github.com/fdshg693/aws-conventions`                     | `ignore_urls`。private なので、いつも 404 になる                                                                                                |
-| `agent-compat` | `_plugin/agent-compat-tools/skills/agent-live-cli/SKILL.md:80`                          | `AI-agent-compat/blob/main/sessions/agent-live/README.md` | 直さない。作業ブランチにはあり、`textgraph urls` は手元の一覧で問題なしと判定する                                                               |
-| `workflow`     | `_plugin/workflow-tools/skills/agentflow-cli/SKILL.md:42`・`:64`（3 件）                | `AI-workflow/blob/main/agentflow-workflows/…`             | 同上                                                                                                                                            |
+| リポジトリ     | 場所                                                                                                           | URL                                                       | 直し方                                                                                                                                          |
+| -------------- | -------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
+| `skills`       | `plugins/ai-tools-knowledge/skills/codex-memory/SKILL.md:62`・`references/agents-md-and-memories.md:3`・`:153` | `developers.openai.com/codex/agents-md`                   | `developers.openai.com/codex/guides/agents-md`（転送先は `learn.chatgpt.com/docs/agent-configuration/agents-md`）                               |
+| `skills`       | `plugins/ai-tools-knowledge/skills/copilot-writing-plugins/references/components.md:66`                        | `docs.github.com/…/agents/about-hooks-for-github-copilot` | `docs.github.com/en/copilot/concepts/customizations/hooks`                                                                                      |
+| `skills`       | `plugins/ai-tools-knowledge/skills/ai-chat-apps/chatgpt.md:259`                                                | `help.openai.com/…/11794368-chatgpt-agent-release-notes`  | 後継を探し、無ければリンクを消す。隣の `11752874-chatgpt-agent` も別の記事（`20001275-agentic-tools-in-chatgpt`）へ転送されるので、一緒に見直す |
+| `skills`       | `plugins/topics/skills/openrouter-docs/references/models-pricing-benchmarks.md:128`                            | `designarena.org`（名前解決できない）                     | `designarena.ai` は `intelligence.ai` へ転送される。同じサービスかを確かめて直す                                                                |
+| `skills`       | `plugins/ai-tools-knowledge/skills/antigravity-docs/docs_url_map.md`（77 件）                                  | `antigravity.google/assets/docs/**`                       | `ignore_urls`。「廃止済み。使わない」と断って残した記録                                                                                         |
+| `skills`       | `plugins/coding/skills/review/README.md:48`                                                                    | `github.com/OWNER/REPO/pull/123`                          | `ignore_urls`。架空の例                                                                                                                         |
+| `infra`        | `ai-logs/references.md:38`                                                                                     | `docs.oodle.ai/ai-agent-observability/codex`              | 候補は `docs.oodle.ai/ai-cost-management/codex.md`。本文が説明するイベント種別が載っているかを確かめる                                          |
+| アンブレラ     | `docs/topics/browser-automation/browser-handoff.md:92`                                                         | `getautonoma.com/blog/how-to-test-google-oauth-login`     | 後継を探し、無ければ消す。残りの 2 つの出典で本文の説明を支えられるかも見る                                                                     |
+| `infra`        | `AGENTS.md:15`                                                                                                 | `github.com/fdshg693/aws-conventions`                     | `ignore_urls`。`site` と同じ                                                                                                                    |
+| `site`         | `AGENTS.md:10`                                                                                                 | `github.com/fdshg693/aws-conventions`                     | `ignore_urls`。private なので、いつも 404 になる                                                                                                |
+| `agent-compat` | `_plugin/agent-compat-tools/skills/agent-live-cli/SKILL.md:80`                                                 | `AI-agent-compat/blob/main/sessions/agent-live/README.md` | 直さない。作業ブランチにはあり、`textgraph urls` は手元の一覧で問題なしと判定する                                                               |
+| `workflow`     | `_plugin/workflow-tools/skills/agentflow-cli/SKILL.md:42`・`:64`（3 件）                                       | `AI-workflow/blob/main/agentflow-workflows/…`             | 同上                                                                                                                                            |
 
 429（58 件。ほとんどが `support.google.com`）・403・タイムアウトは、切れているか分からない。このプランでは直さない。
 
@@ -68,7 +69,7 @@ steps: # 上から実行順
 
 - 上の表の文書のうち、直すと書いたもの
 - `skills/.textgraph.toml` — `ignore_urls` を足す
-- `site/.textgraph.toml` — 新規。`ignore_urls` だけを書く
+- `site/.textgraph.toml`・`infra/.textgraph.toml` — `ignore_urls` を書く（無ければ新規）
 
 ### 変更（add-hook）
 
@@ -93,7 +94,7 @@ steps: # 上から実行順
 | CI の PR のチェックには入れない                                                                                                    | 外部のサイトの都合で、関係の無い PR が落ちるため（[ci-policy](../maintenance/docs/ci-policy.md)）。後から切れた URL は `just text-urls` で調べる。定期実行は要望が出てから |
 | fix-* を add-hook より先にする                                                                                                     | フックは新しい URL しか見ないので順序は必須でないが、別のリポジトリへ文書を移したときや、除外すべき URL を少し書き換えたときに止まるのを避けられる                         |
 
-- `ignore_urls` を書いた `.textgraph.toml` は、古い textgraph では「未知のキー」で止まる。`uv tool install --editable` なら作業ツリーに追従するが、`textgraph-git` で入れた端末は入れ直しが要る。アンブレラのポインタは、`tools` と `skills`・`site` を同じコミットで進める。CI の `text-links` が、記録されたコミットの組み合わせで動くため。
+- `ignore_urls` を書いた `.textgraph.toml` は、古い textgraph では「未知のキー」で止まる。`uv tool install --editable` なら作業ツリーに追従するが、`textgraph-git` で入れた端末は入れ直しが要る。アンブレラのポインタは、`tools` と `skills`・`site`・`infra` を同じコミットで進める。CI の `text-links` が、記録されたコミットの組み合わせで動くため。
 - 検査スクリプトは、`check_text_links.py` と同じ環境変数の扱いにする（`GIT_INDEX_FILE` を残し、`-P` を付ける）。2 つで同じ処理になる部分は、写さずに共有する。
 - `textgraph` を呼ぶ外側のタイムアウトは `--time-limit` より長くする（`check_text_links.py` は 60 秒）。短いと、見つけた切れも失われる。
 - `_REMEDIATIONS` の新しい項目は `text-links-check` の近くの先頭側に置く。URL に含まれる語で、別の案内に当たらないようにするため。
