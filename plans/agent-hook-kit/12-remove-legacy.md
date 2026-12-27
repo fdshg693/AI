@@ -74,7 +74,7 @@ type: Plan Step
 - `maintenance/docs/static-analysis.md` と `writing-hooks` スキルの古い案内も直した
 - 生成物の変化は、`notify`・`stop_alert` に入る説明文 1 行だけ。`catalog.json` は変わっていない
 - この端末には `.claude/skill-tools.hooks.yaml` が無く、`just` の 2 つのレシピは何もできない。同じ更新を `skill-tools hooks update --source local` で行った。Claude Code の登録の起動コマンドは、`skill-tools` の今の決まりで `python` から `python3` に変わった
-- アンブレラの Codex 用の `nested_agents_md`・`scoped_rules`・`agent_sessions` は、ユーザーが意図して外した（グローバルに入れてあるため）。戻さない。`skill-tools` の管理の記録には残っているので、アンブレラで対象を絞らずに `hooks update` すると止まる
+- アンブレラの Codex 用の `nested_agents_md`・`scoped_rules`・`agent_sessions` は、ユーザーが意図して外した（グローバルに入れてあるため）。戻さない。`skill-tools` の管理の記録に残っていた分も消した
 
 ## 中断メモ
 
