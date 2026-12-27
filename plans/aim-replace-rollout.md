@@ -6,7 +6,7 @@ steps: # 上から実行順
   swap: done # tools のプランの swap と、アンブレラの登録・workspace を続けて行う
   callers: done # skills のプランと、workflow の 1 か所
   docs: done # アンブレラの文書
-  install: paused # この Mac に入れて動かす
+  install: done # この Mac に入れて動かす
   wrap-up: todo
 ---
 
@@ -128,13 +128,6 @@ Python 製の `tools/llm/aim` を完全に廃止し、Node 製の `tools/llm/aim
 
 - **実行主体**: メインエージェント。`swap` は途中で止めない。`docs` の書き換えと `callers` は、範囲を渡してサブエージェントに任せてよい。
 
-## 中断メモ
-
-- **済んだこと**: 2026-12-28 の作業で、リポジトリに差分は出ない。`models.json` を見本から作り、`aim-local` で `aim` 0.2.0 を `~/Library/pnpm/bin` に入れた。「install で確かめること」の 1・2・5 は通った。4 は `ccusage-docs/extract_doc_section.py` で通った（キーが無いときの案内も出た）。`aim` は、PATH に `~/Library/pnpm/bin` を一時的に足して動かした。
-- **残り**: 3（単発・標準入力・`--parallel --format json`・`--session-id` での継続）と、キーがある状態で 4 のスクリプトの要約が成功すること。
-- **次にやること**: 新しいシェルで `command -v aim` を確かめ、3 を実行する。
-- **再開条件**: ユーザーが `pnpm setup`（ユーザーのログインシェルでも PATH に無い）と、`OPENROUTER_API_KEY` の設定（環境変数か `tools/llm/aim/.env`）を済ませる。
-
 ## 報告事項
 
 - [ ] 新しい aim はログに応答本文を残し、`cost` は常に空。旧 aim は逆だった（プラン作成時）
@@ -152,5 +145,8 @@ Python 製の `tools/llm/aim` を完全に廃止し、Node 製の `tools/llm/aim
 - [ ] `maintenance/docs/tool-conventions.md` は、パッケージ化したツールの `.env` の例に `tav_core/environment.py` を挙げているが、tav は `.env` を読まない。`tav_core/__init__.py` の docstring も同じ。以前からのずれで、直していない（docs）
 - [ ] `tools/` に、単一モジュールの Python ツールはもう無い。`tools-directory-layout.md` の「単一モジュール」は、例を付けずに規則だけを残した（docs）
 - [ ] agent-compat の `common/aim_client.py` に、旧 aim 向けの説明（OpenRouter 専用）と、Node 版には効かない `PYTHONIOENCODING` が残っている。動作には影響なし（docs）
+- [ ] `skill-tools doctor` は `tools/llm/aim/.env` を見ない。キーをそこにだけ置くと、`aim` は動くのに `openrouter-key` が `missing` のまま出る。`aim` 以外（`pwdo`・`pwq`・`skill-tools index`）でキーを使うなら、環境変数にも要る（install）
 
 ## 完了記録
+
+- **install**（2026-12-28）: `models.json` を見本から作り、`aim-local` で `aim` 0.2.0 を入れた。PATH とキー（`tools/llm/aim/.env`）はユーザーが設定した。「install で確かめること」の 1〜5 がすべて通った。4 は `ccusage-docs/extract_doc_section.py` で、未知の略記の案内と、要約の成功の両方を確かめた。
