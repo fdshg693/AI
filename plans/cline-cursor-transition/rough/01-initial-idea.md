@@ -1,6 +1,6 @@
 ---
 type: Rough Plan
-status: drafting
+status: promoted
 ---
 
 # ClinePass の終了と、Cursor から Grok Build への移行に対応する（ラフ）
@@ -100,7 +100,7 @@ status: drafting
 
 進行中のプランと重なりうるもの:
 
-- `agent-compat/` の `agent-logs-activity`: Cursor のアダプタを旧 CLI の形式で実装する予定。旧 CLI と IDE のログは残るので、このまま進めてよい。`grok` への対応はこちらのプランで扱う。
+- `agent-compat/logs/agent-logs/`（2026-12-28 に実装済み）: Cursor のアダプタは旧 CLI と IDE の形式を読む。旧ログは残るので、そのまま使う。`grok` への対応はこちらのプランで扱う。
 
 ## 次にやること
 
