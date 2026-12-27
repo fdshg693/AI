@@ -29,6 +29,10 @@ Claude CodeのSKILL.mdフロントマターには他ツールの機構では1:1�
 
 これらの仕組みを前提にしたスキルをそのまま他ツールへコピーしても、その挙動（明示呼び出し限定、ツール制限、事前注入）は再現されず、静かに壊れる。
 
+## 例外: ブラウザの AI チャット用スキル
+
+`chat-skills/skills/` のスキルは、Claude Code ではなくブラウザの AI チャット（Claude・Gemini・ChatGPT だけ）の中で動かすために書く。上の仕組みは使わず、`meta:` も付けない。元になるスキルがあってもコピーでは済ませず、チャットの実行環境を前提に別のスキルとして書く。
+
 ## 横断が必要な内容は「生成」で扱う
 
 このリポジトリでは、複数ツールに同じ内容を持たせたい場合もスキルを手でポートするのではなく、共通のソースから生成する。`.clinerules/agents-*.md`と`.github/instructions/*.instructions.md`は各プラグインの`AGENTS.md`から生成される（SKILL.mdの内容からではない。詳細は[ai-tools-config](./ai-tools-config.md)）。

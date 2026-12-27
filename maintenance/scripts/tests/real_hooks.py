@@ -37,6 +37,7 @@ ENV = {k: v for k, v in os.environ.items() if not k.startswith(("GIT_", "PRECOMM
 ENV.update(NO_COLOR="1", LEFTHOOK_QUIET="meta,summary,success,execution_info,skips")
 SUBS = (
     "agent-compat",
+    "chat-skills",
     "experiments",
     "infra",
     "mcps",

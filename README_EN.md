@@ -4,7 +4,7 @@ A personal research/experiment repository about AI coding tool configurations an
 
 ## Getting the repository
 
-`skills/`, `tools/`, `agent-compat/`, `site/`, `workflow/`, `infra/`, `templates/`, and `mcps/` are submodules ([AI-skills](https://github.com/fdshg693/AI-skills), [AI-tools](https://github.com/fdshg693/AI-tools), [AI-agent-compat](https://github.com/fdshg693/AI-agent-compat), [AI-site](https://github.com/fdshg693/AI-site), [AI-workflow](https://github.com/fdshg693/AI-workflow), [AI-infra](https://github.com/fdshg693/AI-infra), [AI-templates](https://github.com/fdshg693/AI-templates), [AI-mcps](https://github.com/fdshg693/AI-mcps)). Clone with the submodules.
+`skills/`, `tools/`, `agent-compat/`, `site/`, `workflow/`, `infra/`, `templates/`, `mcps/`, `experiments/`, and `chat-skills/` are submodules ([AI-skills](https://github.com/fdshg693/AI-skills), [AI-tools](https://github.com/fdshg693/AI-tools), [AI-agent-compat](https://github.com/fdshg693/AI-agent-compat), [AI-site](https://github.com/fdshg693/AI-site), [AI-workflow](https://github.com/fdshg693/AI-workflow), [AI-infra](https://github.com/fdshg693/AI-infra), [AI-templates](https://github.com/fdshg693/AI-templates), [AI-mcps](https://github.com/fdshg693/AI-mcps), [AI-experiments](https://github.com/fdshg693/AI-experiments), [AI-chat-skills](https://github.com/fdshg693/AI-chat-skills)). Clone with the submodules.
 
 ```sh
 git clone --recurse-submodules https://github.com/fdshg693/AI.git
@@ -71,7 +71,7 @@ Skill bodies live in one place only, as Claude Code plugins (`skills/plugins/`, 
 
 ### Submodules
 
-The following eight are separate repositories; the umbrella only holds their commit pointers. When you change files inside one, commit inside the submodule first, then update the pointer in the umbrella ([repo-layout "Submodules"](maintenance/docs/repo-layout.md#サブモジュール)). You can work by opening just the submodule folder, but generation, checks, and workspaces live in the umbrella, so clone and use it from the umbrella.
+The following ten are separate repositories; the umbrella only holds their commit pointers. When you change files inside one, commit inside the submodule first, then update the pointer in the umbrella ([repo-layout "Submodules"](maintenance/docs/repo-layout.md#サブモジュール)). You can work by opening just the submodule folder, but generation, checks, and workspaces live in the umbrella, so clone and use it from the umbrella.
 
 - [skills/](skills/) ([AI-skills](https://github.com/fdshg693/AI-skills)) — Claude Code plugins that do not depend on tools (`skills/plugins/<name>`). Knowledge skills about other AI tools are also kept here as Claude Code skills, in [skills/plugins/ai-tools-knowledge/](skills/plugins/ai-tools-knowledge/)
 - [tools/](tools/) ([AI-tools](https://github.com/fdshg693/AI-tools)) — CLIs (one directory per tool) and the plugin of usage skills that assume them, [tools/\_plugin/my-tools/](tools/_plugin/my-tools/). The role index is [tools/README.md](tools/README.md)
@@ -83,6 +83,8 @@ The following eight are separate repositories; the umbrella only holds their com
 - [infra/](infra/) ([AI-infra](https://github.com/fdshg693/AI-infra)) — Infrastructure definitions and ops scripts that are not tools: the OpenTelemetry log stack for AI coding tools in [infra/ai-logs/](infra/ai-logs/README.md). The public site's Bicep lives separately in [site/skills-site/infra/](site/skills-site/infra/). [infra/README.md](infra/README.md)
 - [templates/](templates/) ([AI-templates](https://github.com/fdshg693/AI-templates)) — Repository-operation templates for working with AI agents: the templates to copy in [templates/core/](templates/core/) (plan workflow, ADRs, knowledge vault, etc., each with its lint) and fictional repositories showing them applied in [templates/starter/](templates/starter/). Not listed in the marketplace or `ai-tools.yaml`. [templates/README.md](templates/README.md)
 - [mcps/](mcps/) ([AI-mcps](https://github.com/fdshg693/AI-mcps)) — MCP servers built with [FastMCP](https://gofastmcp.com): [mcps/dynamic_prompt/](mcps/dynamic_prompt/) for foreign-language learning (with its Cloud Run deployment definitions) and [mcps/memo/](mcps/memo/) for note management. Each server is a member of the umbrella's uv workspace. Not listed in the marketplace or `ai-tools.yaml`. [mcps/README.md](mcps/README.md)
+- [experiments/](experiments/) ([AI-experiments](https://github.com/fdshg693/AI-experiments)) — Cases that keep using the templates, skills, and tools for real purposes, and their results. [experiments/README.md](experiments/README.md)
+- [chat-skills/](chat-skills/) ([AI-chat-skills](https://github.com/fdshg693/AI-chat-skills)) — Skills for browser AI chats (Claude, Gemini, and ChatGPT only) and records of what each chat's execution environment allows. Chat skills are not listed in the Claude Code marketplace or `ai-tools.yaml`. [chat-skills/README.md](chat-skills/README.md)
 
 ### Repository operations (umbrella itself)
 
@@ -105,7 +107,7 @@ The following eight are separate repositories; the umbrella only holds their com
 
 ## Other
 
-- `.gitmodules` — Declares the eight submodules above. Managed with `just sub-init` / `sub-sync` / `sub-status`. `just branch-*` creates, switches, pushes and deletes one working branch across the umbrella and every submodule (see repo-layout).
+- `.gitmodules` — Declares the ten submodules above. Managed with `just sub-init` / `sub-sync` / `sub-status`. `just branch-*` creates, switches, pushes and deletes one working branch across the umbrella and every submodule (see repo-layout).
 - `.links.yaml` / `.umbrella-root` — Junction declarations (placed at each repository root and created with `just links-sync`; the Junctions themselves are not committed) and the marker for the umbrella root. See [repo-layout](maintenance/docs/repo-layout.md) for details.
 - `lefthook.yml` — Git hooks configuration that runs on commit, etc. (various regeneration/formatting/secretlint on `pre-commit`, commitlint on `commit-msg`). The submodule side is `maintenance/lefthook/submodule.yml`.
 - `mise.toml` — Tool version management via [mise](https://mise.jdx.dev/) (pins node / pnpm / terraform / uv for this repository).

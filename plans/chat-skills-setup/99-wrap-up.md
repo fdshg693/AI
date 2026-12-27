@@ -8,7 +8,7 @@ type: Plan Step
 
 ## 報告事項
 
-- [ ] `README_EN.md` と `CONTRIBUTING.md` のサブモジュール一覧に `experiments` が無い（プラン作成時）
+- [x] `README_EN.md` と `CONTRIBUTING.md` のサブモジュール一覧に `experiments` が無い（プラン作成時） → このプランで対応（Step 2）
 - [ ] `ai-chat-apps` の機能マップの最終確認日が 2026-11-18 で、30 日を過ぎている。ChatGPT の GPTs（2026-12-11）と Gemini の Gems（2026-12-17）の廃止予定日も過ぎた（プラン作成時）
 
 ## 完了記録

@@ -10,7 +10,7 @@
 - ローカル設定ファイル（`.json`・`.toml`・`.env` など）は example（`*.example.*`／`*.example`）だけをコミットし、実体は gitignore する。新しく足したら `registry/local-configs.yaml` に宣言する（pre-commit と CI が検査。詳細は `maintenance/docs/repo-layout.md` の「ローカル設定ファイル」）。
 - 端末側の設定（API キー・端末の登録・設定ファイルなど）が要るスキル・CLI・フック・infra を足したら `registry/device-setup.yaml` に書く（pre-commit と CI が書き漏れを検査。書き方は `maintenance/docs/device-setup.md`）。
 - Junction は各リポジトリのルートの `.links.yaml` で宣言し、`just links-sync` で作る。直接 `mklink /J` しない。Junction を `rm -rf`／`Remove-Item -Recurse` で消さず `just links-clean` を使う。リポジトリを走査するコードは Junction を辿らない。詳細は `maintenance/docs/repo-layout.md`。
-- `skills/`・`tools/`・`agent-compat/`・`site/`・`workflow/`・`infra/`・`templates/`・`mcps/`・`experiments/` はサブモジュール。中のファイルを変えたら、そのサブモジュールの中でコミットしてから、アンブレラで `git add <submodule>` してポインタを更新する（2 段階。詳細は `maintenance/docs/repo-layout.md` の「サブモジュール」）。作業前に detached HEAD なら `git switch main` する。
+- `skills/`・`tools/`・`agent-compat/`・`site/`・`workflow/`・`infra/`・`templates/`・`mcps/`・`experiments/`・`chat-skills/` はサブモジュール。中のファイルを変えたら、そのサブモジュールの中でコミットしてから、アンブレラで `git add <submodule>` してポインタを更新する（2 段階。詳細は `maintenance/docs/repo-layout.md` の「サブモジュール」）。作業前に detached HEAD なら `git switch main` する。
 - あなた以外のエージェント・ユーザーがこのレポジトリで同時作業することは頻繁に起こります。
   - 自分が行った覚えのない変更を勝手に戻さないように心がけてください。明らかに戻すべき変更である場合のみ、ユーザーの同意の上で、削除を行ってください。
 
