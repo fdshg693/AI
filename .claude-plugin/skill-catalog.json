@@ -9,7 +9,7 @@
     {
       "path": "agent-compat/_plugin/agent-compat-tools/skills/agent-logs-cli",
       "name": "agent-logs-cli",
-      "description": "AI コーディングツール（Claude Code・Cursor・Cline・Kilo Code・Antigravity・Codex・GitHub Copilot）がこの PC に残すローカルログを、ツールをまたいで一覧・検索・集計する `agent-logs` CLI の使い方を説明する。「前にどのツールで何をしたか探したい」「過去のセッションで特定のコマンドやファイル名が出た箇所を横断検索したい」「ツール別・モデル別・日別のセッション数やトークンを集計したい」「どのツールのログがどこにあるか確かめたい」ときに使う。個々のツールのログ形式そのものを知りたいときは各ツールの `*-logs` 知識スキル（Claude Code は claude-logs-investigate）、いま開いているセッションの一覧・停止・送信は agent-live-cli を使う。"
+      "description": "AI コーディングツール（Claude Code・Cursor・Cline・Kilo Code・Antigravity・Codex・GitHub Copilot）がこの PC に残すローカルログを、ツールをまたいで一覧・検索・集計する `agent-logs` CLI の使い方を説明する。「前にどのツールで何をしたか探したい」「過去のセッションで特定のコマンドやファイル名が出た箇所を横断検索したい」「ツール別・モデル別・日別のセッション数やトークンを集計したい」「どのスキル・サブエージェント・フックがどれだけ使われ、失敗し、時間やトークンを使っているか分析したい」「使われていないスキルを探したい」「よく失敗するツールや MCP サーバーを知りたい」「どのツールのログがどこにあるか確かめたい」ときに使う。個々のツールのログ形式そのものを知りたいときは各ツールの `*-logs` 知識スキル（Claude Code は claude-logs-investigate）、いま開いているセッションの一覧・停止・送信は agent-live-cli を使う。"
     },
     {
       "path": "agent-compat/_plugin/agent-compat-tools/skills/writing-agent-hooks",
@@ -668,7 +668,7 @@
     {
       "path": "tools/_plugin/my-tools/skills/skill-tools-cli",
       "name": "skill-tools-cli",
-      "description": "ai-tools.yamlに登録済みのAgent Skillを一覧・他プロジェクトへ配置し、スキル・フック・CLIツール・テンプレートを横断検索し、repo-hooks.yamlのエージェントフックを配置・登録し、テンプレートを導入・更新する`skill-tools` CLIの使い方を説明する。手元のプロジェクトへスキル・フック・テンプレートを導入したい、テンプレートの更新で出た衝突を片付けたい、配布対象を確認したい、自然文や本文語彙でスキル・フック・ツールを検索したい、source（local clone / GitHub）やindexの解決結果を確認したい、入れたスキルやフックが黙って動かない・端末に足りない設定を`skill-tools doctor`で調べたい、他リポジトリで使っているスキル・フック・ツールの不具合を直してsource（AIリポジトリのclone）へ反映したい（`skills upstream`・`hooks upstream`・`tools reinstall`）、直せないときに使い方フィードバックを`skill-tools feedback add`で残したい、手元のリポジトリで作ったスキルをsourceに登録してほしいと申請したい・届いた申請を見たい（`skill-tools proposals`）場合に使う。スキルの新規作成は対象外（配置先で直したスキルをsourceへ書き戻す手順は含む）。"
+      "description": "ai-tools.yamlに登録済みのAgent Skillを一覧・他プロジェクトへ配置し、スキル・フック・CLIツール・テンプレートを横断検索し、repo-hooks.yamlのエージェントフックを配置・登録し、テンプレートを導入・更新する`skill-tools` CLIの使い方を説明する。手元のプロジェクトへスキル・フック・テンプレートを導入したい、テンプレートの更新で出た衝突を片付けたい、配布対象を確認したい、自然文や本文語彙でスキル・フック・ツールを検索したい、source（local clone / GitHub）やindexの解決結果を確認したい、入れたスキルやフックが黙って動かない・端末に足りない設定を`skill-tools doctor`で調べたい、他リポジトリで使っているスキル・フック・ツールの不具合を直してsource（AIリポジトリのclone）へ反映したい（`skills upstream`・`hooks upstream`・`tools reinstall`）、直せないときに使い方フィードバックを`skill-tools feedback add`で残したい、手元のリポジトリで作ったスキルをsourceに登録してほしいと申請したい・届いた申請を見たい（`skill-tools proposals`）、ツールを使うスキルについてリポジトリごとのメモを読みたい・残したい（`skill-tools notes`）場合に使う。スキルの新規作成は対象外（配置先で直したスキルをsourceへ書き戻す手順は含む）。"
     },
     {
       "path": "tools/_plugin/my-tools/skills/task-tracker",
