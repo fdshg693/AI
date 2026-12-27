@@ -100,7 +100,6 @@ status: drafting
 
 進行中のプランと重なりうるもの:
 
-- `workflow/` の `agentflow-run-control`: 同じ `agentflow` を変えている。
 - `agent-compat/` の `agent-logs-activity`: Cursor のアダプタを旧 CLI の形式で実装する予定。旧 CLI と IDE のログは残るので、このまま進めてよい。`grok` への対応はこちらのプランで扱う。
 
 ## 次にやること
