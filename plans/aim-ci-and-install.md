@@ -1,8 +1,8 @@
 ---
 type: Plan
-status: ready
+status: implementing-in-progress
 steps: # 上から実行順。1 ステップ = 1 コミットで、触るリポジトリは 1 つ
-  ci: todo # アンブレラ: aim の型検査・テスト・ビルドを CI で動かす
+  ci: done # アンブレラ: aim の型検査・テスト・ビルドを CI で動かす
   install-skills: todo # skills: aim の導入コマンドの文を揃える
   install-tools: todo # tools: aim・linear-cli・pwq・pwdo の導入コマンドの文を揃える
   install-registry: todo # アンブレラ: install の文字列を直し、skills と tools のポインタを進める

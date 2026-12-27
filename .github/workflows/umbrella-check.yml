@@ -206,3 +206,37 @@ jobs:
         run: |
           pnpm --filter npminspect run build
           node tools/npminspect/dist/cli.js --version
+
+  # Same reason as npminspect. The tests need no API key, .env or models.json.
+  aim:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check out repository with submodules
+        uses: actions/checkout@v6
+        with:
+          submodules: recursive
+
+      - name: Set up pnpm
+        uses: pnpm/action-setup@v6
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: '26'
+          cache: pnpm
+          cache-dependency-path: pnpm-lock.yaml
+
+      - name: Install aim
+        run: pnpm install --frozen-lockfile --filter aim
+
+      - name: Check types
+        run: pnpm --filter aim run typecheck
+
+      - name: Test
+        run: pnpm --filter aim run test
+
+      - name: Build and start the CLI
+        run: |
+          pnpm --filter aim run build
+          node tools/llm/aim/dist/cli.js --version
