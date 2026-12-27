@@ -26,9 +26,11 @@ type: Plan Step
 | `coding/crafting-learning-prompts` | 手元のコードから、外部チャットに貼るプロンプトを作る。動くのは Claude Code                                 | 残す                                                   |
 | `templates/core/practice-review`   | チャットでの練習記録を手元でレビューするテンプレート。スキルではない                                       | 残す                                                   |
 
+ユーザーの回答（2026-12-28）: 表の案どおり。ほかに移すスキルは無い。
+
 ## 作業単位
 
-- [ ] ユーザーに確認し、概要の表・Step 2・Step 3 に反映する
+- [x] ユーザーに確認し、概要の表・Step 2・Step 3 に反映する
 
 ## 進め方
 

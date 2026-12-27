@@ -4,7 +4,7 @@ type: Plan Step
 
 # Step 3: 既存のスキルを移す
 
-> [00-overview.md](00-overview.md) の続き。移す対象は Step 1 の回答で確定する。以下は既定（`ai-chat-apps` と `french`）で書いている。
+> [00-overview.md](00-overview.md) の続き。移す対象は `ai-chat-apps` と `french`（Step 1 で確定）。
 
 ## やること
 
