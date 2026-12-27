@@ -149,6 +149,30 @@ jobs:
         working-directory: maintenance/scripts
         run: uv run python -m check.run_workspace_tests --workers 4 workflow/agentflow-workflows
 
+  # Installs each repository kit (templates/core/kit-*) into an empty repository and breaks its
+  # rules one by one. Downloads Terraform providers, so it is not in the jobs above.
+  repo-kits:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Check out repository with submodules
+        uses: actions/checkout@v6
+        with:
+          submodules: recursive
+
+      # The versions the kit itself hands out.
+      - name: Install the tools of the kits
+        uses: jdx/mise-action@v5
+        with:
+          working_directory: templates/core/kit-terraform-aws/references
+
+      - name: Install skill-tools
+        run: uv tool install --python 3.13 ./tools/skill-tools
+
+      - name: Install the kits and break their rules
+        working-directory: templates
+        run: uv run --no-project --python 3.13 core/check_kits.py
+
   # Not in the uv workspace, and the tools repository has no pnpm workspace of its own.
   npminspect:
     runs-on: ubuntu-latest

@@ -49,7 +49,7 @@ TOOLS = ("node", "pnpm", "python", "terraform", "uv")
 ALIGNED_COMPONENTS = {"node": 1, "python": 2, "terraform": 2, "pnpm": 3}
 
 # Never read: upstream mirrors, vendored packages, compiled agentic workflows, plans,
-# templates, test data, and the ai-logs VM that is about to be retired.
+# templates (except the kits below), test data, and the ai-logs VM that is about to be retired.
 EXCLUDED = (
     "**/output/**",
     "**/node_modules/**",
@@ -61,6 +61,9 @@ EXCLUDED = (
     "infra/ai-logs/docker/**",
     "infra/ai-logs/terraform/*.tf",
 )
+# Read even though EXCLUDED covers them (a glob cannot say "except"): a kit hands its versions
+# to new repositories, so they must not fall behind the ones used here.
+INCLUDED = ("templates/core/kit-*/**",)
 
 Version = tuple[int, ...]
 
@@ -457,6 +460,12 @@ READERS: tuple[tuple[str, Reader], ...] = (
 )
 
 
+def is_excluded(path: PurePosixPath) -> bool:
+    if any(path.full_match(glob) for glob in INCLUDED):
+        return False
+    return any(path.full_match(glob) for glob in EXCLUDED)
+
+
 def collect(
     paths: Iterable[str], read: Callable[[str], str | None]
 ) -> tuple[list[Declaration], list[str]]:
@@ -465,7 +474,7 @@ def collect(
     problems: list[str] = []
     for path in sorted(set(paths)):
         pure = PurePosixPath(path)
-        if any(pure.full_match(glob) for glob in EXCLUDED):
+        if is_excluded(pure):
             continue
         reader = next((r for glob, r in READERS if pure.full_match(glob)), None)
         text = read(path) if reader else None
