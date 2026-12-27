@@ -3,7 +3,7 @@ type: Plan
 status: implementing-in-progress
 steps: # 上から実行順
   usecases: done # tools のプランの Step 1
-  server: todo # infra のプランの Step 1〜5
+  server: in-progress # infra のプランの Step 1〜5
   hook: todo # agent-compat のプラン
   cli: todo # tools のプランの Step 2〜4
   registry: todo # 置き場所の基準の例外と、導入の案内
