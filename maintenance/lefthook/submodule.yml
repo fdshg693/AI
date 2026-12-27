@@ -36,7 +36,6 @@ pre-commit:
               - "hooks/agent-tooling/agent_tooling/core/**"
               - "hooks/agent-tooling/agent_tooling/hooks/common/**"
               - "hooks/agent-tooling/agent_tooling/hooks/scenarios/**"
-              - "hooks/agent-tooling/agent_tooling/adapters/**"
               - "hooks/agent-tooling/agent_tooling/hooks/build/**"
               - "hooks/agent-tooling/agent_tooling/notify/**"
               - "hooks/agent-tooling/agent-hook-kit.toml"

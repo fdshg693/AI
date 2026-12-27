@@ -49,7 +49,7 @@ just analyze --report-only --top 50   # collector を回さず、レポートだ
 - knip の unused-export の多くは「同じファイルの中だけで使っている」もので、定義は消さずに `export` だけを外す。定義ごと消すのは、ファイルの中でも使っていないときだけ。
 - ruff の F401 が `if TYPE_CHECKING:` の中の再 export（`__getattr__` で公開する名前）に出たら、消さずに `from x import Y as Y` と書いて再 export だと示す。
 - vulture と knip の指摘は「消してよい」ではなく「要確認」。動的な呼び出し・エントリポイント・テストからの使用を確かめてから消す。
-- `intentional-copy` は単体で配布できるようにするための複製で、直す対象ではない。配布の単位は、スキル 1 つ、自分の `pyproject.toml`／`package.json` を持つパッケージ 1 つ（ルートのものは数えない）、Kilo のプラグインの `.ts` 1 ファイル。単位が違うファイル同士と、スキルとその外のファイルの重複をこれに分ける（判定は [collectors/jscpd.py](../scripts/analysis/collectors/jscpd.py) の `is_intentional_copy`）。パッケージをまたぐ重複を共通パッケージにまとめるかは、依存を足して単体インストールを変える判断なので、件数ではなく必要になったときにユーザーと決める。レポートの末尾に置き、ホットスポットの根拠にも数えない。
+- `intentional-copy` は単体で配布できるようにするための複製で、直す対象ではない。配布の単位は、スキル 1 つ、自分の `pyproject.toml`／`package.json` を持つパッケージ 1 つ（ルートのものは数えない）。単位が違うファイル同士と、スキルとその外のファイルの重複をこれに分ける（判定は [collectors/jscpd.py](../scripts/analysis/collectors/jscpd.py) の `is_intentional_copy`）。パッケージをまたぐ重複を共通パッケージにまとめるかは、依存を足して単体インストールを変える判断なので、件数ではなく必要になったときにユーザーと決める。レポートの末尾に置き、ホットスポットの根拠にも数えない。
 - 次の指摘は、調べたうえで残している。レポートに出続けるが直さない。
   - ruff の B023（`tools/skill-tools/skill_tools/workflows/__init__.py` の `add_skill`）: 誤検知。定義した反復の中でしか呼ばない再帰関数。
   - ruff の SIM115（`workflow/automation` の `NamedTemporaryFile(delete=False)`）: `with` に変えると、書き込みに失敗したとき一時ファイルを消す `finally` との順序が変わる。
