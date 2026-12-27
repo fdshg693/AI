@@ -5,7 +5,7 @@ steps: # 上から実行順
   01-checks-and-list: paused
   02-template-guide: done
   03-switch-links-and-rules: done
-  04-move-idle-plans: in-progress
+  04-move-idle-plans: done
   05-move-active-plans: todo
   99-wrap-up: todo
 ---

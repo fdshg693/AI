@@ -69,6 +69,7 @@ type: Plan Step
 - **済んだこと**: `auto_refactor` 以外の作業単位すべて
 - **残り**: `auto_refactor` の対象外と警告
 - **次にやること**: `auto_refactor/cli.py` が `plan_warnings` に渡す `plans` を、サブモジュール直下の実体の `plans/` にも広げ、`scope.toml` の対象外に足す
+- **それまでの影響**: `plan_warnings` はアンブレラの `plans/` しか見ないので、`skills/plans/` に移した `repo-learning-coach` を「終わったプランが対象外の一覧に残っている」と誤って警告する（Step 4 で移した）。プランは続いているので、`scope.toml` の対象外は消さない
 - **再開条件**: `workflow` に未コミットの変更が無く、`auto-refactor-improvements` の Step 1 が区切りにあること。Step 2 は先に進めてよい
 
 ## 作業単位

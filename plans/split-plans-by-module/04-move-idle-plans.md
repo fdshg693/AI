@@ -55,6 +55,7 @@ Step 3 が `main` に入り、全端末で移行が済んでいること。済�
 
 ## 計画との差分
 
+- 着手条件（Step 3 が `main` に入り、全端末で移行済み）を満たす前に、ユーザーの了承（2026-12-27）を得て進めた。リモートの全ブランチに未取り込みの更新が無いことは確かめた。
 - `knowledge-vault-sample` は、アンブレラを経由せず `templates/plans/` に直接作った。二度書きになるため。
 - `skill-tools-windows-tests` は、番号を再利用しない決まりに合わせて `07-windows-tests` とし、`steps` で `04-windows-ci` の前に置いた。
 - アンブレラに残る 2 件は `plans/maintenance-windows-fixes.md` にした。
@@ -64,8 +65,8 @@ Step 3 が `main` に入り、全端末で移行が済んでいること。済�
 - [x] `plan-locks`
 - [x] `windows-tests-and-vault-sample.md` の分割（`skill-tools-1-0` への統合を含む。アンブレラの中で行う）
 - [x] 分割した `knowledge-vault-sample` を `templates` へ
-- [ ] `skill-tools-1-0`
-- [ ] `repo-learning-coach`
+- [x] `skill-tools-1-0`
+- [x] `repo-learning-coach`
 
 ## 進め方
 
