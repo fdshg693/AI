@@ -66,7 +66,7 @@ dev = [
 
 [[package]]
 name = "agent-hook-kit"
-version = "0.3.15"
+version = "0.4.0"
 source = { editable = "agent-compat/hooks/agent-hook-kit" }
 
 [package.optional-dependencies]
@@ -178,7 +178,7 @@ provides-extras = ["claude", "codex", "cursor", "copilot"]
 
 [[package]]
 name = "agentflow-workflows"
-version = "0.3.24"
+version = "0.3.26"
 source = { editable = "workflow/agentflow-workflows" }
 dependencies = [
     { name = "agentflow" },
