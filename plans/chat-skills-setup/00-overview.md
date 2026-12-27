@@ -4,7 +4,7 @@ status: implementing-in-progress
 steps: # 上から実行順
   01-confirm-scope: done
   02-create-submodule: done
-  03-move-skills: in-progress
+  03-move-skills: done
   99-wrap-up: todo
 ---
 

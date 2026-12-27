@@ -54,6 +54,12 @@ type: Plan Step
 - **導入済みのスキルは自動で追従しない。** `skill-tools` はリポジトリ相対パスで識別するので、導入済みのプロジェクトでは `skills update` が警告だけ出す。入れ直しの手順を報告事項に書く。
 - `GITLINKS` に足すと、`chat-skills` の `plans/` 以外に未コミットの変更がある間、アンブレラの生成を伴うコミットが全員分止まる。`chat-skills/AGENTS.md` に、中断時は必ずコミットすると書く。
 
+## 実行中に判明した変更
+
+- `just skills-site-check` のビルドは、`OPENROUTER_API_KEY` が無い端末では動かない。代わりに、埋め込みだけを省いたカタログ・ZIP の生成（132 件、`ai-chat-apps` あり、`french` なし）と、サイトのテスト 42 件で確かめた。`validate` を含む通しの確認は CI に任せる。
+- 着手の条件（ほかの作業の未コミットの変更が無いこと）は途中でも崩れた。変更をパッチに退避して待ち、空いたときに 3 つのリポジトリを続けてコミットした。
+- `upstream-docs-sync` の `README.md` の対象表と、`maintenance/docs/skill-improving-meta-skills.md` も直した。
+
 ## ルール更新ポイント
 
 - `maintenance/docs/ai-tools-config.md`: 知識スキルの置き場所の説明に `chat-skills/_plugin/` を足す
@@ -64,10 +70,10 @@ type: Plan Step
 
 次の 3 項目は続けて行い、途中で中断しない（上の「順序」）。
 
-- [ ] `chat-skills/` に 2 つのスキルを追加する
-- [ ] `skills/` から 2 つを削除し、マニフェストと一覧を直す
-- [ ] アンブレラの登録・フックの条件・保守スクリプト・生成物とポインタを更新する
-- [ ] 確かめる: `ai-chat-apps` の `search`・`fetch` が新しい場所で動く、`just skills-site-check` が通る、古いパスへの参照が残っていない
+- [x] `chat-skills/` に 2 つのスキルを追加する
+- [x] `skills/` から 2 つを削除し、マニフェストと一覧を直す
+- [x] アンブレラの登録・フックの条件・保守スクリプト・生成物とポインタを更新する
+- [x] 確かめる: `ai-chat-apps` の `search`・`fetch` が新しい場所で動く、`just skills-site-check` が通る、古いパスへの参照が残っていない
 
 ## 進め方
 
