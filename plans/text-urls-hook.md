@@ -12,7 +12,7 @@ steps: # 上から実行順
 
 # コミット時の URL 検査と、既存の切れた URL の修正 実装プラン
 
-`tools` のプラン `textgraph-urls`（`tools/plans/textgraph-urls/`）で作る `textgraph urls` を、このリポジトリのコミットに組み込む。**`textgraph-urls` の `status` が `implementing-done` になるまで着手しない。**
+`textgraph urls`（`tools/textgraph`、2026-12-27 に完成）を、このリポジトリのコミットに組み込む。先に待つ作業は無い。
 
 ## やること
 
