@@ -42,6 +42,7 @@ type: Plan Step
 
 ## 決定事項・注意点／落とし穴
 
+- **着手の条件**: `skills`・`tools`・`agent-compat`・`workflow` に別の作業の未コミットの変更が無く、ポインタも揃っていること。残っていると、アンブレラの生成を伴うコミットをフックが止め、途中で中断することになる。`just branch-status` で確かめる。
 - `ai-chat-apps` は Codex・Copilot・Cursor にも `ai-tools-knowledge` の一部として届いている。移動先は Claude Code にだけ登録し、ほかのツール向けのマニフェストは要望が出てから足す。届かなくなることは報告事項に書く。
 - **順序**: 次の順で行う。`ai-chat-apps` は `needs_skills` を持ち、登録前の場所にあると `skill-needs-check` がコミットを止める（ほかの人の `SKILL.md` のコミットも止まる）。`skills/CATALOG.md` も登録済みのプラグインにしか作られない。
   1. アンブレラの `registry/ai-tools.yaml` を直してステージする（コミットしない）。未ステージだと `skills` 側の一覧の検査が止まる。

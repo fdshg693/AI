@@ -3,7 +3,7 @@ type: Plan
 status: implementing-in-progress
 steps: # 上から実行順
   01-confirm-scope: done
-  02-create-submodule: paused
+  02-create-submodule: done
   03-move-skills: todo
   99-wrap-up: todo
 ---
