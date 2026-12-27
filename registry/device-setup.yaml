@@ -173,7 +173,7 @@ items:
 
   - id: hook-aim-key
     title: aim を呼ぶフックの前提（`aim` と OpenRouter のキー）
-    why: 要約や翻訳をしないまま素通りする
+    why: 要約・翻訳・スキルの提示をしないまま素通りする
     level: required
     scope: device
     when:
@@ -181,6 +181,7 @@ items:
         - hook: summarize_read
         - hook: summarize_webfetch
         - hook: translate_prompt
+        - hook: recommend_skills
     checks:
       - command: { name: aim }
       - any_of:
@@ -224,13 +225,12 @@ items:
 
   - id: openrouter-key
     title: OpenRouter の API キー
-    why: "`aim`・`aim2`・`pwdo` と `pwq` の LLM 機能がエラーになるか、その機能だけ使えない。`skill-tools index` は意味検索を使わず、語彙検索だけになる"
+    why: "`aim`・`pwdo` と `pwq` の LLM 機能がエラーになるか、その機能だけ使えない。`skill-tools index` は意味検索を使わず、語彙検索だけになる"
     level: optional
     scope: device
     when:
       any:
         - command: aim
-        - command: aim2
         - command: pwq
         - command: pwdo
     checks:
@@ -240,7 +240,7 @@ items:
     by_user: true
     doc: tools/llm/aim/README.md
     covers:
-      tools: [aim, aim2, pwq, pwdo]
+      tools: [aim, pwq, pwdo]
       env: [OPENROUTER_API_KEY]
 
   - id: tav-key
@@ -475,21 +475,6 @@ items:
     doc: tools/llm/aim/README.md
     covers:
       local_configs: [tools/llm/aim/models.json]
-
-  - id: checkout-models-aim2
-    title: "`aim2` のモデル一覧"
-    why: 起動時にエラーになる
-    level: optional
-    scope: checkout
-    when:
-      any:
-        - command: aim2
-    checks:
-      - file: tools/llm/aim2/models.json
-    fix: "`tools/llm/aim2/models.json.example` を `models.json` にコピーする"
-    doc: tools/llm/aim2/README.md
-    covers:
-      local_configs: [tools/llm/aim2/models.json]
 
   - id: checkout-models-pwq
     title: "`pwq` のモデル一覧"

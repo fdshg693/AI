@@ -27,7 +27,7 @@
 #
 # Each entry may have description: a repo-relative locator
 # `<path>[#<dotted key>]` pointing at that tool's one-line summary, e.g.
-# tools/llm/aim/pyproject.toml#project.description. The path is relative to this
+# tools/llm/aim/package.json#description. The path is relative to this
 # file (the same base as `install`). TOML / JSON / YAML targets require the
 # `#key`; any other target (README.md, ...) is read as plain text, using its
 # first heading line (after skipping YAML frontmatter). The summary source is
@@ -86,13 +86,8 @@ tools:
     description: tools/coding-agent/agents-rules/pyproject.toml#project.description
   aim:
     path: tools/llm/aim
-    install: "uv tool install --editable tools/llm/aim"
-    description: tools/llm/aim/README.md
-    release: true
-  aim2:
-    path: tools/llm/aim2
-    install: "cd tools/llm/aim2 && pnpm add -g ."
-    description: tools/llm/aim2/package.json#description
+    install: "cd tools/llm/aim && pnpm add -g ."
+    description: tools/llm/aim/package.json#description
   awsdocs:
     path: tools/web-research/awsdocs
     install: "uv tool install --editable tools/web-research/awsdocs"

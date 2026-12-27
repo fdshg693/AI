@@ -9,7 +9,7 @@ packages:
   - "tools/linear-cli"
   - "tools/npminspect"
   - "tools/openrouter"
-  - "tools/llm/aim2"
+  - "tools/llm/aim"
   - "tools/browser/pwq"
   - "tools/browser/pwdo"
 # Adopt a release only after 7 days (policy.cooldown_days in registry/versions.yaml), in minutes.

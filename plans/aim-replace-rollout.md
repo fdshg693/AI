@@ -3,7 +3,7 @@ type: Plan
 status: implementing-in-progress
 steps: # 上から実行順
   prepare: done # tools のプランの prepare と、agent-compat のプラン
-  swap: todo # tools のプランの swap と、アンブレラの登録・workspace を続けて行う
+  swap: done # tools のプランの swap と、アンブレラの登録・workspace を続けて行う
   callers: todo # skills のプランと、workflow の 1 か所
   docs: todo # アンブレラの文書
   install: todo # この Mac に入れて動かす
@@ -136,5 +136,8 @@ Python 製の `tools/llm/aim` を完全に廃止し、Node 製の `tools/llm/aim
 - [ ] 新しい aim はプロンプトと応答をログに残すので、`recommend_skills` を入れると、送信したプロンプト（先頭 4,000 字）が、まとまり（スキル 30 件ずつ）の数だけ aim のログに溜まる（prepare）
 - [ ] `summarize_read`・`summarize_webfetch`・`translate_prompt` は `--no-expand` を付けずに `aim` を呼ぶので、渡した本文の中の `@path` を展開しうる。直すなら、`run_aim` に `expand_paths=False` を渡す（prepare）
 - [ ] `recommend_skills` は `uv run` で動くので、PATH より先に `.venv/bin/aim` を見つける。旧 `aim` がそこに残っている間は、新しい `aim` を入れても旧版が `--no-expand` でエラーになり、何も提示されない。`swap` の `uv sync --all-packages` で消えたことを確かめる（prepare）
+- [ ] `registry/repo-tools.yaml` の `aim` の `install`（`cd tools/llm/aim && pnpm add -g .`）はビルドをしない。`dist/` は git に無いので、新しい clone で `skill-tools tools install aim` を使うと、動かない `aim` が入る見込み（未実行。aim2 のときから同じ）。`install` では `just --justfile docs/integrations/justfile aim-local`（ビルドもする）を使う。直すなら、`aim-cli` スキルの `requires_install` と `registry/meta_field.yaml` の例も揃える（swap）
+- [ ] `pnpm-workspace.yaml` のパスを変えて普通に `pnpm install` すると、関係の無い `ai` と `zod` の版まで上がった。`pnpm-lock.yaml` のキーだけを書き換えて避けた（swap）
+- [ ] `uv sync --all-packages` は、extra で入れた `cursor-sdk`・`github-copilot-sdk`・`openai-codex` を `.venv` から外す（swap）
 
 ## 完了記録

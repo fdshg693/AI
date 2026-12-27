@@ -83,9 +83,6 @@ local_configs:
   - path: tools/llm/aim/models.json
     example: tools/llm/aim/models.json.example
     reason: Per-machine model list for aim.
-  - path: tools/llm/aim2/models.json
-    example: tools/llm/aim2/models.json.example
-    reason: Per-machine model list for aim2.
   - path: workflow/agentflow-workflows/.env
     example: workflow/agentflow-workflows/.env.example
     reason: Optional API credentials for the configured workflow cores.

@@ -30,7 +30,6 @@ members = [
     "agentflow-workflows",
     "agents-rules",
     "ai-usage-cli",
-    "aim-cli",
     "automation",
     "awsdocs-cli",
     "azspeech",
@@ -283,21 +282,6 @@ dependencies = [
 requires-dist = [
     { name = "pyte", marker = "sys_platform == 'win32'", specifier = ">=0.8,<0.9" },
     { name = "pywinpty", marker = "sys_platform == 'win32'", specifier = ">=2.0,<4" },
-]
-
-[[package]]
-name = "aim-cli"
-version = "0.1.23"
-source = { editable = "tools/llm/aim" }
-dependencies = [
-    { name = "openrouter" },
-    { name = "python-dotenv" },
-]
-
-[package.metadata]
-requires-dist = [
-    { name = "openrouter", specifier = ">=1.1.38,<2" },
-    { name = "python-dotenv", specifier = ">=1.2.2,<2" },
 ]
 
 [[package]]
@@ -1770,15 +1754,6 @@ wheels = [
 ]
 
 [[package]]
-name = "jsonpath-python"
-version = "1.1.6"
-source = { registry = "https://pypi.org/simple" }
-sdist = { url = "https://files.pythonhosted.org/packages/98/18/4ca8742534a5993ff383f7602e325ce2d5d7cc93d72ac5e1cdedbea8a458/jsonpath_python-1.1.6.tar.gz", hash = "sha256:dded9932b4ec41fb8726e09c83afa4e6be618f938c2db287cc2a81723c639671", size = 88178, upload-time = "2026-05-07T01:26:34.482Z" }
-wheels = [
-    { url = "https://files.pythonhosted.org/packages/55/8a/1270a6803bd821cbfcdda387eaa13cb41a7b1f7b9bd145979b3bfb9d6cb7/jsonpath_python-1.1.6-py3-none-any.whl", hash = "sha256:a1c50afd8d3fbbaf47a4873bc890dcb3c15da96f5c020327977d844d8731a2d4", size = 14453, upload-time = "2026-05-07T01:26:33.306Z" },
-]
-
-[[package]]
 name = "jsonpointer"
 version = "3.1.1"
 source = { registry = "https://pypi.org/simple" }
@@ -2183,21 +2158,6 @@ dependencies = [
 sdist = { url = "https://files.pythonhosted.org/packages/2b/32/0c9bd3e4e847cd6117b64dbef4cf810faa9cdbd6689323b811569cc8a1b8/openapi_pydantic-0.6.0.tar.gz", hash = "sha256:11f3ac6ad41521fc156381ec587246b0c0ecea523bd9565ed74d3e7fac9d91cd", size = 1667049, upload-time = "2026-10-02T12:20:00.508Z" }
 wheels = [
     { url = "https://files.pythonhosted.org/packages/31/57/9d3eb823a03c33e9d4c810e6a3276e3a6dc820a7fdc0961db2c04e613817/openapi_pydantic-0.6.0-py3-none-any.whl", hash = "sha256:8bd6d548a250da37db96f461bcd52b3468e8834ad7d6db14b00a6b2ebbd163a3", size = 96931, upload-time = "2026-10-02T12:19:58.917Z" },
-]
-
-[[package]]
-name = "openrouter"
-version = "1.1.38"
-source = { registry = "https://pypi.org/simple" }
-dependencies = [
-    { name = "httpcore" },
-    { name = "httpx" },
-    { name = "jsonpath-python" },
-    { name = "pydantic" },
-]
-sdist = { url = "https://files.pythonhosted.org/packages/90/86/d3546ca9e28eef94b7a6619bca704ca97b8cb7ea4add45731776c9038171/openrouter-1.1.38.tar.gz", hash = "sha256:78635417939c12c2fb673103b6e6f2070c290e8a6f83fe2001a87b1fad8231de", size = 416373, upload-time = "2026-08-09T02:27:19.668Z" }
-wheels = [
-    { url = "https://files.pythonhosted.org/packages/9c/c6/f3ffd474d2b9a8bedf5827405ecb790f95844aff1f27f8c902427928f4b5/openrouter-1.1.38-py3-none-any.whl", hash = "sha256:98638d9c3fd1b9c66a510940731c7167bd8b0f4e765394347970379a3b244f29", size = 902733, upload-time = "2026-08-09T02:27:18.271Z" },
 ]
 
 [[package]]
@@ -3252,7 +3212,7 @@ wheels = [
 
 [[package]]
 name = "skill-tools"
-version = "0.48.0"
+version = "0.48.1"
 source = { editable = "tools/skill-tools" }
 dependencies = [
     { name = "pathspec" },
@@ -3302,7 +3262,7 @@ wheels = [
 
 [[package]]
 name = "tav-cli"
-version = "3.2.16"
+version = "3.2.17"
 source = { editable = "tools/web-research/tav-cli" }
 dependencies = [
     { name = "tavily-python" },
