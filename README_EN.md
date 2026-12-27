@@ -61,7 +61,7 @@ Skill bodies live in one place only, as Claude Code plugins (`skills/plugins/`, 
   - [.github/](.github/) — Copilot settings (`copilot/settings.json`), instructions, marketplace definition (`plugin/marketplace.json`, pointing at the root `plugin.json` of `skills/plugins/ai-tools-knowledge`), and CI GitHub Actions workflows
 
 - **Cursor**
-  - [.cursor/](.cursor/) — Config folder read by Cursor. `.cursor/rules/` is intentionally empty because it would duplicate the nested AGENTS.md files (see `.cursor/rules/README.md` for why). The plugin is `skills/plugins/ai-tools-knowledge` (ships `.cursor-plugin/plugin.json`)
+  - [.cursor/](.cursor/) — Config folder read by Cursor. `.cursor/rules/` is intentionally empty because it would duplicate the nested AGENTS.md files (see `.cursor/README.md` for why). The plugin is `skills/plugins/ai-tools-knowledge` (ships `.cursor-plugin/plugin.json`)
 
 - **Antigravity**
   - [_agents/](_agents/) — Antigravity workspace plugins (`_agents/plugins/`). `antigravity-meta` is a gitignored copy of `skills/plugins/ai-tools-knowledge` made by `just agent-compat-sync`. Used separately from `.agents/` (see `_agents/README.md`)
