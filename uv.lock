@@ -66,7 +66,7 @@ dev = [
 
 [[package]]
 name = "agent-hook-kit"
-version = "0.3.9"
+version = "0.3.11"
 source = { editable = "agent-compat/hooks/agent-hook-kit" }
 
 [package.optional-dependencies]
