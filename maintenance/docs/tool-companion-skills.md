@@ -49,7 +49,7 @@ meta:
 
 ### 取得
 
-`feedback add`はファイルに保存する。グローバル設定で送信に同意した端末では、同じ内容（本文を含む）を収集APIへも送る（既定では送らない。スキルの実行や埋め込みなど、ほかのAPIは呼ばない）。送信に失敗しても保存の結果は変わらない。送る内容と止め方は`tools/skill-tools/docs/telemetry.md`。各フラグの正本は`skill-tools feedback add --help`。
+`feedback add`はファイルに保存する。グローバル設定で送信に同意した端末では、同じ内容（本文を含む）に送信者の名前（設定の`telemetry.user`、無ければグローバルのGitの`user.name`）を付けて収集APIへも送る（既定では送らない。スキルの実行や埋め込みなど、ほかのAPIは呼ばない）。送信に失敗しても保存の結果は変わらない。送る内容と止め方は`tools/skill-tools/docs/telemetry.md`。各フラグの正本は`skill-tools feedback add --help`。
 
 ```bash
 skill-tools feedback add <name> [--kind skill|tool|hook|template] [--title "<1行>"] [--text "<本文>"]

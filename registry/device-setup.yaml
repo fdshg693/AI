@@ -690,7 +690,7 @@ items:
 no_setup:
   - kind: infra
     names: [skill-tools-telemetry]
-    reason: skill-tools は既定では送らない。送信に協力するときと、届いたフィードバックを読むとき（feedback list --cloud。AWS CLI のログインが要る）だけ設定する。フォルダを変えてコミットする端末では、pre-commit のために mise install が要る（README の「端末側の設定」）
+    reason: skill-tools は既定では送らない。送信に協力するときと、届いたフィードバックを読むとき（feedback list --cloud。AWS CLI のログインが要る）だけ設定する。届いた分を読む端末では、自分の端末を増やしたら、その端末の install_id をグローバル設定の telemetry.my_installs に足す（ID は公開しない。tools/skill-tools/docs/telemetry.md）。フォルダを変えてコミットする端末では、pre-commit のために mise install が要る（README の「端末側の設定」）
   - kind: infra
     names: [plans]
     reason: 基盤ではなく、infra のプランの置き場所
