@@ -1,12 +1,12 @@
 ---
 type: Plan
-status: implementing-started
+status: implementing-in-progress
 steps: # 上から実行順
-  01-report-and-list: paused
-  02-leaked-processes: paused
-  03-review-followup: paused
-  04-test-inputs: paused
-  05-measure: todo
+  01-report-and-list: done
+  02-leaked-processes: done
+  03-review-followup: done
+  04-test-inputs: done
+  05-measure: in-progress
   99-wrap-up: todo
 ---
 

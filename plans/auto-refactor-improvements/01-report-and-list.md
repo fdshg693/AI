@@ -6,13 +6,6 @@ type: Plan Step
 
 `{AR}` は `workflow/agentflow-workflows/src/agentflow_workflows/auto_refactor`。
 
-## 中断メモ
-
-- **済んだこと**: 実装・テスト・文書（`workflow` の `e7dc820`・`9859254`・`65a68f1`）と、クローンでの確認（全テスト・全解析・コミット時の検査に合格）
-- **残り**: アンブレラの `workflow` のポインタと、`maintenance/` の 2 ファイル（`docs/auto-refactor.md`・`running-auto-refactor/SKILL.md`。変更済みで未コミット）のコミット
-- **次にやること**: `workflow` と上の 2 ファイルを `git add` して committing のラッパーでコミットし、このステップを `done` にする
-- **再開条件**: 別の作業が進めた `agent-compat` の HEAD（`53aeb19`）が、アンブレラに記録されていること。ずれている間は、フックがポインタのコミットを止める
-
 ## やること
 
 1. サイクルの途中の不合格（足したテストのゲート・変更のゲート・レビュー）を、回ごとに状態へ残し、`report.md` に載せる。「変更がありません」のときは、直す役の最後の答えも載せる。
@@ -90,7 +83,7 @@ type: Plan Step
 - [x] 見逃しの要約と、確認事項と答えの移動
 - [x] `list` のコミットの数と、`scope.toml` の掃除
 - [x] 文書とスキルの更新、クローンでの確認
-- [ ] `maintenance/` の文書とポインタのコミット
+- [x] `maintenance/` の文書とポインタのコミット
 
 ## 進め方
 

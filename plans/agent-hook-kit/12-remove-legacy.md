@@ -79,9 +79,9 @@ type: Plan Step
 ## 中断メモ
 
 - **済んだこと**: コードと文書（`eac97d8`・`8643d8c`・`4fa4918`）、入れ済みのフックの更新（グローバルも。登録は変わっていない）、サブモジュールの push、タグ `agent-hook-kit-v0.2.0`（`8643d8c`）と公開版の確認
-- **残り**: アンブレラのコミット（`agent-compat`・`skills`・`tools` のポインタと、`maintenance/` の 5 ファイル: `docs/hook-distribution.md`・`docs/static-analysis.md`・`lefthook/submodule.yml`・`scripts/analysis/collectors/jscpd.py`・`scripts/tests/test_analysis_collectors_jscpd.py`）と push
-- **次にやること**: 上のファイルをステージしてコミットし、push する
-- **再開条件**: `workflow` の HEAD がアンブレラに記録されているか、同じコミットに含めてよいこと。ずれている間はフックが止める。`auto-refactor-improvements` の Step 1・2 も `agent-compat` のポインタを待っているので、1 つのコミットにまとめると両方が進む
+- **残り**: アンブレラの push（コミットは `5d48b1f`。`auto-refactor-improvements` の分とまとめた）
+- **次にやること**: アンブレラを push し、このステップを `done` にする
+- **再開条件**: ユーザーが push を了承する
 
 ## 進め方
 
