@@ -65,7 +65,7 @@ pull のあとは `just sub-init`。サブモジュールの中でコミット�
   - [.github/](.github/) — Copilot 設定（`copilot/settings.json`）、instructions、マーケットプレイス定義（`plugin/marketplace.json`。`skills/plugins/ai-tools-knowledge` のルート `plugin.json` を指す）、および CI 用 GitHub Actions workflows
 
 - **Cursor**
-  - [.cursor/](.cursor/) — Cursor が読む設定フォルダ。`.cursor/rules/` はネストした AGENTS.md と重複するため意図的に空（理由は `.cursor/rules/README.md` 参照）。プラグインは `skills/plugins/ai-tools-knowledge`（`.cursor-plugin/plugin.json` を同梱）
+  - [.cursor/](.cursor/) — Cursor が読む設定フォルダ。`.cursor/rules/` はネストした AGENTS.md と重複するため意図的に空（理由は `.cursor/README.md` 参照）。プラグインは `skills/plugins/ai-tools-knowledge`（`.cursor-plugin/plugin.json` を同梱）
 
 - **Antigravity**
   - [_agents/](_agents/) — Antigravity のワークスペースプラグイン置き場（`_agents/plugins/`）。`antigravity-meta` は `skills/plugins/ai-tools-knowledge` から `just agent-compat-sync` で作る gitignore 済みのコピー。`.agents/` と使い分ける（`_agents/README.md` 参照）
