@@ -92,7 +92,7 @@ dev = [
 
 [[package]]
 name = "agent-live"
-version = "0.1.3"
+version = "0.1.4"
 source = { editable = "agent-compat/sessions/agent-live" }
 
 [package.dev-dependencies]
