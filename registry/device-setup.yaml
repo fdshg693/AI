@@ -423,7 +423,7 @@ items:
     fix: 見本の `.claude/skill-tools.hooks.example.yaml` をコピーし、`just hooks-install`
     doc: maintenance/docs/hook-distribution.md
     covers:
-      local_configs: [experiments/.claude/skill-tools.hooks.yaml]
+      local_configs: [chat-skills/.claude/skill-tools.hooks.yaml, experiments/.claude/skill-tools.hooks.yaml]
 
   - id: checkout-project-skills
     title: このリポジトリの作業で使うスキル

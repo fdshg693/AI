@@ -29,6 +29,9 @@ local_configs:
   - path: .vscode/settings.json
     example: .vscode/settings.example.jsonc
     reason: Per-machine VS Code workspace settings.
+  - path: chat-skills/.claude/skill-tools.hooks.yaml
+    example: chat-skills/.claude/skill-tools.hooks.example.yaml
+    reason: Local selection of umbrella agent hooks for the chat-skills checkout.
   - path: experiments/.claude/skill-tools.hooks.yaml
     example: experiments/.claude/skill-tools.hooks.example.yaml
     reason: Local selection of umbrella agent hooks for the experiments checkout.
