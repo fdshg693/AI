@@ -149,8 +149,8 @@ jobs:
         working-directory: maintenance/scripts
         run: uv run python -m check.run_workspace_tests --workers 4 workflow/agentflow-workflows
 
-  # Installs each repository kit (templates/core/kit-*) into an empty repository and breaks its
-  # rules one by one. Downloads Terraform providers, so it is not in the jobs above.
+  # Installs each repository kit (templates/core/kit-*) into an empty repository, and the checks
+  # they share into existing ones, and breaks their rules one by one. Downloads Terraform providers, so it is not in the jobs above.
   repo-kits:
     runs-on: ubuntu-latest
     timeout-minutes: 15

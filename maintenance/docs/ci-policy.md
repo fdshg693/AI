@@ -90,7 +90,7 @@ status: draft
 
 ## 必須チェック
 
-`main` への PR は、`umbrella-check.yml` の `check`・`workspace-tests`・`auto-refactor-tests`・`npminspect` が通らないとマージできない。`repo-kits`（`templates/core/kit-*` を空のリポジトリに入れて試す）は、Terraform の provider の配布元の障害で無関係な PR が止まるので必須にしない。失敗したら、マージの前に原因を見る。設定の内容と変え方は [configuring-github スキル](../plugin/skills/configuring-github/SKILL.md#main-の必須チェックruleset)にある。
+`main` への PR は、`umbrella-check.yml` の `check`・`workspace-tests`・`auto-refactor-tests`・`npminspect` が通らないとマージできない。`repo-kits`（`templates/core/kit-*` を空のリポジトリに、検査の部品 `templates/core/terraform-checks` を既存を模したリポジトリに入れて試す）は、Terraform の provider の配布元の障害で無関係な PR が止まるので必須にしない。失敗したら、マージの前に原因を見る。設定の内容と変え方は [configuring-github スキル](../plugin/skills/configuring-github/SKILL.md#main-の必須チェックruleset)にある。
 
 **必須にするのは、すべての PR で動くジョブだけ。** サイトのワークフローは `paths` で絞っている。`paths` で動かなかったチェックは待ち状態のまま残り、関係の無い PR がマージできなくなる。必須のジョブを「関係する変更があるときだけ」にするなら、ワークフローの `paths` でなくジョブの `if` で飛ばす。`if` で飛んだジョブは成功として扱われる。
 
