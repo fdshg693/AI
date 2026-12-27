@@ -41,7 +41,7 @@ pull のあとは `just sub-init`。サブモジュールの中でコミット�
 ### AIツールごとの設定・プラグインルート
 
 各 AI コーディングツール向けの設定フォルダとプラグイン実体フォルダの対応。  
-スキルの実体は Claude Code プラグイン（`skills/plugins/`・`tools/_plugin/`・`agent-compat/_plugin/`・`workflow/_plugin/`）に 1 か所だけ置く。他ツールのフォルダにあるのはマーケットプレイス定義か、`just agent-compat-sync` で作る gitignore 済みのコピー。
+スキルの実体は Claude Code プラグイン（`skills/plugins/`・`tools/_plugin/`・`agent-compat/_plugin/`・`workflow/_plugin/`・`chat-skills/_plugin/`）に 1 か所だけ置く。他ツールのフォルダにあるのはマーケットプレイス定義か、`just agent-compat-sync` で作る gitignore 済みのコピー。
 
 - **Claude Code**
   - [.claude/](.claude/) — このリポジトリ自体を Claude Code で開発するための設定（rules, workflows 等。hooks/ は skill-tools による自己インストール先）
@@ -49,6 +49,7 @@ pull のあとは `just sub-init`。サブモジュールの中でコミット�
   - [tools/_plugin/](tools/_plugin/) — tools/ の CLI に付属する Claude Code プラグイン（`my-tools`。CLI 前提の使い方スキル）
   - [agent-compat/_plugin/](agent-compat/_plugin/) — agent-compat/ の CLI に付属する Claude Code プラグイン（`agent-compat-tools`。`agent-logs`・`agent-live` などの使い方スキル）
   - [workflow/_plugin/](workflow/_plugin/) — workflow/ の登録済み CLI に付属する Claude Code プラグイン（`workflow-tools`。`agentflow-workflows` の使い方スキル）
+  - [chat-skills/_plugin/](chat-skills/_plugin/) — チャットアプリ（ChatGPT・Gemini・Claude）についての知識スキルの Claude Code プラグイン（`chat-apps-knowledge`）。チャットの中で動くスキル `chat-skills/skills/` は含まない
   - [.claude-plugin/](.claude-plugin/) — 上記プラグイン群をまとめるマーケットプレイス定義（`marketplace.json`）と skill カタログ（`skill-catalog.json`）
 
 - **Cline**

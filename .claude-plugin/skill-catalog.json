@@ -17,16 +17,18 @@
       "description": "Python ライブラリ `agent_hook_kit` を import して、AI コーディングツール（Claude Code・Codex・Cursor・GitHub Copilot・Antigravity・Kilo Code）のフックを自分のリポジトリに作る手順とコード例。1 つの関数を書けば複数のツールで動き、型検査とテストもできる。「危険なコマンドや特定ファイルの編集を止めるフックを作りたい」「セッション開始時や編集後に文脈を渡したい」「同じフックを Claude Code と Codex の両方で動かしたい」「フックを Python で、テスト付きで書きたい」「`agent_hook_kit` を使ったコードを直したい」ときに使う。生の JSON やシェルで書く Claude Code だけのフックの仕様は writing-hooks、できあいのフックを入れるだけなら skill-tools-cli を使う。"
     }
   ],
+  "chat-skills/_plugin/chat-apps-knowledge": [
+    {
+      "path": "chat-skills/_plugin/chat-apps-knowledge/skills/ai-chat-apps",
+      "name": "ai-chat-apps",
+      "description": "Use when answering questions about the consumer chat apps ChatGPT (chatgpt.com), Gemini (gemini.google.com) and Claude (claude.ai), including their Windows/macOS desktop apps — features, settings, how-to steps, plan limits and availability, or how equivalent features map across the three (projects/notebooks, custom GPTs/Gems/skills/plugins, connectors/apps/custom MCP, memory, deep research, canvas/artifacts, agents). Grounds answers in the official help centers and release notes instead of training-data memory, which goes stale quickly here (features are renamed and retired often). Not for the OpenAI, Gemini or Claude APIs, Claude Code, Codex or Gemini CLI."
+    }
+  ],
   "skills/plugins/ai-tools-knowledge": [
     {
       "path": "skills/plugins/ai-tools-knowledge/skills/agy-cli-docs",
       "name": "agy-cli-docs",
       "description": "Use when answering questions about the `agy` command's CLI interface — options, flags, and subcommands (e.g. -p/--print, --model, --mode, --sandbox, agent, models, plugin/plugins, install, update, changelog). Grounds answers in the CLI's own `agy --help` output instead of training-data memory, which may be stale. For Antigravity feature/settings concepts documented on the official site (skills, rules, plugins, hooks, sandbox, permissions), use antigravity-docs instead."
-    },
-    {
-      "path": "skills/plugins/ai-tools-knowledge/skills/ai-chat-apps",
-      "name": "ai-chat-apps",
-      "description": "Use when answering questions about the consumer chat apps ChatGPT (chatgpt.com), Gemini (gemini.google.com) and Claude (claude.ai), including their Windows/macOS desktop apps — features, settings, how-to steps, plan limits and availability, or how equivalent features map across the three (projects/notebooks, custom GPTs/Gems/skills/plugins, connectors/apps/custom MCP, memory, deep research, canvas/artifacts, agents). Grounds answers in the official help centers and release notes instead of training-data memory, which goes stale quickly here (features are renamed and retired often). Not for the OpenAI, Gemini or Claude APIs, Claude Code, Codex or Gemini CLI."
     },
     {
       "path": "skills/plugins/ai-tools-knowledge/skills/antigravity-docs",
@@ -480,11 +482,6 @@
     }
   ],
   "skills/plugins/no-code": [
-    {
-      "path": "skills/plugins/no-code/skills/french",
-      "name": "french",
-      "description": "Skill to help user learn French."
-    },
     {
       "path": "skills/plugins/no-code/skills/interactive-learning",
       "name": "interactive-learning",
