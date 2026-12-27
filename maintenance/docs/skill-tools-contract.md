@@ -129,6 +129,16 @@ skills-site と同じ除外設定を skill-tools も尊重する。`exclude.sour
 
 スキルに同梱物を足すときは、「git管理されているか」「このポリシーで落ちないか」を確認する。`uv run --project` で同梱CLIを動かすスキルが `uv.lock` をコミットしているのはこのためである。
 
+### 9. スキルの `repo-notes/` — リポジトリごとのメモ
+
+スキルのフォルダの `repo-notes/<repo_id>/<名前>.md` は、そのスキルを使うリポジトリごとのメモとして扱う（0.44.0 から。試験的）。導入先には自分の `repo_id` の分と、設定 `repo_notes.include` で選んだ分だけが入る（[configuration.md](../../tools/skill-tools/docs/configuration.md#repo_notes)）。
+
+- 置くのは `<repo_id>`（小文字の `owner/repo` など）のフォルダの直下の Markdown だけ。サブフォルダを作らない。ほかの置き方・ほかの種類のファイルは配らない。
+- `repo-notes/` の下の `SKILL.md` は、スキルとして登録しない。
+- メモだけの変更では `meta.version` を上げない。上げると、そのスキルを入れた全リポジトリに更新が届く。
+- **`tools/skill-tools/.gitignore` の `repo-notes/` の行を消さない。書き方も変えない。** `repo-notes/` を知らない 0.43.x 以前の skill-tools も source のこの行を読むので、これがあればメモを 1 つも配らない。消すと、全リポジトリのメモをすべての導入先に配る。`/repo-notes/` と書くと、古い版は安全でないパターンとして止まる。新しい版は、この行だけをメモに効かせない。
+- このリポジトリは公開なので、push したメモは、フォルダ名のリポジトリ名も含めて公開される。
+
 ## 変更時のチェック
 
 | 変更内容                                 | 確認すること                                                                                             |
@@ -137,6 +147,7 @@ skills-site と同じ除外設定を skill-tools も尊重する。`exclude.sour
 | スキルの追加/移動/リネーム               | frontmatter の `name`/`description`                                                                      |
 | スキルを外部に見せたくない               | `site/skills-site/site-overrides.yaml`                                                                   |
 | `tools/` にCLIを追加                     | `repo-tools.yaml` の `path`/`install`/`description`、`tools list`                                        |
+| スキルに `repo-notes/` を足す            | `tools/skill-tools/.gitignore` に `repo-notes/` の行が残っていること、公開してよい内容か                 |
 | スキルに同梱ファイル（lockfile等）を足す | `tools/skill-tools/.gitignore` と `.skill-tools` の `include:`                                           |
 | フックの追加/変更                        | `hook.yaml` と `build/entries.py` の `ENTRIES`、`generate` 後の `catalog.json`、`skill-tools hooks list` |
 | テンプレートの追加/変更                  | `template.toml` と `CHANGELOG.md`（`templates/core/VERSIONING.md`）、`skill-tools templates list`        |
