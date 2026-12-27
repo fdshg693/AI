@@ -1,12 +1,9 @@
 ---
 type: Plan
 status: implementing-in-progress
-order: 1/2
-blocks:
-  - ../chat-skills-environments/00-overview.md # Step 2（サブモジュールの作成）の後に着手可
 steps: # 上から実行順
   01-confirm-scope: done
-  02-create-submodule: in-progress
+  02-create-submodule: paused
   03-move-skills: todo
   99-wrap-up: todo
 ---
@@ -18,8 +15,8 @@ steps: # 上から実行順
 - ブラウザの AI チャットで使うスキルを、新しいサブモジュール `chat-skills/`（`fdshg693/AI-chat-skills`）で管理する。今のスキルは、ターミナルとファイルを自由に使える AI コーディングエージェントを前提にしていて、チャットにそのまま入れて最適とは限らないため。
 - 既存のチャット関連スキルをそこへ移す。
 - 対応するチャットは Claude・Gemini・ChatGPT の 3 つだけ。ほかへは広げない。
-- 使える環境の検証とスキル作りは、次のプラン [chat-skills-environments](../chat-skills-environments/00-overview.md) で行う。
-- アプリの機能（ブラウザ版 Claude Code、Artifacts など）のスキル化は急がず、[ラフプラン](../chat-app-features/rough/01-initial-idea.md)に積むだけにする。
+- 使える環境の検証とスキル作りは、次のプラン [chat-skills-environments](../../chat-skills/plans/chat-skills-environments/00-overview.md) で行う。
+- アプリの機能（ブラウザ版 Claude Code、Artifacts など）のスキル化は急がず、[ラフプラン](../../chat-skills/plans/chat-app-features/rough/01-initial-idea.md)に積むだけにする。
 
 ## 実装ステップ
 

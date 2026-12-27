@@ -39,7 +39,6 @@ type: Plan Step
 - GitHub リポジトリの作成と最初の push は外から見える操作なので、直前にユーザーの了承を取る。サブモジュールとして記録するコミットは、先に push されていないとほかの端末と CI で取れない。
 - `main` への直接コミットは pre-commit が止める。最初のコミットは、サブモジュールにフックを入れる前に作る。その後 `main` と、この端末の作業ブランチを揃える（`just branch-switch --create`）。
 - `maintenance/docs/index.md` は生成物なので手で直さない。
-- プランを移すと、リポジトリをまたぐ依存は書けない。[chat-skills-environments](../chat-skills-environments/00-overview.md) の `order`・`depends_on` と、本プランの `order`・`blocks` を同時に外す。リンクも直す: 本プランから移動先へのリンク、移すプランの `99-wrap-up.md` から正本へのリンク（`../../../plans/guides/...`）、概要の「仮置き」の注記（消す）、2 つのプランの相互リンク。
 - ほかの人の未コミットの変更を一緒にコミットしない。`maintenance/plugin/skills/` の `SKILL.md` を含むコミットは、`skills`・`tools`・`agent-compat`・`workflow` に未コミットの変更があると止まる。止まったら待つか、ユーザーに相談する。
 
 ## ルール更新ポイント
@@ -52,8 +51,15 @@ type: Plan Step
 - [x] 骨組みを作り、了承を得て push し、`main` と作業ブランチを揃える（`chat-skills`）
 - [x] サブモジュールとして登録し、一覧とルールを直す（アンブレラ）
 - [ ] 生成処理を伴う 4 ファイル（`committing`・`exploring-this-repo` の `SKILL.md`、`registry/local-configs.yaml`・`device-setup.yaml`）をコミットする。`agent-compat`・`workflow` にある別の作業の未コミットの変更が片付くまで、フックが止める（変更は作業ツリーにある）
-- [ ] `just sub-init`・`just branch-status`・`just plans`・`just links-check` に新しいサブモジュールが出て、試しの `SKILL.md` に `meta` が足されないことを確かめる（直しが出たときだけコミット）
-- [ ] 残り 2 つのプランを `chat-skills/plans/` へ移す（移動先でコミットしてから、アンブレラ側を消す）
+- [x] `just sub-init`・`just branch-status`・`just plans`・`just links-check` に新しいサブモジュールが出て、試しの `SKILL.md` に `meta` が足されないことを確かめる（直しが出たときだけコミット）
+- [x] 残り 2 つのプランを `chat-skills/plans/` へ移す（移動先でコミットしてから、アンブレラ側を消す）
+
+## 中断メモ
+
+- **済んだこと**: リポジトリの作成と push、サブモジュールの登録（`02ae034`）、残り 2 つのプランの移動
+- **残り**: 作業単位の未チェックの 1 項目（4 ファイルのコミット）
+- **次にやること**: 4 ファイルと `chat-skills` のポインタをステージし、ラッパーでコミットする。続けて Step 3 へ進む
+- **再開条件**: `skills`・`tools`・`agent-compat`・`workflow` に別の作業の未コミットの変更が無く、ポインタも揃っていること。Step 3 も同じ条件が要る
 
 ## 進め方
 
