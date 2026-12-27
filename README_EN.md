@@ -43,7 +43,7 @@ Skill bodies live in one place only, as Claude Code plugins (`skills/plugins/`, 
   - [.claude/](.claude/) — Settings for developing this repository itself with Claude Code (rules, workflows, etc. hooks/ is where skill-tools self-installs)
   - [skills/plugins/](skills/plugins/) — Actual Claude Code plugins
   - [tools/_plugin/](tools/_plugin/) — Claude Code plugin bundled with the CLIs in tools/ (`my-tools`: usage skills that assume the CLIs)
-  - [agent-compat/_plugin/](agent-compat/_plugin/) — Claude Code plugin bundled with the CLIs in agent-compat/ (`agent-compat-tools`: usage skills for `agent-logs`, etc.)
+  - [agent-compat/_plugin/](agent-compat/_plugin/) — Claude Code plugin bundled with the CLIs in agent-compat/ (`agent-compat-tools`: usage skills for `agent-logs`, `agent-live`, etc.)
   - [workflow/_plugin/](workflow/_plugin/) — Claude Code plugin bundled with the registered CLIs in workflow/ (`workflow-tools`: usage skill for `agentflow-workflows`)
   - [.claude-plugin/](.claude-plugin/) — Marketplace definition (`marketplace.json`) and skill catalog (`skill-catalog.json`) that bundle the plugins above
 
