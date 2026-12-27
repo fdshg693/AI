@@ -50,6 +50,7 @@ members = [
     "tools/coding-agent/agents-rules",
     "agent-compat/hooks/agent-tooling",
     "agent-compat/logs/agent-logs",
+    "agent-compat/sessions/agent-live",
     "mcps/dynamic_prompt",
     "mcps/memo",
 ]

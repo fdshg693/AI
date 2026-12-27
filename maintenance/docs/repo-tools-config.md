@@ -11,7 +11,7 @@ status: stable
 
 ## SSOT: `repo-tools.yaml`
 
-[`registry/repo-tools.yaml`](../../registry/repo-tools.yaml)が、「`SKILL.md`の`meta.requires_repo_tools`/`meta.requires_install`が参照してよい自作CLIツール」と、ツール同士の依存（`requires_tools`）の単一の情報源（SSOT）。対象は`tools/`配下のCLI、`agent-compat/<hooks|logs>/`のCLI、`workflow/`のうち他のリポジトリから使うインストール型のCLI（登録の基準は[repo-layout](./repo-layout.md#置き場所の判定基準)）。各エントリは`path`（ツールのディレクトリ。リポジトリルート相対）、`install`（インストールコマンド）、`description`（ツール概要の取得元を示す`<repo相対path>[#<dotted key>]` locator。例`tools/llm/aim/pyproject.toml#project.description`）を持つ。概要本文はここに書かず、locatorが指す先（各ツールのマニフェスト、無ければREADME）をSSOTとする（[tool-conventions](./tool-conventions.md)）。他の登録ツールに依存するときは`requires_tools`（キーは同ファイルのツール名、値は`library` / `subprocess` / `family`）を書く。辺の意味は[skill-tool-relations](./skill-tool-relations.md)。
+[`registry/repo-tools.yaml`](../../registry/repo-tools.yaml)が、「`SKILL.md`の`meta.requires_repo_tools`/`meta.requires_install`が参照してよい自作CLIツール」と、ツール同士の依存（`requires_tools`）の単一の情報源（SSOT）。対象は`tools/`配下のCLI、`agent-compat/<hooks|logs|sessions>/`のCLI、`workflow/`のうち他のリポジトリから使うインストール型のCLI（登録の基準は[repo-layout](./repo-layout.md#置き場所の判定基準)）。各エントリは`path`（ツールのディレクトリ。リポジトリルート相対）、`install`（インストールコマンド）、`description`（ツール概要の取得元を示す`<repo相対path>[#<dotted key>]` locator。例`tools/llm/aim/pyproject.toml#project.description`）を持つ。概要本文はここに書かず、locatorが指す先（各ツールのマニフェスト、無ければREADME）をSSOTとする（[tool-conventions](./tool-conventions.md)）。他の登録ツールに依存するときは`requires_tools`（キーは同ファイルのツール名、値は`library` / `subprocess` / `family`）を書く。辺の意味は[skill-tool-relations](./skill-tool-relations.md)。
 
 版数はここには置かない。Pythonは各ツールの`pyproject.toml`、Nodeは`package.json`がSSOTであり、公開CLIの`--version`もその値を返す。詳細は[tool-conventions](./tool-conventions.md)。
 
@@ -19,7 +19,7 @@ status: stable
 
 ## 消費側1: コミット時チェック
 
-`maintenance/scripts/skill/check/check_skill_repo_tools.py`が、全`SKILL.md`の`requires_repo_tools`/`requires_install`に含まれる`tools/...`・`agent-compat/<hooks|logs>/...`・`workflow/<name>`のパスを`repo-tools.yaml`の`path`一覧と突き合わせ、未登録のパスがあれば失敗する。同じlefthookジョブで`check_repo_tool_relations.py`が`requires_tools`の参照先・`kind`・自己参照と、`library`辺と`pyproject.toml`のworkspace依存の一致を見る。読み込みは共有ローダ`maintenance/scripts/skill/util/repo_tools_registry.py`の`load_repo_tools()`経由で行い、スクリプト側にパスをハードコードしない。
+`maintenance/scripts/skill/check/check_skill_repo_tools.py`が、全`SKILL.md`の`requires_repo_tools`/`requires_install`に含まれる`tools/...`・`agent-compat/<hooks|logs|sessions>/...`・`workflow/<name>`のパスを`repo-tools.yaml`の`path`一覧と突き合わせ、未登録のパスがあれば失敗する。同じlefthookジョブで`check_repo_tool_relations.py`が`requires_tools`の参照先・`kind`・自己参照と、`library`辺と`pyproject.toml`のworkspace依存の一致を見る。読み込みは共有ローダ`maintenance/scripts/skill/util/repo_tools_registry.py`の`load_repo_tools()`経由で行い、スクリプト側にパスをハードコードしない。
 
 以下は対象外（`check_skill_repo_tools.py`冒頭のコメント参照）:
 
