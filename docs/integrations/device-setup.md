@@ -71,7 +71,7 @@ status: stable
 | 項目 | 要る端末 | 無いとどうなるか | 直し方 | 手順 |
 | --- | --- | --- | --- | --- |
 | `checkout-git-hooks`<br>Git hooks | 開発に使う clone | 生成物の更新と検査がコミット時に走らず、CI で初めて落ちる | `lefthook install && just sub-hooks-install` | [手順](../../README.md) |
-| `checkout-links`<br>Junction・シンボリックリンク | 開発に使う clone | サブモジュールから `plans/` や `registry/` を辿れない | `just links-sync` | [手順](../../maintenance/docs/repo-layout.md) |
+| `checkout-links`<br>Junction・シンボリックリンク | 開発に使う clone | サブモジュールから、共通のスキルや `_umbrella/`（プランのルール・`registry/` など）を辿れない | `just links-sync` | [手順](../../maintenance/docs/repo-layout.md) |
 | `checkout-work-branch`<br>端末の作業ブランチ名 | 開発に使う clone | `just branch-switch` などで毎回ブランチ名を書くことになる | `just branch-work <名前>` | [手順](../../maintenance/docs/branch-and-pr-workflow.md#作業ブランチ名を設定する) |
 | `checkout-agent-hooks`<br>このリポジトリで使うエージェントフックの選択 | 開発に使う clone | フックが入らず、ネストした `AGENTS.md` などが AI に渡らない | 見本の `.claude/skill-tools.hooks.example.yaml` をコピーし、`just hooks-install` | [手順](../../maintenance/docs/hook-distribution.md) |
 | `checkout-project-skills`<br>このリポジトリの作業で使うスキル | 開発に使う clone | コミット手順などのスキルを、名前で呼び出せない | `cp skill-tools.example.yaml skill-tools.yaml && skill-tools skills sync` | [手順](../../README.md) |
