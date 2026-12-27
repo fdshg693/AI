@@ -66,7 +66,7 @@ dev = [
 
 [[package]]
 name = "agent-hook-kit"
-version = "0.3.1"
+version = "0.3.2"
 source = { editable = "agent-compat/hooks/agent-hook-kit" }
 
 [package.optional-dependencies]
@@ -3204,7 +3204,7 @@ wheels = [
 
 [[package]]
 name = "skill-tools"
-version = "0.35.0"
+version = "0.36.0"
 source = { editable = "tools/skill-tools" }
 dependencies = [
     { name = "pathspec" },

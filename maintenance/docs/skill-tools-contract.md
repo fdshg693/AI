@@ -91,6 +91,8 @@ skills-site と同じ除外設定を skill-tools も尊重する。`exclude.sour
 - `repo-hooks.yaml` の `catalog` はこのファイル相対、カタログ内のパスはカタログのディレクトリ相対。カタログが参照するファイルはすべてコミット済みの生成物であること（GitHub source はツリー上のファイルしか取れない）。
 - `repo-hooks.yaml` が無い source は「フック0件」でエラーにしない。形式違反・参照切れは終了コード `2`。
 - `hook.yaml` の `distributable: false` は外部配布しない（`hooks list --all` でだけ見える）。`requires_tools` は `repo-tools.yaml` のキー。
+- `schemaVersion` は 2。版 2 で、フックのエージェントごとに `onError`（`pass` / `deny`）が必須になった。`skill-tools` は 0.36.0 から版 1 と 2 を読み、それより前の版は版 2 で `hooks` のコマンドが終了コード `2` になる。GitHub source は `main` を読むので、版を上げた変更を push する前に、使う端末の skill-tools を上げておく。
+- `onError: pass` のフックは、ファイルが無くてもツールを止めないコマンドで登録する。版 1 では `deny` かどうか分からないので、コマンドを変えない。形は [docs/hooks.md](../../tools/skill-tools/docs/hooks.md#ファイルが無いとき)。同じ形を `agent-hook-kit snippet` も作るので、両方のテストの期待値を一緒に直す。
 - カタログの形（`schemaVersion`）を変えたら、`tools/skill-tools/skill_tools/hooks/catalog.py` とテストも同時に直す。
 
 フックの記録は manifest schema v2 の `hooks` 配列に入る（スキルは `entries`）。v1 manifest はそのまま読めて次の書き込みで v2 になる。v2 manifest を知らない古い skill-tools は「unsupported」として変更を拒否するので、利用者側で skill-tools を更新してもらう。
