@@ -4,7 +4,7 @@ status: implementing-started
 steps: # 上から実行順
   01-report-and-list: paused
   02-leaked-processes: paused
-  03-review-followup: todo
+  03-review-followup: paused
   04-test-inputs: todo
   05-measure: todo
   99-wrap-up: todo
@@ -54,7 +54,7 @@ steps: # 上から実行順
 - `{AR}/` の `cycle.py`・`campaign.py`・`state.py`・`report.py`・`cli.py`・`workspace.py`・`proc.py`・`testing.py`・`plan.py`・`trial.py`・`scope.toml`
 - `{AR}/prompts/` の `review.md`・`test.md`・`spec.md`
 - `{AR}/trials/pyinspect/case.json`
-- `{AR}/tests/` の `test_campaign.py`・`test_loop_parts.py`・`test_parts.py`・`test_cli.py`・`test_trial.py`
+- `{AR}/tests/` の `test_campaign.py`・`test_loop_parts.py`・`test_parts.py`・`test_cli.py`・`test_trial.py`・`conftest.py`
 - `{AR}/README.md`・`{AR}/AGENTS.md`
 - `maintenance/docs/auto-refactor.md`
 - `maintenance/plugin/skills/running-auto-refactor/SKILL.md`
