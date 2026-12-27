@@ -16,6 +16,7 @@
 
 - ステップの状態は概要の frontmatter の `steps` にだけ書き、開始・中断・完了のたびに `status` と一緒に更新する → [plan-writing.md「frontmatter」](guides/plan-writing.md#frontmatterokf準拠)
 - プラン間の依存は概要の `order`/`depends_on`/`blocks` に書き、両端を対で更新する。`depends_on` の条件を満たすまで着手しない → [plan-writing.md「プランフォルダ間の依存関係」](guides/plan-writing.md#プランフォルダ間の依存関係)
+- `plans/` が複数あるときは、変更の中心になるリポジトリに置き、リポジトリをまたぐ `depends_on`/`blocks` は書かない → [plan-writing.md「複数のリポジトリで作業するとき」](guides/plan-writing.md#複数のリポジトリで作業するとき)
 - 予定外の事実は影響を受けるプラン本文へ直接反映する。progress は詳細な根拠だけを置く場所で、引継ぎ先にしない → [plan-execution.md](guides/plan-execution.md#実行中に必ず行うこと)
 - 気づいたこと・残る課題は、その場で最後のステップの `報告事項` に足す → [plan-writing.md「最後のステップ」](guides/plan-writing.md#最後のステップ99-wrap-upmd)
 - 止める目安に当たったら、中断メモを書いて `paused` にし、ユーザーに報告する → [plan-execution.md「途中で止めるとき」](guides/plan-execution.md#途中で止めるとき)
