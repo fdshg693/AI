@@ -16,7 +16,6 @@ type: Plan Step
 - Codex での `protect_generated`・新しい `nested_agents_md` の動作は未確認（Step 7 で確かめる）。
 - `~/.codex/hooks/nested_agents_md.py`（グローバル）は旧版のまま。更新は `skill-tools hooks update --global` で、`/hooks` の信頼し直しが要る。
 - `agent-hook-kit` のタグは公開したが、`agent-compat` の `mac` は `main` に未マージ。使い方スキルの README へのリンクは `main` を指すので、マージするまで開けない（Step 7 の前にマージする）。
-- `writing-hooks` スキルの「このリポジトリでフックを足す」手順が古い（`build/entries.py` の `ENTRIES` はもう無い。本体は `scenarios/<id>/body.py`）。
 - `nested_agents_md` は、Codex のサブエージェントに、親が見た `AGENTS.md` を渡さない（前からの動作）。
 - `agent_sessions` は、macOS では PID を記録できず、いつも `unknown` になる（前からの不具合）。`core/sessions.py` の `_ps_value` が、見出しの出ない `ps -o comm=` の 2 行目を読むため。異常終了したセッションは、PID ではなく 12 時間の期限で消える。機能を変えない移行なので直していない。
 - `agent_sessions` は、Codex のサブエージェントのイベントを区別しない（前からの動作）。サブエージェントの `SessionEnd` が親の ID で届くなら、親の登録が消える。実際に届くかは未確認。

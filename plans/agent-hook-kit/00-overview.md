@@ -12,7 +12,7 @@ steps: # 上から実行順
   09-kit-build-and-bridge: done
   10-migrate-multi-agent-hooks: paused
   11-migrate-claude-hooks: done
-  12-remove-legacy: todo
+  12-remove-legacy: paused
   07-dogfood-external: todo
   99-wrap-up: todo
 ---

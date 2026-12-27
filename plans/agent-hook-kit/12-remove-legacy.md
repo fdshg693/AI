@@ -59,10 +59,28 @@ type: Plan Step
 
 ## 作業単位
 
-- [ ] 逆戻りの検査を足し、18 本すべてで通す
-- [ ] `adapters/` とキットの旧来の道を消し、参照している設定・スクリプトを直す
-- [ ] 文書と使い方スキルを直す
-- [ ] アンブレラと各サブモジュールに入れたフックを更新し（`just hooks-update`・`just sub-agent-hooks-update`。グローバルの `~/.claude/hooks`・`~/.codex/hooks` の分は了承を得てから）、ユーザーの了承を得て push・`agent-hook-kit-v0.2.0` のタグを打つ
+- [x] 逆戻りの検査を足し、18 本すべてで通す
+- [x] `adapters/` とキットの旧来の道を消し、参照している設定・スクリプトを直す
+- [x] 文書と使い方スキルを直す
+- [x] アンブレラと各サブモジュールに入れたフックを更新する
+- [ ] ユーザーの了承を得て、グローバルのフック（`~/.claude/hooks`・`~/.codex/hooks`・`~/.config/kilo/plugin`）を更新し、push して `agent-hook-kit-v0.2.0` のタグを打つ
+
+## 計画との差分
+
+- 空になった `agent_tooling/hooks/agents/` も消した
+- キットの `inliner.py` から、PEP 723 のブロックの読み取りも消した。ブロックはビルドだけが書く。`sourcemap.json` の `kind` は `inlined`・`seed` と、ビルドが書いた行の 3 種類だけになった（形は変えていない）
+- 検査は、計画の項目に加えて `hook.native`・`shlex`・`input()`・`open(0)`・`getattr(event, "raw")` も止める
+- `maintenance/docs/static-analysis.md` と `writing-hooks` スキルの古い案内も直した
+- 生成物の変化は、`notify`・`stop_alert` に入る説明文 1 行だけ。`catalog.json` は変わっていない
+- この端末には `.claude/skill-tools.hooks.yaml` が無く、`just` の 2 つのレシピは何もできない。同じ更新を `skill-tools hooks update --source local` で行った。Claude Code の登録の起動コマンドは、`skill-tools` の今の決まりで `python` から `python3` に変わった
+- アンブレラの Codex 用の `nested_agents_md`・`scoped_rules`・`agent_sessions` は、管理の記録にはあるがファイルと登録が無い。意図して外したか分からないので、戻していない
+
+## 中断メモ
+
+- **済んだこと**: コードと文書（`eac97d8`・`8643d8c`・`4fa4918`）、入れ済みのフックの更新、手元のコミット `8643d8c` からまっさらな環境に入れて `init`・`build`・テスト・型検査・`run` が通ることの確認
+- **残り**: アンブレラのコミット（`agent-compat`・`skills`・`tools` のポインタ、`maintenance/` の 5 ファイル）、グローバルのフックの更新、push、タグ
+- **次にやること**: アンブレラのコミットは、別のセッションが `workflow/` で作業中で、フックが止める。`workflow/` が片付いたら、上のファイルをステージしてコミットする。続けて `skill-tools hooks update --global --source local --repo <アンブレラ>`。サブモジュール → アンブレラの順に push し、`8643d8c` に `agent-hook-kit-v0.2.0` を打つ。公開した URL から入れ直して確かめる
+- **再開条件**: ユーザーの了承。README とスキルの導入例は v0.2.0 を指すので、タグを打つまで動かない
 
 ## 進め方
 
