@@ -7,7 +7,7 @@ steps: # 上から実行順
   callers: done # skills のプランと、workflow の 1 か所
   docs: done # アンブレラの文書
   install: done # この Mac に入れて動かす
-  wrap-up: todo
+  wrap-up: paused
 ---
 
 # aim を廃止し、aim2 を aim にする 実装プラン（親プラン）
@@ -130,23 +130,26 @@ Python 製の `tools/llm/aim` を完全に廃止し、Node 製の `tools/llm/aim
 
 ## 報告事項
 
-- [ ] 新しい aim はログに応答本文を残し、`cost` は常に空。旧 aim は逆だった（プラン作成時）
-- [ ] 旧 aim は呼び出しごとの `trace_id` を OpenRouter にも送っていた。新しい aim は送らないので、Grafana Cloud のトレースと突き合わせられなくなる（プラン作成時）
-- [ ] 新しい aim のテストは CI で動かない。旧 aim の pytest は動いていた（プラン作成時）
-- [ ] aim2 のテストは、本物の `logs/` に記録を書く（プラン作成時）
-- [ ] Windows では、pnpm で入れた `aim` は `aim.cmd` になり、agent-compat の `common/aim_client.py` にある `run_aim` の `subprocess.run(["aim"])` では起動できない見込み。`recommend_skills`・`summarize_read`・`summarize_webfetch`・`translate_prompt` の 4 本に当たる。未確認で、直していない。この Mac は影響なし（prepare）
-- [ ] 新しい aim はプロンプトと応答をログに残すので、`recommend_skills` を入れると、送信したプロンプト（先頭 4,000 字）が、まとまり（スキル 30 件ずつ）の数だけ aim のログに溜まる（prepare）
-- [ ] `summarize_read`・`summarize_webfetch`・`translate_prompt` は `--no-expand` を付けずに `aim` を呼ぶので、渡した本文の中の `@path` を展開しうる。直すなら、`run_aim` に `expand_paths=False` を渡す（prepare）
-- [ ] `recommend_skills` は `uv run` で動くので、PATH より先に `.venv/bin/aim` を見つける。旧 `aim` がそこに残っている間は、新しい `aim` を入れても旧版が `--no-expand` でエラーになり、何も提示されない。`swap` の `uv sync --all-packages` で消えたことを確かめる（prepare）
-- [ ] `registry/repo-tools.yaml` の `aim` の `install`（`cd tools/llm/aim && pnpm add -g .`）はビルドをしない。`dist/` は git に無いので、新しい clone で `skill-tools tools install aim` を使うと、動かない `aim` が入る見込み（未実行。aim2 のときから同じ）。`install` では `just --justfile docs/integrations/justfile aim-local`（ビルドもする）を使う。直すなら、`aim-cli` スキルの `requires_install` と `registry/meta_field.yaml` の例も揃える（swap）
-- [ ] `pnpm-workspace.yaml` のパスを変えて普通に `pnpm install` すると、関係の無い `ai` と `zod` の版まで上がった。`pnpm-lock.yaml` のキーだけを書き換えて避けた（swap）
-- [ ] `uv sync --all-packages` は、extra で入れた `cursor-sdk`・`github-copilot-sdk`・`openai-codex` を `.venv` から外す（swap）
-- [ ] `ai-sdk-docs` と `apify-docs` の `SKILL.md` は、6000 文字を超えると常に要約するように読める所がある。実際は `--summarize` を付けたときだけ。以前からのずれで、直していない（callers）
-- [ ] `maintenance/docs/tool-conventions.md` は、パッケージ化したツールの `.env` の例に `tav_core/environment.py` を挙げているが、tav は `.env` を読まない。`tav_core/__init__.py` の docstring も同じ。以前からのずれで、直していない（docs）
-- [ ] `tools/` に、単一モジュールの Python ツールはもう無い。`tools-directory-layout.md` の「単一モジュール」は、例を付けずに規則だけを残した（docs）
-- [ ] agent-compat の `common/aim_client.py` に、旧 aim 向けの説明（OpenRouter 専用）と、Node 版には効かない `PYTHONIOENCODING` が残っている。動作には影響なし（docs）
-- [ ] `skill-tools doctor` は `tools/llm/aim/.env` を見ない。キーをそこにだけ置くと、`aim` は動くのに `openrouter-key` が `missing` のまま出る。`aim` 以外（`pwdo`・`pwq`・`skill-tools index`）でキーを使うなら、環境変数にも要る（install）
+- [x] 新しい aim はログに応答本文を残し、`cost` は常に空。旧 aim は逆だった（プラン作成時） → 報告のみ
+- [x] 旧 aim は呼び出しごとの `trace_id` を OpenRouter にも送っていた。新しい aim は送らないので、Grafana Cloud のトレースと突き合わせられなくなる（プラン作成時） → 報告のみ
+- [x] 新しい aim のテストは CI で動かない。旧 aim の pytest は動いていた（プラン作成時） → 別のプランへ: `plans/aim-ci-and-install.md`
+- [x] aim2 のテストは、本物の `logs/` に記録を書く（プラン作成時） → 別のプランへ: tools の `plans/aim-followups.md`
+- [x] Windows では、pnpm で入れた `aim` は `aim.cmd` になり、agent-compat の `common/aim_client.py` にある `run_aim` の `subprocess.run(["aim"])` では起動できない見込み。`recommend_skills`・`summarize_read`・`summarize_webfetch`・`translate_prompt` の 4 本に当たる。未確認で、直していない。この Mac は影響なし（prepare） → 別のプランへ: agent-compat の `plans/aim-client-fixes.md`
+- [x] 新しい aim はプロンプトと応答をログに残すので、`recommend_skills` を入れると、送信したプロンプト（先頭 4,000 字）が、まとまり（スキル 30 件ずつ）の数だけ aim のログに溜まる（prepare） → 別のプランへ: agent-compat の `plans/aim-client-fixes.md`
+- [x] `summarize_read`・`summarize_webfetch`・`translate_prompt` は `--no-expand` を付けずに `aim` を呼ぶので、渡した本文の中の `@path` を展開しうる。直すなら、`run_aim` に `expand_paths=False` を渡す（prepare） → 別のプランへ: agent-compat の `plans/aim-client-fixes.md`
+- [x] `recommend_skills` は `uv run` で動くので、PATH より先に `.venv/bin/aim` を見つける。旧 `aim` がそこに残っている間は、新しい `aim` を入れても旧版が `--no-expand` でエラーになり、何も提示されない。`swap` の `uv sync --all-packages` で消えたことを確かめる（prepare） → このプランで対応: `.venv/bin/aim` が無いことを `install` で確かめた
+- [x] `registry/repo-tools.yaml` の `aim` の `install`（`cd tools/llm/aim && pnpm add -g .`）はビルドをしない。`dist/` は git に無いので、新しい clone で `skill-tools tools install aim` を使うと、動かない `aim` が入る見込み（未実行。aim2 のときから同じ）。`install` では `just --justfile docs/integrations/justfile aim-local`（ビルドもする）を使う。直すなら、`aim-cli` スキルの `requires_install` と `registry/meta_field.yaml` の例も揃える（swap） → 別のプランへ: `plans/aim-ci-and-install.md`
+- [x] `pnpm-workspace.yaml` のパスを変えて普通に `pnpm install` すると、関係の無い `ai` と `zod` の版まで上がった。`pnpm-lock.yaml` のキーだけを書き換えて避けた（swap） → 報告のみ（注意点は `plans/aim-ci-and-install.md` にも書いた）
+- [x] `uv sync --all-packages` は、extra で入れた `cursor-sdk`・`github-copilot-sdk`・`openai-codex` を `.venv` から外す（swap） → 報告のみ
+- [x] `ai-sdk-docs` と `apify-docs` の `SKILL.md` は、6000 文字を超えると常に要約するように読める所がある。実際は `--summarize` を付けたときだけ。以前からのずれで、直していない（callers） → 報告のみ
+- [x] `maintenance/docs/tool-conventions.md` は、パッケージ化したツールの `.env` の例に `tav_core/environment.py` を挙げているが、tav は `.env` を読まない。`tav_core/__init__.py` の docstring も同じ。以前からのずれで、直していない（docs） → 別のプランへ: 文書は `plans/aim-ci-and-install.md`、docstring は tools の `plans/aim-followups.md`
+- [x] `tools/` に、単一モジュールの Python ツールはもう無い。`tools-directory-layout.md` の「単一モジュール」は、例を付けずに規則だけを残した（docs） → 報告のみ
+- [x] agent-compat の `common/aim_client.py` に、旧 aim 向けの説明（OpenRouter 専用）と、Node 版には効かない `PYTHONIOENCODING` が残っている。動作には影響なし（docs） → 別のプランへ: agent-compat の `plans/aim-client-fixes.md`
+- [x] `skill-tools doctor` は `tools/llm/aim/.env` を見ない。キーをそこにだけ置くと、`aim` は動くのに `openrouter-key` が `missing` のまま出る。`aim` 以外（`pwdo`・`pwq`・`skill-tools index`）でキーを使うなら、環境変数にも要る（install） → 別のプランへ: `plans/aim-ci-and-install.md`
 
 ## 完了記録
 
 - **install**（2026-12-28）: `models.json` を見本から作り、`aim-local` で `aim` 0.2.0 を入れた。PATH とキー（`tools/llm/aim/.env`）はユーザーが設定した。「install で確かめること」の 1〜5 がすべて通った。4 は `ccusage-docs/extract_doc_section.py` で、未知の略記の案内と、要約の成功の両方を確かめた。
+- **完了範囲**: Python 製の `aim` を廃止し、Node 製の `aim2` を `aim` にした。`aim2` という名前のフォルダ・コマンド・スキル・登録は残っていない（決めたとおり、当時の記録と架空の例は除く）。
+- **計画との差分**: 差分なし。
+- **残る作業**: 報告事項の行き先の 3 本のプラン。push と `main` へのマージはユーザーが行う（アンブレラを tools より先に `main` へ入れる）。
