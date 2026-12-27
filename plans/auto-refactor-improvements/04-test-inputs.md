@@ -6,6 +6,13 @@ type: Plan Step
 
 `{AR}` は `workflow/agentflow-workflows/src/agentflow_workflows/auto_refactor`。
 
+## 中断メモ
+
+- **済んだこと**: 2 つのプロンプトの変更（`workflow` の `9744a8d`）と、クローンでの確認（全テスト・全解析・コミット時の検査に合格）
+- **残り**: アンブレラの `workflow` のポインタの更新
+- **次にやること**: [Step 1](01-report-and-list.md) の残りのコミットに含める。済んだら Step 1〜4 をまとめて `done` にする
+- **再開条件**: Step 1 と同じ（別の作業が進めている `agent-compat` の HEAD が、アンブレラに記録されていること）
+
 ## やること
 
 `test` 役に、呼び出し元から実際に届く入力だけを使わせる。`spec` 役には、仕様が当てにしている入力の前提を `behaviors_to_keep` に書かせ、`test` 役にも伝わるようにする。
@@ -50,7 +57,8 @@ type: Plan Step
 
 ## 作業単位
 
-- [ ] 2 つのプロンプトの変更、クローンでの確認、ポインタの更新
+- [x] 2 つのプロンプトの変更、クローンでの確認
+- [ ] ポインタの更新（Step 1 の残りと一緒に）
 
 ## 進め方
 

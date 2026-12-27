@@ -5,7 +5,7 @@ steps: # 上から実行順
   01-report-and-list: paused
   02-leaked-processes: paused
   03-review-followup: paused
-  04-test-inputs: todo
+  04-test-inputs: paused
   05-measure: todo
   99-wrap-up: todo
 ---
