@@ -36,7 +36,7 @@ Step 3 で「対策だけ」と決めたので、書くのは次の 2 つだけ�
 | リポジトリ      | プラン                                        | 内容                                                   |
 | --------------- | --------------------------------------------- | ------------------------------------------------------ |
 | `skills/`       | `plans/cursor-docs-grok-build.md`（作成済み） | `cursor-*` スキルを今の公式文書に合わせる              |
-| `agent-compat/` | `plans/grok-hook-guard.md`                    | Claude Code 用のフックを `grok` で動かさない判定を足す |
+| `agent-compat/` | `plans/grok-hook-guard.md`（完了・削除済み）  | Claude Code 用のフックを `grok` で動かさない判定を足す |
 
 `grok-*` の知識スキル、`skill-tools` のフックの登録、`grok` 用のフックとログ、`agentflow` の `grok` コアは作らない。
 
