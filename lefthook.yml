@@ -40,6 +40,7 @@ pre-commit:
         - "tools"
         - "agent-compat"
         - "workflow"
+        - "chat-skills"
         # uv workspace: the root definition and the remaining submodule with members
         - "mcps"
         - "pyproject.toml"

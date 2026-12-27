@@ -74,7 +74,7 @@ SKILL_MD = ("**/SKILL.md",)
 # Submodule gitlinks as staged in the umbrella by a pointer update. The files
 # inside were already handled by the submodule's own pre-commit; the umbrella
 # only refreshes the aggregate outputs it owns (marketplaces, skill-catalog.json).
-GITLINKS = ("skills", "tools", "agent-compat", "workflow")
+GITLINKS = ("skills", "tools", "agent-compat", "workflow", "chat-skills")
 
 FIX_TASKS = (
     # SKILL.md meta defaults first: the catalog generators below read the frontmatter.

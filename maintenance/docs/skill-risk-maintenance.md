@@ -23,7 +23,7 @@ flowchart LR
 
 ## 対象
 
-5 ルート（`skills/plugins/`・`tools/_plugin/`・`agent-compat/_plugin/`・`workflow/_plugin/`・`maintenance/plugin/`）の `SKILL.md` から、祖先にも `SKILL.md` がある入れ子と `meta.status: deprecated` を除いたもの。`.claude/skills/`（skills sync のコピー）・`temp/`・`templates/.claude/skills/` は同じスキルを二重に数えるので含めない。スキルのキーは skill-tools と同じ canonical ID（リポジトリ相対の `.../SKILL.md` パス）。
+6 ルート（`skills/plugins/`・`tools/_plugin/`・`agent-compat/_plugin/`・`workflow/_plugin/`・`chat-skills/_plugin/`・`maintenance/plugin/`）の `SKILL.md` から、祖先にも `SKILL.md` がある入れ子と `meta.status: deprecated` を除いたもの。`.claude/skills/`（skills sync のコピー）・`temp/`・`templates/.claude/skills/` は同じスキルを二重に数えるので含めない。スキルのキーは skill-tools と同じ canonical ID（リポジトリ相対の `.../SKILL.md` パス）。
 
 ## 危うさの要因
 
@@ -77,12 +77,12 @@ flowchart LR
 
 ## 他のメタスキルとの棲み分け
 
-| 仕組み                                                                           | 見るもの                                                                                                    | 起点                         |
-| -------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------- | ---------------------------- |
-| skill-dogfooding（本書）                                                         | 実際に使って壊れていないか。全スキルが対象                                                                  | 危うさランキング             |
-| [upstream-docs-sync](../plugin/skills/upstream-docs-sync/SKILL.md)               | 上流のドキュメント・CLI ヘルプの差分。`targets.toml` に載せた対象（cc-knowledge と ai-tools-knowledge）だけ | 上流のスナップショットの差分 |
-| `audit-skills`（Workflow）                                                       | ベストプラクティスに沿った書き方か。多数を一括で採点（費用大）                                              | 対象パスの指定               |
-| [writing-skill](../../skills/plugins/cc-knowledge/skills/writing-skill/SKILL.md) | 書き方の基準そのもの。改善時の正本                                                                          | —                            |
+| 仕組み                                                                           | 見るもの                                                                                                                       | 起点                         |
+| -------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ | ---------------------------- |
+| skill-dogfooding（本書）                                                         | 実際に使って壊れていないか。全スキルが対象                                                                                     | 危うさランキング             |
+| [upstream-docs-sync](../plugin/skills/upstream-docs-sync/SKILL.md)               | 上流のドキュメント・CLI ヘルプの差分。`targets.toml` に載せた対象（cc-knowledge・ai-tools-knowledge・chat-apps-knowledge）だけ | 上流のスナップショットの差分 |
+| `audit-skills`（Workflow）                                                       | ベストプラクティスに沿った書き方か。多数を一括で採点（費用大）                                                                 | 対象パスの指定               |
+| [writing-skill](../../skills/plugins/cc-knowledge/skills/writing-skill/SKILL.md) | 書き方の基準そのもの。改善時の正本                                                                                             | —                            |
 
 ドッグフーディングで「上流の仕様が変わっていた」と分かったスキルは、その上流が `upstream-docs-sync` の対象なら、そこで差分を取ってから直してもよい。
 

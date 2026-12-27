@@ -37,7 +37,7 @@ Individual lists of plugins/skills are covered in each folder's own README or ca
 ### Config/Plugin Roots per AI Tool
 
 Mapping between each AI coding tool's config folder and the folder holding the actual plugins.  
-Skill bodies live in one place only, as Claude Code plugins (`skills/plugins/`, `tools/_plugin/`, `agent-compat/_plugin/`, `workflow/_plugin/`). Other tools' folders only hold marketplace definitions or gitignored copies made by `just agent-compat-sync`.
+Skill bodies live in one place only, as Claude Code plugins (`skills/plugins/`, `tools/_plugin/`, `agent-compat/_plugin/`, `workflow/_plugin/`, `chat-skills/_plugin/`). Other tools' folders only hold marketplace definitions or gitignored copies made by `just agent-compat-sync`.
 
 - **Claude Code**
   - [.claude/](.claude/) — Settings for developing this repository itself with Claude Code (rules, workflows, etc. hooks/ is where skill-tools self-installs)
@@ -45,6 +45,7 @@ Skill bodies live in one place only, as Claude Code plugins (`skills/plugins/`, 
   - [tools/_plugin/](tools/_plugin/) — Claude Code plugin bundled with the CLIs in tools/ (`my-tools`: usage skills that assume the CLIs)
   - [agent-compat/_plugin/](agent-compat/_plugin/) — Claude Code plugin bundled with the CLIs in agent-compat/ (`agent-compat-tools`: usage skills for `agent-logs`, `agent-live`, etc.)
   - [workflow/_plugin/](workflow/_plugin/) — Claude Code plugin bundled with the registered CLIs in workflow/ (`workflow-tools`: usage skill for `agentflow-workflows`)
+  - [chat-skills/_plugin/](chat-skills/_plugin/) — Claude Code plugin of knowledge skills about the chat apps ChatGPT, Gemini, and Claude (`chat-apps-knowledge`). The skills that run inside the chats, `chat-skills/skills/`, are not part of it
   - [.claude-plugin/](.claude-plugin/) — Marketplace definition (`marketplace.json`) and skill catalog (`skill-catalog.json`) that bundle the plugins above
 
 - **Cline**

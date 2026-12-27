@@ -22,10 +22,11 @@ def test_umbrella_only_tasks_are_skipped_for_a_submodule_origin() -> None:
     assert len(every) == len(precommit.FIX_TASKS)
 
 
-def test_a_workflow_pointer_update_refreshes_the_aggregate_outputs() -> None:
-    selected = precommit.select(precommit.FIX_TASKS, [PurePosixPath("workflow")], ".")
+@pytest.mark.parametrize("pointer", ["workflow", "chat-skills"])
+def test_a_pointer_update_refreshes_the_aggregate_outputs(pointer: str) -> None:
+    selected = precommit.select(precommit.FIX_TASKS, [PurePosixPath(pointer)], ".")
     assert {"marketplace", "skill-catalog"} <= {t.name for t in selected}
-    assert "workflow" in precommit.GITLINKS
+    assert pointer in precommit.GITLINKS
 
 
 @pytest.mark.parametrize(

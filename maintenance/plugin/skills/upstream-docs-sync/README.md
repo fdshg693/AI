@@ -28,21 +28,26 @@
 
 `skills/plugins/ai-tools-knowledge/skills` の対象（候補を探す範囲もこのフォルダ）。docs と CLI は別 ID にする。1 つの対象の取得が失敗するとその対象の前回値を更新しないので、まとめると CLI 未導入の端末で docs 側の基準まで止まるため。
 
-| ID                    | 取得元のスキル        | 生成物                                                                   | 前提                    |
-| --------------------- | --------------------- | ------------------------------------------------------------------------ | ----------------------- |
-| `antigravity-docs`    | `antigravity-docs`    | `output/llms.txt`（gitignore 済み）                                      | ネットワーク            |
-| `agy-cli`             | `agy-cli-docs`        | `output/help_result.yaml`                                                | `agy` CLI               |
-| `cline-docs`          | `cline-docs`          | `output/llms.txt` / `llms-full.txt`                                      | ネットワーク            |
-| `cline-cli`           | `cline-cli-docs`      | `output/help_result.yaml`                                                | `cline` CLI             |
-| `codex-docs`          | `codex-docs`          | `output/llms.txt` / `llms-full.txt`（gitignore 済み）                    | ネットワーク            |
-| `codex-cli`           | `codex-cli-docs`      | `output/help_result.yaml`                                                | `codex` CLI             |
-| `copilot-cli`         | `copilot-cli-docs`    | `output/help_result.yaml` と `output/topics/*.txt`・`commands/*.txt`     | `copilot` CLI           |
-| `cursor-docs`         | `cursor-docs`         | `output/llms.txt`                                                        | ネットワーク            |
-| `cursor-cli`          | `cursor-cli-docs`     | `output/help_result.yaml`                                                | Cursor の `agent` CLI   |
-| `github-copilot-docs` | `github-copilot-docs` | `output/llms.txt`                                                        | ネットワーク            |
-| `kilo-docs`           | `kilo-code-docs`      | `output/llms.txt`                                                        | ネットワーク            |
-| `kilo-cli`            | `kilo-cli-guide`      | `output/help_result.yaml`                                                | `kilo` CLI              |
-| `ai-chat-apps`        | `ai-chat-apps`        | `output/claude-index.md` / `chatgpt-index.md`（`download_index.py all`） | ネットワーク（約 1 分） |
+| ID                    | 取得元のスキル        | 生成物                                                               | 前提                  |
+| --------------------- | --------------------- | -------------------------------------------------------------------- | --------------------- |
+| `antigravity-docs`    | `antigravity-docs`    | `output/llms.txt`（gitignore 済み）                                  | ネットワーク          |
+| `agy-cli`             | `agy-cli-docs`        | `output/help_result.yaml`                                            | `agy` CLI             |
+| `cline-docs`          | `cline-docs`          | `output/llms.txt` / `llms-full.txt`                                  | ネットワーク          |
+| `cline-cli`           | `cline-cli-docs`      | `output/help_result.yaml`                                            | `cline` CLI           |
+| `codex-docs`          | `codex-docs`          | `output/llms.txt` / `llms-full.txt`（gitignore 済み）                | ネットワーク          |
+| `codex-cli`           | `codex-cli-docs`      | `output/help_result.yaml`                                            | `codex` CLI           |
+| `copilot-cli`         | `copilot-cli-docs`    | `output/help_result.yaml` と `output/topics/*.txt`・`commands/*.txt` | `copilot` CLI         |
+| `cursor-docs`         | `cursor-docs`         | `output/llms.txt`                                                    | ネットワーク          |
+| `cursor-cli`          | `cursor-cli-docs`     | `output/help_result.yaml`                                            | Cursor の `agent` CLI |
+| `github-copilot-docs` | `github-copilot-docs` | `output/llms.txt`                                                    | ネットワーク          |
+| `kilo-docs`           | `kilo-code-docs`      | `output/llms.txt`                                                    | ネットワーク          |
+| `kilo-cli`            | `kilo-cli-guide`      | `output/help_result.yaml`                                            | `kilo` CLI            |
+
+`chat-skills/_plugin/chat-apps-knowledge/skills` の対象（候補を探す範囲もこのフォルダ）。
+
+| ID             | 取得元のスキル | 生成物                                                                   | 前提                    |
+| -------------- | -------------- | ------------------------------------------------------------------------ | ----------------------- |
+| `ai-chat-apps` | `ai-chat-apps` | `output/claude-index.md` / `chatgpt-index.md`（`download_index.py all`） | ネットワーク（約 1 分） |
 
 - `agy-cli-docs` のコミット済み出力は Windows で作られている（`agy.exe`）。Mac で取り直すとコマンド名の表記だけの差分が出る。スクリプトでは吸収せず、報告で環境差と分かるようにする。
 
