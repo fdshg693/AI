@@ -15,6 +15,8 @@ status: stable
 
 `experiments/` 内の作業用コピーは、スキルの検索・メタデータ補完・バンプ検査と Markdown 自動整形の対象外。原本の更新には、原本を所有するリポジトリで以下の手順を使う。
 
+目印のファイル `.chat-skills` を置いたフォルダ（`chat-skills/skills/`・`chat-skills/probes/`）の `SKILL.md` も、検索・メタデータ補完・バンプ検査の対象外。チャットアプリへそのままアップロードするので、このリポジトリ独自の `meta:` を足さない。
+
 `SKILL.md`をステージした状態で`git commit`すると、次が順に走る（`lefthook.yml`参照）。
 
 1. **生成物の再生成**（`stage_fixed: true`。ただし再ステージされるのは元からステージ済みだったファイルだけ）

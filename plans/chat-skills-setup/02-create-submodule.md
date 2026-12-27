@@ -48,7 +48,7 @@ type: Plan Step
 
 ## 作業単位
 
-- [ ] アンブレラの走査から `chat-skills/skills/` を外す仕組みとテスト（アンブレラ）
+- [x] アンブレラの走査から `chat-skills/skills/` を外す仕組みとテスト（アンブレラ）
 - [ ] 骨組みを作り、了承を得て push し、`main` と作業ブランチを揃える（`chat-skills`）
 - [ ] サブモジュールとして登録し、一覧とルールを直す（アンブレラ）
 - [ ] `just sub-init`・`just branch-status`・`just plans`・`just links-check` に新しいサブモジュールが出て、試しの `SKILL.md` に `meta` が足されないことを確かめる（直しが出たときだけコミット）
