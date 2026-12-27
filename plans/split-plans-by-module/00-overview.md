@@ -44,16 +44,16 @@ steps: # 上から実行順
 
 ### 移動先
 
-| 今のプラン                                                   | 移動先                                                             | ステップ |
-| ------------------------------------------------------------ | ------------------------------------------------------------------ | -------- |
-| `plan-locks`                                                 | `templates/plans/`                                                 | 04       |
-| `auto-refactor-found-bugs`                                   | `workflow`・`tools`・`mcps`・`skills` に分割                       | 05       |
-| `windows-tests-and-vault-sample.md`                          | `tools`（`skill-tools-1-0` に統合）・`templates`・アンブレラに分割 | 04       |
-| `skill-tools-1-0`                                            | `tools/plans/`                                                     | 04       |
-| `repo-learning-coach`                                        | `skills/plans/`                                                    | 04       |
-| `agent-hook-kit`                                             | `agent-compat/plans/`                                              | 05       |
-| `auto-refactor-improvements`                                 | `workflow/plans/`                                                  | 05       |
-| `dependency-policy`・`remaining-actions-node24.md`・本プラン | 移さない                                                           | —        |
+| 今のプラン                                                                                   | 移動先                                                             | ステップ |
+| -------------------------------------------------------------------------------------------- | ------------------------------------------------------------------ | -------- |
+| `plan-locks`                                                                                 | `templates/plans/`                                                 | 04       |
+| `auto-refactor-found-bugs`                                                                   | `workflow`・`tools`・`mcps`・`skills` に分割                       | 05       |
+| `windows-tests-and-vault-sample.md`                                                          | `tools`（`skill-tools-1-0` に統合）・`templates`・アンブレラに分割 | 04       |
+| `skill-tools-1-0`                                                                            | `tools/plans/`                                                     | 04       |
+| `repo-learning-coach`                                                                        | `skills/plans/`                                                    | 04       |
+| `agent-hook-kit`                                                                             | `agent-compat/plans/`                                              | 05       |
+| `auto-refactor-improvements`                                                                 | `workflow/plans/`                                                  | 05       |
+| `dependency-policy`・`remaining-actions-node24.md`・`maintenance-windows-fixes.md`・本プラン | 移さない                                                           | —        |
 
 ## 変更/新規ファイル一覧
 

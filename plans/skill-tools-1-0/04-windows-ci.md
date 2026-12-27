@@ -12,7 +12,7 @@ type: Plan Step
 
 **着手できるかを確かめるため（優先度: 高）**
 
-- 読む: `plans/windows-tests-and-vault-sample.md` — `skill-tools-windows-tests` が `done` か。プランが削除済みなら、`git log -- plans/windows-tests-and-vault-sample.md` で完了を確かめる
+- 読む: [00-overview.md](00-overview.md) の `steps` — `07-windows-tests` が `done` か
 
 **ジョブの足し方をそろえるため（優先度: 高）**
 
@@ -42,7 +42,7 @@ type: Plan Step
 
 - PR の全チェックは 5 分以内が目標。Mac では 1365 件で約 45 秒だった。Windows の時間は測っていない。長ければ、まず `pytest-xdist` で並列にする。
 - Windows のランナーでは、サブモジュールを含むパスの長さで失敗することがある（改行コードは、アンブレラと `tools` では `.gitattributes` で LF に固定済み）。テストの失敗か環境の失敗かを分けて見る。
-- 先行プランで直す 2 件のほかにも、失敗が見つかりうる。3 件以上なら、中断してステップを分けるか決める。
+- Step 7 で直す 2 件のほかにも、失敗が見つかりうる。3 件以上なら、中断してステップを分けるか決める。
 
 ## ルール更新ポイント
 
@@ -55,5 +55,5 @@ type: Plan Step
 
 ## 進め方
 
-- **実行主体**: メイン。Windows の端末は要らない（CI で確かめる）。先行プランを待つ間は、中断せず Step 5 を先に進める。
+- **実行主体**: メイン。Windows の端末は要らない（CI で確かめる）。Step 7 を待つ間は、中断せず Step 5 を先に進める。
 - 検証: Windows 専用のテスト（Junction など）がスキップされずに通る。PR の全チェックが 5 分以内に終わる。

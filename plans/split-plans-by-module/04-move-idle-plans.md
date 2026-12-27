@@ -53,11 +53,17 @@ Step 3 が `main` に入り、全端末で移行が済んでいること。済�
 
 - なし（置き場所の規約は Step 3 で書く）。
 
+## 計画との差分
+
+- `knowledge-vault-sample` は、アンブレラを経由せず `templates/plans/` に直接作った。二度書きになるため。
+- `skill-tools-windows-tests` は、番号を再利用しない決まりに合わせて `07-windows-tests` とし、`steps` で `04-windows-ci` の前に置いた。
+- アンブレラに残る 2 件は `plans/maintenance-windows-fixes.md` にした。
+
 ## 作業単位
 
 - [x] `plan-locks`
-- [ ] `windows-tests-and-vault-sample.md` の分割（`skill-tools-1-0` への統合を含む。アンブレラの中で行う）
-- [ ] 分割した `knowledge-vault-sample` を `templates` へ
+- [x] `windows-tests-and-vault-sample.md` の分割（`skill-tools-1-0` への統合を含む。アンブレラの中で行う）
+- [x] 分割した `knowledge-vault-sample` を `templates` へ
 - [ ] `skill-tools-1-0`
 - [ ] `repo-learning-coach`
 
