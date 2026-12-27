@@ -38,9 +38,17 @@ type: Plan Step
 
 - なし。
 
+## 中断メモ
+
+- **済んだこと**: `agent-hook-kit` の移動（`agent-compat` の `28f7af9`・`2feb203`）。進めているセッションが無いことはユーザーに確かめた（2026-12-27）
+- **残り**: `auto-refactor-improvements` の移動と、`auto-refactor-found-bugs` の分割
+- **止めた理由**: `auto-refactor-improvements` の Step 5 で、課金ありの `trial` が別のセッションで動いている（2026-12-27 10:17 開始）。`auto-refactor-found-bugs` は、そのプランの `00-overview.md` と `05-measure.md` からリンクされているので、先に消せない
+- **次にやること**: `auto-refactor-improvements` を `workflow/plans/` へ移す。`00-overview.md` の「進め方」にある `plans/agent-hook-kit/` への言及も、移すときに直す
+- **再開条件**: `auto-refactor-improvements` の Step 5 が `done` か `paused` になり、`auto_refactor` の `trial`・`run` が動いていないこと。[Step 1](01-checks-and-list.md) の残り（`auto_refactor` の変更）も、同じ条件を待ってから行う
+
 ## 作業単位
 
-- [ ] `agent-hook-kit`
+- [x] `agent-hook-kit`
 - [ ] `auto-refactor-improvements`
 - [ ] `auto-refactor-found-bugs` のうち `workflow` と `tools` の分
 - [ ] `auto-refactor-found-bugs` のうち `mcps` と `skills` の分と、元のプランの削除
