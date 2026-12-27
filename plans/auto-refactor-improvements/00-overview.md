@@ -3,7 +3,7 @@ type: Plan
 status: implementing-started
 steps: # 上から実行順
   01-report-and-list: paused
-  02-leaked-processes: todo
+  02-leaked-processes: paused
   03-review-followup: todo
   04-test-inputs: todo
   05-measure: todo
