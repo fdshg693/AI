@@ -74,7 +74,7 @@ type: Plan Step
 | 判定は `GROK_HOOK_EVENT` の有無だけで行う（仮。Step 2 の観点 3 で確かめる）        | この変数はフックのプロセスに渡される。`CLAUDECODE` も条件にすると、Claude Code から起動した `grok` で二重に動く  |
 
 - `grok` は `.cursor/hooks.json` も読む。`.grok/hooks/` にも置くと、Agents Window 用と `grok` 用が両方動く。Cursor 用の成果物にも判定が要る。
-- 進行中のプランとの重なり: `agent-compat/plans/agent-logs-remote`（ログの読み取り先）と `tools/plans/skill-tools-1-0`（1.0 の契約）。書く前に状態を確かめ、触るファイルが重なるなら後にする。
+- 進行中のプランとの重なり: `tools/plans/skill-tools-1-0`（1.0 の契約）。書く前に状態を確かめ、触るファイルが重なるなら後にする。
 - 範囲の決定は、目的を変えるものなので、必ずユーザーに確かめてから進める。
 
 ## 計画との差分
