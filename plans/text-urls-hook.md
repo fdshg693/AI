@@ -5,9 +5,9 @@ steps: # 上から実行順
   fix-skills: done
   fix-infra: done
   fix-site: done
-  fix-umbrella: in-progress
+  fix-umbrella: done
   add-hook: done
-  wrap-up: todo
+  wrap-up: paused
 ---
 
 # コミット時の URL 検査と、既存の切れた URL の修正 実装プラン
@@ -126,3 +126,8 @@ steps: # 上から実行順
 - add-hook: ラッパーが lefthook に渡す `LEFTHOOK_OUTPUT` に `execution`・`execution_out` を足した。新しい lefthook で、成功したジョブの警告が消えないようにするため。手元の 2.1.9 でしか確かめていない。
 
 ## 完了記録
+
+- 2026-12-27 完了。add-hook とポインタの更新は `99e2f26`。
+- 検証: `real_hooks.py` の全 31 ケース、`maintenance/scripts` の pytest（614 件成功、1 件スキップ）、ラッパーの `--self-test`。その後に直したラッパーの案内は、`text_urls`・`wrapper_dirty_submodule` と `--self-test` だけを流し直した。
+- 報告事項の行き先: 別のプランに移すものは無い。`TAVILY_API_KEY` の更新と、開けなかった出典の確認はユーザーに報告する。
+- プランの削除は、ユーザーの返事を待つ。
