@@ -1,8 +1,8 @@
 ---
 type: Plan
-status: ready
+status: implementing-in-progress
 steps: # 上から実行順
-  knowledge: todo # 知識スキルに、確かめた起動元の値を書く（skills）
+  knowledge: done # 知識スキルに、確かめた起動元の値を書く（skills）
   agent-logs: todo # agent-compat のプランの Step 1〜4
   agentflow-tags: todo # workflow のプラン
   registry: todo # 登録・端末の設定・導入コマンドを新しい形に合わせる
@@ -48,7 +48,7 @@ steps: # 上から実行順
 
 ## 決定事項・注意点／落とし穴
 
-- **knowledge に書く事実**（2026-12-28、この Mac の実ログ）: codex の `originator` は `codex_vscode`・`codex-tui`・`codex_cli_rs`・`codex_exec`・`Codex Desktop`。codex の `source` は、VS Code でないものにも `vscode` と付く。Copilot の VS Code は `client_name` が `vscode-agent-host`（スキルには `sdk` とある。古い版の値として残す）。
+- **knowledge に書く事実**（2026-12-28、この Mac の実ログ）: codex の `originator` は `codex_vscode`・`codex-tui`・`codex_cli_rs`・`codex_exec`・`Codex Desktop`。codex の `source` は、VS Code でないものにも `vscode` と付く。Copilot の VS Code は `client_name` が `vscode-agent-host`（`sdk` は古い版の値として残した）。実行中に、`vscode-agent-host` の隣には `vscode.metadata.json` が無いこと、`client_name` が無いセッションや、`originator` が独自の値のセッションもあることが分かり、スキルに書いた。
 - **registry**: `agent-log-archive` の項目は、`~/.config/agent-logs/config.toml` のキーと、`~/.local/state/agent-logs/push/<保管先>.json` の成功時刻を見る形に変える。検査は固定のパスを見るので、保管先の名前は全端末で `main` にする。見るツールに copilot を足す。`no_setup` にある `agent-logs` は `covers` へ移す（両方にあると検査が落ちる）。`AGENTFLOW_SESSION_TAGS` は、使い方スキルの `requires_env` と同じコミットで足す（片方だけだと検査が落ちる）。
 - 導入コマンドに extra を付ける（`agent-logs[azure]`）。二重引用符の付け方は `agentflow-workflows` の項目に合わせる。
 - **端末ごとに切り替える**。`registry` を先に変えると、切り替え前の端末は不足と表示される。これは正しい案内なので、そのまま使う。
