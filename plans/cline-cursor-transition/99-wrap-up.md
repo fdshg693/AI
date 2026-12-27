@@ -10,5 +10,8 @@ type: Plan Step
 
 - [ ] 旧 CLI（`agent`・`cursor-agent`）の終了日は、公式文書に見つからない。`cursor-*` の CLI の部分を消す時期が決められない（プラン作成時）
 - [ ] Step 1 で README を移すと、`agents-rules` の `targets.py` のコメントの参照が切れる（プラン作成時） → このプランで対応: Step 4
+- [ ] `grok` への対応は足さなかった。使うことにしたときに要る調査結果は、[02-research-grok-cli.md](02-research-grok-cli.md) と `progress/02-grok-cli.md` にある。プランを消す前に、残すかを決める（Step 3）
+- [ ] 旧 CLI の自動の切り替えを止めたのは、この Mac だけ。ほかの Mac・Linux で `agent` を対話で起動すると、切り替わるおそれがある（Step 3）
+- [ ] `grok` のフックに `GROK_HOOK_EVENT` が届くことは、文書だけで確かめた。実機では未確認（Step 3）
 
 ## 完了記録
