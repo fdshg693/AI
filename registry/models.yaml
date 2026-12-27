@@ -286,6 +286,8 @@ retired:
 allow:
   - path: plans/**
     reason: Plans record the IDs being compared and replaced; they are deleted when done.
+  - path: "*/plans/**"
+    reason: Same as plans/**, for the plans of each submodule.
   - path: "**/tests/**"
     reason: Test data uses fixed (often dummy or old) IDs on purpose.
   - path: "**/test_*.py"

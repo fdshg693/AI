@@ -92,7 +92,7 @@ The following eight are separate repositories; the umbrella only holds their com
   - [maintenance/docs/](maintenance/docs/index.md) — Maintenance conventions and design decisions (OKF concept docs). Layout and boundary conventions are in [repo-layout](maintenance/docs/repo-layout.md)
 - [registry/](registry/) — SSOT yaml files (`ai-tools.yaml`, `repo-tools.yaml`, `meta_field.yaml`, `skill-tags.yaml`, `repo-hooks.yaml`, `repo-templates.yaml`, `local-configs.yaml`, `models.yaml`, `device-setup.yaml`, `versions.yaml`)
 - [docs/](docs/index.md) — Knowledge bundle for users ([OKF](skills/plugins/coding/skills/okf-spec/)), including setup guides for other environments in [docs/integrations/](docs/integrations/)
-- [plans/](plans/) — Implementation plans
+- [plans/](plans/) — Implementation plans centered on the umbrella, and the plan rules shared by every repository. Plans of a submodule live in that submodule's `plans/` (`just plans` lists them all)
 - [.vscode/](.vscode/) — Example VSCode settings for AI coding tools
 
 ### Temporary / Other

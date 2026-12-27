@@ -395,7 +395,7 @@ items:
 
   - id: checkout-links
     title: Junction・シンボリックリンク
-    why: サブモジュールから `plans/` や `registry/` を辿れない
+    why: サブモジュールから、共通のスキルや `_umbrella/`（プランのルール・`registry/` など）を辿れない
     level: optional
     scope: checkout
     checks:
@@ -691,6 +691,9 @@ no_setup:
   - kind: infra
     names: [skill-tools-telemetry]
     reason: skill-tools は既定では送らない。送信に協力するときだけ設定する
+  - kind: infra
+    names: [plans]
+    reason: 基盤ではなく、infra のプランの置き場所
   - kind: tools
     names: [grepapp, mslearn, awsdocs, textgraph, vscode-profiles, agents-rules, pyinspect, npminspect, icw, openrouter-models, agent-logs, agent-hook-kit]
     reason: 入れるだけで動く

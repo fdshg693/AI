@@ -17,7 +17,7 @@ meta:
   requires_skills: changing-skills-and-tools
   status: experimental
   description: このリポジトリ固有のgit commit手順（lefthook前提、要約ラッパー同梱、スキル/ツール変更時の下流確認）
-  version: 1.1.24
+  version: 1.1.25
 ---
 
 # このリポジトリでのコミット
@@ -61,7 +61,15 @@ meta:
 `skills/`・`tools/`・`agent-compat/`・`site/`・`workflow/`・`infra/`・`templates/`・`mcps/`・`experiments/` はサブモジュール（[repo-layout](../../../docs/repo-layout.md#サブモジュール)）。中のファイルはアンブレラからはコミットできない。次の 2 段階に分ける。
 
 1. **サブモジュールでコミットする** — そのフォルダへ移り、上の手順 1〜8 をそのリポジトリで行う。detached HEAD なら先に `just branch-switch`（`umbrella.workBranch` の名前。アンブレラと同じ名前のブランチ）。ラッパーは `python ../maintenance/plugin/skills/committing/scripts/commit.py -m "..."`。フックは `maintenance/lefthook/submodule.yml` から来る（未導入なら `just sub-hooks-install`）。
-2. **アンブレラでポインタを更新する** — アンブレラのルートで `git status` を見る。サブモジュールのパス（`M skills` 等）をステージしてラッパーでコミットする。手順 1 のフックはアンブレラに書かず、marketplace・`skill-catalog.json` 等はこのコミットのフックが作る。`uv.lock`も、古くなっていればフックが`uv lock`してステージするので、手でステージしない。サブモジュールに未コミットの変更が残っていると止まるので、先にサブモジュールでコミットするか退避する。件名は `chore(repo): update <submodule> pointer` か、変更の意味が分かる件名にする。
+2. **アンブレラでポインタを更新する** — アンブレラのルートで `git status` を見る。サブモジュールのパス（`M skills` 等）をステージしてラッパーでコミットする。手順 1 のフックはアンブレラに書かず、marketplace・`skill-catalog.json` 等はこのコミットのフックが作る。`uv.lock`も、古くなっていればフックが`uv lock`してステージするので、手でステージしない。サブモジュールに自分の未コミットの変更が残っていると止まるので、先にサブモジュールでコミットするか退避する。件名は `chore(repo): update <submodule> pointer` か、変更の意味が分かる件名にする。
+
+プランに従う作業では、手順 2 をサブモジュールのコミットごとには行わない。ステップの完了時・中断時と push の前にまとめる（[plans/AGENTS.md](../../../../plans/AGENTS.md#導入先固有の運用)）。
+
+手順 2 が、自分の触っていないサブモジュールで止まったとき:
+
+- コミット済みで、ポインタが遅れているだけなら、そのポインタも一緒にステージして進めてよい。
+- 未コミットの変更なら、自分のものでない限りコミットも退避もしない。終わるのを待つか、ユーザーに相談する。
+- サブモジュールの `plans/` だけの差では止まらない。
 
 アンブレラ側のファイル（`registry/`・`maintenance/` 等）も同じ変更に含まれるなら、手順 2 のコミットに一緒に入れる。push する場合は、ユーザーの指示があってから、サブモジュールを先に push する。
 

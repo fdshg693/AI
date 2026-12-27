@@ -15,7 +15,7 @@ meta:
   requires_skills: codegraph-docs, discovering-skills, meta
   status: experimental
   description: このリポジトリの地図（索引に載るコード vs 載らない docs/スキル/SSOT）と次の参照先
-  version: 1.0.19
+  version: 1.0.20
 ---
 
 !`python ${CLAUDE_SKILL_DIR}/scripts/snapshot_indexed_layout.py`
@@ -31,7 +31,7 @@ meta:
 | 区分                   | パス                                                                                                        | 中身                                                                                                                                                                                                                                                                                                                                                                                                        |
 | ---------------------- | ----------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | サブモジュール（9 つ） | `skills/`・`tools/`・`agent-compat/`・`site/`・`workflow/`・`infra/`・`templates/`・`mcps/`・`experiments/` | 汎用スキル、CLI と `_plugin/my-tools`、マルチ AI 対応（フックの `hooks/`・ログ検索の `logs/`・付属スキルの `_plugin/agent-compat-tools`）、公開サイト、カスタマイズして使うワークフロー（CLI ラッパー・sandbox・schedule）と付属スキルの `_plugin/workflow-tools`、インフラ定義（`ai-logs`）、運用テンプレート（`core/`・`starter/`）、MCP サーバー（`dynamic_prompt`・`memo`）、長期の実利用ケースと成果物 |
-| アンブレラ本体         | `maintenance/`・`registry/`・`docs/`・`plans/`、`.claude/` 等の設定                                         | 保守用プラグイン・スクリプト・規約、SSOT yaml、利用者向け docs、プラン                                                                                                                                                                                                                                                                                                                                      |
+| アンブレラ本体         | `maintenance/`・`registry/`・`docs/`・`plans/`、`.claude/` 等の設定                                         | 保守用プラグイン・スクリプト・規約、SSOT yaml、利用者向け docs、アンブレラのプランと共通のルール（サブモジュールのプランは各 `<submodule>/plans/`。一覧は `just plans`）                                                                                                                                                                                                                                    |
 
 サブモジュールの中のファイルを変えたら、そのリポジトリでコミットしてからアンブレラでポインタを更新する 2 段階（[committing](../committing/SKILL.md)）。`git ls-files`・`git grep` はサブモジュールの中を返さないので、中を探すときはそのサブモジュールで実行するか `rg` を使う。
 

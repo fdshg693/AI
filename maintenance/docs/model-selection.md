@@ -93,7 +93,7 @@ Claude の complex は、最安の `claude-sonnet-5-6` ではなく `claude-opus
 
 走査しないもの（スクリプトに固定）: 上流ドキュメントのミラー（`**/output/**`）・ロックファイル・`node_modules`・GitHub Agentic Workflows のコンパイル結果（`*.lock.yml`。元の `.md` を見る）・この SSOT 自身。
 
-それ以外で残してよい ID は `allow` に書く。テストのダミー ID、日付付きの検証記録、実装中のプラン（`plans/**`）が対象で、`reason` は必須。`ids` を付けるとその ID だけを、付けないとそのパスの ID をすべて外す。
+それ以外で残してよい ID は `allow` に書く。テストのダミー ID、日付付きの検証記録、実装中のプラン（アンブレラの `plans/**` と各サブモジュールの `*/plans/**`）が対象で、`reason` は必須。`ids` を付けるとその ID だけを、付けないとそのパスの ID をすべて外す。
 
 ```yaml
 allow:

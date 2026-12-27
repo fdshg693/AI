@@ -97,7 +97,7 @@ pull のあとは `just sub-init`。サブモジュールの中でコミット�
   - [maintenance/docs/](maintenance/docs/index.md) — 保守の規約・設計判断（OKF 概念ドキュメント）。構成と境界の規約は [repo-layout](maintenance/docs/repo-layout.md)
 - [registry/](registry/) — SSOT yaml（`ai-tools.yaml`・`repo-tools.yaml`・`meta_field.yaml`・`skill-tags.yaml`・`repo-hooks.yaml`・`repo-templates.yaml`・`local-configs.yaml`・`models.yaml`・`device-setup.yaml`・`versions.yaml`）
 - [docs/](docs/index.md) — 利用者向けの知識バンドル（[OKF](skills/plugins/coding/skills/okf-spec/)）。他の環境への導入手順 [docs/integrations/](docs/integrations/) など。端末ごとに要る API キー・登録などの一覧は [docs/integrations/device-setup.md](docs/integrations/device-setup.md)
-- [plans/](plans/) — 実装プラン
+- [plans/](plans/) — アンブレラが変更の中心になる実装プランと、全リポジトリ共通のプランのルール。サブモジュールのプランは各サブモジュールの `plans/` に置く（一覧は `just plans`）
 - [.vscode/](.vscode/) — VSCode における AI コーディングツール設定例
 
 ### 一時・その他

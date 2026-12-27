@@ -31,6 +31,7 @@ status: draft
 | 運用テンプレート        | AI エージェントと使うリポジトリ運用のテンプレート（他のリポジトリへ導入して使う雛形と lint）。スキルでもツールでもなく、マーケットプレイス・`ai-tools.yaml` に載せない。配布は `skill-tools templates` が担い、版と配り方は各 `template.toml` に書く                                                                                               | `templates/core/<name>/`                                        |
 | MCP サーバー            | FastMCP 等で作り、AI ツールから接続して使うサーバー。サーバー固有の IaC（Docker・Terraform 等）もサーバーと一緒に置く。マーケットプレイス・`ai-tools.yaml`・`repo-tools.yaml` に載せない                                                                                                                                                           | `mcps/<name>/`                                                  |
 | 長期の実利用            | テンプレート・スキル・ツールを実際の用途で使い続けるケース、導入したコピー、観察、成果物。原本への改善はその所有リポジトリで扱う。                                                                                                                                                                                                                 | `experiments/cases/<目的>/`                                     |
+| 実装プラン              | 変更の中心になるリポジトリに置く。アンブレラに置くのは、`registry/`・`maintenance/`・CI・全体方針のプランと、複数リポジトリの順序だけを書く薄い親プラン。ルールの正本はアンブレラの `plans/`                                                                                                                                                       | `<サブモジュール>/plans/`・`plans/`                             |
 
 他ツールへの届け方（マーケットプレイスの `sources`、gitignore 済みの `workspace_copies`）は [ai-tools-config](./ai-tools-config.md)。生成コピー（`.cline/skills/` 等）は Junction ではなく実ディレクトリで、目印 `.agent-compat-copy` によって走査から外す。
 
@@ -52,7 +53,7 @@ status: draft
 
 `workflow/` の「ワークフロー」は、`.github/workflows/`（GitHub Actions）・Claude Code の Workflow ツールとは別物。
 
-`maintenance/`・`registry/`・`docs/`・`plans/` とツール設定フォルダ（`.claude/` 等）はアンブレラに残る。パスはどこでもアンブレラのルート相対で書く（`tools/llm/aim`、`skills/plugins/coding`）。サブモジュールの中の相対パスにするのは、そのリポジトリだけで完結する記述（各リポジトリの README など）に限る。
+`maintenance/`・`registry/`・`docs/`・アンブレラのプランを置く `plans/` とツール設定フォルダ（`.claude/` 等）はアンブレラに残る。パスはどこでもアンブレラのルート相対で書く（`tools/llm/aim`、`skills/plugins/coding`）。サブモジュールの中の相対パスにするのは、そのリポジトリだけで完結する記述（各リポジトリの README など）に限る。
 
 ### 生成物の所有権
 
@@ -72,7 +73,7 @@ just agent-compat-sync                       # Cline・Kilo・Antigravity 向け
 just hooks-install && just sub-agent-hooks-install  # エージェントフック（下の「サブモジュールを単体で開く」）
 ```
 
-- 実験リポジトリは公開済みで、利用者と CI は標準の再帰取得で読み取れる。実験だけを使う場合は `git clone https://github.com/fdshg693/AI-experiments.git` で取得する。共有 plans とコミット手順へのリンクはアンブレラの checkout から作る。
+- 実験リポジトリは公開済みで、利用者と CI は標準の再帰取得で読み取れる。実験だけを使う場合は `git clone https://github.com/fdshg693/AI-experiments.git` で取得する。プランのルールとコミット手順へのリンクはアンブレラの checkout から作る。
 - `git pull` のあとは `just sub-init`（`git submodule update --init --recursive`）。未初期化のサブモジュールがあると uv はそのメンバーを黙って無視し、`uv lock` から落ちる。`uv lock` の前に必ず初期化する。
 - サブモジュールは記録された commit で detached HEAD になる。作業する前に `just sub-sync`（全サブモジュールで `main` を checkout して fast-forward）か、そのサブモジュールで `git switch main`。状態は `just sub-status`。
 
@@ -126,7 +127,7 @@ just sub-agent-hooks-install  # 各サブモジュールの .claude/skill-tools.
 - **何を見せるか**: 宣言は各サブモジュールの `.links.yaml` が正本で、このドキュメントには一覧を書かない。足すのは「そのフォルダの作業に要るもの」だけにする（アンブレラ全体を見せると単体で開く意味が無くなる）。スキルは `.claude/skills/<name>`、強く結びついたアンブレラのフォルダ（`registry/` など）は `_umbrella/<name>` という名前で見せる。
 - **アンブレラで開いたとき**: サブモジュールの `.claude/skills` は起動時には読まれない。サブモジュール内のファイルを読むと、`skills:committing`・`tools:committing` のようなディレクトリ別のスキルとして遅延ロードされる（中身は同じスキル。Claude Code 2.1 で確認）。
 - **`_umbrella/` の中身はアンブレラ（または別のサブモジュール）のファイル**。そこで直したら、コミットはそのファイルが属するリポジトリで行う。サブモジュールのコミットには入らない（Junction は exclude 済み）。
-- **`plans/` は全サブモジュールで共有**: 各サブモジュール直下の `plans/` はアンブレラの `plans/` を参照する。作成・変更したプランはアンブレラに属する。
+- **`plans/` はリポジトリごとの実体**: 各サブモジュールの `plans/` には、そのリポジトリのプランと入口の `AGENTS.md`・`CLAUDE.md` だけを置く。ルール・`guides/`・lint の正本はアンブレラの `plans/` で、`_umbrella/plans/` から読める（2026-12-27 までは全サブモジュールがアンブレラの `plans/` を共有していた。切り替え前の clone は[移行手順](#共有していた-plans-からの移行)）。
 - **指示ファイル**: サブモジュールの `CLAUDE.md` は `@./AGENTS.md` だけ。`@../...` で親を import しない（親は自動で読まれるので二重になる。外部 import の承認も出る）。サブモジュールの `AGENTS.md` には、アンブレラの規約と重複しない、そのフォルダ固有の責務だけを書く。
 - **フック**: 各サブモジュールはサンプル `.claude/skill-tools.hooks.example.yaml`（source はアンブレラ）だけをコミットする。使う人がそれを `.claude/skill-tools.hooks.yaml`（gitignore）にコピーして `hooks.install` を編集し、`just sub-agent-hooks-install`（`skill-tools hooks sync`）で入れる。入れたフックと `.claude/settings.json`・`.skill-tools/` も gitignore する。`.claude/hooks` を Junction で共有しない（`.env`・`logs/`・`state/` まで共有し、サブモジュールでのインストールがアンブレラの実体を書き換える）。カタログを再生成したら `just sub-agent-hooks-update`。
 - **ワークスペース**: `uv run`・pnpm はアンブレラの workspace と `.venv` をそのまま使う。サブモジュール直下に `pyproject.toml`・`pnpm-workspace.yaml` を置かない。
@@ -206,6 +207,20 @@ Junction のパスを実ディレクトリとして追跡しているコミッ�
 - そのようなコミットを checkout する前に `just links-clean`、戻ったら `just links-sync`。
 - lefthook の `post-checkout` が `links post-checkout` を実行し、追跡ファイルが Junction のパスにある状態を警告する（事後の警告で、防止はしない）。参照先が書き換わっていたら、参照先で `git status` を見て `git restore` する。
 - `git stash -a` は Junction を実ディレクトリのコピーに化けさせるので使わない。
+
+### 共有していた `plans/` からの移行
+
+2026-12-27 に、サブモジュールの `plans/` をアンブレラへの Junction から実体のフォルダに変えた。切り替え前の clone・ブランチでは、取り込む**前に** Junction を外す。
+
+1. `just links-clean`
+2. pull・`main` の取り込み（アンブレラと全サブモジュール。[branch-and-pr-workflow](./branch-and-pr-workflow.md)）
+3. `just links-sync`
+4. `git -C <submodule> check-ignore plans/AGENTS.md` が、どのサブモジュールでも何も返さないことを確かめる
+
+- `links-clean` は全リンクを外すので、`links-sync` までは `.claude/skills` のスキルなども見えない。続けて行う。
+- 外さずに取り込むと、macOS・Linux ではリンクが実体に置き換わるだけで、参照先は変わらない（使い捨ての clone で確認）。ただし `info/exclude` の `/plans` が残り、`links-sync` までは新しいプランが git に出てこない。
+- Windows の Junction では、上の「checkout・switch の危険」のとおり、アンブレラの `plans/AGENTS.md`・`plans/CLAUDE.md` が上書きされるおそれがある（Windows では未確認）。起きたら Junction を外し、アンブレラで `git diff plans/` を見てから `git restore plans/AGENTS.md plans/CLAUDE.md` で戻す。
+- 切り替え前のコミットへ戻るときも、同じく `links-clean` → checkout → `links-sync`。
 
 ## リポジトリを走査するコードの約束
 
