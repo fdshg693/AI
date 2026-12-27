@@ -3,7 +3,7 @@ type: Plan
 status: implementing-in-progress
 steps: # 上から実行順。1 ステップ = 1 コミットで、触るリポジトリは 1 つ
   ci: done # アンブレラ: aim の型検査・テスト・ビルドを CI で動かす
-  install-skills: todo # skills: aim の導入コマンドの文を揃える
+  install-skills: done # skills: aim の導入コマンドの文を揃える
   install-tools: todo # tools: aim・linear-cli・pwq・pwdo の導入コマンドの文を揃える
   install-registry: todo # アンブレラ: install の文字列を直し、skills と tools のポインタを進める
   docs: todo # アンブレラ: .env の例と、OpenRouter のキーの説明を直す
@@ -108,7 +108,7 @@ steps: # 上から実行順。1 ステップ = 1 コミットで、触るリポ�
 - `pnpm install` をツールのフォルダで実行すると、workspace 全体の依存が入る。`pnpm-workspace.yaml` のパスを変えない限り `pnpm-lock.yaml` は変わらない（確認済み）。変わったら、コミットせずに原因を見る。
 - 次は直さない。`maintenance/scripts/` と `tools/skill-tools/` のテストや docstring にある `pnpm add -g .` は、文字列の扱いを試す例。`pwdo/src/passthrough.ts` のメッセージと `context-saving-explore.md` は、`pnpm install` と `pnpm build` を既に案内している。
 - 手元の `aim` は `tools/llm/aim` へのリンク。`skill-tools tools install` を手元で試すと、グローバルの登録が書き換わる。試すときは、一時フォルダの clone と、別の `PNPM_HOME`（その `bin` を `PATH` の先頭に置く）を使う。
-- サブモジュールに `plans/` 以外の未コミットの変更があると、`install-registry` 以降のコミットは pre-commit で止まる。2026-12-28 の時点で、`skills` にこのプランと無関係な変更がある。扱いは `plans/AGENTS.md` の「ポインタの更新が検査で止まったとき」に従う。
+- サブモジュールに `plans/` 以外の未コミットの変更があると、`install-registry` 以降のコミットは pre-commit で止まる。着手前に `skills` にあった無関係な変更は、`install-skills` の時点で無くなっていた。また出たときの扱いは `plans/AGENTS.md` の「ポインタの更新が検査で止まったとき」に従う。
 - `aim` のテストは本物の `logs/` に書く。CI では害が無い。直すのは tools の `plans/aim-followups.md` で、順番は問わない。
 
 ### 着手前に確かめたこと（2026-12-28、macOS、pnpm 12.29.0）
