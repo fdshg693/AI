@@ -107,7 +107,7 @@ dev = [{ name = "pytest", specifier = ">=9.1.1" }]
 
 [[package]]
 name = "agent-logs"
-version = "0.1.14"
+version = "0.1.17"
 source = { editable = "agent-compat/logs/agent-logs" }
 
 [package.dev-dependencies]
@@ -3288,7 +3288,7 @@ wheels = [
 
 [[package]]
 name = "textgraph"
-version = "0.3.15"
+version = "0.3.17"
 source = { editable = "tools/textgraph" }
 
 [package.dev-dependencies]

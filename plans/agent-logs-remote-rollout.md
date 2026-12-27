@@ -3,7 +3,7 @@ type: Plan
 status: implementing-in-progress
 steps: # 上から実行順
   knowledge: done # 知識スキルに、確かめた起動元の値を書く（skills）
-  agent-logs: todo # agent-compat のプランの Step 1〜4
+  agent-logs: in-progress # agent-compat のプランの Step 1〜4
   agentflow-tags: todo # workflow のプラン
   registry: todo # 登録・端末の設定・導入コマンドを新しい形に合わせる
   other-devices: todo # ほかの端末の切り替え
