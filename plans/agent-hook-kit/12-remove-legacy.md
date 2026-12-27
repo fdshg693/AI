@@ -63,7 +63,8 @@ type: Plan Step
 - [x] `adapters/` とキットの旧来の道を消し、参照している設定・スクリプトを直す
 - [x] 文書と使い方スキルを直す
 - [x] アンブレラと各サブモジュールに入れたフックを更新する
-- [ ] ユーザーの了承を得て、グローバルのフック（`~/.claude/hooks`・`~/.codex/hooks`・`~/.config/kilo/plugin`）を更新し、push して `agent-hook-kit-v0.2.0` のタグを打つ
+- [x] ユーザーの了承を得て、グローバルのフック（`~/.claude/hooks`・`~/.codex/hooks`・`~/.config/kilo/plugin`）を更新し、`agent-compat`・`skills`・`tools` を push して `agent-hook-kit-v0.2.0` のタグを打つ（公開した URL から、`uvx` と開発用の依存の両方で入れ直して確かめた）
+- [ ] アンブレラのコミットと push
 
 ## 計画との差分
 
@@ -73,14 +74,14 @@ type: Plan Step
 - `maintenance/docs/static-analysis.md` と `writing-hooks` スキルの古い案内も直した
 - 生成物の変化は、`notify`・`stop_alert` に入る説明文 1 行だけ。`catalog.json` は変わっていない
 - この端末には `.claude/skill-tools.hooks.yaml` が無く、`just` の 2 つのレシピは何もできない。同じ更新を `skill-tools hooks update --source local` で行った。Claude Code の登録の起動コマンドは、`skill-tools` の今の決まりで `python` から `python3` に変わった
-- アンブレラの Codex 用の `nested_agents_md`・`scoped_rules`・`agent_sessions` は、管理の記録にはあるがファイルと登録が無い。意図して外したか分からないので、戻していない
+- アンブレラの Codex 用の `nested_agents_md`・`scoped_rules`・`agent_sessions` は、ユーザーが意図して外した（グローバルに入れてあるため）。戻さない。`skill-tools` の管理の記録には残っているので、アンブレラで対象を絞らずに `hooks update` すると止まる
 
 ## 中断メモ
 
-- **済んだこと**: コードと文書（`eac97d8`・`8643d8c`・`4fa4918`）、入れ済みのフックの更新、手元のコミット `8643d8c` からまっさらな環境に入れて `init`・`build`・テスト・型検査・`run` が通ることの確認
-- **残り**: アンブレラのコミット（`agent-compat`・`skills`・`tools` のポインタ、`maintenance/` の 5 ファイル）、グローバルのフックの更新、push、タグ
-- **次にやること**: アンブレラのコミットは、別のセッションが `workflow/` で作業中で、フックが止める。`workflow/` が片付いたら、上のファイルをステージしてコミットする。続けて `skill-tools hooks update --global --source local --repo <アンブレラ>`。サブモジュール → アンブレラの順に push し、`8643d8c` に `agent-hook-kit-v0.2.0` を打つ。公開した URL から入れ直して確かめる
-- **再開条件**: ユーザーの了承。README とスキルの導入例は v0.2.0 を指すので、タグを打つまで動かない
+- **済んだこと**: コードと文書（`eac97d8`・`8643d8c`・`4fa4918`）、入れ済みのフックの更新（グローバルも。登録は変わっていない）、サブモジュールの push、タグ `agent-hook-kit-v0.2.0`（`8643d8c`）と公開版の確認
+- **残り**: アンブレラのコミット（`agent-compat`・`skills`・`tools` のポインタと、`maintenance/` の 5 ファイル: `docs/hook-distribution.md`・`docs/static-analysis.md`・`lefthook/submodule.yml`・`scripts/analysis/collectors/jscpd.py`・`scripts/tests/test_analysis_collectors_jscpd.py`）と push
+- **次にやること**: 上のファイルをステージしてコミットし、push する
+- **再開条件**: `workflow` の HEAD がアンブレラに記録されているか、同じコミットに含めてよいこと。ずれている間はフックが止める。`auto-refactor-improvements` の Step 1・2 も `agent-compat` のポインタを待っているので、1 つのコミットにまとめると両方が進む
 
 ## 進め方
 
