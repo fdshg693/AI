@@ -92,7 +92,7 @@ dev = [
 
 [[package]]
 name = "agent-live"
-version = "0.1.2"
+version = "0.1.3"
 source = { editable = "agent-compat/sessions/agent-live" }
 
 [package.dev-dependencies]
@@ -178,7 +178,7 @@ provides-extras = ["claude", "codex", "cursor", "copilot"]
 
 [[package]]
 name = "agentflow-workflows"
-version = "0.3.17"
+version = "0.3.18"
 source = { editable = "workflow/agentflow-workflows" }
 dependencies = [
     { name = "agentflow" },
