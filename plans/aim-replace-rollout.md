@@ -5,8 +5,8 @@ steps: # 上から実行順
   prepare: done # tools のプランの prepare と、agent-compat のプラン
   swap: done # tools のプランの swap と、アンブレラの登録・workspace を続けて行う
   callers: done # skills のプランと、workflow の 1 か所
-  docs: todo # アンブレラの文書
-  install: todo # この Mac に入れて動かす
+  docs: done # アンブレラの文書
+  install: paused # この Mac に入れて動かす
   wrap-up: todo
 ---
 
@@ -79,6 +79,8 @@ Python 製の `tools/llm/aim` を完全に廃止し、Node 製の `tools/llm/aim
 - `maintenance/plugin/skills/` — `discovering-skills/patterns/` の `repo-tool-building.md` と `batch-ai-processing.md`（消える `docs/library.md` を案内している）、`upstream-docs-sync/README.md`
 - `plans/dependency-policy/` の `08-found-issues.md`（これから行う `zod` の更新の対象）と `00-overview.md`（対象外の項目） — `aim2` を `aim` に
 - `.devcontainer/Dockerfile` — uv の説明のコメント
+- `docs/integrations/index.md` — `cli-tools` の説明を、`cli-tools.md` の `description` に揃える
+- tools の `_plugin/my-tools/skills/` にある `tav-cli/digest.md`・`ms-learn/digest.md` — `aim --parallel` は「永続化しない」という説明
 
 `docs/integrations/device-setup.md`・ルートの `repo-tools.yaml`・`.claude-plugin/skill-catalog.json` は生成物なので、手で直さない。
 
@@ -89,13 +91,13 @@ Python 製の `tools/llm/aim` を完全に廃止し、Node 製の `tools/llm/aim
 
 ## 決定事項・注意点／落とし穴
 
-| 決定                                                 | 理由                                                                                                                                                                                        |
-| ---------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 旧 aim の `--web` は移さない                         | 2026-12-28 ユーザー決定。リポジトリの中に使っている所が無い                                                                                                                                 |
-| `recommend_skills` フックは、CLI を呼ぶ形で残す      | 2026-12-28 ユーザー決定。Python のライブラリとしての `aim` は無くなる                                                                                                                       |
-| `release: true` を外す                               | タグと Release はほかの端末へ配るためのもので、対象外。`aim2` も配っていなかった。過去の `aim-cli-v*` のタグと Release は残す。公開サイト `site/tools-site` からは `aim` のページが消える   |
-| スキル名は `aim-cli` のまま、中身を `aim2-cli` に    | `requires_skills: aim-cli` を書いたスキルを直さずに済む                                                                                                                                     |
-| 日付付きの記録・テストの架空の `aim2` は書き換えない | `plans/dependency-policy/progress/`・workflow の `dogfood/findings/`・`docs/log.md`・`CHANGELOG.md` は当時の記録。`test_bump_tool_versions.py` などの `tools/aim2` は架空のリポジトリの名前 |
+| 決定                                                 | 理由                                                                                                                                                                                                                                 |
+| ---------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| 旧 aim の `--web` は移さない                         | 2026-12-28 ユーザー決定。リポジトリの中に使っている所が無い                                                                                                                                                                          |
+| `recommend_skills` フックは、CLI を呼ぶ形で残す      | 2026-12-28 ユーザー決定。Python のライブラリとしての `aim` は無くなる                                                                                                                                                                |
+| `release: true` を外す                               | タグと Release はほかの端末へ配るためのもので、対象外。`aim2` も配っていなかった。過去の `aim-cli-v*` のタグと Release は残す。公開サイト `site/tools-site` からは `aim` のページが消える                                            |
+| スキル名は `aim-cli` のまま、中身を `aim2-cli` に    | `requires_skills: aim-cli` を書いたスキルを直さずに済む                                                                                                                                                                              |
+| 日付付きの記録・テストの架空の `aim2` は書き換えない | `plans/dependency-policy/progress/` と完了済みのステップ（`01`・`03`・`05`）・workflow の `dogfood/findings/`・`docs/log.md`・`CHANGELOG.md` は当時の記録。`test_bump_tool_versions.py` などの `tools/aim2` は架空のリポジトリの名前 |
 
 **この Mac の今の状態（2026-12-28 に確認）**
 
@@ -126,6 +128,13 @@ Python 製の `tools/llm/aim` を完全に廃止し、Node 製の `tools/llm/aim
 
 - **実行主体**: メインエージェント。`swap` は途中で止めない。`docs` の書き換えと `callers` は、範囲を渡してサブエージェントに任せてよい。
 
+## 中断メモ
+
+- **済んだこと**: 2026-12-28 の作業で、リポジトリに差分は出ない。`models.json` を見本から作り、`aim-local` で `aim` 0.2.0 を `~/Library/pnpm/bin` に入れた。「install で確かめること」の 1・2・5 は通った。4 は `ccusage-docs/extract_doc_section.py` で通った（キーが無いときの案内も出た）。`aim` は、PATH に `~/Library/pnpm/bin` を一時的に足して動かした。
+- **残り**: 3（単発・標準入力・`--parallel --format json`・`--session-id` での継続）と、キーがある状態で 4 のスクリプトの要約が成功すること。
+- **次にやること**: 新しいシェルで `command -v aim` を確かめ、3 を実行する。
+- **再開条件**: ユーザーが `pnpm setup`（ユーザーのログインシェルでも PATH に無い）と、`OPENROUTER_API_KEY` の設定（環境変数か `tools/llm/aim/.env`）を済ませる。
+
 ## 報告事項
 
 - [ ] 新しい aim はログに応答本文を残し、`cost` は常に空。旧 aim は逆だった（プラン作成時）
@@ -140,5 +149,8 @@ Python 製の `tools/llm/aim` を完全に廃止し、Node 製の `tools/llm/aim
 - [ ] `pnpm-workspace.yaml` のパスを変えて普通に `pnpm install` すると、関係の無い `ai` と `zod` の版まで上がった。`pnpm-lock.yaml` のキーだけを書き換えて避けた（swap）
 - [ ] `uv sync --all-packages` は、extra で入れた `cursor-sdk`・`github-copilot-sdk`・`openai-codex` を `.venv` から外す（swap）
 - [ ] `ai-sdk-docs` と `apify-docs` の `SKILL.md` は、6000 文字を超えると常に要約するように読める所がある。実際は `--summarize` を付けたときだけ。以前からのずれで、直していない（callers）
+- [ ] `maintenance/docs/tool-conventions.md` は、パッケージ化したツールの `.env` の例に `tav_core/environment.py` を挙げているが、tav は `.env` を読まない。`tav_core/__init__.py` の docstring も同じ。以前からのずれで、直していない（docs）
+- [ ] `tools/` に、単一モジュールの Python ツールはもう無い。`tools-directory-layout.md` の「単一モジュール」は、例を付けずに規則だけを残した（docs）
+- [ ] agent-compat の `common/aim_client.py` に、旧 aim 向けの説明（OpenRouter 専用）と、Node 版には効かない `PYTHONIOENCODING` が残っている。動作には影響なし（docs）
 
 ## 完了記録

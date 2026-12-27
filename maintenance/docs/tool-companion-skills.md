@@ -17,7 +17,7 @@ status: stable
 
 - どのenum値・フラグを選ぶべきかの判断基準（例: `aim` のモデル略記。正本はその PC の `models.json` の `default` と `aim --list-models`。特定略記をリポジトリの基本線にしない）
 - 出力フォーマットや終了コードの意味論で、扱いを誤ると後続処理に影響するもの
-- ログファイルの意味論（例: `tools/llm/aim/logs/<trace.tool>/<日付>.jsonl`は応答本文を含まず`cost`/`*_tokens`のみ記録、という制約を知らないと誤った前提で後続処理を組んでしまう）
+- ログファイルの意味論（例: `tools/llm/aim/logs/<trace.tool>/<日付>/<session-id>.jsonl`はプロンプトと応答本文も保存し、`cost`は常に空、という仕様を知らないと機微情報の扱いや費用の集計を誤る）
 
 ## 置き場所
 
@@ -37,7 +37,7 @@ status: stable
 ```yaml
 meta:
   requires_repo_tools: aim
-  requires_install: uv tool install --editable tools/llm/aim
+  requires_install: cd tools/llm/aim && pnpm add -g .
   requires_env: OPENROUTER_API_KEY
 ```
 

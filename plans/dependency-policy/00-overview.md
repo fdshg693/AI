@@ -24,7 +24,7 @@ steps:
 
 - 理由の無いメジャー更新（`typescript`・`openai`・`@linear/sdk` など）
 - 初回の Python のまとめ更新。このプランで作る手順を使い、次の月次で行う
-- CI で動いていないテスト（`aim2`・`admin-web`・`infra/` など）の CI への追加
+- CI で動いていないテスト（`aim`・`admin-web`・`infra/` など）の CI への追加
 - `templates/` とスキル本文にある版の例、`infra/ai-logs` の VM 関連（廃止予定）
 - GitHub Actions のメジャー更新と `actions.lock` の導入
 

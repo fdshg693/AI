@@ -40,7 +40,7 @@ Claude の complex は、最安の `claude-sonnet-5-6` ではなく `claude-opus
 
 下限を満たさないモデルを採るとき、または OpenRouter の物差しで測れないモデルを採るときは、そのモデルに `exception` を理由付きで書く（検査がこれを見て誤検知しない）。現在の例外は次のとおり。
 
-- `gemini-3.8-flash` — v5.1 では未計測（v5.0.2 では simple の下限未満）。Google API を直接使う場所（aim2 の見本、apify-docs の要約スクリプト）での最安として残す。agy では使わない（個人プランの `agy models` の一覧に無い）
+- `gemini-3.8-flash` — v5.1 では未計測（v5.0.2 では simple の下限未満）。Google API を直接使う場所（aim の見本、apify-docs の要約スクリプト）での最安として残す。agy では使わない（個人プランの `agy models` の一覧に無い）
 - `gpt-6.2-sol` — complex の下限未満。Codex・Cursor の complex の基本。`gpt-6.3-astra` は単価が 4 倍なので、まれに使う高額枠として別に持つ
 - `composer-2.5`・`grok-4.7-medium` — Cursor の自社モデルで、別料金枠かつ OpenRouter に無いので下限を当てはめない。Cursor の Gemini 系は不具合報告があるので採らない
 
@@ -57,7 +57,7 @@ Claude の complex は、最安の `claude-sonnet-5-6` ではなく `claude-opus
 
 `evaluated` の単価・intelligence は「なぜ選んだか」を diff に残すための評価時点の写しで、見直しのたびに上書きする。正確な現在値は openrouter-site か `openrouter-models compare` を見る。
 
-`surfaces` の `core` は agentflow のコア名（`claude`・`codex`・`copilot`・`cursor`・`cline`・`agy`）に加え、ベンダーの API に直接渡す場所の `anthropic-api`・`openai-api`（my-agents・pr-agent・playwright-app など）・`google-api`、OpenRouter 経由のツール（aim / aim2 / pwq / pwdo）の `openrouter` を使う。
+`surfaces` の `core` は agentflow のコア名（`claude`・`codex`・`copilot`・`cursor`・`cline`・`agy`）に加え、ベンダーの API に直接渡す場所の `anthropic-api`・`openai-api`（my-agents・pr-agent・playwright-app など）・`google-api`、OpenRouter 経由のツール（aim / pwq / pwdo）の `openrouter` を使う。
 
 ### 役割の外のモデル
 

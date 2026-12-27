@@ -13,7 +13,7 @@ status: stable
 
 ## 役割分担
 
-- **`aim`**（[tools/_plugin/my-tools/skills/aim-cli](../../tools/_plugin/my-tools/skills/aim-cli/SKILL.md)） — systemプロンプトもマルチターンも扱わない単発CLI。`--prompt`内の`@path`でファイル/ディレクトリ内容を取り込む。`--parallel`で複数`--prompt`を並列に投げ、プロンプトごとの応答を返す（ステートレス、1回きり。例: `ms-learn`スキルの`digest.md`が`mslearn`の大量検索結果を並列にAI抽出する）。略記の正本は各PCの`tools/llm/aim/models.json`（gitignore。`aim --list-models`で確認）。省略時はその`default`。特定略記をリポジトリの基本線にしない。どの略記を選ぶかは`aim --ai-help`の description と当該スキルを見る
+- **`aim`**（[tools/_plugin/my-tools/skills/aim-cli](../../tools/_plugin/my-tools/skills/aim-cli/SKILL.md)） — エージェント機能もsystemプロンプトも持たない軽量CLI。OpenAI・Anthropic・Google Gemini・OpenRouter・Ollamaに直接つなぐ（使うプロバイダは略記ごとに`models.json`で決まる）。既定は単発で、`--session-id`を付けるとローカルログの過去のやり取りを引き継いで会話を続けられる。`--prompt`内の`@path`でファイル/ディレクトリ内容を取り込む。`--parallel`で複数`--prompt`を並列に投げ、プロンプトごとの応答を返す（ジョブどうしは独立。例: `ms-learn`スキルの`digest.md`が`mslearn`の大量検索結果を並列にAI抽出する）。略記の正本は各PCの`tools/llm/aim/models.json`（gitignore。`aim --list-models`で確認）。省略時はその`default`。特定略記をリポジトリの基本線にしない。どの略記を選ぶかは`aim --ai-help`の description と当該スキルを見る
 
 ## このリポジトリ自身も実際に使っている
 

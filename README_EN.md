@@ -22,7 +22,7 @@ just hooks-install && just sub-agent-hooks-install
 - `just branch-work <name> && just branch-switch --create` — Record this machine's working branch name (e.g. `windows`) in git config and put every repository on it ([branch-and-pr-workflow](maintenance/docs/branch-and-pr-workflow.md))
 - `just agent-compat-sync` — Create the skill copies for Cline, Kilo Code, and Antigravity
 - `cp .claude/skill-tools.hooks.example.yaml ...` / `just hooks-install` / `just sub-agent-hooks-install` — Install the agent hooks in the umbrella and in each submodule. Pick the hooks in the gitignored local config (`hooks.install`); git only has the sample. A submodule is included only after you copy its sample the same way under its `.claude/` ([hook-distribution](maintenance/docs/hook-distribution.md))
-- Local config files are committed only as examples. Copy `.codex/config.example.toml` → `.codex/config.toml`, `.mcp.json.example` → `.mcp.json`, and `tools/llm/aim2/models.json.example` → `tools/llm/aim2/models.json` as needed (also when a pull removed the real file)
+- Local config files are committed only as examples. Copy `.mcp.json.example` → `.mcp.json` and `tools/llm/aim/models.json.example` → `tools/llm/aim/models.json` as needed (also when a pull removed the real file). Create `.codex/config.toml` yourself if you need it
 
 After a pull, run `just sub-init`. For the two-step flow (commit inside the submodule, then update the pointer in the umbrella), see [repo-layout](maintenance/docs/repo-layout.md#サブモジュール).
 
@@ -111,7 +111,7 @@ The following ten are separate repositories; the umbrella only holds their commi
 - `.links.yaml` / `.umbrella-root` — Junction declarations (placed at each repository root and created with `just links-sync`; the Junctions themselves are not committed) and the marker for the umbrella root. See [repo-layout](maintenance/docs/repo-layout.md) for details.
 - `lefthook.yml` — Git hooks configuration that runs on commit, etc. (various regeneration/formatting/secretlint on `pre-commit`, commitlint on `commit-msg`). The submodule side is `maintenance/lefthook/submodule.yml`.
 - `mise.toml` — Tool version management via [mise](https://mise.jdx.dev/) (pins node / pnpm / terraform / uv for this repository).
-- `pyproject.toml` — Root definition of the uv workspace (manages Python packages such as `tools/llm/aim` together).
+- `pyproject.toml` — Root definition of the uv workspace (manages Python packages such as `tools/web-research/tav-cli` together).
 - `pnpm-workspace.yaml` / `package.json` / `pnpm-lock.yaml` — Root definition of the pnpm workspace (`site/skills-site`, `workflow/agentflow/src/agentflow/cores/cline/bridge`) and its lockfile.
 - `.prettierrc.json` / `.prettierignore` — Formatting settings.
 - `commitlint.config.js` — Lint settings for commit messages ([Conventional Commits](https://www.conventionalcommits.org/), `@commitlint/config-conventional`).

@@ -24,7 +24,7 @@ cp skill-tools.example.yaml skill-tools.yaml && skill-tools skills sync  # 任�
 - `just agent-compat-sync` — Cline・Kilo Code・Antigravity 向けのスキルのコピーを作る
 - `cp .claude/skill-tools.hooks.example.yaml ...`／`just hooks-install`／`just sub-agent-hooks-install` — エージェントフックをアンブレラと各サブモジュールに入れる。入れるフックは gitignore したローカルの設定（`hooks.install`）で選び、git にはサンプルだけがある。サブモジュールはそれぞれの `.claude/` で同じようにコピーしたものだけが対象。登録ファイル（`.claude/settings.json` など）は端末ごとの生成物で、Python の起動名（Windows は `python`、それ以外は `python3`）を実行した OS で書く。別 OS の端末から持ち込んだ・別 OS で作ったままのときは `just hooks-update && just sub-agent-hooks-update` で作り直す（`hooks-install` は既に入っているフックの登録を書き換えない）（[hook-distribution](maintenance/docs/hook-distribution.md)）
 - `cp skill-tools.example.yaml skill-tools.yaml && skill-tools skills sync` — このリポジトリの作業で使うスキル（一覧は `install_skills`）を `.claude/skills/` に入れる（gitignore 済み）。`skill-tools` CLI（[tools/skill-tools](tools/skill-tools/README.md)）が必要
-- ローカル設定は example だけをコミットしている。必要に応じて `.mcp.json.example` → `.mcp.json`、`tools/llm/aim/models.json.example` → `tools/llm/aim/models.json`、`tools/llm/aim2/models.json.example` → `tools/llm/aim2/models.json` をコピーする（pull で実体が消えたときも同じ）。`.codex/config.toml` は必要に応じて各自で作成する。
+- ローカル設定は example だけをコミットしている。必要に応じて `.mcp.json.example` → `.mcp.json`、`tools/llm/aim/models.json.example` → `tools/llm/aim/models.json` をコピーする（pull で実体が消えたときも同じ）。`.codex/config.toml` は必要に応じて各自で作成する。
 - WSL では Windows 側の PATH が後ろに連結されるので、WSL に入れていない CLI（pnpm グローバルの `codegraph` など、`docker`）は Windows 側の実行ファイルに解決される。使う CLI は WSL 側にも入れ（pnpm 11 のグローバル bin は `$PNPM_HOME/bin`）、`command -v` が `/mnt/c/...` を指さないことを確かめる。`docker` は Docker Desktop の WSL インテグレーションを有効にする。
 - スキルは素の `python` コマンドを呼ぶ。Ubuntu には `python` が無いので、WSL・Linux では `uv python install 3.13 --default` で `~/.local/bin/python` を入れる（`~/.local/bin` が PATH にあること）。
 
@@ -115,7 +115,7 @@ pull のあとは `just sub-init`。サブモジュールの中でコミット�
 - `.links.yaml` / `.umbrella-root` — Junction の宣言（各リポジトリのルートに置き、`just links-sync` で作る。Junction 自体はコミットしない）と、アンブレラのルートの目印。詳細は [repo-layout](maintenance/docs/repo-layout.md)。
 - `lefthook.yml` — コミット時などに走る Git hooks の設定（`pre-commit` での各種再生成・整形・secretlint、`commit-msg` での commitlint）。サブモジュール側は `maintenance/lefthook/submodule.yml`。
 - `mise.toml` — [mise](https://mise.jdx.dev/) によるツールバージョン管理（node / pnpm / terraform / uv をこのリポジトリ用にpin）。
-- `pyproject.toml` — uv workspace のルート定義（`tools/llm/aim` 等、Python パッケージ群をまとめて管理）。
+- `pyproject.toml` — uv workspace のルート定義（`tools/web-research/tav-cli` 等、Python パッケージ群をまとめて管理）。
 - `pnpm-workspace.yaml` / `package.json` / `pnpm-lock.yaml` — pnpm workspace のルート定義（`site/skills-site`, `workflow/agentflow/src/agentflow/cores/cline/bridge`）とロックファイル。
 - `.prettierrc.json` / `.prettierignore` — フォーマット設定。
 - `commitlint.config.js` — コミットメッセージのlint設定（[Conventional Commits](https://www.conventionalcommits.org/)、`@commitlint/config-conventional`）。

@@ -81,9 +81,9 @@ flowchart LR
 
 ```yaml
 tools:
-  aim:
-    path: tools/llm/aim
-    install: "uv tool install --editable tools/llm/aim"
+  tav:
+    path: tools/web-research/tav-cli
+    install: "uv tool install --editable tools/web-research/tav-cli"
     release: true
     # requires_tools を省略するか、空にする = リポジトリ内ツールへは依存しない
 
@@ -107,7 +107,7 @@ tools:
 
 ### 識別子
 
-スキルの `requires_repo_tools` は、理想では `repo-tools.yaml` のキーに揃える（`aim` であり `tools/llm/aim` でもパッケージ名 `aim-cli` でもない）。現状は `aim` / `tools/llm/aim` / `git`（リポジトリ外）が混在している。一括正規化はこのグラフの対象外で、クエリ側がキー / `path` / 外部名を解決する。
+スキルの `requires_repo_tools` は、理想では `repo-tools.yaml` のキーに揃える（`tav` であり `tools/web-research/tav-cli` でもパッケージ名 `tav-cli` でもない）。現状はキー（`aim` など）と `path`（`tools/llm/my-agents` など）が混在している。一括正規化はこのグラフの対象外で、クエリ側がキー / `path` / 外部名を解決する。
 
 リポジトリ外の依存（`git`、PyPIパッケージ、AIコーディングツール組み込みの `Read` 等）はツール→ツールの辺にしない。スキル側は従来どおり `requires_install` / `dependencies` / `requires_env` で表す。
 
@@ -154,7 +154,7 @@ tools:
 | 上流              | 下流                          | `kind`                  | 辿り方                                                                                                                           |
 | ----------------- | ----------------------------- | ----------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
 | `mslearn` / `tav` | `my-agents`                   | `library`               | `repo-tools.yaml` の `requires_tools`（実体は `tools/llm/my-agents/pyproject.toml` の workspace 依存）。スキルメタからは取れない |
-| `aim`             | `aim-cli` スキル              | （ツール→スキル逆引き） | `requires_repo_tools: aim` / `tools/llm/aim`                                                                                     |
+| `aim`             | `aim-cli` スキル              | （ツール→スキル逆引き） | `requires_repo_tools: aim`                                                                                                       |
 | `aim-cli` スキル  | `tav-cli` / `ms-learn` スキル | （スキル→スキル）       | 各スキルの `requires_skills`（`digest.md` が `aim --parallel` を使う）                                                           |
 | `tav`             | `tav-cli` スキル              | （ツール→スキル逆引き） | `requires_repo_tools`                                                                                                            |
 

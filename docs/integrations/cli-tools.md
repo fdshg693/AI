@@ -1,7 +1,7 @@
 ---
 type: Setup Guide
 title: このリポジトリのCLIツールのインストール方法
-description: Explains how to install this repository's own CLI tools (aim, tav-cli, skill-tools, textgraph, agents-rules, azspeech, imagegen, agentflow-workflows, agent-mailbox) via docs/integrations/justfile's *-local (editable, for a cloned checkout) and *-git (uv tool install from a git URL, no clone needed) recipe pairs (agentflow is local-only), plus how release:true packages are pinned with a git tag. Use when a skill or script fails because a prerequisite CLI isn't installed, or when deciding whether to install editable-local vs git-remote vs a pinned tag.
+description: Explains how to install this repository's own CLI tools (aim, tav-cli, skill-tools, textgraph, agents-rules, azspeech, imagegen, agentflow-workflows, agent-mailbox) via docs/integrations/justfile's *-local (editable, for a cloned checkout) and *-git (uv tool install from a git URL, no clone needed) recipe pairs (aim and agentflow-workflows are local-only; aim is built and installed with pnpm), plus how release:true packages are pinned with a git tag. Use when a skill or script fails because a prerequisite CLI isn't installed, or when deciding whether to install editable-local vs git-remote vs a pinned tag.
 tags: [tools]
 generated: { by: reference_agent/claude-sonnet-5, at: 2026-08-09T15:58:38Z }
 status: stable
@@ -13,9 +13,9 @@ status: stable
 
 `skill-tools` の本体は [tools/skill-tools/](../../tools/skill-tools/) にある。ここには導入レシピだけを書き、コマンドの詳細はそちらの README に任せる。
 
-インストールコマンドは `docs\integrations\justfile` を参照。次の2通りのインストール方法を用意している（`agentflow-workflows` は local だけ）。
+インストールコマンドは `docs\integrations\justfile` を参照。次の2通りのインストール方法を用意している（`aim` と `agentflow-workflows` は local だけ）。
 
-- **local**（`*-local` レシピ）: リポジトリを clone 済みの開発者向け。エディタブルインストール（`uv tool install --editable`、`pip install -e` の代替）なので、ソースを編集すれば即座に反映される。
+- **local**（`*-local` レシピ）: リポジトリを clone 済みの開発者向け。エディタブルインストール（`uv tool install --editable`、`pip install -e` の代替）なので、ソースを編集すれば即座に反映される。`aim` だけは Node 製で、ビルドして pnpm で入れる。
 - **git**（`*-git` レシピ）: リポジトリを clone せずに手軽に入れたい場合向け。`uv tool install "git+<repo_url>#subdirectory=..."` でGitHub上のソースを直接インストールする。エディタブルではないため、更新を取り込むには同じコマンドを再実行する。`docs\integrations\justfile` 内の `repo_url` を実際のリポジトリURLに置き換えてから使うこと。
 
 入れた後に要る API キーなどの設定は [device-setup](device-setup.md) にまとめてある。
@@ -23,7 +23,8 @@ status: stable
 ## 1. aim CLI
 
 - `tools\llm\aim\README.md` を参照。
-- インストール: リポジトリルートから `just -f docs/integrations/justfile aim-local`（clone済み）または `just -f docs/integrations/justfile aim-git`（clone不要）
+- インストール: リポジトリルートから `just -f docs/integrations/justfile aim-local`（clone済み）。依存の導入・ビルド・pnpm でのグローバルインストールをまとめて行う。ソースを更新したら同じコマンドを再実行する。
+- `-git` レシピは無い。ビルドが要るため。
 
 ## 2. tav-cli
 
@@ -118,12 +119,11 @@ Claude・Codex・Cursor・Copilot・Cline・Antigravity を別セッションで
 
 対象パッケージについて、`tools/` サブモジュール（[fdshg693/AI-tools](https://github.com/fdshg693/AI-tools)）の `.github/workflows/tool-release.yml` が、AI-tools の main ブランチへの push をトリガーに、パッケージごとの git タグと GitHub Release を自動発行する。スケジュール実行ではなく「`pyproject.toml`（Node なら `package.json`）のバージョンが上がった」ときだけ発行される（対象タグが既に存在する場合はサイレントにスキップ）。
 
-- タグ命名規則: `<pyproject（Node なら package.json）のnameフィールド>-v<version>`（例: `aim-cli-v0.1.0`）
-- 対象パッケージの正本はアンブレラの `registry/repo-tools.yaml` の `release: true` なエントリ（`tool-release.yml` の `discover` ジョブがアンブレラの main から動的に読む。詳細は [repo-tools-config](../../maintenance/docs/repo-tools-config.md) 参照）。以下の表は現状把握用の参考情報（12。ワークスペース内の兄弟パッケージに依存しないもののみ）
+- タグ命名規則: `<pyproject（Node なら package.json）のnameフィールド>-v<version>`（例: `tav-cli-v3.2.16`）
+- 対象パッケージの正本はアンブレラの `registry/repo-tools.yaml` の `release: true` なエントリ（`tool-release.yml` の `discover` ジョブがアンブレラの main から動的に読む。詳細は [repo-tools-config](../../maintenance/docs/repo-tools-config.md) 参照）。以下の表は現状把握用の参考情報（11。ワークスペース内の兄弟パッケージに依存しないもののみ）
 
   | パッケージ名        | ディレクトリ                  |
   | ------------------- | ----------------------------- |
-  | `aim-cli`           | `tools/llm/aim`               |
   | `azspeech`          | `tools/azspeech`              |
   | `agent-mailbox`     | `tools/agent-mailbox`         |
   | `imagegen`          | `tools/llm/imagegen`          |
@@ -136,17 +136,17 @@ Claude・Codex・Cursor・Copilot・Cline・Antigravity を別セッションで
   | `textgraph`         | `tools/textgraph`             |
   | `openrouter-models` | `tools/openrouter`            |
 
-- `my-agents` は対象外。`[tool.uv.sources]` で workspace 内の兄弟パッケージ（`mslearn-cli`・`tav-cli`）を参照しているが、この解決は `uv build` が生成する wheel には反映されず、workspace 外で単体インストールすると壊れるため（依存パッケージ名が PyPI 上に存在せずインストールエラーになる）。なお依存名が PyPI 上の無関係なパッケージと一致すると、エラーなくインストールされて実行時に `ModuleNotFoundError` で壊れる（dependency confusion。例: `aim-cli` は [Aim](https://aimstack.io/) という別パッケージに誤解決される）。このため `justfile` にも `my-agents` 向けの `-git` レシピは意図的に追加していない。
+- `my-agents` は対象外。`[tool.uv.sources]` で workspace 内の兄弟パッケージ（`mslearn-cli`・`tav-cli`）を参照しているが、この解決は `uv build` が生成する wheel には反映されず、workspace 外で単体インストールすると壊れるため（依存パッケージ名が PyPI 上に存在せずインストールエラーになる）。なお依存名が PyPI 上の無関係なパッケージと一致すると、エラーなくインストールされて実行時に `ModuleNotFoundError` で壊れる（dependency confusion。例: `textgraph` は [pytextgraph](https://github.com/markeganfuller/pytextgraph) という別パッケージに誤解決される）。このため `justfile` にも `my-agents` 向けの `-git` レシピは意図的に追加していない。
 
-- ピン留めインストール（Python の対象11パッケージ）:
+- ピン留めインストール（Python の対象10パッケージ）:
 
   ```bash
   uv tool install "git+https://github.com/fdshg693/AI-tools.git@<tag>#subdirectory=<dir>"
   # 例
-  uv tool install "git+https://github.com/fdshg693/AI-tools.git@aim-cli-v0.1.12#subdirectory=aim"
+  uv tool install "git+https://github.com/fdshg693/AI-tools.git@tav-cli-v3.2.16#subdirectory=web-research/tav-cli"
   ```
 
-  `<dir>` は上表の「ディレクトリ」列から先頭の `tools/` を除いたもの（AI-tools ではリポジトリ直下にある）。ただし `subdirectory=` はそのタグの時点の置き場所に合わせる（2026-11 の再編より前のタグは、カテゴリフォルダの無い旧パス。上の例の `aim` がそれ）。`justfile` の `*-git` レシピ（常に最新mainを追う）と異なり、`@<tag>` を固定することで特定バージョンにピン留めできる。
+  `<dir>` は上表の「ディレクトリ」列から先頭の `tools/` を除いたもの（AI-tools ではリポジトリ直下にある）。ただし `subdirectory=` はそのタグの時点の置き場所に合わせる（2026-11 の再編より前のタグは、カテゴリフォルダの無い旧パス。例: `tav-cli-v3.2.10` は `tav-cli`）。`justfile` の `*-git` レシピ（常に最新mainを追う）と異なり、`@<tag>` を固定することで特定バージョンにピン留めできる。
 
 - Node の `openrouter-models` は Release に `pnpm pack` の tarball を添付する。`pnpm add -g https://github.com/fdshg693/AI-tools/releases/download/openrouter-models-v<version>/openrouter-models-<version>.tgz` で入れる。
 

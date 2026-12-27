@@ -40,7 +40,7 @@ status: stable
 | インストールして使うCLIで、APIキーなど秘密情報だけを読む                                                               | 新規はレイヤー設定のグローバル設定＋環境変数を推奨。既存の固定パス`.env`は、次に手を入れるときに移行する | 非editableインストールではインストール先に`.env`を置けない                                        |
 | スキル同梱スクリプト、インストールしないスクリプト                                                                     | 固定パスの`.env`（下記「固定パスの`.env`」節）                                                           | スクリプトの位置が常に分かり、設定は秘密情報だけで足りる                                          |
 
-参照実装は`tools/web-research/tav-cli/tav_core/environment.py`（レイヤー設定）と`tools/llm/aim/aim_cli.py`（固定パス`.env`）。
+参照実装は`tools/web-research/tav-cli/tav_core/environment.py`（レイヤー設定）と`tools/llm/aim/src/config.ts`（固定パス`.env`）。
 
 ## レイヤー設定（インストールするCLI）
 
@@ -95,8 +95,7 @@ from pathlib import Path
 from dotenv import load_dotenv
 
 # 単一モジュールCLI / スキル同梱スクリプト: エントリポイントと同階層
-# 例: tools/llm/aim/aim_cli.py -> tools/llm/aim/.env
-#     skills/.../extract_page.py -> そのスクリプト隣の.env
+# 例: skills/plugins/others/skills/github-fetch/gh_fetch.py -> そのスクリプト隣の.env
 ENV_PATH = Path(__file__).resolve().parent / ".env"
 
 # パッケージ化したツール: ツールディレクトリ直下

@@ -15,7 +15,7 @@ status: stable
 
 - 1ツール1ディレクトリ。置き場所は`tools/<name>`か、1段のカテゴリフォルダの中の`tools/<category>/<name>`のどちらか。カテゴリは1段まで（`tools/<category>/<sub>/<name>`にはしない）
 - 現行のカテゴリと振り分け基準:
-  - `llm/` — AIモデル・エージェントを呼び出すツール（`aim`・`aim2`・`my-agents`・`imagegen`）
+  - `llm/` — AIモデル・エージェントを呼び出すツール（`aim`・`my-agents`・`imagegen`）
   - `coding-agent/` — AIコーディングエージェントの運用に関わるツール（`agents-rules`・`ai-usage`）
   - `web-research/` — Web・公式ドキュメント・公開コードを調べるツール（`awsdocs`・`grepapp`・`gdevdocs`・`mslearn`・`tav-cli`・`ctx7`）
   - `openrouter/` — OpenRouterのモデル一覧・選定の補助（`openrouter`。Node の CLI `openrouter-models`）。モデルを呼び出すのではないので`llm/`とは分ける
@@ -41,7 +41,7 @@ status: stable
 
 ## 実装スタイルの選び方
 
-- **単一モジュール**: 小さく状態を持たないCLIなら1ファイル+`[tool.setuptools] py-modules = [...]`で十分（`tools/llm/aim/aim_cli.py`）
+- **単一モジュール**: 小さく状態を持たないCLIなら1ファイル+`[tool.setuptools] py-modules = [...]`で十分
 - **パッケージ+tests/**: 内部構造やユニットテストを持つ規模になったら、パッケージディレクトリ＋`tests/`に分ける（`tools/web-research/tav-cli/tav_core/`、Nodeなら`tools/openrouter/src/` + `tools/openrouter/tests/`）
 - **ロジックをサイトと共有するNodeパッケージ**: CLIと同じロジックをサイトなどからも使うなら、パッケージを分けずに`package.json`の`exports`にサブパスを足して`workspace:*`で参照させる（`tools/openrouter`の`exports["./core"]`を`site/openrouter-site`が使う）。共有するコードにはNode専用API（`node:*`）を入れない
 
@@ -49,7 +49,7 @@ status: stable
 
 ## グローバルCLI化
 
-ツール自身のマニフェストでエントリポイントを定義する（Pythonなら`pyproject.toml`の`[project.scripts]`、Nodeなら`package.json`の`bin`。例: `aim = "aim_cli:main"`、`tav = "tav_cli:main"`）。インストールコマンド（`uv tool install --editable tools/<name>`や`pnpm add -g .`）はツールのREADME.mdに明記し、複数ツールをまとめてインストールしたい場合は`docs/integrations/justfile`にレシピを足す（[justfile-conventions](./justfile-conventions.md)参照）。first-class CLIにしたら、そのマニフェストに`version`を持たせ、公開エントリポイントは`--version`で`<command> <version>`を返すようにする。詳細は[tool-conventions](./tool-conventions.md)を参照。
+ツール自身のマニフェストでエントリポイントを定義する（Pythonなら`pyproject.toml`の`[project.scripts]`、Nodeなら`package.json`の`bin`。例: `ctx7 = "ctx7_cli:main"`、`tav = "tav_cli:main"`）。インストールコマンド（`uv tool install --editable tools/<name>`や`pnpm add -g .`）はツールのREADME.mdに明記し、複数ツールをまとめてインストールしたい場合は`docs/integrations/justfile`にレシピを足す（[justfile-conventions](./justfile-conventions.md)参照）。first-class CLIにしたら、そのマニフェストに`version`を持たせ、公開エントリポイントは`--version`で`<command> <version>`を返すようにする。詳細は[tool-conventions](./tool-conventions.md)を参照。
 
 ## 使い方スキルを併設するかの判断
 
