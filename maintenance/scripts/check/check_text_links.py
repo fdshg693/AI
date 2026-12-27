@@ -38,26 +38,28 @@ class ToolFailure(RuntimeError):
     """textgraph did not give an answer."""
 
 
-def _command(*args: str) -> list[str]:
+def textgraph_command(*args: str) -> list[str]:
     # -P: do not import modules from the repository being checked (the current directory).
-    return [sys.executable, "-X", "utf8", "-P", "-m", "textgraph", "check", *args]
+    return [sys.executable, "-X", "utf8", "-P", "-m", "textgraph", *args]
 
 
-def _env(root: Path) -> dict[str, str]:
+def textgraph_env(root: Path) -> dict[str, str]:
     # GIT_INDEX_FILE stays: `git commit -a` and `git commit -- <path>` commit a temporary
     # index. textgraph itself drops it for the other repositories it looks into.
     return {**os.environ, "PYTHONPATH": str(root / TEXTGRAPH)}
 
 
-def staged_findings(root: Path, repo: Path) -> list[dict[str, object]]:
-    """The links that the staged change of ``repo`` breaks."""
+def staged_report(
+    root: Path, repo: Path, command: str, *args: str, keys: tuple[str, ...] = ("findings",)
+) -> dict[str, list[dict[str, object]]]:
+    """The lists under ``keys`` that ``textgraph <command> --staged --json`` reports."""
     if not (root / TEXTGRAPH / "textgraph").is_dir():
         raise ToolFailure(f"{TEXTGRAPH.as_posix()} is not checked out (`just sub-init`)")
     try:
         result = subprocess.run(
-            _command("--staged", "--json"),
+            textgraph_command(command, "--staged", "--json", *args),
             cwd=repo,
-            env=_env(root),
+            env=textgraph_env(root),
             capture_output=True,
             text=True,
             encoding="utf-8",
@@ -68,13 +70,15 @@ def staged_findings(root: Path, repo: Path) -> list[dict[str, object]]:
     except (OSError, subprocess.TimeoutExpired) as exc:
         raise ToolFailure(str(exc)) from exc
     try:
-        findings = json.loads(result.stdout)["findings"]
+        data = json.loads(result.stdout)
+        report = {key: data[key] for key in keys}
     except (ValueError, KeyError, TypeError) as exc:
         detail = result.stderr.strip() or f"exit code {result.returncode} without JSON"
         raise ToolFailure(detail) from exc
-    if not isinstance(findings, list) or not all(isinstance(item, dict) for item in findings):
-        raise ToolFailure("unexpected JSON")
-    return findings
+    for items in report.values():
+        if not isinstance(items, list) or not all(isinstance(item, dict) for item in items):
+            raise ToolFailure("unexpected JSON")
+    return report
 
 
 def describe(finding: dict[str, object]) -> str:
@@ -90,7 +94,7 @@ def describe(finding: dict[str, object]) -> str:
 
 def check_staged(root: Path, origin: str) -> int:
     try:
-        findings = staged_findings(root, repo_git.repo_dir(root, origin))
+        findings = staged_report(root, repo_git.repo_dir(root, origin), "check")["findings"]
     except ToolFailure as exc:
         print(f"warning: links were not checked, textgraph failed: {exc}", file=sys.stderr)
         return 0
@@ -109,7 +113,10 @@ def check_staged(root: Path, origin: str) -> int:
 
 def check_all(root: Path, args: list[str]) -> int:
     return subprocess.run(
-        _command("--recurse-submodules", *args), cwd=root, env=_env(root), check=False
+        textgraph_command("check", "--recurse-submodules", *args),
+        cwd=root,
+        env=textgraph_env(root),
+        check=False,
     ).returncode
 
 

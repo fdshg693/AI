@@ -17,7 +17,7 @@ meta:
   requires_skills: changing-skills-and-tools
   status: experimental
   description: このリポジトリ固有のgit commit手順（lefthook前提、要約ラッパー同梱、スキル/ツール変更時の下流確認）
-  version: 1.1.25
+  version: 1.1.26
 ---
 
 # このリポジトリでのコミット
@@ -52,7 +52,7 @@ meta:
 
    Claude Codeなら`python ${CLAUDE_SKILL_DIR}/scripts/commit.py -m "..."`でもよい。本文が要るときだけ`-m`を2回使う（2つ目が「なぜ」）。件名は1行、[Conventional Commits](https://www.conventionalcommits.org/)（`@commitlint/config-conventional`）。このリポジトリの追加ルールは`commitlint.config.js`のみ: `subject-case`は`start-case` / `pascal-case` / `upper-case`を禁止する（sentence-caseや日本語、固有名詞の先頭大文字は可）。
 
-7. **ラッパーの報告を読む** — `RESULT` / `HOOKS` / （失敗時）`EXCERPT` と `FAILED` の `fix` だけを根拠にする。lefthook生ログは読まない（`--full-output`は調査時だけ）。
+7. **ラッパーの報告を読む** — `RESULT` / `HOOKS` / （失敗時）`EXCERPT` と `FAILED` の `fix` だけを根拠にする。成功時に`WARNINGS`があれば、確かめられなかったリンク・URLなので、自分が足したものが正しいかを見る（コミットのやり直しは要らない）。lefthook生ログは読まない（`--full-output`は調査時だけ）。
 8. **成功後は`STATUS`を見る** — lefthookの`stage_fixed: true`による再生成・整形が残留している場合は、そのファイルだけをステージし、ラッパーで追加コミットする。生成物だけなら`chore(repo): sync generated files after hooks`、整形だけなら`chore(repo): commit hook formatting`を使う。フックがさらに変更した場合も、残留変更がなくなるまで同じ手順を繰り返す。
 9. **pushしない** — ユーザーが明示したときだけ。`main`/`master`への`--force`はしない。
 
@@ -114,6 +114,7 @@ chore(tools): sync generated files for the grepapp addition
 - secretlint
 - ステージした`plans/`のプランの`lint_plans.py`検査
 - ステージした変更で新しく切れたローカルリンクの検査（`text-links-check`。`textgraph check --staged`）
+- secretlintの後に、ステージした文書で新しく増えたURLの切れの検査（`check new URLs`。ネットワークを使う。確かめられないURLは警告だけ）
 - `commit-msg`のcommitlint
 
 再生成・整形結果は通常は同じコミットに入るが、成功後に残留した場合は生成物・整形結果として追加コミットする。失敗しても作業ツリーへの書き込みが残ることがあるので、再試行前に必ず`STATUS`（または`git status`）を見る。
@@ -135,6 +136,7 @@ chore(tools): sync generated files for the grepapp addition
 | commitlintが件名を拒否                                                                                                                                                                               | 上の「件名」に合わせて書き直す。`Start Case` / `PascalCase` / 全大文字件名は不可                                                                                                                |
 | secretlintがヒット                                                                                                                                                                                   | 秘密をファイルから除き、履歴に載せない。フックを飛ばして通さない                                                                                                                                |
 | `text-links-check`がリンク切れを報告                                                                                                                                                                 | `EXCERPT`の`文書:行`を直してステージする。`untracked`はリンク先の`git add`し忘れ、`stale-pointer`はサブモジュールの`git add`し忘れ。移動で切れたものは`textgraph fix --changed --apply`で直せる |
+| `check new URLs`がURLの切れを報告                                                                                                                                                                    | `EXCERPT`の`文書:行`のURLを、開いて確かめた後継に直すか消してステージする。わざと架空にしたURLは、バッククォートで囲むか`.textgraph.toml`の`ignore_urls`に足す                                  |
 | 生成物やフォーマットで差分が増えただけ                                                                                                                                                               | lefthookが直している。`STATUS`で確認し、意図しないファイルだけ戻す                                                                                                                              |
 | `has unstaged changes` / `CATALOG.md must be regenerated` / `path-limited commit` / `HEAD is not the gitlink staged` / `has uncommitted or untracked changes` / `not checked out` / `uv lock failed` | フックは変更を残さずに止めている。[lefthook-automation の「止まったときの対処」](../../../docs/lefthook-automation.md#止まったときの対処)                                                       |
 | `コミットに入るサブモジュールが汚れている`（ラッパー）／`Failed to save unstaged changes`（lefthook）                                                                                                | 挙がったサブモジュールの変更・未追跡ファイルをその中でコミットするか退避する。`HEAD`が違うなら`git add <サブモジュール>`でステージし直す。自分の変更でなければ捨てず、ユーザーに確認する        |

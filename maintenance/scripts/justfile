@@ -132,6 +132,16 @@ yaml-keys-check *args:
 text-links *args:
     uv run --frozen python -m check.check_text_links {{ args }}
 
+# Request the http(s) URLs in the documents of every repository and fail on dead ones.
+# Takes minutes. Arguments go to `textgraph urls` (--changed, --diff main..., --dry-run, paths).
+text-urls *args:
+    uv run --frozen python -m check.check_text_urls {{ args }}
+
+# The lefthook job: only the URLs that the staged change of the repository just was
+# started from adds. Dead URLs fail; anything that could not be checked only warns.
+text-urls-staged:
+    uv run --frozen python -m check.check_text_urls --origin "{{ invocation_directory_native() }}"
+
 # Fail if registry/device-setup.yaml is malformed, or an infra folder, CLI, hook,
 # requires_env variable or local config file is missing from it.
 device-setup-check *args:

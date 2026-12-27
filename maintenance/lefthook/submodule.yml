@@ -73,6 +73,18 @@ pre-commit:
             run: just --justfile ../maintenance/scripts/justfile precommit-check
           - name: scan staged files for secrets
             run: just --justfile ../maintenance/scripts/justfile scan-staged-secrets
+    # After secretlint, because it sends URLs out (see the umbrella's lefthook.yml).
+    - name: check new URLs
+      glob:
+        - "*.md"
+        - "**/*.md"
+        - "*.mdc"
+        - "**/*.mdc"
+        - "*.txt"
+        - "**/*.txt"
+        - "*.rst"
+        - "**/*.rst"
+      run: just --justfile ../maintenance/scripts/justfile text-urls-staged
 
 commit-msg:
   commands:

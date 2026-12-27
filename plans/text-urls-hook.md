@@ -1,12 +1,12 @@
 ---
 type: Plan
-status: ready
+status: implementing-in-progress
 steps: # 上から実行順
-  fix-skills: todo
-  fix-infra: todo
-  fix-site: todo
-  fix-umbrella: todo
-  add-hook: todo
+  fix-skills: done
+  fix-infra: done
+  fix-site: done
+  fix-umbrella: in-progress
+  add-hook: done
   wrap-up: todo
 ---
 
@@ -109,7 +109,7 @@ steps: # 上から実行順
 
 ## 進め方
 
-- **実行主体**: メインエージェント単独。
+- **実行主体**: メインエージェントが add-hook とアンブレラのコミットを行い、fix-* の URL の調査と修正はサブエージェントに任せる（ユーザーの指示。触るファイルが重ならないので並行して進める）。
 - fix-* は 1 項目が 1 コミット。`SKILL.md` を変えたら `meta.version` を上げる。アンブレラのポインタは fix-umbrella でまとめて進める。
 - add-hook の検証:
   - `maintenance/scripts` の新しいテスト。外部のネットワークは使わず、`textgraph` の呼び出しを差し替えて、切れ・警告・起動の失敗を確かめる。
@@ -117,5 +117,12 @@ steps: # 上から実行順
   - サブモジュールとアンブレラの両方で、文書を変えないコミットではジョブが飛ばされ、文書だけを変えたコミットでは数秒で終わること。
 
 ## 報告事項
+
+- fix-*: `skills` `8847814`・`infra` `cc39121`・`site` `8fa9a53`。後継が見つからなかった `getautonoma.com` は、Google の開発者向けの告知に差し替えた。出典が無くなった「IP/タイミングなど複数シグナルで判定」の記述は消した。
+- 未確認: `browser-handoff.md` の `support.google.com/chrome/thread/224353947` は 429 で開けず、本文を支えているか確かめていない。
+- 残した切れ: `upstream-docs-sync` の写しと `output/chatgpt-index.md` に、廃止された ChatGPT agent のリリースノートの URL がある。どちらも取得した写しなので直していない。
+- `web-lookup` の `tav` は、`TAVILY_API_KEY` が無効で使えない。`available` は使えると表示する。
+- add-hook: ラッパーの案内は、ジョブ名ではなくエラー文で判定する。ほかのジョブの失敗でも、抜粋に `check new URLs (skip)` が載るため。
+- add-hook: ラッパーが lefthook に渡す `LEFTHOOK_OUTPUT` に `execution`・`execution_out` を足した。新しい lefthook で、成功したジョブの警告が消えないようにするため。手元の 2.1.9 でしか確かめていない。
 
 ## 完了記録
