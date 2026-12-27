@@ -1,8 +1,8 @@
 ---
 type: Plan
-status: ready
+status: implementing-in-progress
 steps: # 上から実行順
-  prepare: todo # tools のプランの prepare と、agent-compat のプラン
+  prepare: done # tools のプランの prepare と、agent-compat のプラン
   swap: todo # tools のプランの swap と、アンブレラの登録・workspace を続けて行う
   callers: todo # skills のプランと、workflow の 1 か所
   docs: todo # アンブレラの文書
@@ -132,5 +132,7 @@ Python 製の `tools/llm/aim` を完全に廃止し、Node 製の `tools/llm/aim
 - [ ] 旧 aim は呼び出しごとの `trace_id` を OpenRouter にも送っていた。新しい aim は送らないので、Grafana Cloud のトレースと突き合わせられなくなる（プラン作成時）
 - [ ] 新しい aim のテストは CI で動かない。旧 aim の pytest は動いていた（プラン作成時）
 - [ ] aim2 のテストは、本物の `logs/` に記録を書く（プラン作成時）
+- [ ] Windows では pnpm 版が `aim.cmd` になり、`run_aim` を使う 4 つのフックが起動できない見込み（未確認。この Mac は影響なし。prepare）
+- [ ] `recommend_skills` は 1 回のプロンプトでまとまりの数だけ `aim` を起動するので、新しい aim のログに、同じプロンプトがその数だけ残る（prepare）
 
 ## 完了記録
