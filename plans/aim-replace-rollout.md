@@ -4,7 +4,7 @@ status: implementing-in-progress
 steps: # 上から実行順
   prepare: done # tools のプランの prepare と、agent-compat のプラン
   swap: done # tools のプランの swap と、アンブレラの登録・workspace を続けて行う
-  callers: todo # skills のプランと、workflow の 1 か所
+  callers: done # skills のプランと、workflow の 1 か所
   docs: todo # アンブレラの文書
   install: todo # この Mac に入れて動かす
   wrap-up: todo
@@ -139,5 +139,6 @@ Python 製の `tools/llm/aim` を完全に廃止し、Node 製の `tools/llm/aim
 - [ ] `registry/repo-tools.yaml` の `aim` の `install`（`cd tools/llm/aim && pnpm add -g .`）はビルドをしない。`dist/` は git に無いので、新しい clone で `skill-tools tools install aim` を使うと、動かない `aim` が入る見込み（未実行。aim2 のときから同じ）。`install` では `just --justfile docs/integrations/justfile aim-local`（ビルドもする）を使う。直すなら、`aim-cli` スキルの `requires_install` と `registry/meta_field.yaml` の例も揃える（swap）
 - [ ] `pnpm-workspace.yaml` のパスを変えて普通に `pnpm install` すると、関係の無い `ai` と `zod` の版まで上がった。`pnpm-lock.yaml` のキーだけを書き換えて避けた（swap）
 - [ ] `uv sync --all-packages` は、extra で入れた `cursor-sdk`・`github-copilot-sdk`・`openai-codex` を `.venv` から外す（swap）
+- [ ] `ai-sdk-docs` と `apify-docs` の `SKILL.md` は、6000 文字を超えると常に要約するように読める所がある。実際は `--summarize` を付けたときだけ。以前からのずれで、直していない（callers）
 
 ## 完了記録
