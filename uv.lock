@@ -107,7 +107,7 @@ dev = [{ name = "pytest", specifier = ">=9.1.1" }]
 
 [[package]]
 name = "agent-logs"
-version = "0.1.7"
+version = "0.1.14"
 source = { editable = "agent-compat/logs/agent-logs" }
 
 [package.dev-dependencies]
@@ -178,7 +178,7 @@ provides-extras = ["claude", "codex", "cursor", "copilot"]
 
 [[package]]
 name = "agentflow-workflows"
-version = "0.3.32"
+version = "0.3.37"
 source = { editable = "workflow/agentflow-workflows" }
 dependencies = [
     { name = "agentflow" },
@@ -3204,7 +3204,7 @@ wheels = [
 
 [[package]]
 name = "skill-tools"
-version = "0.42.1"
+version = "0.46.1"
 source = { editable = "tools/skill-tools" }
 dependencies = [
     { name = "pathspec" },
