@@ -25,7 +25,7 @@ status: stable
 | 設定の不足         | `skill-tools doctor`（この端末に足りない API キー・設定ファイル・前提 CLI。何も変更しない）                                                                                                                                          |
 | インストール数     | `skill-tools projects report`（スキル・フックごとの今の導入数・管理外のコピー・累計回数。この PC だけ。呼び出し回数ではない）                                                                                                        |
 | 使った場所の台帳   | `skill-tools projects list` / `scan` / `prune` / `forget`（skill-tools を使ったプロジェクトの一覧。この PC だけ）                                                                                                                    |
-| フィードバック     | `skill-tools feedback add <対象>` で記録、`skill-tools feedback list` / `feedback resolve`（対象の版と修正済みかの確認・記録）                                                                                                       |
+| フィードバック     | `skill-tools feedback add <対象>` で記録、`skill-tools feedback list` / `feedback resolve`（対象の版と修正済みかの確認・記録）。届いた分も読むのは `feedback list --cloud`（0.35.0 以降。AWS の権限が要る）                          |
 
 取得元（source）はローカルclone（`source.type: local`）か GitHub（`source.type: github`、既定は `fdshg693/ai@main`）で、どちらでも同じ規約でリポジトリを読む。CLIの使い方・設定・終了コードの詳細は [tools/skill-tools/README.md](../../tools/skill-tools/README.md)（入口）と [tools/skill-tools/docs/](../../tools/skill-tools/docs/)（詳細。新しいコマンド・設定の説明もここに書く）と、コンパニオンスキル `tools/_plugin/my-tools/skills/skill-tools-cli` が正本である。このドキュメントは「**skill-tools が読めるように、リポジトリ側が何をどう置いているか**」だけを扱う。
 

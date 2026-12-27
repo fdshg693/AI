@@ -690,7 +690,7 @@ items:
 no_setup:
   - kind: infra
     names: [skill-tools-telemetry]
-    reason: skill-tools は既定では送らない。送信に協力するときだけ設定する
+    reason: skill-tools は既定では送らない。送信に協力するときと、届いたフィードバックを読むとき（feedback list --cloud。AWS CLI のログインが要る）だけ設定する
   - kind: infra
     names: [plans]
     reason: 基盤ではなく、infra のプランの置き場所
