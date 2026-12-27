@@ -18,16 +18,16 @@ Python 製の `tools/llm/aim` を完全に廃止し、Node 製の `tools/llm/aim
 
 対象はこの Mac だけ。ほかの端末の入れ直しや、旧版の利用者への案内は扱わない（2026-12-28 ユーザー決定）。
 
-| 順  | リポジトリ   | 作業                                                                   | 次へ進む条件                                                                                          |
-| --- | ------------ | ---------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------- |
-| 1   | tools        | `plans/aim-replace.md` の `prepare`                                    | `aim2` のテストと型検査が通る                                                                         |
-| 1   | agent-compat | `plans/recommend-skills-aim-cli.md`                                    | `aim_cli` の import が agent-compat から消えた                                                        |
-| 2   | tools        | 同 `swap`                                                              | 下の umbrella の行と続けて行う。間を空けない                                                          |
-| 2   | umbrella     | このプランの `swap`                                                    | `uv lock --check`・`pnpm install --frozen-lockfile`・`uv run --frozen` が通り、`.venv/bin/aim` が無い |
-| 3   | skills       | `plans/aim-callers.md`                                                 | 旧 aim のエラー文言と `uv tool install --editable tools/llm/aim` が skills から消えた                 |
-| 3   | workflow     | `auto_refactor/scope.toml` だけ（小さいので、ここで扱う）              | 下の「触るファイル」のとおり                                                                          |
-| 4   | umbrella     | このプランの `docs`                                                    | 下の Grep で、残す場所だけになった                                                                    |
-| 5   | —            | このプランの `install`（コミットするものは無い。結果は完了記録に書く） | 下の確認がすべて通る                                                                                  |
+| 順  | リポジトリ   | 作業                                                                                          | 次へ進む条件                                                                                          |
+| --- | ------------ | --------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------- |
+| 1   | tools        | `plans/aim-replace.md` の `prepare`                                                           | `aim2` のテストと型検査が通る                                                                         |
+| 1   | agent-compat | `recommend_skills` フックを `aim` コマンドの起動に変える（済み。`df8e07d`。プランは削除した） | `aim_cli` の import が agent-compat から消えた                                                        |
+| 2   | tools        | 同 `swap`                                                                                     | 下の umbrella の行と続けて行う。間を空けない                                                          |
+| 2   | umbrella     | このプランの `swap`                                                                           | `uv lock --check`・`pnpm install --frozen-lockfile`・`uv run --frozen` が通り、`.venv/bin/aim` が無い |
+| 3   | skills       | `plans/aim-callers.md`                                                                        | 旧 aim のエラー文言と `uv tool install --editable tools/llm/aim` が skills から消えた                 |
+| 3   | workflow     | `auto_refactor/scope.toml` だけ（小さいので、ここで扱う）                                     | 下の「触るファイル」のとおり                                                                          |
+| 4   | umbrella     | このプランの `docs`                                                                           | 下の Grep で、残す場所だけになった                                                                    |
+| 5   | —            | このプランの `install`（コミットするものは無い。結果は完了記録に書く）                        | 下の確認がすべて通る                                                                                  |
 
 **install で確かめること**
 
@@ -132,7 +132,9 @@ Python 製の `tools/llm/aim` を完全に廃止し、Node 製の `tools/llm/aim
 - [ ] 旧 aim は呼び出しごとの `trace_id` を OpenRouter にも送っていた。新しい aim は送らないので、Grafana Cloud のトレースと突き合わせられなくなる（プラン作成時）
 - [ ] 新しい aim のテストは CI で動かない。旧 aim の pytest は動いていた（プラン作成時）
 - [ ] aim2 のテストは、本物の `logs/` に記録を書く（プラン作成時）
-- [ ] Windows では pnpm 版が `aim.cmd` になり、`run_aim` を使う 4 つのフックが起動できない見込み（未確認。この Mac は影響なし。prepare）
-- [ ] `recommend_skills` は 1 回のプロンプトでまとまりの数だけ `aim` を起動するので、新しい aim のログに、同じプロンプトがその数だけ残る（prepare）
+- [ ] Windows では、pnpm で入れた `aim` は `aim.cmd` になり、agent-compat の `common/aim_client.py` にある `run_aim` の `subprocess.run(["aim"])` では起動できない見込み。`recommend_skills`・`summarize_read`・`summarize_webfetch`・`translate_prompt` の 4 本に当たる。未確認で、直していない。この Mac は影響なし（prepare）
+- [ ] 新しい aim はプロンプトと応答をログに残すので、`recommend_skills` を入れると、送信したプロンプト（先頭 4,000 字）が、まとまり（スキル 30 件ずつ）の数だけ aim のログに溜まる（prepare）
+- [ ] `summarize_read`・`summarize_webfetch`・`translate_prompt` は `--no-expand` を付けずに `aim` を呼ぶので、渡した本文の中の `@path` を展開しうる。直すなら、`run_aim` に `expand_paths=False` を渡す（prepare）
+- [ ] `recommend_skills` は `uv run` で動くので、PATH より先に `.venv/bin/aim` を見つける。旧 `aim` がそこに残っている間は、新しい `aim` を入れても旧版が `--no-expand` でエラーになり、何も提示されない。`swap` の `uv sync --all-packages` で消えたことを確かめる（prepare）
 
 ## 完了記録
