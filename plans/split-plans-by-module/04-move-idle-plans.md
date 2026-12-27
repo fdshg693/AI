@@ -55,7 +55,7 @@ Step 3 が `main` に入り、全端末で移行が済んでいること。済�
 
 ## 作業単位
 
-- [ ] `plan-locks`
+- [x] `plan-locks`
 - [ ] `windows-tests-and-vault-sample.md` の分割（`skill-tools-1-0` への統合を含む。アンブレラの中で行う）
 - [ ] 分割した `knowledge-vault-sample` を `templates` へ
 - [ ] `skill-tools-1-0`

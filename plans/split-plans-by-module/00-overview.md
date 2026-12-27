@@ -1,14 +1,11 @@
 ---
 type: Plan
 status: implementing-in-progress
-order: 1/2
-blocks:
-  - ../plan-locks/00-overview.md # 04-move-idle-plans まで完了すれば着手可
 steps: # 上から実行順
   01-checks-and-list: paused
   02-template-guide: done
   03-switch-links-and-rules: done
-  04-move-idle-plans: todo
+  04-move-idle-plans: in-progress
   05-move-active-plans: todo
   99-wrap-up: todo
 ---
@@ -20,7 +17,7 @@ steps: # 上から実行順
 - プランを、変更の中心になるリポジトリ（サブモジュールかアンブレラ）の `plans/` に置き、コードと同じコミットで更新できるようにする。
 - サブモジュールの作業 1 単位ごとにアンブレラへコミットが要る状態をなくし、並列作業への干渉を減らす。
 - 分けた後も、全リポジトリのプランの状態を 1 つのコマンドで見られるようにする。
-- 対象外: 着手者を端末間で知らせるロック（[plan-locks](../plan-locks/00-overview.md)）、同じ作業ツリーの中での並列作業の分離（既存の規約どおり worktree を分ける）。
+- 対象外: 着手者を端末間で知らせるロック（[plan-locks](../../templates/plans/plan-locks/00-overview.md)）、同じ作業ツリーの中での並列作業の分離（既存の規約どおり worktree を分ける）。
 
 背景の実測（2026-12-26、直近 2 週間のアンブレラ）: 648 コミットのうち 487 件が `plans/` を触り、内訳はプランだけが 243 件、サブモジュールのポインタと一緒が 182 件、その他と一緒が 62 件。
 
