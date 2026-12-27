@@ -1,8 +1,8 @@
 ---
 type: Plan
-status: ready
+status: implementing-in-progress
 steps: # 上から実行順
-  usecases: todo # tools のプランの Step 1
+  usecases: done # tools のプランの Step 1
   server: todo # infra のプランの Step 1〜5
   hook: todo # agent-compat のプラン
   cli: todo # tools のプランの Step 2〜4
