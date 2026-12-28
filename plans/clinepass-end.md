@@ -12,8 +12,6 @@ steps: # 上から実行順
 
 ClinePass と Cline クレジットは **2027-01-15 に終わる**（<https://docs.cline.bot/joining-replit.md>）。その日を過ぎると、`cline-pass` を使う実行はすべて失敗する。cline コアは、プロバイダを OpenRouter に替えて残す（2026-12-28 ユーザー決定）。
 
-Cursor / Grok Build の対応は別のプラン [cline-cursor-transition](cline-cursor-transition/00-overview.md)。互いに待たない。
-
 ## やること
 
 順序と、アンブレラの `registry/`・`maintenance/` の変更を受け持つ。
