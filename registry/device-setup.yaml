@@ -624,6 +624,33 @@ items:
     covers:
       local_configs: [workflow/playwright-app/.env]
 
+  - id: workflow-site-review
+    title: site-review が使う playwright-cli
+    why: 起動時にエラーになる
+    level: optional
+    scope: device
+    when:
+      note: "`site-review` を使う"
+    checks:
+      - command: { name: playwright-cli }
+    fix: "`pnpm add -g @playwright/cli` で入れる"
+    doc: workflow/site-review/README.md
+
+  - id: workflow-site-review-config
+    title: site-review の評価の設定
+    why: "`site-review run` が起動時にエラーになる"
+    level: optional
+    scope: checkout
+    when:
+      note: "`site-review run`（課金あり）を使う。`map` だけなら要らない"
+    checks:
+      - file: workflow/site-review/config.toml
+    fix: 見本から `config.toml` を作る。`ANTHROPIC_API_KEY` が無ければ claude CLI のログインを使う
+    by_user: true
+    doc: workflow/site-review/README.md
+    covers:
+      local_configs: [workflow/site-review/config.toml]
+
   - id: mcps-memo
     title: memo の設定
     why: 意味検索が使えない

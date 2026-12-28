@@ -160,6 +160,11 @@ text-urls *args:
 auto-refactor *args:
     uv run --frozen --package agentflow-workflows --extra auto-refactor agentflow-workflows auto_refactor {{args}}
 
+# `map` draws a site map with screenshots (no AI, no cost); `run` also reviews it with a paid model. See workflow/site-review/README.md.
+# A URL with "&" is cut by the shell of just: call `uv run --package site-review site-review` instead.
+site-review *args:
+    uv run --frozen --package site-review site-review {{args}}
+
 # Model IDs vs registry/models.yaml (retired = error, unknown / overdue = warning).
 # See maintenance/docs/model-selection.md.
 models-check *args:
