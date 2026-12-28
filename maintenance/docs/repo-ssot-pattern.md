@@ -25,7 +25,7 @@ status: stable
 | [`device-setup.yaml`](../../registry/device-setup.yaml)     | 端末ごとに要る設定、確かめ方、直し方。設定が要らないと確かめたものと理由                                        | [device-setup](./device-setup.md)                                                                    |
 | [`versions.yaml`](../../registry/versions.yaml)             | 版と依存の更新の基準、使わない版、例外と見直し日、月次から外す依存（生成ではなく検査の入力）                    | [dependency-policy](./dependency-policy.md)                                                          |
 
-SSOT yaml は `registry/` にまとめる（サブモジュール単体で開いたときも Junction 1 本で参照できるように）。ルート直下の `ai-tools.yaml`・`repo-tools.yaml`・`repo-hooks.yaml` は旧 skill-tools 向けの生成コピーで、SSOT ではない（[skill-tools-contract](./skill-tools-contract.md)参照）。
+SSOT yaml は `registry/` にまとめる（サブモジュール単体で開いたときも Junction 1 本で参照できるように）。skill-tools も `registry/` だけを読む（[skill-tools-contract](./skill-tools-contract.md)参照）。
 
 ## 共通の形
 

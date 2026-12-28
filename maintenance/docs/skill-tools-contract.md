@@ -43,7 +43,7 @@ skill-tools はディレクトリを総なめして `SKILL.md` を拾うので�
 
 **canonical ID の変更（2026-11 の再編）**: canonical ID はリポジトリ相対パスなので、`claude-plugins/` → `skills/plugins/`・`tools/_plugin/` の移動で全スキルの ID が変わった。他プロジェクトの `.skill-tools/manifest.json` は旧 ID を記録しているため、`skills update` は「カタログから消えたスキル」として警告し、配置を残したまま更新しない。移行は `skills remove <旧 ID>` のあと新 ID で `skills install` し直す。`skill-tools feedback add` の保存先はスキル名単位なので、名前を変えたスキル（`copilot-writing-plugins`・`copilot-writing-skills`）以外は影響しない。
 
-SSOT yaml は `registry/` に置く。skill-tools は `registry/<name>` を先に探し、無ければ source ルートの `<name>` を読む（`skill_tools/registry.py`）。yaml 内のパスはどちらに置いてもリポジトリルート相対。`registry/` を知らない旧版 skill-tools のために、`ai-tools.yaml`・`repo-tools.yaml`・`repo-hooks.yaml` はルートにも生成コピーを置く（`maintenance/scripts/plugin_meta/generate/generate_registry_compat.py`。pre-commit が再生成する）。旧版の利用者がいなくなったら生成器ごと消す。
+SSOT yaml は `registry/` に置く。skill-tools は `registry/<name>` だけを読む（`skill_tools/registry.py`。0.49.0 より前は、無ければ source ルートの `<name>` も読んだ）。yaml 内のパスはリポジトリルート相対。`registry/` を知らない 0.5.3 より前の skill-tools は対象外で、このリポジトリを source にできない。
 
 ### 1. `ai-tools.yaml` — スキルの探索ルート
 
@@ -101,7 +101,7 @@ skills-site と同じ除外設定を skill-tools も尊重する。`exclude.sour
 
 `templates` の各コマンドと検索は、`registry/repo-templates.yaml`（`version: 1` と `root`）が指すフォルダの `<root>/<name>/template.toml` を読む（実装: `skill_tools/templates/catalog.py`）。`template.toml` の項目・ファイルの 3 種・glob の規則の正本は [templates/core/VERSIONING.md](../../templates/core/VERSIONING.md)。
 
-- テンプレートを足しても `repo-templates.yaml` は変えない。`template.toml` があるフォルダがテンプレートになる。ルートへの生成コピーは作らない（`registry/` を知らない版は `templates` を持たない）。
+- テンプレートを足しても `repo-templates.yaml` は変えない。`template.toml` があるフォルダがテンプレートになる。
 - `repo-templates.yaml` が無い source は「テンプレート0件」でエラーにしない。形式違反と、`root` に `template.toml` が 1 つも無いとき（`templates` サブモジュールが未初期化）は終了コード `2`。
 - 検証は templates 側の `check_template_versions.py` とは別の実装で行う。skill-tools は導入を誤らせる不備だけをエラーにし、当たるファイルの無い glob や CHANGELOG の形式は見ない。
 - 取り込みの判定・衝突・lock の形の正本は [docs/templates.md](../../tools/skill-tools/docs/templates.md)。`sectioned` の境界の見出し `## 導入先固有の運用` と CHANGELOG の `### 導入先の作業` は skill-tools が文字列で探すので、`VERSIONING.md` と片方だけ変えない。
@@ -111,7 +111,7 @@ skills-site と同じ除外設定を skill-tools も尊重する。`exclude.sour
 
 ### 7. `device-setup.yaml` — 端末に必要な設定
 
-`doctor` と、`skills`・`hooks`・`tools` の導入時の警告が読む（実装: `skill_tools/device_setup/`）。書き方の正本は [device-setup](./device-setup.md)。`registry/` にだけ置き、ルートへの生成コピーは作らない（読むのは `registry/` を知る版だけ）。
+`doctor` と、`skills`・`hooks`・`tools` の導入時の警告が読む（実装: `skill_tools/device_setup/`）。書き方の正本は [device-setup](./device-setup.md)。
 
 - ファイルが無い source では `doctor` が「何も調べていない」と警告し、`--exit-code` では失敗にする。導入時の警告は黙って省く。
 - 知らないチェックの種類・`when` の条件は、その項目だけ `unknown` にして続ける。知らないキーは無視する。`version` が `1` 以外なら終了コード `2`。

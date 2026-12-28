@@ -62,7 +62,7 @@ status: draft
 ### 生成物の所有権
 
 - **実験のケースと成果物**は `experiments/` が持つ。作業用コピーは配布カタログの登録対象から外し、アンブレラの gitlink は共有する節目に更新する。
-- **アンブレラが持つ**: 複数のリポジトリから集める生成物。`.claude-plugin/marketplace.json`・`skill-catalog.json`、`.agents/plugins/marketplace.json`、`.github/plugin/marketplace.json`、README のツール節、`registry/` の互換コピー、`uv.lock`・`pnpm-lock.yaml`（ワークスペースのメンバーはサブモジュールにあるが、ルート定義はアンブレラだけに置く。サブモジュール直下に `pyproject.toml`・`pnpm-workspace.yaml`・lockfile を置かない）。
+- **アンブレラが持つ**: 複数のリポジトリから集める生成物。`.claude-plugin/marketplace.json`・`skill-catalog.json`、`.agents/plugins/marketplace.json`、`.github/plugin/marketplace.json`、README のツール節、`uv.lock`・`pnpm-lock.yaml`（ワークスペースのメンバーはサブモジュールにあるが、ルート定義はアンブレラだけに置く。サブモジュール直下に `pyproject.toml`・`pnpm-workspace.yaml`・lockfile を置かない）。
 - **サブモジュールが持つ**: その中で完結する生成物。各プラグインの `skills/CATALOG.md`、`SKILL.md` の `meta` 既定値、ツールの版数、agent-tooling の `hooks/generated/`。
 - サブモジュール内のプラグインを指す marketplace のエントリは、相対パスではなくそのリポジトリを指す（Claude Code・Codex は `git-subdir`、Copilot は `github`+`path`。`ref` は付けず既定ブランチを追う）。生成器が `.gitmodules` から決める（[`plugin_source.py`](../scripts/plugin_meta/util/plugin_source.py)）。サイトの GitHub リンクも同じ規則でサブモジュールのリポジトリを指す。
 

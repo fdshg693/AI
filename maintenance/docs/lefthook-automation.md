@@ -14,7 +14,7 @@ status: stable
 ## 現在の`pre-commit`が自動でやっていること
 
 - `main`への直接コミットのブロック（アンブレラと全サブモジュール。`only: ref: main`で`main`のときだけ走り、merge・rebase中は飛ばす）。作業は`just branch-new`／`branch-switch`で切ったブランチで行い、`main`へはマージで入れる（[repo-layout](./repo-layout.md#作業ブランチアンブレラとサブモジュールで揃える)）。lefthookはWindowsで`run:`をシェルに通さず`echo ... && exit 1`が失敗にならないため、失敗は`just guard-main-branch`経由で返す
-- `ai-tools.yaml`由来の各種生成ファイルの再生成（`marketplace.json`×2、`skill-catalog.json`、各`CATALOG.md`、Clineルール、Copilot instructions、READMEのAIツール節。詳細は[ai-tools-config](./ai-tools-config.md)）。複数リポジトリから集める生成物（marketplace・`skill-catalog.json`・READMEのツール節・`registry/`の互換コピー）はアンブレラのコミットでだけ作る。`CATALOG.md`はそれを持つリポジトリのコミットで作る（下の「コミット元の境界」）
+- `ai-tools.yaml`由来の各種生成ファイルの再生成（`marketplace.json`×2、`skill-catalog.json`、各`CATALOG.md`、Clineルール、Copilot instructions、READMEのAIツール節。詳細は[ai-tools-config](./ai-tools-config.md)）。複数リポジトリから集める生成物（marketplace・`skill-catalog.json`・READMEのツール節）はアンブレラのコミットでだけ作る。`CATALOG.md`はそれを持つリポジトリのコミットで作る（下の「コミット元の境界」）
 - `SKILL.md`の`meta.version`/`meta.description`デフォルト値のバックフィル（コミット元でステージ済みの`SKILL.md`だけ）
 - `meta.version`が未バンプのままステージされた`SKILL.md`があればコミットをブロック（[skill-meta-fields](./skill-meta-fields.md) / [skill-md-commits](./skill-md-commits.md)参照）
 - スキルの`CHANGELOG.md`の検査（`skill-changelog-check`。`skill-tools skills update`が読めない見出しと、`meta.version`より新しい版をブロックする。同じフォルダに`SKILL.md`があるものだけが対象で、ツールやテンプレートの`CHANGELOG.md`は見ない）。コミット元でステージした`CHANGELOG.md`か`SKILL.md`のスキルだけを index の内容で見る。CI（`umbrella-check.yml`）では全リポジトリを対象にする（[skill-md-commits](./skill-md-commits.md#changelogmdの検査で止まったときの直し方)）

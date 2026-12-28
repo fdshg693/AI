@@ -3,8 +3,8 @@ type: Plan
 status: implementing-in-progress
 steps:
   tests: done
-  remove-copies: in-progress
-  wrap-up: todo
+  remove-copies: done
+  wrap-up: in-progress
 ---
 
 # ルートの SSOT yaml のコピーを消し、`registry/` に統一する 実装プラン
@@ -87,6 +87,7 @@ steps:
 ## 計画との差分
 
 - `umbrella-check.yml` のコメントにもコピーの説明があったので、触るファイルに足した。
+- `todo_runner` は `lefthook.yml` の編集を権限で拒否されて止まった（`sensitive file`）。`lefthook.yml` と残りの文書・`registry/` のコメントはメインが直した。
 
 ## 報告事項
 

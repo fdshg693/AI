@@ -138,18 +138,6 @@ FIX_TASKS = (
         umbrella_only=True,
     ),
     Task(
-        "registry-compat",
-        "plugin_meta.generate.generate_registry_compat",
-        (
-            "registry/*.yaml",
-            # A hand edit of a root copy is overwritten from registry/.
-            "ai-tools.yaml",
-            "repo-tools.yaml",
-            "repo-hooks.yaml",
-        ),
-        umbrella_only=True,
-    ),
-    Task(
         # Every submodule that holds a tool registered in repo-tools.yaml.
         "tool-version-bump",
         "release.bump_tool_versions",
