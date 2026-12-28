@@ -4,7 +4,7 @@ status: implementing-in-progress
 steps:
   upstream-docs-sync-windows-tests: done
   dogfood-powershell-deny: done
-  wrap-up: todo
+  wrap-up: paused
 ---
 
 # maintenance の Windows での不具合の修正 実装プラン
@@ -50,4 +50,11 @@ steps:
 
 ## 報告事項
 
+- [x] `upstream-docs-sync-windows-tests` は、プランに書いた時点より後の `61f66b8` で直っていた → 報告のみ
+- [x] `pwsh -Command '...'`・`cmd /c '...'` に包んだコマンドは、PowerShell の拒否リストに掛からない（実測） → このプランで対応（`SKILL.md` で広い許可を禁止）
+
 ## 完了記録
+
+- **範囲**: `dogfood-powershell-deny` を `46a4525` で実装した。`upstream-docs-sync-windows-tests` は `61f66b8` で修正済みだった。
+- **検証**（Windows、Claude Code 2.1.354、2026-12-28）: `test_upstream_docs_sync.py` 12 件と `test_run_dogfood.py` 59 件がすべて成功。`--allow "PowerShell"` を渡した実際の `claude -p` で、拒否リストの 30 項目、再帰削除の別名・省略形、既定と `--allow-nested-claude` の `claude` の拒否を確認した。`git status`・`git log`・単一ファイルの `Remove-Item` は通った。
+- **計画との差分**: `Remove-Item` の再帰削除の拒否と、`SKILL.md` の注意書きを足した。
