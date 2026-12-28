@@ -40,6 +40,8 @@ class Sandbox:
         self.repo.mkdir()
         self.state = root / "skill/state/demo"
         self.diff = self.repo / "temp/upstream-docs-sync/diff/demo"
+        # The script writes paths with / on every OS.
+        self.shown = self.diff.as_posix()
         self.capsys = capsys
         self.steps: dict[str, Callable[[], tuple[int, str] | None]] = {}
         self.ran: list[str] = []
@@ -102,17 +104,17 @@ A_DIFF = """\
 def one_diff(box: Sandbox, name: str, size: int) -> str:
     """The stdout tail of a run that wrote exactly one diff."""
     return (
-        f"- Diff folder: {box.diff}/ (1 file(s), {size}B)\n"
+        f"- Diff folder: {box.shown}/ (1 file(s), {size}B)\n"
         f"  - {name} ({size}B)\n"
-        f"- Index: {box.diff}/_index.tsv\n"
+        f"- Index: {box.shown}/_index.tsv\n"
         "- Bundles: 1 (one summarizing subagent per bundle file)\n"
-        f"  - {box.diff}/_bundle-01.txt (1 file(s), {size}B)\n"
+        f"  - {box.shown}/_bundle-01.txt (1 file(s), {size}B)\n"
         "- Semantic changes: yes\n"
     )
 
 
 def no_diff(box: Sandbox) -> str:
-    return f"- Diff folder: {box.diff}/ (0 file(s), 0B)\n- Semantic changes: no\n"
+    return f"- Diff folder: {box.shown}/ (0 file(s), 0B)\n- Semantic changes: no\n"
 
 
 def test_first_run_without_earlier_output_only_creates_the_baseline(box: Sandbox) -> None:
@@ -138,7 +140,7 @@ def test_first_run_diffs_against_output_that_existed_before_the_fetch(box: Sandb
     assert stdout == HEAD + GEN_OK + one_diff(box, "a-md.diff", len(A_DIFF))
     assert box.written() == {
         "a-md.diff": A_DIFF,
-        "_bundle-01.txt": f"{box.diff}/a-md.diff\n",
+        "_bundle-01.txt": f"{box.shown}/a-md.diff\n",
         "_index.tsv": (
             "bundle\tbytes\tlines\tdiff\toutput\n"
             f"01\t{len(A_DIFF)}\t6\ttemp/upstream-docs-sync/diff/demo/a-md.diff\tdocs/a.md\n"
@@ -253,12 +255,12 @@ def test_glob_reports_added_and_vanished_files(box: Sandbox) -> None:
     deleted = "--- before/docs/pages/old.md\n+++ after/docs/pages/old.md\n@@ -1 +0,0 @@\n-old\n"
     total = len(added) + len(deleted)
     assert stdout == (
-        HEAD + GEN_OK + f"- Diff folder: {box.diff}/ (2 file(s), {total}B)\n"
+        HEAD + GEN_OK + f"- Diff folder: {box.shown}/ (2 file(s), {total}B)\n"
         f"  - pages-new-md.diff ({len(added)}B)\n"
         f"  - pages-old-md.diff ({len(deleted)}B)\n"
-        f"- Index: {box.diff}/_index.tsv\n"
+        f"- Index: {box.shown}/_index.tsv\n"
         "- Bundles: 1 (one summarizing subagent per bundle file)\n"
-        f"  - {box.diff}/_bundle-01.txt (2 file(s), {total}B)\n"
+        f"  - {box.shown}/_bundle-01.txt (2 file(s), {total}B)\n"
         "- Semantic changes: yes\n"
     )
     assert box.written()["pages-new-md.diff"] == added
@@ -350,11 +352,11 @@ def test_large_diffs_are_split_and_oversize_ones_are_not_bundled(
 
     stdout = box.run(*outputs, fetch_=fetch)
 
-    assert stdout == HEAD + GEN_OK + SPLIT_STDOUT.format(diff=box.diff)
+    assert stdout == HEAD + GEN_OK + SPLIT_STDOUT.format(diff=box.shown)
     written = box.written()
     assert written.pop("_index.tsv") == SPLIT_INDEX
-    assert written.pop("_bundle-01.txt") == f"{box.diff}/split-md.part01.diff\n"
-    assert written.pop("_bundle-02.txt") == f"{box.diff}/split-md.part02.diff\n"
+    assert written.pop("_bundle-01.txt") == f"{box.shown}/split-md.part01.diff\n"
+    assert written.pop("_bundle-02.txt") == f"{box.shown}/split-md.part02.diff\n"
     assert sorted(written) == [
         *(f"huge-md.part{n:02d}.diff" for n in range(1, 4)),
         "split-md.part01.diff",
@@ -385,7 +387,7 @@ def test_many_pieces_list_only_the_largest_bundled_ones(
     box.run(*outputs, fetch_=lambda: None)
     stdout = box.run(*outputs, fetch_=fetch)
 
-    assert stdout == HEAD + GEN_OK + MANY_STDOUT.format(diff=box.diff)
+    assert stdout == HEAD + GEN_OK + MANY_STDOUT.format(diff=box.shown)
 
 
 def test_stale_files_are_cleared_for_this_target_only(box: Sandbox) -> None:

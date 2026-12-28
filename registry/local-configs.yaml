@@ -113,6 +113,9 @@ local_configs:
   - path: workflow/playwright-app/.env
     example: workflow/playwright-app/.env.example
     reason: OPENAI_API_KEY (and optional AI_MODEL) for playwright-app.
+  - path: workflow/site-review/config.toml
+    example: workflow/site-review/config.example.toml
+    reason: Models, per-role limits and per-run limits for the site evaluation.
 
 deny_patterns:
   - "**/.env"

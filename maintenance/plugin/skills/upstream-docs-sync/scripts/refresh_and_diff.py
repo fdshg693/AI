@@ -557,7 +557,7 @@ def write_bundles(diffs: Diffs, diff_dir: Path) -> list[Bundle]:
     bundles: list[Bundle] = []
     for number, pieces in enumerate(bundle_pieces(diffs.bundled_pieces(), PIECE_BYTES), start=1):
         path = diff_dir / f"{BUNDLE_PREFIX}{number:02d}.txt"
-        path.write_text("".join(f"{p.path}\n" for p in pieces), encoding="utf-8")
+        path.write_text("".join(f"{p.path.as_posix()}\n" for p in pieces), encoding="utf-8")
         bundles.append(Bundle(path, pieces))
     return bundles
 
@@ -610,7 +610,7 @@ def print_baselined(report: Report) -> None:
 def print_pieces(report: Report) -> None:
     pieces = report.diffs.pieces
     total = human_size(sum(p.size for p in pieces))
-    print(f"- Diff folder: {report.diff_dir}/ ({len(pieces)} file(s), {total})")
+    print(f"- Diff folder: {report.diff_dir.as_posix()}/ ({len(pieces)} file(s), {total})")
     shown = pieces
     if len(pieces) > LIST_LIMIT:
         # Oversize parts are reported on their own line below; listing them
@@ -623,7 +623,7 @@ def print_pieces(report: Report) -> None:
     for piece in shown:
         print(f"  - {piece.path.name} ({human_size(piece.size)})")
     if pieces:
-        print(f"- Index: {report.diff_dir / INDEX_NAME}")
+        print(f"- Index: {(report.diff_dir / INDEX_NAME).as_posix()}")
 
 
 def print_bundles(report: Report) -> None:
@@ -632,7 +632,7 @@ def print_bundles(report: Report) -> None:
         print(f"- Bundles: {len(bundles)} (one summarizing subagent per bundle file)")
     for bundle in bundles[:LIST_LIMIT]:
         size = human_size(sum(p.size for p in bundle.pieces))
-        print(f"  - {bundle.path} ({len(bundle.pieces)} file(s), {size})")
+        print(f"  - {bundle.path.as_posix()} ({len(bundle.pieces)} file(s), {size})")
     if len(bundles) > LIST_LIMIT:
         print(f"  ... {len(bundles) - LIST_LIMIT} more ({BUNDLE_PREFIX}*.txt)")
     for oversize in report.diffs.oversize:

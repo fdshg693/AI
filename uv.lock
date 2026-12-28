@@ -45,6 +45,7 @@ members = [
     "my-agents",
     "playwright-app",
     "pyinspect-cli",
+    "site-review",
     "skill-tools",
     "tav-cli",
     "textgraph",
@@ -156,7 +157,7 @@ dev = [
 
 [[package]]
 name = "agentflow"
-version = "0.3.0"
+version = "0.3.1"
 source = { editable = "workflow/agentflow" }
 dependencies = [
     { name = "anyio" },
@@ -3211,8 +3212,33 @@ wheels = [
 ]
 
 [[package]]
+name = "site-review"
+version = "0.1.0"
+source = { editable = "workflow/site-review" }
+dependencies = [
+    { name = "agentflow", extra = ["claude"] },
+    { name = "anyio" },
+    { name = "pillow" },
+]
+
+[package.dev-dependencies]
+dev = [
+    { name = "pytest" },
+]
+
+[package.metadata]
+requires-dist = [
+    { name = "agentflow", extras = ["claude"], editable = "workflow/agentflow" },
+    { name = "anyio", specifier = ">=4.14.2,<5" },
+    { name = "pillow", specifier = ">=12,<14" },
+]
+
+[package.metadata.requires-dev]
+dev = [{ name = "pytest", specifier = ">=9.1.1" }]
+
+[[package]]
 name = "skill-tools"
-version = "0.48.1"
+version = "0.48.2"
 source = { editable = "tools/skill-tools" }
 dependencies = [
     { name = "pathspec" },
