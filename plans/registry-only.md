@@ -4,7 +4,7 @@ status: implementing-in-progress
 steps:
   tests: done
   remove-copies: done
-  wrap-up: in-progress
+  wrap-up: paused
 ---
 
 # ルートの SSOT yaml のコピーを消し、`registry/` に統一する 実装プラン
@@ -91,4 +91,10 @@ steps:
 
 ## 報告事項
 
+- `todo_runner` に `lefthook.yml` の編集は任せられない（権限で拒否される）。
+
 ## 完了記録
+
+- 2026-12-29 完了。テストの修正 `87b6951`、コピーの削除 `071b939`。
+- `maintenance/scripts` の全テストで、失敗は変更前からの `automation`・`claude-docker`・`issue-to-pr` の 3 件だけ。
+- `generate` を実行してもルートに 3 ファイルは戻らない。`skills list`・`hooks list`・`tools list` も動いた。
