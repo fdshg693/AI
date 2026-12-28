@@ -35,7 +35,7 @@ type: Plan Step
 - `workflow/agentflow/src/agentflow/cores/claude/`・`AGENTS.md`（変更） — 大きい画像で止まる不具合の修正
 - `workflow/site-review/`（変更） — 判断を記録する `feedback` コマンド、感想を受けた修正
 - `plans/site-review/progress/03-round-*.md`（新規） — 対象、費用、時間、感想、直したこと
-- [04-accumulate.md](04-accumulate.md)・[05-scenarios.md](05-scenarios.md)・[06-dogfood-long.md](06-dogfood-long.md)（変更） — 決まった方針の反映
+- [04-accumulate.md](04-accumulate.md)・`05-scenarios.md`（のちに外した）・[06-dogfood-long.md](06-dogfood-long.md)（変更） — 決まった方針の反映
 
 ## 決定事項・注意点
 
