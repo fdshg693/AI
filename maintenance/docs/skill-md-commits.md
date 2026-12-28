@@ -28,6 +28,8 @@ status: stable
    - パス指定コミット（`git commit -- <path>`）で補完が要るときは、何も書かずに止まる。ステージしてパスを付けずにコミットする。
 3. **meta.versionバンプチェック（ブロッキング、自動修正なし）**
    - `skill/check/check_skill_version_bump.py`が、ステージ済みの各`SKILL.md`をHEADと比較し、「`meta.version`以外の内容が変わったのに`meta.version`が変わっていない」ファイルがあればコミットを拒否する。
+4. **`CHANGELOG.md`の検査（ブロッキング、自動修正なし）**
+   - `skill/check/check_skill_changelog.py`が、`CHANGELOG.md`を持つスキルについて、見出しの形・日付・順番・重複と、`meta.version`との関係を見る。`CHANGELOG.md`だけ、`SKILL.md`だけのコミットでも走る。どちらも index から読むので、ステージしていない修正は数えない。
 
 ## meta.versionバンプで止まったときの直し方
 
@@ -38,6 +40,23 @@ just --justfile maintenance/scripts/justfile skill-version-bump
 引数なしで実行すると、`check_skill_version_bump.py`が拒否する対象（ステージ済みで未バンプのファイル）を自動検出して一括バンプする（末尾の数値セグメントのみ+1、`1.2.3-beta`のような接尾辞は落として`1.2.4`にする。`maintenance/scripts/skill/set/bump_skill_versions.py`参照）。特定ファイルだけバンプしたい場合はパスを直接渡す。
 
 手でバンプしてもよい（`meta.version`を1つ上げるだけ）。
+
+## CHANGELOG.mdの検査で止まったときの直し方
+
+`文書:行: 理由`の行を直してステージする。書く基準と形は[skill-tools-contract](./skill-tools-contract.md)の10節。
+
+| 理由                          | 直し方                                                                                                                     |
+| ----------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
+| `is not in the form`          | 見出しを`## X.Y.Z - YYYY-MM-DD`にする。`Unreleased`や版の前の`v`は使えない。版でない`##`の節は置かない                     |
+| `the date ... does not exist` | 実在する日付にする                                                                                                         |
+| `put the newest first`        | 新しい版を上に並べ替える                                                                                                   |
+| `is also listed on line`      | 同じ版の見出しを1つにまとめる                                                                                              |
+| `is newer than meta.version`  | `SKILL.md`の`meta.version`をその版まで上げてステージする（上げてあればステージし忘れ）。見出しの版が間違いなら見出しを直す |
+| `meta.version is ...`         | `meta.version`を`X.Y.Z`の形にする（`-beta`などを付けない）                                                                 |
+
+`meta.version`の版の見出しが無いことはエラーにならない。使う側の対応や判断が変わる変更なら、書き忘れていないかを自分で確かめる。
+
+全リポジトリのスキルを調べるには`just --justfile maintenance/scripts/justfile skill-changelog-check`。
 
 ## 往復を減らすための事前実行
 

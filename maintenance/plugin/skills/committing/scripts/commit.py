@@ -59,6 +59,11 @@ _REMEDIATIONS: tuple[tuple[tuple[str, ...], str], ...] = (
         " 詳細: maintenance/docs/lefthook-automation.md の「止まったときの対処」",
     ),
     (
+        ("skill-changelog-check: failed",),
+        "EXCERPT の「文書:行: 理由」を直してステージする。SKILL.md の版上げのステージし忘れでも出る。"
+        " 詳細: maintenance/docs/skill-md-commits.md の「CHANGELOG.mdの検査で止まったときの直し方」",
+    ),
+    (
         ("meta.version bump", "meta.version must be bumped"),
         "meta.version を1つ上げる。一括なら "
         "`just --justfile maintenance/scripts/justfile skill-version-bump`。"
@@ -700,6 +705,11 @@ summary: (done in 1.00 seconds)
         "check.scan_staged_secrets\n[precommit] text-links-check: FAILED (1) in 1.00s",
     )
     assert "git add し忘れ" in fix
+    fix = match_remediation(
+        "maintenance/scripts precommit check",
+        "check.scan_staged_secrets\n[precommit] skill-changelog-check: FAILED (1) in 0.05s",
+    )
+    assert "CHANGELOG.md" in fix
     fix = match_remediation(
         "check new URLs",
         "docs/a.md:1: https://a.dev/prettier/precommit-fix -> HTTP 404\n"

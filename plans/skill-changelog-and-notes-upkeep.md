@@ -3,7 +3,7 @@ type: Plan
 status: implementing-in-progress
 steps: # 上から実行順
   changelog-rules: done # スキルの CHANGELOG.md を書く基準と、配らないことを文書にする
-  changelog-check: todo # 形式を pre-commit で検査する
+  changelog-check: done # 形式を pre-commit で検査する
   notes-inventory: todo # メモの棚卸しを、定期的に行う手順へ組み込む
   notes-exposure: todo # skills-site とプラグインで、メモがどこまで出るかを確かめて決める
   wrap-up: todo
@@ -55,6 +55,7 @@ skill-tools は、スキルのフォルダの次の 2 つを特別に扱うよ�
 
 - `maintenance/docs/skill-tools-contract.md`・`maintenance/docs/skill-md-commits.md`・`maintenance/docs/lefthook-automation.md` — 扱い、検査、直し方
 - `maintenance/scripts/precommit/__main__.py`・`maintenance/scripts/tests/test_precommit_main.py`・`maintenance/scripts/justfile`・`.github/workflows/umbrella-check.yml`
+- `maintenance/plugin/skills/committing/scripts/commit.py` — 検査で止まったときに出す直し方
 - `maintenance/scripts/AGENTS.md`・`maintenance/scripts/skill/AGENTS.md` — スクリプトの一覧
 - `maintenance/scripts/skill/query/rank_skill_risk.py`・`maintenance/scripts/tests/test_rank_skill_risk.py`
 - `maintenance/plugin/skills/skill-dogfooding/SKILL.md`・`maintenance/docs/skill-risk-maintenance.md`

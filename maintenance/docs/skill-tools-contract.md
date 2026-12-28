@@ -157,6 +157,7 @@ skills-site と同じ除外設定を skill-tools も尊重する。`exclude.sour
 - 見出しは `## X.Y.Z - YYYY-MM-DD`。新しい版を上に書き、同じ版を 2 回書かない。形が違う見出しの版は、`skills update` が黙って飛ばす。
 - `CHANGELOG.md` のあるスキルの `meta.version` は `X.Y.Z` だけにする（`-beta` などを付けない）。ほかの形だと版を比べられず、内容が表示されない。
 - 載せる変更をしたら、同じコミットで `meta.version` を上げ、その版の見出しを足す。`meta.version` より新しい版の見出しは書かない。その版に上がるまで表示されない。
+- 見出しの形・日付・順番・重複と `meta.version` との関係は、pre-commit と CI が検査する（[直し方](./skill-md-commits.md#changelogmdの検査で止まったときの直し方)）。見出しの書き忘れは、載せない版と区別できないので検査しない。
 - 使う側のリポジトリで作業が要るときは、`### 導入先の作業` に手順を書く。
 - `CHANGELOG.md` だけの変更では `meta.version` を上げない。配らないファイルなので、導入先に更新は起きない。
 
