@@ -2,7 +2,7 @@
 type: Plan
 status: planning-breakdown
 steps:
-  upstream-docs-sync-windows-tests: todo
+  upstream-docs-sync-windows-tests: done
   dogfood-powershell-deny: todo
   wrap-up: todo
 ---
@@ -15,7 +15,7 @@ steps:
 
 ## やること
 
-- **upstream-docs-sync-windows-tests**: `maintenance/scripts/tests/test_upstream_docs_sync.py` のうち、Windows で失敗する 7 件を直す。期待値のパス区切りが `/` になっている（2026-12-24 に確認）。
+- **upstream-docs-sync-windows-tests**: `maintenance/scripts/tests/test_upstream_docs_sync.py` のうち、Windows で失敗する 7 件を直す。`61f66b8`（2026-12-25）で修正済みで、残りの作業は無い（2026-12-28 に Windows で 12 件すべて成功を確認）。
 - **dogfood-powershell-deny**: `run_dogfood.py` の拒否リストが、Windows の `PowerShell` ツールでも効くようにする（2026-12-26 に追加）。
   - `EXTERNAL_WRITE_DENY` は `Bash(...)` だけなので、同じ項目を `PowerShell(...)` でも拒否する。今は `PowerShell(...)` を広く許可すると、`git push` などを止められない可能性がある。
   - `PowerShell(claude:*)`（既定）と、`--allow-nested-claude` のときの `PowerShell(claude *dangerously-skip-permissions*)`・`PowerShell(claude *bypassPermissions*)` が実際に拒否することを確かめる。`Bash` の同じ書き方は macOS（Claude Code 2.1.354）で確認済み。
@@ -28,7 +28,6 @@ steps:
 
 ## 触るファイル
 
-- 変更: `maintenance/scripts/tests/test_upstream_docs_sync.py` — パス区切りに左右されない比べ方
 - 変更: `maintenance/plugin/skills/skill-dogfooding/scripts/run_dogfood.py`・`maintenance/scripts/tests/test_run_dogfood.py` — `PowerShell` の拒否
 
 ## 決定事項・注意点
