@@ -6,7 +6,7 @@ steps: # 上から実行順
   changelog-check: done # 形式を pre-commit で検査する
   notes-inventory: done # メモの棚卸しを、定期的に行う手順へ組み込む
   notes-exposure: done # skills-site とプラグインで、メモがどこまで出るかを確かめて決める
-  wrap-up: todo
+  wrap-up: paused
 ---
 
 # スキルの変更履歴と、リポジトリごとのメモの保守 実装プラン
@@ -98,7 +98,11 @@ skill-tools は、スキルのフォルダの次の 2 つを特別に扱うよ�
 
 ## 報告事項
 
-- [ ] skills-site からメモを外す変更は、`site/plans/hide-repo-notes.md` に移した。`skills/plans/repo-notes-trial.md` でメモを push する前に終えるのが望ましい（`notes-exposure`）
-- [ ] プラグインとしての導入を確かめたのは Claude Code だけ。Codex・Copilot などのマーケットプレイスでの見え方は確かめていない（`notes-exposure`）
+- [x] skills-site からメモを外す変更が残っている。`skills/plans/repo-notes-trial.md` でメモを push する前に終えるのが望ましい（`notes-exposure`） → 別のプランへ: `site/plans/hide-repo-notes.md`（要る知見は書き写し済み）
+- [x] プラグインとしての導入を確かめたのは Claude Code だけ。Codex・Copilot などのマーケットプレイスでの見え方は確かめていない（`notes-exposure`） → 報告のみ（確かめた範囲は契約の 9 節に書いてある。メモは公開済みの内容で、外す仕組みも作らないので、結果で対応は変わらない）
 
 ## 完了記録
+
+- **完了範囲**: 4 つのステップすべて。スキルの `CHANGELOG.md` を書く基準（契約の 10 節）、形式の検査（pre-commit と CI）、`skill-dogfooding` の周回でのメモの棚卸し、メモの見え方の確認と公開範囲の決定。
+- **検証結果**: 2026-12-28 に `test_check_skill_changelog.py`・`test_rank_skill_risk.py`・`test_precommit_main.py` の 40 件が通り、リポジトリ全体への `check_skill_changelog` も違反なし。CI での実行は、push 前なので確かめていない。
+- **計画との差分**: pre-commit へのつなぎのテストは、`test_precommit_main.py` ではなく `test_check_skill_changelog.py` に置いた。skills-site の変更は、このプランでは行わず別のプランにした。
