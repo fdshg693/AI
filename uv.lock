@@ -339,7 +339,7 @@ wheels = [
 
 [[package]]
 name = "automation"
-version = "0.1.0"
+version = "0.1.1"
 source = { editable = "workflow/automation" }
 dependencies = [
     { name = "pydantic" },
@@ -349,9 +349,9 @@ dependencies = [
 
 [package.metadata]
 requires-dist = [
-    { name = "pydantic", specifier = ">=2" },
-    { name = "pyyaml", specifier = ">=6.0" },
-    { name = "typer", specifier = ">=0.12" },
+    { name = "pydantic", specifier = ">=2,<3" },
+    { name = "pyyaml", specifier = ">=6.0,<7" },
+    { name = "typer", specifier = ">=0.12,<0.28" },
 ]
 
 [[package]]

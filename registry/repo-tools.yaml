@@ -89,6 +89,10 @@ tools:
     path: tools/llm/aim
     install: "cd tools/llm/aim && pnpm add -g ."
     description: tools/llm/aim/package.json#description
+  automation:
+    path: workflow/automation
+    install: "uv tool install --editable workflow/automation"
+    description: workflow/automation/pyproject.toml#project.description
   awsdocs:
     path: tools/web-research/awsdocs
     install: "uv tool install --editable tools/web-research/awsdocs"

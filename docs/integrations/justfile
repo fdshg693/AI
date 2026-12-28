@@ -83,6 +83,10 @@ agentflow-workflows-local:
 site-review-local:
     uv tool install --editable ../../workflow/site-review
 
+# Install the automation CLI (workflow/automation) as an editable global tool via uv, from a local clone. No -git recipe: `automation init` copies the example kept in the clone. See workflow/automation/README.md.
+automation-local:
+    uv tool install --editable ../../workflow/automation
+
 # Install the cline-personal-info plugin (agent-compat/formats/cline/personal-info) globally for Cline SDK/CLI.
 # On Windows it shells out to Git Bash to dodge a PowerShell/cmd "uv_spawn 'npm'" ENOENT bug — see docs/integrations/cline.md.
 [windows]

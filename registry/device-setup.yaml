@@ -583,13 +583,17 @@ items:
     level: optional
     scope: checkout
     when:
-      note: "`automation timer` を使う"
+      any:
+        - command: automation
     checks:
-      - file: workflow/automation/config/timer.yaml
-    fix: 見本から `timer.yaml` を作り、`automation timer sync` で登録する
+      - any_of:
+          - file: ~/.config/automation/timer.yaml
+          - file: workflow/automation/config/timer.yaml
+    fix: "`automation init` で `timer.yaml` を作り、ジョブを書いて `automation timer sync` で登録する。同期に使う YAML は端末に 1 つだけにする"
     by_user: true
-    doc: workflow/automation/README.md
+    doc: workflow/automation/README.md#別のリポジトリで使う
     covers:
+      tools: [automation]
       local_configs: [workflow/automation/config/timer.yaml]
 
   - id: workflow-automation-issue
