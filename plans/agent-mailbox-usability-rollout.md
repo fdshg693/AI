@@ -50,6 +50,10 @@ tools の Step 3（`claude -p` の調査）は、2 と並行してよい。
 - フックの案内文は、もう `dismiss`・`snooze` を勧める。CLI の Step 2 が入るまで、使おうとすると失敗する。
 - push とマージはユーザーが行う。推奨版は、CLI が `main` に入ってから上げる。
 
+- `other-devices` で、Grok Build への対策も一緒に行う（`cline-cursor-transition` から移した。この Mac は済み）。
+  - 端末ごとに `just hooks-update && just sub-agent-hooks-update` と、グローバルの `hooks update --global` でフックを入れ直す。古いフックは、`grok` で開いたときにもそのまま動く。
+  - 旧 Cursor CLI（`agent`）を使う Mac・Linux では、`~/.cursor/grok-switch-opt-out.json` を置く（中身は空でよい）。無いと、対話で起動したときに `agent` が `grok` へ切り替わるおそれがある。Windows では切り替わらない。
+
 ## ルール更新ポイント
 
 - `maintenance/docs/repo-layout.md` の「置き場所の判定基準」に、上の線引き。
