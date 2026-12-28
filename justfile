@@ -150,10 +150,15 @@ analyze *args:
 text-links *args:
     just --justfile maintenance/scripts/justfile text-links {{args}}
 
+# Dead http(s) URLs in the documents of every repository (uses the network, takes minutes).
+# Takes the arguments of `textgraph urls`, e.g. --changed or a path.
+text-urls *args:
+    just --justfile maintenance/scripts/justfile text-urls {{args}}
+
 # Automated refactoring in a disposable clone, judged by a gate and an independent review.
-# `run` and `resume` call a paid model; see maintenance/auto-refactor/README.md.
+# `run` and `resume` call a paid model; see workflow/agentflow-workflows/src/agentflow_workflows/auto_refactor/README.md.
 auto-refactor *args:
-    uv run --frozen --package auto-refactor auto-refactor {{args}}
+    uv run --frozen --package agentflow-workflows --extra auto-refactor agentflow-workflows auto_refactor {{args}}
 
 # `map` draws a site map with screenshots (no AI, no cost); `run` also reviews it with a paid model. See workflow/site-review/README.md.
 # A URL with "&" is cut by the shell of just: call `uv run --package site-review site-review` instead.
@@ -183,6 +188,11 @@ deps-refresh-report *args:
 locks-update ecosystem *args:
     just --justfile maintenance/scripts/justfile locks-update {{ecosystem}} {{args}}
 
+# Monthly CI time report: runs, jobs and members against their limits and the 30 days
+# before (needs gh). See maintenance/docs/ci-policy.md.
+ci-time-report *args:
+    just --justfile maintenance/scripts/justfile ci-time-report {{args}}
+
 # Junctions declared in .links.yaml. Never delete a junction with rm -rf /
 # Remove-Item -Recurse; use links-clean. See maintenance/docs/repo-layout.md.
 links-sync *args:
@@ -194,7 +204,7 @@ links-check *args:
 links-clean *args:
     just --justfile maintenance/scripts/justfile links-clean {{args}}
 
-# --- submodules (skills / tools / agent-compat / site / workflow / infra / templates / mcps / experiments). See maintenance/docs/repo-layout.md ---
+# --- submodules (skills / tools / agent-compat / site / workflow / infra / templates / mcps / experiments / chat-skills). See maintenance/docs/repo-layout.md ---
 
 # Clone/checkout every submodule at the commit the umbrella records (run after clone and pull)
 sub-init:
@@ -222,6 +232,10 @@ sub-agent-hooks-install *flags:
 
 sub-agent-hooks-update *flags:
     git submodule foreach 'if [ -f .claude/skill-tools.hooks.yaml ]; then uv run --project "$toplevel/tools/skill-tools" skill-tools hooks update --config .claude/skill-tools.hooks.yaml {{flags}}; else echo skip: no .claude/skill-tools.hooks.yaml; fi'
+
+# Unfinished plans of every repository: status, current step and paused steps
+plans *args:
+    just --justfile maintenance/scripts/justfile plans {{args}}
 
 # --- branches: the same branch name across the umbrella and every submodule ---
 # Umbrella branches never create/switch/delete submodule branches; these do it in one step.

@@ -12,6 +12,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import precommit.__main__ as precommit  # noqa: E402
 import repo_git  # noqa: E402
 from check import check_plans  # noqa: E402
+from plans.roots import plan_roots  # noqa: E402
 
 PLAN = """---
 type: Plan
@@ -52,6 +53,16 @@ def repo(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
     return tmp_path
 
 
+def _add_submodule(root: Path, name: str) -> Path:
+    """A checked-out submodule (only what ``repo_git`` looks at) without a plan folder."""
+    sub = root / name
+    sub.mkdir()
+    _git(sub, "init", "-q")
+    with (root / ".gitmodules").open("a", encoding="utf-8") as f:
+        f.write(f'[submodule "{name}"]\n\tpath = {name}\n\turl = https://example.invalid/x\n')
+    return sub
+
+
 def _break(path: Path) -> None:
     text = path.read_text(encoding="utf-8")
     path.write_text(text.replace("planning-research", "no-such-status"), encoding="utf-8")
@@ -63,20 +74,61 @@ def test_one_target_per_plan() -> None:
         "plans/single.md",
         "plans/big/01-a.md",
         "plans/big/progress/01-a.md",
+        "tools/plans/big/01-a.md",
+        "skills/plans/linked.md",
         "templates/core/plans/guides/x.md",
         "plans",
     ]
-    assert check_plans.plan_targets(staged) == ["plans/big/00-overview.md", "plans/single.md"]
+    assert check_plans.plan_targets(staged, ["plans", "tools/plans"]) == {
+        "plans": ["plans/big/00-overview.md", "plans/single.md"],
+        "tools/plans": ["tools/plans/big/00-overview.md"],
+    }
+
+
+def test_roots_are_real_folders_of_checked_out_repositories(repo: Path) -> None:
+    (_add_submodule(repo, "tools") / "plans").mkdir()
+    (_add_submodule(repo, "skills") / "plans").symlink_to(repo / "plans", target_is_directory=True)
+    (_add_submodule(repo, "templates") / "core/plans").mkdir(parents=True)
+    (repo / "docs/plans").mkdir(parents=True)
+    assert plan_roots(repo) == ["plans", "tools/plans"]
+
+
+def test_a_submodule_commit_lints_its_own_plans(
+    repo: Path, monkeypatch: pytest.MonkeyPatch, capfd: pytest.CaptureFixture[str]
+) -> None:
+    sub = _add_submodule(repo, "tools")
+    (sub / "plans").mkdir()
+    (sub / "plans/own.md").write_text(PLAN.format(name="own", extra=""), encoding="utf-8")
+    _git(sub, "add", ".")
+    _break(repo / "plans/second.md")  # the umbrella's plans are not part of this commit
+    _git(repo, "add", "plans")
+    monkeypatch.setenv(repo_git.ORIGIN_ENV, "tools")
+    assert check_plans.main([]) == 0
+    _break(sub / "plans/own.md")
+    assert check_plans.main([]) == 1
+    out = capfd.readouterr().out
+    assert "own.md" in out
+    assert "second.md" not in out
+
+
+def test_all_lints_every_root(repo: Path, capfd: pytest.CaptureFixture[str]) -> None:
+    sub = _add_submodule(repo, "tools")
+    (sub / "plans").mkdir()
+    (sub / "plans/own.md").write_text(PLAN.format(name="own", extra=""), encoding="utf-8")
+    assert check_plans.main(["--all"]) == 0
+    _break(sub / "plans/own.md")
+    assert check_plans.main(["--all"]) == 1
+    assert "own.md" in capfd.readouterr().out
 
 
 def test_nothing_staged_passes(repo: Path) -> None:
-    assert check_plans.main() == 0
+    assert check_plans.main([]) == 0
 
 
 def test_a_broken_staged_plan_fails(repo: Path, capfd: pytest.CaptureFixture[str]) -> None:
     _break(repo / "plans/second.md")
     _git(repo, "add", ".")
-    assert check_plans.main() == 1
+    assert check_plans.main([]) == 1
     assert "second.md" in capfd.readouterr().out
 
 
@@ -84,21 +136,23 @@ def test_another_agents_broken_plan_does_not_block(repo: Path) -> None:
     _break(repo / "plans/second.md")
     (repo / "plans/first/01-note.txt").write_text("x", encoding="utf-8")
     _git(repo, "add", "plans/first")
-    assert check_plans.main() == 0
+    assert check_plans.main([]) == 0
 
 
 def test_deleting_a_plan_reports_the_plan_that_depends_on_it(
     repo: Path, capfd: pytest.CaptureFixture[str]
 ) -> None:
     _git(repo, "rm", "-rq", "plans/first")
-    assert check_plans.main() == 1
+    assert check_plans.main([]) == 1
     assert "second.md" in capfd.readouterr().out
 
 
-def test_the_task_runs_for_plans_of_the_umbrella_only() -> None:
-    def names(path: str) -> set[str]:
-        return {t.name for t in precommit.select(precommit.CHECK_TASKS, [PurePosixPath(path)])}
+def test_the_task_runs_for_plans_of_every_repository() -> None:
+    def names(path: str, origin: str) -> set[str]:
+        paths = [PurePosixPath(path)]
+        return {t.name for t in precommit.select(precommit.CHECK_TASKS, paths, origin)}
 
-    assert "plans-check" in names("plans/big/progress/01-a.md")
-    assert "plans-check" in names("plans/single.md")
-    assert "plans-check" not in names("templates/core/plans/guides/x.md")
+    assert "plans-check" in names("plans/big/progress/01-a.md", ".")
+    assert "plans-check" in names("plans/single.md", ".")
+    assert "plans-check" in names("tools/plans/big/01-a.md", "tools")
+    assert "plans-check" not in names("templates/core/plans/guides/x.md", "templates")

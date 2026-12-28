@@ -3,7 +3,7 @@
 Read-only. Not wired into lefthook — invoke from the ``skill-risk`` just recipe
 when choosing which skill to dogfood next.
 
-Targets are the SKILL.md files under the four plugin roots (``TARGET_ROOTS``),
+Targets are the SKILL.md files under the plugin roots (``TARGET_ROOTS``),
 minus nested parts (a SKILL.md whose ancestor directory under the same root also
 has one) and, unless ``--include-deprecated``, ``meta.status: deprecated``.
 
@@ -53,6 +53,7 @@ TARGET_ROOTS = (
     "tools/_plugin/",
     "agent-compat/_plugin/",
     "workflow/_plugin/",
+    "chat-skills/_plugin/",
     "maintenance/plugin/",
 )
 

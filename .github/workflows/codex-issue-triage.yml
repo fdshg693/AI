@@ -16,6 +16,7 @@ on:
 jobs:
   codex:
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     # リポジトリのOWNER/COLLABORATORによるissue/コメントのみ起動する（誰でも
     # 書ける本文で無制限にAPI課金・プロンプトインジェクションを許さないための制限）
     if: >-
@@ -48,13 +49,14 @@ jobs:
 
   post_feedback:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     needs: codex
     if: needs.codex.outputs.final_message != ''
     permissions:
       issues: write
     steps:
       - name: Post Codex feedback
-        uses: actions/github-script@v7
+        uses: actions/github-script@v8
         with:
           github-token: ${{ github.token }}
           script: |

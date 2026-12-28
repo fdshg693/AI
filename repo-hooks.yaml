@@ -9,7 +9,7 @@
 # and agent-tooling's builder aggregates them into the generated catalog below
 # (`just --justfile agent-compat/hooks/agent-tooling/justfile generate`). The catalog and every
 # file it references are committed build outputs under generated/, so a
-# GitHub source can list hooks by fetching this file and the catalog only.
+# GitHub source can list hooks by reading this file and the catalog only.
 #
 # `catalog` is relative to the repository root (this file lives in registry/;
 # a root-level compatibility copy is generated for older skill-tools). Paths

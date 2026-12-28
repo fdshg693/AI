@@ -1,6 +1,6 @@
 # Keep tools sorted by key in code point order (checked by maintenance/scripts/check/check_yaml_keys.py).
 #
-# SSOT for first-class CLI tools under tools/ (and agent-compat/<hooks|logs>/, plus
+# SSOT for first-class CLI tools under tools/ (and agent-compat/<hooks|logs|sessions>/, plus
 # the workflow/ CLIs that are installed and used from other repositories; workflows
 # customized in place, e.g. workflow/automation, stay unregistered): tools that a SKILL.md may declare (meta.requires_repo_tools / meta.requires_install) and/or that
 # participate in tool-to-tool edges (requires_tools).
@@ -27,7 +27,7 @@
 #
 # Each entry may have description: a repo-relative locator
 # `<path>[#<dotted key>]` pointing at that tool's one-line summary, e.g.
-# tools/llm/aim/pyproject.toml#project.description. The path is relative to this
+# tools/llm/aim/package.json#description. The path is relative to this
 # file (the same base as `install`). TOML / JSON / YAML targets require the
 # `#key`; any other target (README.md, ...) is read as plain text, using its
 # first heading line (after skipping YAML frontmatter). The summary source is
@@ -54,6 +54,16 @@
 # skill's user installs).
 
 tools:
+  agent-hook-kit:
+    path: agent-compat/hooks/agent-hook-kit
+    # `build` needs the extra. Other repositories install it from a git tag
+    # (agent-hook-kit-v<version>, pushed by hand); see its README.
+    install: 'uv tool install --editable "agent-compat/hooks/agent-hook-kit[build]"'
+    description: agent-compat/hooks/agent-hook-kit/pyproject.toml#project.description
+  agent-live:
+    path: agent-compat/sessions/agent-live
+    install: "uv tool install --editable agent-compat/sessions/agent-live"
+    description: agent-compat/sessions/agent-live/pyproject.toml#project.description
   agent-logs:
     path: agent-compat/logs/agent-logs
     install: "uv tool install --editable agent-compat/logs/agent-logs"
@@ -63,25 +73,21 @@ tools:
     install: "uv tool install --editable tools/agent-mailbox"
     description: tools/agent-mailbox/pyproject.toml#project.description
     release: true
-  agentflow:
-    path: workflow/agentflow
+  # The core it uses (workflow/agentflow) has no command, so it is not registered.
+  agentflow-workflows:
+    path: workflow/agentflow-workflows
     # One extra only: meta.requires_install is comma-separated. The inner double quotes
     # keep the shell from expanding [claude] (cmd.exe does not treat '...' as quotes).
-    install: 'uv tool install --editable "workflow/agentflow[claude]"'
-    description: workflow/agentflow/pyproject.toml#project.description
+    install: 'uv tool install --editable "workflow/agentflow-workflows[claude]"'
+    description: workflow/agentflow-workflows/pyproject.toml#project.description
   agents-rules:
     path: tools/coding-agent/agents-rules
     install: "uv tool install --editable tools/coding-agent/agents-rules"
     description: tools/coding-agent/agents-rules/pyproject.toml#project.description
   aim:
     path: tools/llm/aim
-    install: "uv tool install --editable tools/llm/aim"
-    description: tools/llm/aim/README.md
-    release: true
-  aim2:
-    path: tools/llm/aim2
-    install: "cd tools/llm/aim2 && pnpm add -g ."
-    description: tools/llm/aim2/package.json#description
+    install: "cd tools/llm/aim && pnpm add -g ."
+    description: tools/llm/aim/package.json#description
   awsdocs:
     path: tools/web-research/awsdocs
     install: "uv tool install --editable tools/web-research/awsdocs"

@@ -100,12 +100,12 @@ models:
     note: Codex uses one model for simple and daily. ChatGPT subscription.
   - name: composer-2.5
     roles: [simple, daily]
-    exception: Cursor's own model, billed separately by the Cursor plan and absent from OpenRouter, so the role floors do not apply. Cursor's Gemini models are not used because of reported failures.
+    exception: Cursor's own model, drawn from the first-party pool of the legacy Cursor plan and absent from OpenRouter, so the role floors do not apply. Cursor's Gemini models are not used because of reported failures.
     surfaces:
       - { core: cursor, id: composer-2.5, how: listed by `agent --list-models` on 2026-12-17; not yet run }
   - name: grok-4.7-medium
     roles: [daily]
-    exception: Used only through Cursor's separately billed in-house tier; role floors do not apply (same as composer-2.5).
+    exception: Used only through the first-party pool of the legacy Cursor plan; role floors do not apply (same as composer-2.5).
     surfaces:
       - { core: cursor, id: grok-4.7-medium, how: listed by `agent --list-models` on 2026-12-17; not yet run }
 
@@ -123,7 +123,7 @@ models:
       Google login for agy. Replaced Gemini 4 Hydrogen at the same price: intelligence is 5 higher,
       but the coding agent index is 2 lower (50 vs 52), so both were run on the same agentflow task
       on 2026-12-20. Helium was no worse at the same effort
-      (workflow/agentflow/dogfood/model-comparison.md). Use effort medium on agy; low missed the
+      (workflow/agentflow-workflows/dogfood/model-comparison.md). Use effort medium on agy; low missed the
       complexity condition, and the CLI default is high.
   - name: gemini-4-neon
     roles: [complex]
@@ -183,7 +183,7 @@ models:
       An option for the cline core whose runs and results were checked, not a default and not
       shown to meet a role floor. On 2026-12-20 it split a TypeScript / Vue file in agentflow's
       todo_runner with the final verification passing and no manual fixes
-      (workflow/agentflow/dogfood/model-comparison.md). It was not compared with the daily
+      (workflow/agentflow-workflows/dogfood/model-comparison.md). It was not compared with the daily
       model kimi-k3.1-pro.
     surfaces:
       - { core: cline, id: cline-pass/glm-5.3, verified_at: 2026-12-20, how: "two agentflow todo_runner runs (@cline/agents 0.2.0); the SDK does not return the resolved model name, so only the requested ID is confirmed" }
@@ -286,6 +286,8 @@ retired:
 allow:
   - path: plans/**
     reason: Plans record the IDs being compared and replaced; they are deleted when done.
+  - path: "*/plans/**"
+    reason: Same as plans/**, for the plans of each submodule.
   - path: "**/tests/**"
     reason: Test data uses fixed (often dummy or old) IDs on purpose.
   - path: "**/test_*.py"
@@ -294,15 +296,15 @@ allow:
     reason: Test data uses fixed (often dummy or old) IDs on purpose.
   - path: "**/testdata/**"
     reason: Recorded real CLI output used as test fixtures; it states what the CLI returned then.
-  - path: workflow/agentflow/dogfood/findings/**
+  - path: workflow/agentflow-workflows/dogfood/findings/**
     reason: Dated per-run records; they state the model ID the run actually resolved to.
-  - path: workflow/agentflow/AGENTS.md
+  - path: workflow/agentflow/src/agentflow/cores/*/AGENTS.md
     ids: [claude-haiku-4.5, cline-pass/minimax-m3, cline-pass/minimax-m3.1-flash, gemini-4-hydrogen, gemini-4-hydrogen-low, gemini-helium-low]
     reason: Dated real-API verification records per core (2026-12-04 / 2026-12-16 / 2026-12-20), which state what was run then, and an effort-suffixed agy slug as a syntax example.
-  - path: workflow/agentflow/config.example.toml
+  - path: workflow/agentflow-workflows/config.example.toml
     ids: [cline-pass/minimax-m3.1-flash, gemini-helium-low]
     reason: Comments cite the dated Cline bridge verification and an effort-suffixed agy slug as a syntax example, not as a recommendation.
-  - path: workflow/agentflow/dogfood/model-comparison.md
+  - path: workflow/agentflow-workflows/dogfood/model-comparison.md
     ids: [claude-haiku-4.5, gpt-5.6-luna, gpt-6-luna, cline-pass/minimax-m3.1-flash, gemini-4-hydrogen]
     reason: Dated comparison (2026-12-20); it states which models were run then, not recommendations.
   - path: maintenance/docs/model-selection.md
@@ -356,7 +358,7 @@ allow:
   - path: agent-compat/docs/differences/*.md
     ids: [claude-opus-5-5]
     reason: The `generated.by` field records which model wrote the document.
-  - path: workflow/agentflow/dogfood/model-comparison.md
+  - path: workflow/agentflow-workflows/dogfood/model-comparison.md
     ids: [claude-sonnet-5-5]
     reason: Dated comparison (2026-12-18); it states which model was measured.
   - path: skills/plugins/cc-knowledge/skills/claude-logs-investigate/log-format.md

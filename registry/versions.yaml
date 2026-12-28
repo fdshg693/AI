@@ -145,8 +145,8 @@ advisories:
 monthly_hold:
   npm:
     - names: ["@ai-sdk/*", ai, "@openrouter/ai-sdk-provider"]
-      used_by: [tools/llm/aim2, tools/browser/pwq, tools/browser/pwdo]
-      reason: aim2's tests do not run in CI; pwq and pwdo have none.
+      used_by: [tools/llm/aim, tools/browser/pwq, tools/browser/pwdo]
+      reason: aim's tests do not run in CI; pwq and pwdo have none.
     - names: ["@cline/agents"]
       used_by: [workflow/agentflow/src/agentflow/cores/cline/bridge]
       reason: The bridge's tests do not run in CI.

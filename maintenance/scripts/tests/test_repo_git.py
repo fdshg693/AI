@@ -225,6 +225,51 @@ def test_submodule_freshness_errors(tmp_path: Path) -> None:
     ]
 
 
+def test_submodule_freshness_ignores_plans(tmp_path: Path) -> None:
+    root, sub = _umbrella_with_staged_sub(tmp_path)
+    git(sub, "config", "user.email", "test@example.com")
+    git(sub, "config", "user.name", "test")
+    git(sub, "commit", "-q", "-m", "next")
+    git(root, "add", "sub")
+    behind = ["sub: HEAD is not the gitlink staged in the umbrella"]
+    dirty = ["sub: has uncommitted or untracked changes"]
+
+    def errors() -> list[str]:
+        return repo_git.submodule_freshness_errors(root, ("sub",))
+
+    plan = sub / "plans/a.md"
+    plan.parent.mkdir()
+    plan.write_text("v1\n", encoding="utf-8")
+    assert errors() == []  # untracked
+    git(sub, "add", "plans")
+    assert errors() == []  # staged
+    git(sub, "commit", "-q", "-m", "plan")
+    assert errors() == []  # committed ahead of the pointer
+    plan.write_text("v2\n", encoding="utf-8")
+    assert errors() == []  # modified
+
+    # A nested plans/ and a file moved out of plans/ are ordinary content.
+    nested = sub / "core/plans/a.md"
+    nested.parent.mkdir(parents=True)
+    nested.write_text("x\n", encoding="utf-8")
+    assert errors() == dirty
+    nested.unlink()
+    git(sub, "checkout", "-q", "--", "plans")
+    git(sub, "mv", "plans/a.md", "moved.md")
+    assert errors() == dirty
+    git(sub, "commit", "-q", "-m", "move")
+    assert errors() == behind
+
+
+def test_submodule_freshness_stops_on_an_unknown_pointer(tmp_path: Path) -> None:
+    root, sub = _umbrella_with_staged_sub(tmp_path)
+    git(sub, "reset", "-q", "--hard")
+    git(root, "update-index", "--cacheinfo", f"160000,{'1' * 40},sub")
+    assert repo_git.submodule_freshness_errors(root, ("sub",)) == [
+        "sub: HEAD is not the gitlink staged in the umbrella"
+    ]
+
+
 def test_has_unstaged_change_and_add_paths(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     root, sub = _umbrella_with_staged_sub(tmp_path)
     assert not repo_git.has_unstaged_change(root, "sub/a.txt")

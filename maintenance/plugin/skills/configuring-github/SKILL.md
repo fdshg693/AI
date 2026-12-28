@@ -4,7 +4,7 @@
 # ワークフローの挙動は maintenance/docs/gh-actions-lifecycle.md。Azure の Application setting は site/skills-site/AGENTS.md。
 # ai-tools.yaml には登録しない。
 name: configuring-github
-description: Lists the GitHub repository settings this repository's workflows require, including Actions secrets, workflow permissions, and the Pages source. Use when an Actions run fails because a secret or GitHub setting is missing, when setting up Actions or Pages for this repository, or when a new workflow needs a secret or permission.
+description: Lists the GitHub repository settings this repository's workflows require, including Actions secrets, workflow permissions, the Pages source, and the ruleset that makes CI checks required on main. Use when an Actions run fails because a secret or GitHub setting is missing, when setting up Actions or Pages for this repository, when a new workflow needs a secret or permission, or when a required check blocks a merge or has to be added, renamed or removed.
 meta:
   tag: []
   requires_repo_tools: none
@@ -14,8 +14,8 @@ meta:
   requires_hooks: none
   requires_skills: none
   status: experimental
-  description: このリポジトリのワークフローが依存する GitHub 設定（Actions シークレット、workflow 権限、Pages）
-  version: 1.0.2
+  description: このリポジトリのワークフローが依存する GitHub 設定（Actions シークレット、workflow 権限、Pages、main の必須チェック）
+  version: 1.0.3
 ---
 
 # このリポジトリに必要な GitHub 設定
@@ -33,18 +33,19 @@ GitHub のリポジトリ設定だけを扱う。ワークフローがいつ何�
    gh api repos/{owner}/{repo}/actions/secrets --jq ".secrets[].name"
    gh api repos/{owner}/{repo}/actions/permissions/workflow
    gh api repos/{owner}/{repo}/pages --jq "{build_type,html_url}"
+   gh api repos/{owner}/{repo}/rules/branches/main
    ```
 
-   Pages が HTTP 404 のときは、Source が GitHub Actions になっていない。
+   Pages が HTTP 404 のときは、Source が GitHub Actions になっていない。最後のコマンドが `[]` のときは、`main` の必須チェックが無い。
 
-3. **不足を伝える** — 必須シークレットの名前、workflow 権限、Pages の Source のうち、手順2と食い違うものだけを挙げる。値は聞かない。
+3. **不足を伝える** — 必須シークレットの名前、workflow 権限、Pages の Source、`main` の必須チェックのうち、手順2と食い違うものだけを挙げる。値は聞かない。
 4. **依頼されたときだけ設定する** — `AZURE_STATIC_WEB_APPS_API_TOKEN` は下の「deployment token」の手順で Azure からコピーする。それ以外のシークレットは、ユーザーが持っている値を標準入力から渡す。
 
    ```text
    gh secret set NAME
    ```
 
-   `echo` や `--body` に値を書かない。workflow 権限と Pages は、下のコマンドをユーザーの依頼があるときだけ実行する。
+   `echo` や `--body` に値を書かない。workflow 権限・Pages・必須チェックは、下のコマンドをユーザーの依頼があるときだけ実行する。
 
 ## 必須の Actions シークレット
 
@@ -115,6 +116,51 @@ gh api -X PUT repos/{owner}/{repo}/pages -f build_type=workflow
 ```
 
 `skill-site.yml` の deploy は environment 名 `production` を使う。必須レビュアーは付けない。付けると main へのデプロイが承認待ちで止まる。
+
+### `main` の必須チェック（ruleset）
+
+アンブレラの `main` に、ruleset `main-required-checks` を 1 つ置く。`umbrella-check.yml` の 4 つのジョブが通らない PR はマージできない。チェックの通っていないコミットを `main` へ直接 push することもできない。どのジョブを必須にするかの方針は [ci-policy](../../../docs/ci-policy.md#必須チェック)。サブモジュールのリポジトリには置かない（テストを動かす CI が無い）。
+
+| 項目          | 値                                                                                                                                           |
+| ------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
+| 対象          | `refs/heads/main`、`enforcement` は `active`                                                                                                 |
+| 必須チェック  | `check`・`workspace-tests`・`auto-refactor-tests`・`npminspect`。発行元は GitHub Actions（`integration_id` 15368）に限る                     |
+| `main` の最新 | 取り込みを求めない（`strict_required_status_checks_policy` は `false`）                                                                      |
+| 回避できる人  | リポジトリの管理者（`RepositoryRole` の 5）。PR のマージに限る（`bypass_mode` は `pull_request`。`always` にすると直接 push もできてしまう） |
+
+今の内容は、id を調べてから読む。
+
+```text
+gh api repos/{owner}/{repo}/rulesets --jq ".[] | {id,name,enforcement}"
+gh api repos/{owner}/{repo}/rulesets/{id}
+```
+
+必須チェックを足す・外すときは、`rules` 全体を JSON ファイルに書いて送る。`rules` は丸ごと置き換わるので、残すチェックも全部書く。ほかの項目は、書かなければ変わらない。適用の前に、内容をユーザーに見せる。
+
+```text
+gh api -X PUT repos/{owner}/{repo}/rulesets/{id} --input rules.json
+```
+
+```json
+{
+  "rules": [
+    {
+      "type": "required_status_checks",
+      "parameters": {
+        "strict_required_status_checks_policy": false,
+        "required_status_checks": [
+          { "context": "check", "integration_id": 15368 },
+          { "context": "workspace-tests", "integration_id": 15368 },
+          { "context": "auto-refactor-tests", "integration_id": 15368 },
+          { "context": "npminspect", "integration_id": 15368 }
+        ]
+      }
+    }
+  ]
+}
+```
+
+必須チェックの回避は、GitHub の障害などで CI が動かないときだけ、ユーザーの指示を受けて行う。`gh pr merge --merge --admin` を使う。CI が落ちているだけなら、回避せずに直す。
 
 ## 変えないこと
 

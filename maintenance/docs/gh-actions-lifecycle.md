@@ -13,9 +13,9 @@ status: stable
 
 このリポジトリは[MIT License](../../LICENSE)で、誰でも自由にFork・改変・再配布してよい。一方でここで説明するGitHub Actions駆動の自動化（issue/PR bot、skills-siteのデプロイ）は第三者には開放していない設定になっている（後述の`author_association`ガードとFork PRでのシークレット非公開）。コントリビュート方法とこの制限の位置づけは[CONTRIBUTING.md](../../CONTRIBUTING.md)を参照。
 
-サブモジュール（skills / tools / agent-compat / site / workflow / infra / templates / mcps / experiments）はアンブレラのワークフローから`actions/checkout`の`submodules: recursive`で取得する。`paths:`フィルタはサブモジュールの中のパターンでは発火しないので、サブモジュールのパス（gitlink）を書く。生成物の再生成漏れと`uv lock --check`は`umbrella-check.yml`が検査する。CLIのタグ+GitHub Releaseはアンブレラではなく`tools/`サブモジュール（fdshg693/AI-tools）の`tool-release.yml`が作る（[repo-layout](./repo-layout.md#ci-とリリース)）。
+サブモジュール（skills / tools / agent-compat / site / workflow / infra / templates / mcps / experiments / chat-skills）はアンブレラのワークフローから`actions/checkout`の`submodules: recursive`で取得する。`paths:`フィルタはサブモジュールの中のパターンでは発火しないので、サブモジュールのパス（gitlink）を書く。生成物の再生成漏れと`uv lock --check`は`umbrella-check.yml`が検査する。CLIのタグ+GitHub Releaseはアンブレラではなく`tools/`サブモジュール（fdshg693/AI-tools）の`tool-release.yml`が作る（[repo-layout](./repo-layout.md#ci-とリリース)）。
 
-大きく2系統に分かれる（ほかに定期レポートの`model-refresh.yml`・`dependency-refresh.yml`がある。後述の3）。
+大きく2系統に分かれる（ほかに定期レポートの`model-refresh.yml`・`dependency-refresh.yml`・`ci-time-report.yml`・`skill-tools-live.yml`がある。後述の3）。
 
 1. **skills-siteのビルド→検証→デプロイ→タグ付け**（このリポジトリで唯一の「リリース・デプロイ」パイプライン）
 2. **gh-aw / Claude / Codex / PR-Agentによるissue・PR自動化**（リリースではないが、GitHub上のライフサイクルを回す仕組みという点で同じ層）
@@ -72,13 +72,30 @@ just --justfile .github/workflows/justfile compile        # 全ワークフロ�
 
 新しいissue/PR bot系ワークフローを追加するときは、同じ観点（誰が起動できるか、書き込み権限をどこまで渡すか）を必ず確認し、`author_association`によるガード無しでOWNER/COLLABORATOR以外に課金・書き込み権限を渡さない。
 
-## 3. 定期レポート（`model-refresh.yml`・`dependency-refresh.yml`）
+## 3. 定期レポート（`model-refresh.yml`・`dependency-refresh.yml`・`ci-time-report.yml`・`skill-tools-live.yml`）
 
-どちらも毎月 1 日の cron と`workflow_dispatch`で動き、対応が要るときだけ issue を立てる（open の issue があれば更新）。シークレットは使わず、権限は`issues: write`だけ。リポジトリは書き換えず PR も作らない。
+いずれも cron（毎月 1 日。`skill-tools-live.yml`だけ毎週月曜）と`workflow_dispatch`で動き、対応が要るときだけ issue を立てる（open の issue があれば更新）。シークレットは使わず、書き込み権限は`issues: write`だけ。リポジトリは書き換えず PR も作らない。
 
 `dependency-refresh.yml`は、言語・ツールの終了日（endoflife.date）、ロックファイルの脆弱性（`uv audit`・`pnpm audit`）、例外の見直し日、上げられる版を調べる。ラベルは`dependency-refresh`。情報源が取れなかったときも、そのことを書いて issue を立てる。詳細は[dependency-policy](./dependency-policy.md#月次の更新)。
 
 `model-refresh.yml`は、モデル選定の SSOT（`registry/models.yaml`）を OpenRouter の現在の Pareto と比べ、再評価の要否を調べる。ラベルは`model-refresh`。詳細は[model-selection](./model-selection.md#定期更新)。
+
+`ci-time-report.yml`は、CI の実行・ジョブ・メンバーごとの時間を GitHub API とジョブのログから集計し、上限超え、前の 30 日からの悪化、例外の見直し日を調べる。ラベルは`ci-time`。ログを読むため`actions: read`も持つ。時間を読めなかったときも、そのことを書いて issue を立てる。詳細は[ci-policy](./ci-policy.md#月次レポートの-issue-が立ったとき)。
+
+`skill-tools-live.yml`は、GitHub から入れた skill-tools で、GitHub source のスキル・フック・テンプレートを実際に導入できるかを確かめる。ラベルは`skill-tools-live`。確認の中身は[`live_check.py`](../../tools/skill-tools/scripts/live_check.py)。手動実行では、CLI の ref（`cli_ref`。AI-tools）と source の ref（`source_ref`。このリポジトリ）を別々に指定できる。GitHub の障害やレート制限で無関係な PR が止まらないよう、PR の必須チェックにはしない。
+
+### skill-tools-live の issue が立ったとき
+
+issue の本文に、失敗したコマンドとエラーの末尾がある。全コマンドの結果は、リンク先の実行のサマリーにある。
+
+| 失敗の内容                                        | 見る場所                                                                                                                               |
+| ------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
+| `uv tool install`か`--version`                    | AI-tools の`skill-tools/pyproject.toml`と、指定した ref があるか                                                                       |
+| `an archive could not be used`                    | 書庫の取得（`skill_tools/source/github_archive.py`）。1 件ずつ読む方式に切り替わって動き続けるので、コマンドが成功していても失敗とする |
+| `GitHub rate limit exhausted`・HTTP 5xx・時間切れ | GitHub 側の一時的な問題のことが多い。時間をおいて手動で動かし直す                                                                      |
+| そのほか                                          | source 側の登録（`registry/`）か CLI の不具合。手元で`live_check.py`を同じ ref で動かして再現する                                      |
+
+直したら手動実行で成功を確かめ、issue を閉じる（自動では閉じない）。
 
 ## 落とし穴
 
@@ -89,6 +106,7 @@ just --justfile .github/workflows/justfile compile        # 全ワークフロ�
 
 ## 関連
 
+- [ci-policy](./ci-policy.md) — テストをいつ・どこで動かすか、時間の目標、遅くなったときの扱い
 - [configuring-github](../plugin/skills/configuring-github/SKILL.md) — ワークフローが依存する GitHub 設定（Actions シークレット、workflow 権限、Pages の Source）
 - [CONTRIBUTING.md](../../CONTRIBUTING.md) — MITライセンスでのFork可否と、GitHub Actions自動化を第三者に開放しない方針の説明
 - [site/skills-site/AGENTS.md](../../site/skills-site/AGENTS.md) — skills-siteのビルド・検証・デプロイ・障害時対応の詳細（このドキュメントが要約する一次情報源）

@@ -37,6 +37,7 @@ ENV = {k: v for k, v in os.environ.items() if not k.startswith(("GIT_", "PRECOMM
 ENV.update(NO_COLOR="1", LEFTHOOK_QUIET="meta,summary,success,execution_info,skips")
 SUBS = (
     "agent-compat",
+    "chat-skills",
     "experiments",
     "infra",
     "mcps",
@@ -664,10 +665,10 @@ def case_umbrella_pointer_dirty_submodule(root: Path) -> None:
     expect_lockable("rerun after cleaning succeeds", r)
 
 
-def _wrapper(root: Path) -> subprocess.CompletedProcess[str]:
+def _wrapper(root: Path, repo: Path | None = None) -> subprocess.CompletedProcess[str]:
     # -X utf8 only affects the wrapper's own output; the hooks do not inherit it.
     cmd = (sys.executable, "-X", "utf8", str(root / WRAPPER), "-m", "test: case")
-    return run(root, *cmd, check=False)
+    return run(repo or root, *cmd, check=False)
 
 
 def case_wrapper_dirty_submodule(root: Path) -> None:
@@ -777,6 +778,46 @@ def case_text_links(root: Path) -> None:
     write(root / "tools/textgraph/textgraph/check.py", "def broken(:\n")
     r = commit(repo)
     expect("a broken textgraph does not stop the commit", r.returncode == 0, tail(r))
+
+
+def case_text_urls(root: Path) -> None:
+    """A dead URL stops the commit; a textgraph that cannot run only warns. Uses no network."""
+    repo = root / "experiments"
+    origin = git(repo, "remote", "get-url", "origin").strip()
+    # A GitHub URL of the repository itself is decided from its file list, without HTTP.
+    git(repo, "remote", "set-url", "origin", "https://github.com/fdshg693/AI-experiments.git")
+    url = "https://github.com/fdshg693/AI-experiments/blob/main/missing-target.md"
+    try:
+        write(repo / "plain.json", "{}\n")
+        git(repo, "add", "plain.json")
+        r = _wrapper(root, repo)
+        ran = "check new URLs" in r.stdout
+        expect("skipped without documents", r.returncode == 0 and not ran, tail(r))
+        write(repo / "linked.md", f"[x]({url})\n")
+        git(repo, "add", "linked.md")
+        h = heads(root)
+        r = _wrapper(root, repo)
+        expect("stops on a dead URL", r.returncode != 0 and heads(root) == h, tail(r))
+        expect("message names the URL", f"linked.md:1: {url}" in r.stdout, tail(r))
+        expect("the fix is explained", "ignore_urls" in r.stdout, tail(r))
+        write(root / "tools/textgraph/textgraph/urls.py", "def broken(:\n")
+        r = _wrapper(root, repo)
+        expect("a broken textgraph does not stop the commit", r.returncode == 0, tail(r))
+        expect("the wrapper shows the warning", "URLs were not checked" in r.stdout, tail(r))
+        git(root / "tools", "checkout", "-q", "--", "textgraph")
+        umbrella_url = "https://github.com/fdshg693/AI/blob/main/missing-target.md"
+        umbrella_origin = git(root, "remote", "get-url", "origin").strip()
+        git(root, "remote", "set-url", "origin", "https://github.com/fdshg693/AI.git")
+        try:
+            write(root / "docs/linked.md", f"[x]({umbrella_url})\n")
+            git(root, "add", "docs/linked.md")
+            r = commit(root)
+            expect("stops in the umbrella too", r.returncode != 0, tail(r))
+            expect("message names it", "docs/linked.md:1: https" in r.stderr + r.stdout, tail(r))
+        finally:
+            git(root, "remote", "set-url", "origin", umbrella_origin)
+    finally:
+        git(repo, "remote", "set-url", "origin", origin)
 
 
 CASES = {k.removeprefix("case_"): v for k, v in dict(globals()).items() if k.startswith("case_")}

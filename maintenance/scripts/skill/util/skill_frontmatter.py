@@ -37,7 +37,11 @@ WORKSPACE_COPY_MARKER = ".agent-compat-copy"
 # A directory holding this file contains format samples for other AI tools
 # (agent-compat/formats/). Their SKILL.md files are examples, not skills.
 FORMAT_SAMPLES_MARKER = ".format-samples"
-NOT_SKILL_MARKERS = frozenset({WORKSPACE_COPY_MARKER, FORMAT_SAMPLES_MARKER})
+# A directory holding this file contains skills for browser AI chats
+# (chat-skills/skills/, chat-skills/probes/). They are uploaded to the chat apps as
+# they are, so this repository's own `meta:` block must not be written into them.
+CHAT_SKILLS_MARKER = ".chat-skills"
+NOT_SKILL_MARKERS = frozenset({WORKSPACE_COPY_MARKER, FORMAT_SAMPLES_MARKER, CHAT_SKILLS_MARKER})
 
 
 @dataclass
@@ -51,6 +55,16 @@ class SkillFrontmatter:
     def with_raw(self, new_raw: str) -> str:
         """Return the full file text with the frontmatter block replaced by new_raw."""
         return self.text[:3] + new_raw + self.text[self.raw_end :]
+
+
+def is_marked_not_skill(path: Path, root: Path) -> bool:
+    """Whether a folder between ``root`` and ``path`` holds one of NOT_SKILL_MARKERS."""
+    return any(
+        (parent / marker).is_file()
+        for parent in path.parents
+        if parent.is_relative_to(root)
+        for marker in NOT_SKILL_MARKERS
+    )
 
 
 def find_skill_md_files(root: Path) -> list[Path]:

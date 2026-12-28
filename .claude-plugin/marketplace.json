@@ -16,7 +16,7 @@
         "url": "https://github.com/fdshg693/AI-skills.git",
         "path": "plugins/ai-tools-knowledge"
       },
-      "description": "Knowledge skills about other AI coding tools (Codex, GitHub Copilot, Cursor, Antigravity, Cline, Kilo Code): docs, CLIs, SDKs, memory, skills and plugins; plus the ChatGPT, Gemini and Claude chat apps",
+      "description": "Knowledge skills about other AI coding tools (Codex, GitHub Copilot, Cursor, Antigravity, Cline, Kilo Code): docs, CLIs, SDKs, memory, skills and plugins",
       "version": "0.1.0",
       "strict": true
     },
@@ -82,7 +82,7 @@
         "url": "https://github.com/fdshg693/AI-skills.git",
         "path": "plugins/no-code"
       },
-      "description": "Skills for non-coding tasks, including French language learning",
+      "description": "Skills for non-coding tasks, including interactive learning from generated lessons",
       "version": "0.1.0",
       "strict": true
     },
@@ -94,17 +94,6 @@
         "path": "plugins/others"
       },
       "description": "Skills for GitHub content retrieval and VS Code documentation",
-      "version": "0.1.0",
-      "strict": true
-    },
-    {
-      "name": "special",
-      "source": {
-        "source": "git-subdir",
-        "url": "https://github.com/fdshg693/AI-skills.git",
-        "path": "plugins/special"
-      },
-      "description": "Skills for grouping and managing Claude Code skills and commands",
       "version": "0.1.0",
       "strict": true
     },
@@ -159,8 +148,8 @@
         "url": "https://github.com/fdshg693/AI-agent-compat.git",
         "path": "_plugin/agent-compat-tools"
       },
-      "description": "Usage skills for the agent-compat CLIs (agent-logs: search and stats over local AI coding agent logs)",
-      "version": "0.1.0",
+      "description": "Usage skills for the agent-compat tools (agent-logs: search and stats over local AI coding agent logs; agent-live: list, stop and message the sessions open right now; agent-hook-kit: a Python library to write one hook for several agents)",
+      "version": "0.5.0",
       "strict": true
     },
     {
@@ -170,7 +159,18 @@
         "url": "https://github.com/fdshg693/AI-workflow.git",
         "path": "_plugin/workflow-tools"
       },
-      "description": "Usage skills for the installable workflow CLIs (agentflow: run coding agents in repeated fresh sessions driven by a TODO file)",
+      "description": "Usage skills for the installable workflow CLIs (agentflow-workflows: run coding agents in repeated fresh sessions driven by a TODO file)",
+      "version": "0.1.1",
+      "strict": true
+    },
+    {
+      "name": "chat-apps-knowledge",
+      "source": {
+        "source": "git-subdir",
+        "url": "https://github.com/fdshg693/AI-chat-skills.git",
+        "path": "_plugin/chat-apps-knowledge"
+      },
+      "description": "Knowledge skills about the consumer chat apps ChatGPT, Gemini and Claude (web and desktop): features, settings, plan limits and cross-app comparison",
       "version": "0.1.0",
       "strict": true
     }

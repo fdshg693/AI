@@ -17,11 +17,11 @@ status: stable
 
 - どのenum値・フラグを選ぶべきかの判断基準（例: `aim` のモデル略記。正本はその PC の `models.json` の `default` と `aim --list-models`。特定略記をリポジトリの基本線にしない）
 - 出力フォーマットや終了コードの意味論で、扱いを誤ると後続処理に影響するもの
-- ログファイルの意味論（例: `tools/llm/aim/logs/<trace.tool>/<日付>.jsonl`は応答本文を含まず`cost`/`*_tokens`のみ記録、という制約を知らないと誤った前提で後続処理を組んでしまう）
+- ログファイルの意味論（例: `tools/llm/aim/logs/<trace.tool>/<日付>/<session-id>.jsonl`はプロンプトと応答本文も保存し、`cost`は常に空、という仕様を知らないと機微情報の扱いや費用の集計を誤る）
 
 ## 置き場所
 
-使い方スキルは`maintenance/plugin/skills/`ではなく、Claude Codeプラグイン配下（`tools/`のCLIなら`tools/_plugin/my-tools/skills/<tool-name>/`、`agent-compat/`のCLI（`agent-logs`など）なら`agent-compat/_plugin/agent-compat-tools/skills/<tool-name>/`、`workflow/`の登録済みCLI（`agentflow`など）なら`workflow/_plugin/workflow-tools/skills/<tool-name>/`）に置き、`ai-tools.yaml`へ通常のスキルとして登録する（[ai-tools-config](./ai-tools-config.md)参照）。対象ツール自体がこのリポジトリ外でも使えるものである以上、スキルもマーケットプレイス・skills-siteの配布対象にする。`maintenance/plugin/`直下には置かない。
+使い方スキルは`maintenance/plugin/skills/`ではなく、Claude Codeプラグイン配下（`tools/`のCLIなら`tools/_plugin/my-tools/skills/<tool-name>/`、`agent-compat/`のCLI（`agent-logs`・`agent-live`など）なら`agent-compat/_plugin/agent-compat-tools/skills/<tool-name>/`、`workflow/`の登録済みCLI（`agentflow-workflows`など）なら`workflow/_plugin/workflow-tools/skills/<tool-name>/`）に置き、`ai-tools.yaml`へ通常のスキルとして登録する（[ai-tools-config](./ai-tools-config.md)参照）。対象ツール自体がこのリポジトリ外でも使えるものである以上、スキルもマーケットプレイス・skills-siteの配布対象にする。`maintenance/plugin/`直下には置かない。
 
 ## 責務の境界: セットアップは扱わない
 
@@ -37,7 +37,7 @@ status: stable
 ```yaml
 meta:
   requires_repo_tools: aim
-  requires_install: uv tool install --editable tools/llm/aim
+  requires_install: cd tools/llm/aim && pnpm add -g .
   requires_env: OPENROUTER_API_KEY
 ```
 
@@ -49,7 +49,7 @@ meta:
 
 ### 取得
 
-`feedback add`はファイルに保存し、同じ内容（本文を含む）を収集APIへも送る（既定で有効。スキルの実行や埋め込みなど、ほかのAPIは呼ばない）。送信に失敗しても保存の結果は変わらない。送る内容と止め方は`tools/skill-tools/docs/telemetry.md`。各フラグの正本は`skill-tools feedback add --help`。
+`feedback add`はファイルに保存する。グローバル設定で送信に同意した端末では、同じ内容（本文を含む）に送信者の名前（設定の`telemetry.user`、無ければグローバルのGitの`user.name`）を付けて収集APIへも送る（既定では送らない。スキルの実行や埋め込みなど、ほかのAPIは呼ばない）。送信に失敗しても保存の結果は変わらない。送る内容と止め方は`tools/skill-tools/docs/telemetry.md`。各フラグの正本は`skill-tools feedback add --help`。
 
 ```bash
 skill-tools feedback add <name> [--kind skill|tool|hook|template] [--title "<1行>"] [--text "<本文>"]

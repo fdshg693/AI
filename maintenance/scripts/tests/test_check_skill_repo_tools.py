@@ -13,8 +13,8 @@ from skill.check import check_skill_repo_tools as check  # noqa: E402
 @pytest.mark.parametrize(
     ("requires_install", "unregistered"),
     [
-        ('uv tool install --editable "workflow/agentflow[claude]"', []),
-        ("workflow/agentflow", []),
+        ('uv tool install --editable "workflow/agentflow-workflows[claude]"', []),
+        ("workflow/agentflow-workflows", []),
         ("workflow/unknown", ["workflow/unknown"]),
         (".github/workflows/skill-site.yml", []),
     ],
@@ -27,7 +27,9 @@ def test_workflow_paths_are_checked_against_the_registry(
 ) -> None:
     monkeypatch.setattr(check, "REPO_ROOT", tmp_path)
     monkeypatch.setattr(
-        check, "load_repo_tools", lambda: {"agentflow": {"path": "workflow/agentflow"}}
+        check,
+        "load_repo_tools",
+        lambda: {"agentflow-workflows": {"path": "workflow/agentflow-workflows"}},
     )
     skill_md = tmp_path / "SKILL.md"
     skill_md.write_text(

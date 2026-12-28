@@ -236,18 +236,18 @@ volatile = ['^\s*fetched_at:.*$', '^version:.*$']
 [[targets]]
 id = "ai-chat-apps"
 label = "Claude / ChatGPT ヘルプセンターの記事索引"
-skills_dir = "skills/plugins/ai-tools-knowledge/skills"
-catalog = "skills/plugins/ai-tools-knowledge/skills/CATALOG.md"
+skills_dir = "chat-skills/_plugin/chat-apps-knowledge/skills"
+catalog = "chat-skills/_plugin/chat-apps-knowledge/skills/CATALOG.md"
 hint = "ai-chat-apps と、Claude アプリ・ChatGPT の機能名や記事 URL に言及するスキルを優先的に候補に入れる。"
 
 [[targets.generators]]
-script = "skills/plugins/ai-tools-knowledge/skills/ai-chat-apps/download_index.py"
+script = "chat-skills/_plugin/chat-apps-knowledge/skills/ai-chat-apps/download_index.py"
 args = ["all", "--force"]
 
 [[targets.outputs]]
-path = "skills/plugins/ai-tools-knowledge/skills/ai-chat-apps/output/claude-index.md"
+path = "chat-skills/_plugin/chat-apps-knowledge/skills/ai-chat-apps/output/claude-index.md"
 volatile = ['^\s*fetched_at:.*$', '^generated_at:.*$']
 
 [[targets.outputs]]
-path = "skills/plugins/ai-tools-knowledge/skills/ai-chat-apps/output/chatgpt-index.md"
+path = "chat-skills/_plugin/chat-apps-knowledge/skills/ai-chat-apps/output/chatgpt-index.md"
 volatile = ['^\s*fetched_at:.*$', '^generated_at:.*$']

@@ -33,16 +33,19 @@ hooks:
       destination: .github/hooks/agent-tooling
   # Recommended set. Delete an agent's key to install nothing for it.
   install:
+    # protect_generated reads .agents/protect-generated.json (committed).
     claude:
       - agent_sessions
       - long_run_collector
       - long_run_statement_collector
       - stop_alert
       - task_tracker_session
+      - protect_generated
     codex:
       - nested_agents_md
       - scoped_rules
       - agent_sessions
+      - protect_generated
     kilo:
       - agent_sessions
     copilot:

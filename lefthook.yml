@@ -3,6 +3,7 @@
 #   2. uv lock  — relock and stage uv.lock when a pointer update made it stale
 #   3. format   — prettier/ruff over the staged files (after fixers touched them)
 #   4. check    — read-only checks and secret scan over the final staged content
+#   5. URLs     — request the URLs that the documents add, once the secret scan has passed
 # maintenance/scripts Python jobs are one in-process entry per stage
 # (maintenance/scripts/precommit), which applies each task's own staged-path globs.
 pre-commit:
@@ -39,6 +40,7 @@ pre-commit:
         - "tools"
         - "agent-compat"
         - "workflow"
+        - "chat-skills"
         # uv workspace: the root definition and the remaining submodule with members
         - "mcps"
         - "pyproject.toml"
@@ -106,6 +108,19 @@ pre-commit:
               - "*"
               - "**/*"
             run: just --justfile maintenance/scripts/justfile scan-staged-secrets
+    # Its own piped job, not part of the parallel check stage: it sends URLs out, so
+    # secretlint must have passed first. The glob is the document types textgraph reads.
+    - name: check new URLs
+      glob:
+        - "*.md"
+        - "**/*.md"
+        - "*.mdc"
+        - "**/*.mdc"
+        - "*.txt"
+        - "**/*.txt"
+        - "*.rst"
+        - "**/*.rst"
+      run: just --justfile maintenance/scripts/justfile text-urls-staged
 
 # Junctions (.links.yaml) are hidden from git via info/exclude, so checking out
 # a commit that tracks files at a junction path silently writes them into the

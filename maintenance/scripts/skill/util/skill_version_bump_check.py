@@ -13,7 +13,7 @@ from pathlib import Path
 import repo_git
 import yaml
 
-from skill.util.skill_frontmatter import EXPERIMENTS_DIRECTORY
+from skill.util.skill_frontmatter import EXPERIMENTS_DIRECTORY, is_marked_not_skill
 
 REPO_ROOT = Path(__file__).resolve().parents[4]
 
@@ -91,7 +91,9 @@ def find_unbumped_skill_md(paths: list[str] | None) -> list[str]:
             continue
 
         relative_path = abs_path.relative_to(REPO_ROOT)
-        if relative_path.parts[0] == EXPERIMENTS_DIRECTORY:
+        if relative_path.parts[0] == EXPERIMENTS_DIRECTORY or is_marked_not_skill(
+            abs_path, REPO_ROOT
+        ):
             continue
         rel_posix = relative_path.as_posix()
         head_text = _git_show("HEAD", rel_posix)

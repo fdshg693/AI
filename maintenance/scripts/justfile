@@ -132,10 +132,24 @@ yaml-keys-check *args:
 text-links *args:
     uv run --frozen python -m check.check_text_links {{ args }}
 
+# Request the http(s) URLs in the documents of every repository and fail on dead ones.
+# Takes minutes. Arguments go to `textgraph urls` (--changed, --diff main..., --dry-run, paths).
+text-urls *args:
+    uv run --frozen python -m check.check_text_urls {{ args }}
+
+# The lefthook job: only the URLs that the staged change of the repository just was
+# started from adds. Dead URLs fail; anything that could not be checked only warns.
+text-urls-staged:
+    uv run --frozen python -m check.check_text_urls --origin "{{ invocation_directory_native() }}"
+
 # Fail if registry/device-setup.yaml is malformed, or an infra folder, CLI, hook,
 # requires_env variable or local config file is missing from it.
 device-setup-check *args:
     uv run python -m check.check_device_setup {{ args }}
+
+# List the unfinished plans of every repository (plans/ of the umbrella and submodules).
+plans *args:
+    uv run --frozen python -m plans {{ args }}
 
 # Compare model IDs in every repository's tracked files with registry/models.yaml:
 # retired IDs fail, unknown IDs and overdue reviews warn. Pass --warn-only to
@@ -168,9 +182,16 @@ locks-update ecosystem *args:
     uv run --frozen python -m check.update_locks {{ ecosystem }} {{ args }}
 
 # Run pytest for every uv workspace member (one member at a time) and for
-# maintenance/scripts. Pass member paths to test only those. CI runs this on Ubuntu.
+# maintenance/scripts. Pass member paths to test only those, and --workers N to run
+# the members that have pytest-xdist in parallel. CI runs this on Ubuntu.
 workspace-test *paths:
     uv run python -m check.run_workspace_tests {{ paths }}
+
+# Report how long CI takes as Markdown: medians of the last 30 days against the limits in
+# check/ci_budget.py and the 30 days before (GitHub API through gh). Writes nothing.
+# The monthly run is .github/workflows/ci-time-report.yml.
+ci-time-report *args:
+    uv run --frozen python -m check.ci_time_report {{ args }}
 
 # Scan the staged files of the repository just was started from with secretlint.
 # Batches argv so Windows pre-commit does not hit CreateProcess command-line limits.

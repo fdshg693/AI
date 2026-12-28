@@ -25,3 +25,6 @@
 [submodule "experiments"]
 	path = experiments
 	url = https://github.com/fdshg693/AI-experiments.git
+[submodule "chat-skills"]
+	path = chat-skills
+	url = https://github.com/fdshg693/AI-chat-skills.git

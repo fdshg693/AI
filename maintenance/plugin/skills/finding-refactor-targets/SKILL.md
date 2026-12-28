@@ -12,10 +12,10 @@ meta:
   dependencies: uv, pnpm, just
   requires_install: none
   requires_hooks: none
-  requires_skills: codegraph-docs, committing
+  requires_skills: codegraph-docs, committing, running-auto-refactor
   status: experimental
   description: just analyze のレポートからリファクタ対象を 1 件選んで着手するまでと、大きいファイル・クラスを分けるか判定する手順
-  version: 0.1.2
+  version: 0.1.6
 ---
 
 # リファクタ対象を探す
@@ -57,7 +57,17 @@ just analyze
 4. 直したらそのリポジトリのテストを流し、`just analyze --only ruff --only lizard` などで指摘が減ったことを確かめる。
 5. コミットは [committing](../committing/SKILL.md)。サブモジュールの中を直したら 2 段階。
 
-大きな対象（複数ファイルにまたがる分割など）は、着手前に `plans/` にプランを書く。
+大きな対象（複数ファイルにまたがる分割など）は、着手前に、そのコードがあるリポジトリの `plans/` にプランを書く。
+
+### 手で直すか、自動リファクタに渡すか
+
+1 で決めた対象が次をすべて満たすなら、2〜5 の代わりに [running-auto-refactor](../running-auto-refactor/SKILL.md) に渡せる。課金を伴うので、費用の上限もユーザーと決める。
+
+- Python のコードで、振る舞いを変えない
+- 1 つのリポジトリの、1 つの関数かパッケージに収まる
+- `workflow/agentflow-workflows/src/agentflow_workflows/auto_refactor/scope.toml` の対象外に入っていない
+
+数分で直せるもの、未使用の削除、ファイルやクラスの分割は、手で直す。使いどころと実測は [auto-refactor](../../../docs/auto-refactor.md)。
 
 ## 4. 大きいファイル・クラスを読んで判定する
 
@@ -71,7 +81,7 @@ just analyze
 
 上から順に当てはめて、1 つに決める。
 
-- **分ける** — 1〜3 のどれかに当たり、4・5 に問題が無い。分け方の案を添えてユーザーと決め、`plans/` にプランを書く。
+- **分ける** — 1〜3 のどれかに当たり、4・5 に問題が無い。分け方の案を添えてユーザーと決め、そのコードがあるリポジトリの `plans/` にプランを書く。
 - **関数だけ直す** — 分けないが、読んでみて実際に簡単にできる複雑な関数がある。条件や検査が平らに並ぶだけの関数は、複雑度が高くても当てはめない。手順 3 へ進む。直した後もしきい値を超えていれば「そのまま」として記録する。
 - **そのまま** — どちらでもない。static-analysis の同じ節に 1 行で記録して終える。
 
@@ -79,19 +89,19 @@ just analyze
 
 ## 5. 機械的な指摘を agentflow でまとめて直す
 
-同じ種類の指摘が多く、直し方を 1 行ずつ書き切れるときは、`agentflow` の `todo_runner` に書き換えだけをさせる。課金を伴うので、件数と費用の見込みをユーザーに伝えてから始める。起動・記録・取り込み・片付けの手順は [agentflow-dogfood](../../../../workflow/.claude/skills/agentflow-dogfood/SKILL.md)、目標文の型と 1 実行の上限は [task-ideas](../../../../workflow/.claude/skills/agentflow-dogfood/references/task-ideas.md) の「まとめて直すとき」に従う。
+同じ種類の指摘が多く、直し方を 1 行ずつ書き切れるときは、`agentflow-workflows` の `todo_runner` に書き換えだけをさせる。課金を伴うので、件数と費用の見込みをユーザーに伝えてから始める。起動・記録・取り込み・片付けの手順は [agentflow-dogfood](../../../../workflow/.claude/skills/agentflow-dogfood/SKILL.md)、目標文の型と 1 実行の上限は [task-ideas](../../../../workflow/.claude/skills/agentflow-dogfood/references/task-ideas.md) の「まとめて直すとき」に従う。
 
 1. **選ぶのは自分でやる** — `report.json` の `findings` をカテゴリとリポジトリで絞り、1 件ずつコードを読んで、誤検知と直すと振る舞いが変わるものを外す。件数をそのまま渡さない。
 2. **切る** — 1 実行 = 1 リポジトリ・1 カテゴリ。機械的なもの（ruff の bug-risk・simplification・performance）→ 未使用 → 重複 → 循環 → 複雑な関数の順に進め、カテゴリが変わるたびに `just analyze` を流し直す。
 3. **決めてから渡す** — 共通関数・分割後の関数の名前とシグネチャ・置き場所・依存の向きは、起動する前に決めて目標文に書く。決められないものは agentflow に渡さず、手順 3 で 1 件ずつ直す。
 4. **取り込みも自分でやる** — 差分を読み、指摘の件数を前後で比べ、直した跡に出た別の指摘を手で直してからコミットする。
 
-モデルは sonnet と Codex の terra で直した結果に差が無かった。既定の sonnet でよい（根拠と数値は [model-comparison](../../../../workflow/agentflow/dogfood/model-comparison.md)）。
+モデルは sonnet と Codex の terra で直した結果に差が無かった。既定の sonnet でよい（根拠と数値は [model-comparison](../../../../workflow/agentflow-workflows/dogfood/model-comparison.md)）。
 
 ## やらないこと
 
 - レポートの件数を減らすためだけに `# noqa` を足す、`EXCLUDE_PATTERNS` に足す
-- ランキング上位を順に機械的に書き換える
+- ランキング上位を順に機械的に書き換える。例外は、ユーザーが頼んだ、対象を指定しない自動リファクタだけ（候補ごとの仕様・ゲート・独立レビューが選択の代わりになる）
 - `just analyze` を lefthook・CI に繋ぐ（ゲートにしない方針は [static-analysis](../../../docs/static-analysis.md)）
 
 ## このスキルの位置づけ

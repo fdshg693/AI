@@ -4,12 +4,14 @@ The main agent should not read the raw stream-json (it gets large). This script
 runs the scenario, saves the raw stream to ``<workdir>/stream.jsonl`` and prints
 only what the dogfooding cycle needs:
 
-- whether a skill was invoked through the Skill tool (and which one)
+- whether a skill was invoked, through the Skill tool (and which one) or by a
+  slash command at the start of the request
 - tool use counts, Bash commands, tool errors and permission denials
+- warnings about nested ``claude -p`` runs without a budget or read-only tools
 - the final answer (which ends with the scenario report, see REPORT_TRAILER)
 - turns and cost
 
-Safety model (decided in plans/skill-risk-dogfooding Step4):
+Safety model (see maintenance/docs/skill-risk-maintenance.md):
 
 - ``--setting-sources ""``: no user/project settings, hooks or other plugins;
   only the target plugin from ``--plugin-dir`` is loaded. ``--strict-mcp-config``
@@ -20,6 +22,11 @@ Safety model (decided in plans/skill-risk-dogfooding Step4):
   exact Bash patterns it needs with ``--allow``.
 - ``--disallowedTools`` (EXTERNAL_WRITE_DENY) blocks external writes even when a
   broad ``--allow`` pattern would match them. Deny wins over allow.
+- nested ``claude`` runs are denied by default (NESTED_CLAUDE_DENY): neither the
+  deny list nor ``--max-budget-usd`` reaches the inner session.
+  ``--allow-nested-claude`` narrows this to runs that skip permission checks
+  (NESTED_CLAUDE_BYPASS_DENY). A ``claude`` started inside another shell or
+  script (``bash -c``) is not matched by either.
 - the session runs in a scratch working directory and is not persisted.
 
 Stdlib only. Usage: ``python run_dogfood.py --help``.
@@ -30,6 +37,7 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -89,6 +97,31 @@ EXTERNAL_WRITE_DENY = [
     "Bash(rm -rf:*)",
 ]
 
+NESTED_CLAUDE_DENY = ["Bash(claude:*)", "PowerShell(claude:*)"]
+
+NESTED_CLAUDE_BYPASS_DENY = [
+    "Bash(claude *dangerously-skip-permissions*)",
+    "Bash(claude *bypassPermissions*)",
+    "PowerShell(claude *dangerously-skip-permissions*)",
+    "PowerShell(claude *bypassPermissions*)",
+]
+
+READ_ONLY_TOOLS = {"Read", "Grep", "Glob"}
+
+# `claude` in command position: at the start or after a separator, optionally behind
+# variable assignments, a few wrappers and a path. A plain text check, not a shell parser.
+_CLAUDE_RE = re.compile(
+    r"(?:^|[;&|(`\n])\s*"
+    r"(?:(?:env|command|exec|nohup|time|timeout\s+\S+|\w+=\S*)\s+)*"
+    r"(?:[^\s;&|]*[/\\])?claude(?:\.exe|\.cmd)?(?=\s|$)"
+)
+_PRINT_RE = re.compile(r"(?<!\S)(?:-p|--print)(?!\S)")
+_BUDGET_RE = re.compile(r"(?<!\S)--max-budget-usd(?=[\s=])")
+# --tools takes several values, so the bare words after the first one are tools too.
+_TOOLS_RE = re.compile(
+    r"""(?<!\S)--tools(?:=|\s+)("[^"]*"|'[^']*'|[^\s;&|<>]+)((?:\s+[A-Za-z][^\s;&|<>]*)*)"""
+)
+
 REPORT_TRAILER = """
 
 ---
@@ -118,6 +151,7 @@ def plugin_name(plugin_dir: Path) -> str | None:
 
 def build_command(args: argparse.Namespace, claude: str) -> list[str]:
     allow = READ_ONLY_ALLOW + list(args.allow)
+    nested = NESTED_CLAUDE_BYPASS_DENY if args.allow_nested_claude else NESTED_CLAUDE_DENY
     cmd = [
         claude,
         "-p",
@@ -141,7 +175,7 @@ def build_command(args: argparse.Namespace, claude: str) -> list[str]:
         "--allowedTools",
         ",".join(allow),
         "--disallowedTools",
-        ",".join(EXTERNAL_WRITE_DENY),
+        ",".join(EXTERNAL_WRITE_DENY + nested),
     ]
     for extra in args.add_dir:
         cmd += ["--add-dir", str(extra)]
@@ -158,14 +192,64 @@ def _tool_result_text(content: Any) -> str:
     return str(content)
 
 
-def summarize(lines: list[str], expect_skill: str | None, prefix: str | None) -> dict[str, Any]:
+def nested_claude_warnings(command: str) -> list[str]:
+    """What a nested ``claude -p`` in this command lacks to stay cheap and read-only."""
+    warnings: list[str] = []
+    starts = list(_CLAUDE_RE.finditer(command))
+    for i, match in enumerate(starts):
+        end = starts[i + 1].start() if i + 1 < len(starts) else len(command)
+        rest = command[match.end() : end]
+        if not _PRINT_RE.search(rest):
+            continue
+        problems = []
+        if not _BUDGET_RE.search(rest):
+            problems.append("no --max-budget-usd")
+        tools = _TOOLS_RE.search(rest)
+        if not tools:
+            problems.append("no --tools")
+        else:
+            value = tools[1].strip("\"'") + " " + tools[2]
+            if extra := [t for t in re.split(r"[\s,]+", value) if t and t not in READ_ONLY_TOOLS]:
+                problems.append(f"--tools not read-only ({', '.join(extra)})")
+        if problems:
+            warnings.append(
+                f"nested claude: {'; '.join(problems)}: {_short(command[match.start() : end], 200)}"
+            )
+    return warnings
+
+
+def slash_invoked(
+    prompt: str, expect_skill: str, prefix: str | None, slash_commands: list[str]
+) -> bool:
+    """Whether the request itself starts the expected skill as ``/plugin:skill`` or ``/skill``.
+
+    A slash command leaves no Skill tool_use in the stream, and an unknown one is
+    silently answered as plain text, so the name must also be in the init event's
+    ``slash_commands`` (always listed as ``plugin:skill``).
+    """
+    if not prompt.startswith("/"):
+        return False
+
+    def qualify(name: str) -> str:
+        return name if ":" in name or not prefix else f"{prefix}:{name}"
+
+    called = qualify(prompt.split(maxsplit=1)[0][1:])
+    return called == qualify(expect_skill) and called in slash_commands
+
+
+def summarize(
+    lines: list[str], expect_skill: str | None, prefix: str | None, prompt: str = ""
+) -> dict[str, Any]:
     tools: Counter[str] = Counter()
     skills: list[str] = []
     bash: list[str] = []
+    shell_calls: list[tuple[Any, str]] = []  # (tool_use id, full command)
     errors: list[str] = []
     loaded: list[str] = []
+    slash_commands: list[str] = []
     plugin_errors: list[str] = []
     result: dict[str, Any] = {}
+    denied: list[dict[str, Any]] = []
     for line in lines:
         try:
             ev = json.loads(line)
@@ -175,6 +259,7 @@ def summarize(lines: list[str], expect_skill: str | None, prefix: str | None) ->
         if kind == "system" and ev.get("subtype") == "init":
             names = ev.get("skills") or []
             loaded = [n for n in names if not prefix or str(n).startswith(prefix + ":")]
+            slash_commands = [str(n) for n in ev.get("slash_commands") or []]
             plugin_errors = [
                 _short(str(e.get("message") or e)) for e in ev.get("plugin_errors") or []
             ]
@@ -188,7 +273,9 @@ def summarize(lines: list[str], expect_skill: str | None, prefix: str | None) ->
                 if name == "Skill":
                     skills.append(str(inp.get("skill") or inp.get("command") or inp))
                 elif name in ("Bash", "PowerShell"):
-                    bash.append(_short(str(inp.get("command", "")), 200))
+                    command = str(inp.get("command", ""))
+                    shell_calls.append((block.get("id"), command))
+                    bash.append(_short(command, 200))
         elif kind == "user":
             errors.extend(
                 _short(_tool_result_text(block.get("content")))
@@ -200,15 +287,31 @@ def summarize(lines: list[str], expect_skill: str | None, prefix: str | None) ->
                 )
             )
         elif kind == "result":
+            # A finished background agent starts another turn with its own result event,
+            # and each one lists only that turn's denials.
             result = ev
-    invoked = None
+            denied.extend(ev.get("permission_denials") or [])
+    invoked = via = None
     if expect_skill:
-        invoked = any(
+        # Slash first: such a run says nothing about automatic invocation, even if
+        # the model also calls the Skill tool later.
+        if slash_invoked(prompt, expect_skill, prefix, slash_commands):
+            via = "slash-command"
+        elif any(
             s == expect_skill or s.split(":")[-1] == expect_skill.split(":")[-1] for s in skills
-        )
+        ):
+            via = "skill-tool"
+        invoked = via is not None
+    denied_ids = {d.get("tool_use_id") for d in denied}
+    warnings = [
+        w
+        for tool_id, command in shell_calls
+        if tool_id not in denied_ids
+        for w in nested_claude_warnings(command)
+    ]
     denials = [
         f"{d.get('tool_name')}: {_short(json.dumps(d.get('tool_input'), ensure_ascii=False), 200)}"
-        for d in result.get("permission_denials") or []
+        for d in denied
     ]
     return {
         "loaded_plugin_skills": len(loaded),
@@ -216,10 +319,12 @@ def summarize(lines: list[str], expect_skill: str | None, prefix: str | None) ->
         "skill_invocations": skills,
         "expected_skill": expect_skill,
         "expected_skill_invoked": invoked,
+        "expected_skill_invoked_via": via,
         "tool_uses": dict(tools.most_common()),
         "bash_commands": bash,
         "tool_errors": errors,
         "permission_denials": denials,
+        "warnings": warnings,
         "subtype": result.get("subtype"),
         "is_error": result.get("is_error"),
         "num_turns": result.get("num_turns"),
@@ -239,9 +344,10 @@ def print_report(report: dict[str, Any], raw_path: Path) -> None:
         print(f"  plugin error: {err}")
     print(f"skill invocations: {', '.join(report['skill_invocations']) or '(none)'}")
     if exp:
-        print(
-            f"expected skill {exp}: {'INVOKED' if report['expected_skill_invoked'] else 'NOT INVOKED'}"
+        status = {"skill-tool": "INVOKED", "slash-command": "INVOKED (slash command)"}.get(
+            report["expected_skill_invoked_via"], "NOT INVOKED"
         )
+        print(f"expected skill {exp}: {status}")
     print(
         "tool uses: " + (", ".join(f"{k}={v}" for k, v in report["tool_uses"].items()) or "(none)")
     )
@@ -249,6 +355,7 @@ def print_report(report: dict[str, Any], raw_path: Path) -> None:
         ("bash", "bash_commands"),
         ("tool errors", "tool_errors"),
         ("permission denials", "permission_denials"),
+        ("warnings", "warnings"),
     ):
         items = report[key]
         print(f"{title}: {len(items)}")
@@ -289,6 +396,12 @@ def main(argv: list[str] | None = None) -> int:
         action="append",
         default=[],
         help='extra allowed tool rule, e.g. "Bash(just --justfile maintenance/scripts/justfile skill-risk:*)" (repeatable)',
+    )
+    p.add_argument(
+        "--allow-nested-claude",
+        action="store_true",
+        help="deny only nested claude runs that skip permission checks, instead of all of them "
+        "(does not allow claude by itself; the skill's allowed-tools or --allow must)",
     )
     p.add_argument(
         "--model",
@@ -340,7 +453,7 @@ def main(argv: list[str] | None = None) -> int:
     raw_path = workdir / "stream.jsonl"
     raw_path.write_text(proc.stdout, encoding="utf-8")
     lines = proc.stdout.splitlines()
-    report = summarize(lines, args.expect_skill, plugin_name(args.plugin_dir))
+    report = summarize(lines, args.expect_skill, plugin_name(args.plugin_dir), prompt)
     if proc.returncode != 0 and not report["subtype"]:
         print(f"error: claude exited {proc.returncode}", file=sys.stderr)
         print(_short(proc.stderr, 2000), file=sys.stderr)

@@ -149,6 +149,7 @@ jobs:
     "path",
     [
         "plans/a/Dockerfile",
+        "tools/plans/a/Dockerfile",
         "templates/a/Dockerfile",
         "tools/x/tests/data/Dockerfile",
         "skills/s/output/Dockerfile",
@@ -158,6 +159,14 @@ jobs:
 )
 def test_ignores_excluded_paths_and_prose(path: str) -> None:
     assert found(path, "FROM node:20\n") == []
+
+
+def test_reads_kits_but_no_other_template() -> None:
+    mise = '[tools]\nterraform = "1.15.0"\n'
+    kit = "templates/core/kit-terraform-aws/references/mise.toml"
+    report = check({kit: mise, "templates/core/plans/mise.toml": mise})
+    assert len(report.errors) == 1
+    assert report.errors[0].startswith(f"{kit}:2: terraform 1.15.0 is a banned version")
 
 
 def test_unparsable_file_is_a_warning() -> None:

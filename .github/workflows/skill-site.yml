@@ -10,7 +10,9 @@ on:
       - '.github/workflows/skill-site.yml'
       - 'skills'
       - 'tools'
+      - 'agent-compat'
       - 'workflow'
+      - 'chat-skills'
       - 'registry/ai-tools.yaml'
       - '.github/skills/**'
       - 'pnpm-workspace.yaml'
@@ -25,7 +27,9 @@ on:
       - '.github/workflows/skill-site.yml'
       - 'skills'
       - 'tools'
+      - 'agent-compat'
       - 'workflow'
+      - 'chat-skills'
       - 'registry/ai-tools.yaml'
       - '.github/skills/**'
       - 'pnpm-workspace.yaml'
@@ -49,6 +53,7 @@ jobs:
     name: Check deployment secret
     if: (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     outputs:
       # トークンが無いときは 'false'。verify は走らせ、deploy だけスキップする
       deployable: ${{ steps.token.outputs.available }}
@@ -73,6 +78,7 @@ jobs:
     needs: check-secrets
     if: always() && (needs.check-secrets.result == 'success' || needs.check-secrets.result == 'skipped')
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     outputs:
       # OPENROUTER_API_KEY が無くビルドをスキップしたときは 'false'。deploy はこれを見てスキップする
       built: ${{ steps.key.outputs.available }}
@@ -84,7 +90,7 @@ jobs:
       - name: Set up pnpm
         uses: pnpm/action-setup@v6
       - name: Set up Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v7
         with:
           node-version: ${{ env.NODE_VERSION }}
           cache: pnpm
@@ -131,14 +137,14 @@ jobs:
         run: pnpm --filter ai-skill-catalog-site run test
       - name: Upload static site artifact
         if: steps.key.outputs.available == 'true'
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v6
         with:
           name: skills-site-dist
           path: site/skills-site/dist
           retention-days: 1
       - name: Upload API artifact
         if: steps.key.outputs.available == 'true'
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v6
         with:
           name: skills-site-api
           path: |
@@ -152,6 +158,7 @@ jobs:
     if: (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && github.ref == 'refs/heads/main' && needs.check-secrets.outputs.deployable == 'true' && needs.verify.outputs.built == 'true'
     needs: [check-secrets, verify]
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     environment:
       name: production
     permissions:
@@ -160,12 +167,12 @@ jobs:
       - name: Check out repository
         uses: actions/checkout@v6
       - name: Download static site artifact
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v7
         with:
           name: skills-site-dist
           path: site/skills-site/dist
       - name: Download API artifact
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v7
         with:
           name: skills-site-api
           path: site/skills-site/api

@@ -22,14 +22,14 @@ fastmcp-slim = "2026-12-23T00:00:00Z"
 
 [manifest]
 members = [
+    "agent-live",
     "agent-logs",
     "agent-mailbox",
     "agent-tooling",
     "agentflow",
+    "agentflow-workflows",
     "agents-rules",
     "ai-usage-cli",
-    "aim-cli",
-    "auto-refactor",
     "automation",
     "awsdocs-cli",
     "azspeech",
@@ -65,9 +65,35 @@ dev = [
 ]
 
 [[package]]
-name = "agent-logs"
+name = "agent-hook-kit"
+version = "0.4.1"
+source = { editable = "agent-compat/hooks/agent-hook-kit" }
+
+[package.optional-dependencies]
+build = [
+    { name = "pyyaml" },
+    { name = "ruff" },
+]
+
+[package.metadata]
+requires-dist = [
+    { name = "pyyaml", marker = "extra == 'build'", specifier = ">=6.0,<7" },
+    { name = "ruff", marker = "extra == 'build'", specifier = "==0.16.2" },
+]
+provides-extras = ["build"]
+
+[package.metadata.requires-dev]
+dev = [
+    { name = "mypy", specifier = ">=1.18,<3" },
+    { name = "pytest", specifier = ">=9.1.1" },
+    { name = "pytest-xdist", specifier = ">=3.8" },
+    { name = "types-pyyaml", specifier = ">=6.0" },
+]
+
+[[package]]
+name = "agent-live"
 version = "0.1.6"
-source = { editable = "agent-compat/logs/agent-logs" }
+source = { editable = "agent-compat/sessions/agent-live" }
 
 [package.dev-dependencies]
 dev = [
@@ -80,8 +106,34 @@ dev = [
 dev = [{ name = "pytest", specifier = ">=9.1.1" }]
 
 [[package]]
+name = "agent-logs"
+version = "0.1.26"
+source = { editable = "agent-compat/logs/agent-logs" }
+
+[package.optional-dependencies]
+azure = [
+    { name = "azure-storage-blob" },
+]
+
+[package.dev-dependencies]
+dev = [
+    { name = "azure-storage-blob" },
+    { name = "pytest" },
+]
+
+[package.metadata]
+requires-dist = [{ name = "azure-storage-blob", marker = "extra == 'azure'", specifier = ">=12.19.0,<13" }]
+provides-extras = ["azure"]
+
+[package.metadata.requires-dev]
+dev = [
+    { name = "azure-storage-blob", specifier = ">=12.19.0,<13" },
+    { name = "pytest", specifier = ">=9.1.1" },
+]
+
+[[package]]
 name = "agent-mailbox"
-version = "0.4.0"
+version = "0.4.1"
 source = { editable = "tools/agent-mailbox" }
 
 [[package]]
@@ -91,17 +143,21 @@ source = { editable = "agent-compat/hooks/agent-tooling" }
 
 [package.dev-dependencies]
 dev = [
+    { name = "agent-hook-kit", extra = ["build"] },
     { name = "pyyaml" },
 ]
 
 [package.metadata]
 
 [package.metadata.requires-dev]
-dev = [{ name = "pyyaml", specifier = ">=6.0" }]
+dev = [
+    { name = "agent-hook-kit", extras = ["build"], editable = "agent-compat/hooks/agent-hook-kit" },
+    { name = "pyyaml", specifier = ">=6.0" },
+]
 
 [[package]]
 name = "agentflow"
-version = "0.2.47"
+version = "0.3.1"
 source = { editable = "workflow/agentflow" }
 dependencies = [
     { name = "anyio" },
@@ -132,8 +188,72 @@ requires-dist = [
 provides-extras = ["claude", "codex", "cursor", "copilot"]
 
 [[package]]
+name = "agentflow-workflows"
+version = "0.3.47"
+source = { editable = "workflow/agentflow-workflows" }
+dependencies = [
+    { name = "agentflow" },
+    { name = "anyio" },
+]
+
+[package.optional-dependencies]
+auto-refactor = [
+    { name = "agentflow", extra = ["claude"] },
+    { name = "coverage" },
+]
+claude = [
+    { name = "agentflow", extra = ["claude"] },
+]
+codex = [
+    { name = "agentflow", extra = ["codex"] },
+]
+copilot = [
+    { name = "agentflow", extra = ["copilot"] },
+]
+cursor = [
+    { name = "agentflow", extra = ["cursor"] },
+]
+
+[package.dev-dependencies]
+dev = [
+    { name = "agentflow", extra = ["claude"] },
+    { name = "coverage" },
+    { name = "grimp" },
+    { name = "lizard" },
+    { name = "pytest" },
+    { name = "pytest-xdist" },
+    { name = "ruff" },
+    { name = "vulture" },
+]
+
+[package.metadata]
+requires-dist = [
+    { name = "agentflow", editable = "workflow/agentflow" },
+    { name = "agentflow", extras = ["claude"], marker = "extra == 'auto-refactor'", editable = "workflow/agentflow" },
+    { name = "agentflow", extras = ["claude"], marker = "extra == 'claude'", editable = "workflow/agentflow" },
+    { name = "agentflow", extras = ["codex"], marker = "extra == 'codex'", editable = "workflow/agentflow" },
+    { name = "agentflow", extras = ["copilot"], marker = "extra == 'copilot'", editable = "workflow/agentflow" },
+    { name = "agentflow", extras = ["cursor"], marker = "extra == 'cursor'", editable = "workflow/agentflow" },
+    { name = "anyio", specifier = ">=4.14.2,<5" },
+    { name = "coverage", marker = "extra == 'auto-refactor'", specifier = ">=7.10" },
+]
+provides-extras = ["claude", "codex", "cursor", "copilot", "auto-refactor"]
+
+[package.metadata.requires-dev]
+dev = [
+    { name = "agentflow", extras = ["claude"], editable = "workflow/agentflow" },
+    { name = "coverage", specifier = ">=7.10" },
+    { name = "grimp", specifier = ">=3.21" },
+    { name = "lizard", specifier = ">=1.26.1" },
+    { name = "pytest", specifier = ">=9.1.1" },
+    { name = "pytest-xdist", specifier = ">=3.8.0" },
+    { name = "ruff", specifier = ">=0.14.0" },
+    { name = "vulture", specifier = ">=2.16" },
+]
+
+[[package]]
 name = "agents-rules"
-version = "0.1.4"
+version = "0.1.5"
 source = { editable = "tools/coding-agent/agents-rules" }
 dependencies = [
     { name = "pyyaml" },
@@ -163,21 +283,6 @@ dependencies = [
 requires-dist = [
     { name = "pyte", marker = "sys_platform == 'win32'", specifier = ">=0.8,<0.9" },
     { name = "pywinpty", marker = "sys_platform == 'win32'", specifier = ">=2.0,<4" },
-]
-
-[[package]]
-name = "aim-cli"
-version = "0.1.23"
-source = { editable = "tools/llm/aim" }
-dependencies = [
-    { name = "openrouter" },
-    { name = "python-dotenv" },
-]
-
-[package.metadata]
-requires-dist = [
-    { name = "openrouter", specifier = ">=1.1.38,<2" },
-    { name = "python-dotenv", specifier = ">=1.2.2,<2" },
 ]
 
 [[package]]
@@ -233,39 +338,6 @@ wheels = [
 ]
 
 [[package]]
-name = "auto-refactor"
-version = "0.1.0"
-source = { editable = "maintenance/auto-refactor" }
-dependencies = [
-    { name = "agentflow", extra = ["claude"] },
-    { name = "coverage" },
-]
-
-[package.dev-dependencies]
-dev = [
-    { name = "grimp" },
-    { name = "lizard" },
-    { name = "pytest" },
-    { name = "ruff" },
-    { name = "vulture" },
-]
-
-[package.metadata]
-requires-dist = [
-    { name = "agentflow", extras = ["claude"], editable = "workflow/agentflow" },
-    { name = "coverage", specifier = ">=7.10" },
-]
-
-[package.metadata.requires-dev]
-dev = [
-    { name = "grimp", specifier = ">=3.21" },
-    { name = "lizard", specifier = ">=1.26.1" },
-    { name = "pytest", specifier = ">=9.1.1" },
-    { name = "ruff", specifier = ">=0.14.0" },
-    { name = "vulture", specifier = ">=2.16" },
-]
-
-[[package]]
 name = "automation"
 version = "0.1.0"
 source = { editable = "workflow/automation" }
@@ -295,7 +367,7 @@ requires-dist = [{ name = "fastmcp", specifier = ">=4.2.11,<5" }]
 
 [[package]]
 name = "azspeech"
-version = "0.2.5"
+version = "0.2.6"
 source = { editable = "tools/azspeech" }
 dependencies = [
     { name = "httpx" },
@@ -306,6 +378,34 @@ dependencies = [
 requires-dist = [
     { name = "httpx", specifier = ">=0.27,<0.29" },
     { name = "pyyaml", specifier = ">=6.0,<7" },
+]
+
+[[package]]
+name = "azure-core"
+version = "1.41.0"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "requests" },
+    { name = "typing-extensions" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/a6/f3/b416179e408990df5db0d516283022dde0f5d0111d98c1a848e41853e81c/azure_core-1.41.0.tar.gz", hash = "sha256:f46ff5dfcd230f25cf1c19e8a34b8dc08a337b2503e268bb600a16c00db8ad5a", size = 381042, upload-time = "2026-05-07T23:30:54.302Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/5b/db/325c6d7312d2200251c52323878281045aaffcb5586612296484e4280eaa/azure_core-1.41.0-py3-none-any.whl", hash = "sha256:522b4011e8180b1a3dcd2024396a4e7fe9ac37fb8597db47163d230b5efe892d", size = 220920, upload-time = "2026-05-07T23:30:56.357Z" },
+]
+
+[[package]]
+name = "azure-storage-blob"
+version = "12.31.1"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "azure-core" },
+    { name = "cryptography" },
+    { name = "isodate" },
+    { name = "typing-extensions" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/6f/18/eb2ade6eede419d33493016ec3243ca9860f67d0bc71aa0461cda2cad0c4/azure_storage_blob-12.31.1.tar.gz", hash = "sha256:0d6e5b860a1357efc602db04cfa7c9950ac86126edcf7db89320cde281555fe5", size = 672417, upload-time = "2026-10-29T23:34:05.69Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/1a/93/b9f0dc477827887aef64012946bdba65e9aad67084ad38044661a72fe47d/azure_storage_blob-12.31.1-py3-none-any.whl", hash = "sha256:9e012d5f4ab658b7cb8a4581329d7a7aa2bf5f39b4d63baeefaae7f9e90fe6f0", size = 455904, upload-time = "2026-10-29T23:34:07.459Z" },
 ]
 
 [[package]]
@@ -929,6 +1029,15 @@ wheels = [
 ]
 
 [[package]]
+name = "execnet"
+version = "2.1.2"
+source = { registry = "https://pypi.org/simple" }
+sdist = { url = "https://files.pythonhosted.org/packages/bf/89/780e11f9588d9e7128a3f87788354c7946a9cbb1401ad38a48c4db9a4f07/execnet-2.1.2.tar.gz", hash = "sha256:63d83bfdd9a23e35b9c6a3261412324f964c2ec8dcd8d3c6916ee9373e0befcd", size = 166622, upload-time = "2025-11-12T09:56:37.75Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/ab/84/02fc1827e8cdded4aa65baef11296a9bbe595c474f0d6d758af082d849fd/execnet-2.1.2-py3-none-any.whl", hash = "sha256:67fba928dd5a544b783f6056f449e5e3931a5c378b128bc18501f7ea79e296ec", size = 40708, upload-time = "2025-11-12T09:56:36.333Z" },
+]
+
+[[package]]
 name = "fastapi"
 version = "0.163.1"
 source = { registry = "https://pypi.org/simple" }
@@ -1510,6 +1619,15 @@ requires-dist = [
 ]
 
 [[package]]
+name = "isodate"
+version = "0.7.2"
+source = { registry = "https://pypi.org/simple" }
+sdist = { url = "https://files.pythonhosted.org/packages/54/4d/e940025e2ce31a8ce1202635910747e5a87cc3a6a6bb2d00973375014749/isodate-0.7.2.tar.gz", hash = "sha256:4cd1aa0f43ca76f4a6c6c0292a85f40b35ec2e43e315b59f06e6d32171a953e6", size = 29705, upload-time = "2024-10-08T23:04:11.5Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/15/aa/0aca39a37d3c7eb941ba736ede56d689e7be91cab5d9ca846bde3999eba6/isodate-0.7.2-py3-none-any.whl", hash = "sha256:28009937d8031054830160fce6d409ed342816b543597cece116d966c6d99e15", size = 22320, upload-time = "2024-10-08T23:04:09.501Z" },
+]
+
+[[package]]
 name = "issue-to-pr"
 version = "0.1.0"
 source = { editable = "workflow/issue-to-pr" }
@@ -1634,15 +1752,6 @@ dependencies = [
 sdist = { url = "https://files.pythonhosted.org/packages/42/78/18813351fe5d63acad16aec57f94ec2b70a09e53ca98145589e185423873/jsonpatch-1.33.tar.gz", hash = "sha256:9fcd4009c41e6d12348b4a0ff2563ba56a2923a7dfee731d004e212e1ee5030c", size = 21699, upload-time = "2023-06-26T12:07:29.144Z" }
 wheels = [
     { url = "https://files.pythonhosted.org/packages/73/07/02e16ed01e04a374e644b575638ec7987ae846d25ad97bcc9945a3ee4b0e/jsonpatch-1.33-py2.py3-none-any.whl", hash = "sha256:0ae28c0cd062bbd8b8ecc26d7d164fbbea9652a1a3693f3b956c1eae5145dade", size = 12898, upload-time = "2023-06-16T21:01:28.466Z" },
-]
-
-[[package]]
-name = "jsonpath-python"
-version = "1.1.6"
-source = { registry = "https://pypi.org/simple" }
-sdist = { url = "https://files.pythonhosted.org/packages/98/18/4ca8742534a5993ff383f7602e325ce2d5d7cc93d72ac5e1cdedbea8a458/jsonpath_python-1.1.6.tar.gz", hash = "sha256:dded9932b4ec41fb8726e09c83afa4e6be618f938c2db287cc2a81723c639671", size = 88178, upload-time = "2026-05-07T01:26:34.482Z" }
-wheels = [
-    { url = "https://files.pythonhosted.org/packages/55/8a/1270a6803bd821cbfcdda387eaa13cb41a7b1f7b9bd145979b3bfb9d6cb7/jsonpath_python-1.1.6-py3-none-any.whl", hash = "sha256:a1c50afd8d3fbbaf47a4873bc890dcb3c15da96f5c020327977d844d8731a2d4", size = 14453, upload-time = "2026-05-07T01:26:33.306Z" },
 ]
 
 [[package]]
@@ -1965,7 +2074,7 @@ requires-dist = [{ name = "fastmcp", specifier = ">=4.2.11,<5" }]
 
 [[package]]
 name = "my-agents"
-version = "0.1.8"
+version = "0.1.9"
 source = { editable = "tools/llm/my-agents" }
 dependencies = [
     { name = "langchain" },
@@ -2050,21 +2159,6 @@ dependencies = [
 sdist = { url = "https://files.pythonhosted.org/packages/2b/32/0c9bd3e4e847cd6117b64dbef4cf810faa9cdbd6689323b811569cc8a1b8/openapi_pydantic-0.6.0.tar.gz", hash = "sha256:11f3ac6ad41521fc156381ec587246b0c0ecea523bd9565ed74d3e7fac9d91cd", size = 1667049, upload-time = "2026-10-02T12:20:00.508Z" }
 wheels = [
     { url = "https://files.pythonhosted.org/packages/31/57/9d3eb823a03c33e9d4c810e6a3276e3a6dc820a7fdc0961db2c04e613817/openapi_pydantic-0.6.0-py3-none-any.whl", hash = "sha256:8bd6d548a250da37db96f461bcd52b3468e8834ad7d6db14b00a6b2ebbd163a3", size = 96931, upload-time = "2026-10-02T12:19:58.917Z" },
-]
-
-[[package]]
-name = "openrouter"
-version = "1.1.38"
-source = { registry = "https://pypi.org/simple" }
-dependencies = [
-    { name = "httpcore" },
-    { name = "httpx" },
-    { name = "jsonpath-python" },
-    { name = "pydantic" },
-]
-sdist = { url = "https://files.pythonhosted.org/packages/90/86/d3546ca9e28eef94b7a6619bca704ca97b8cb7ea4add45731776c9038171/openrouter-1.1.38.tar.gz", hash = "sha256:78635417939c12c2fb673103b6e6f2070c290e8a6f83fe2001a87b1fad8231de", size = 416373, upload-time = "2026-08-09T02:27:19.668Z" }
-wheels = [
-    { url = "https://files.pythonhosted.org/packages/9c/c6/f3ffd474d2b9a8bedf5827405ecb790f95844aff1f27f8c902427928f4b5/openrouter-1.1.38-py3-none-any.whl", hash = "sha256:98638d9c3fd1b9c66a510940731c7167bd8b0f4e765394347970379a3b244f29", size = 902733, upload-time = "2026-08-09T02:27:18.271Z" },
 ]
 
 [[package]]
@@ -2582,7 +2676,7 @@ wheels = [
 
 [[package]]
 name = "pyinspect-cli"
-version = "0.1.18"
+version = "0.1.20"
 source = { editable = "tools/pyinspect" }
 dependencies = [
     { name = "packaging" },
@@ -2646,6 +2740,20 @@ dependencies = [
 sdist = { url = "https://files.pythonhosted.org/packages/e4/47/b9efed96c114afcfa3c9d3fe98a76a1d14c74a9e266d397cf6eb64be5e01/pytest-9.1.1.tar.gz", hash = "sha256:1088fbde8f2b49d95a549a195707afa7a76a3ce9bcadc26b6d71f0ffda5fe313", size = 1636369, upload-time = "2026-06-19T10:58:32.857Z" }
 wheels = [
     { url = "https://files.pythonhosted.org/packages/24/25/1de2678b631f5a49215c6c96fff41ba892b0a34df68d6d80292b1b48aa7f/pytest-9.1.1-py3-none-any.whl", hash = "sha256:37a86b45efb9a47a61a36449063e8e18d0cab3161329fc099eb21783169c4f0c", size = 386536, upload-time = "2026-06-19T10:58:31.347Z" },
+]
+
+[[package]]
+name = "pytest-xdist"
+version = "3.9.0"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "execnet" },
+    { name = "pluggy" },
+    { name = "pytest" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/c4/b3/4ffa3bf16345aa32a161d0cc68de837fb9a01824e37d855d6bedbe5ee57c/pytest_xdist-3.9.0.tar.gz", hash = "sha256:be6fc4abb8221993f209b7b10ff02a00c98c42b14cf891b917bd56910ac2d1c8", size = 95780, upload-time = "2026-12-11T10:54:03.92Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/65/9e/9993bf7c539a34201a31328348358bab41816f938a448eb59f25b31a2f73/pytest_xdist-3.9.0-py3-none-any.whl", hash = "sha256:e382b84c0dbd00d6183b03ca2e10a1f39778e0fadc9f36a50096417bbb577186", size = 48406, upload-time = "2026-12-11T10:54:02.553Z" },
 ]
 
 [[package]]
@@ -3130,7 +3238,7 @@ dev = [{ name = "pytest", specifier = ">=9.1.1" }]
 
 [[package]]
 name = "skill-tools"
-version = "0.31.4"
+version = "0.48.2"
 source = { editable = "tools/skill-tools" }
 dependencies = [
     { name = "pathspec" },
@@ -3180,7 +3288,7 @@ wheels = [
 
 [[package]]
 name = "tav-cli"
-version = "3.2.16"
+version = "3.2.17"
 source = { editable = "tools/web-research/tav-cli" }
 dependencies = [
     { name = "tavily-python" },
@@ -3214,7 +3322,7 @@ wheels = [
 
 [[package]]
 name = "textgraph"
-version = "0.3.9"
+version = "0.3.17"
 source = { editable = "tools/textgraph" }
 
 [package.dev-dependencies]

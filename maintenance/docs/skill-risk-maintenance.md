@@ -23,7 +23,7 @@ flowchart LR
 
 ## 対象
 
-5 ルート（`skills/plugins/`・`tools/_plugin/`・`agent-compat/_plugin/`・`workflow/_plugin/`・`maintenance/plugin/`）の `SKILL.md` から、祖先にも `SKILL.md` がある入れ子（`special` の `sub_skills/` など）と `meta.status: deprecated` を除いたもの。`.claude/skills/`（skills sync のコピー）・`temp/`・`templates/.claude/skills/` は同じスキルを二重に数えるので含めない。スキルのキーは skill-tools と同じ canonical ID（リポジトリ相対の `.../SKILL.md` パス）。
+6 ルート（`skills/plugins/`・`tools/_plugin/`・`agent-compat/_plugin/`・`workflow/_plugin/`・`chat-skills/_plugin/`・`maintenance/plugin/`）の `SKILL.md` から、祖先にも `SKILL.md` がある入れ子と `meta.status: deprecated` を除いたもの。`.claude/skills/`（skills sync のコピー）・`temp/`・`templates/.claude/skills/` は同じスキルを二重に数えるので含めない。スキルのキーは skill-tools と同じ canonical ID（リポジトリ相対の `.../SKILL.md` パス）。
 
 ## 危うさの要因
 
@@ -64,23 +64,25 @@ flowchart LR
 
 隔離した `claude -p` に対象プラグインだけを `--plugin-dir` で読み込ませ、スキル名を出さない現実的な依頼を渡す。stream-json の `Skill` の `tool_use` で、description による自動起動まで確かめられる。Agent ツールのサブエージェントは親セッションと同じスキル集合しか持たないので、この確認には使えない。
 
+`disable-model-invocation: true` のスキルは `/plugin:skill <依頼>` で起動する。スラッシュ起動は stream-json に `Skill` の `tool_use` を残さず、存在しない名前を渡してもエラーにならない。そのため、依頼文の先頭の名前が期待するスキルで、かつ `init` イベントの `slash_commands` に載っているときに `INVOKED (slash command)` と判定する。
+
 [run_dogfood.py](../plugin/skills/skill-dogfooding/scripts/run_dogfood.py) が次の形で起動し、生の stream-json を作業ディレクトリに保存して要約だけを返す。
 
 - `--setting-sources ""`・`--strict-mcp-config` — ユーザー・プロジェクトの設定、フック、他のプラグイン、アカウントの MCP を切り離す
 - `--permission-mode dontAsk` と許可リスト — 許可リスト外のツールは確認なしに拒否される。既定は読み取り系だけで、スキルが実行するコマンドはシナリオごとに足す
-- `--disallowedTools` — push・PR・Issue・`gh api`・クラウド CLI などの外部への書き込みを、広い許可を足しても常に拒否する
+- `--disallowedTools` — push・PR・Issue・`gh api`・クラウド CLI などの外部への書き込みを、広い許可を足しても常に拒否する。スキルが内側で実行する `claude` も既定で拒否する。外側の拒否リストと `--max-budget-usd` は内側に効かず、内側は利用者の設定で動くため。`claude` への委譲を試すシナリオだけ `--allow-nested-claude` を付けると、権限確認を外す指定を含む `claude` だけの拒否に替わり、費用の上限か読み取り専用の `--tools` が無い実行は要約の「warnings」に出る
 - 作業ディレクトリは scratch。`--no-session-persistence`
 
 スキルの動的コンテキスト（`` !`...` ``）も許可の対象になる。許可を渡し忘れると、スキルは起動しても中身が空のまま進むので、要約の「tool errors」で気づける。
 
 ## 他のメタスキルとの棲み分け
 
-| 仕組み                                                                           | 見るもの                                                                                                    | 起点                         |
-| -------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------- | ---------------------------- |
-| skill-dogfooding（本書）                                                         | 実際に使って壊れていないか。全スキルが対象                                                                  | 危うさランキング             |
-| [upstream-docs-sync](../plugin/skills/upstream-docs-sync/SKILL.md)               | 上流のドキュメント・CLI ヘルプの差分。`targets.toml` に載せた対象（cc-knowledge と ai-tools-knowledge）だけ | 上流のスナップショットの差分 |
-| `audit-skills`（Workflow）                                                       | ベストプラクティスに沿った書き方か。多数を一括で採点（費用大）                                              | 対象パスの指定               |
-| [writing-skill](../../skills/plugins/cc-knowledge/skills/writing-skill/SKILL.md) | 書き方の基準そのもの。改善時の正本                                                                          | —                            |
+| 仕組み                                                                           | 見るもの                                                                                                                       | 起点                         |
+| -------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ | ---------------------------- |
+| skill-dogfooding（本書）                                                         | 実際に使って壊れていないか。全スキルが対象                                                                                     | 危うさランキング             |
+| [upstream-docs-sync](../plugin/skills/upstream-docs-sync/SKILL.md)               | 上流のドキュメント・CLI ヘルプの差分。`targets.toml` に載せた対象（cc-knowledge・ai-tools-knowledge・chat-apps-knowledge）だけ | 上流のスナップショットの差分 |
+| `audit-skills`（Workflow）                                                       | ベストプラクティスに沿った書き方か。多数を一括で採点（費用大）                                                                 | 対象パスの指定               |
+| [writing-skill](../../skills/plugins/cc-knowledge/skills/writing-skill/SKILL.md) | 書き方の基準そのもの。改善時の正本                                                                                             | —                            |
 
 ドッグフーディングで「上流の仕様が変わっていた」と分かったスキルは、その上流が `upstream-docs-sync` の対象なら、そこで差分を取ってから直してもよい。
 

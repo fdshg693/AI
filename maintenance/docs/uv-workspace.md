@@ -37,7 +37,17 @@ status: stable
 
 ## メンバーの対象は`tools/`だけではない
 
-現在のメンバーは`tools/llm/aim`、`tools/web-research/tav-cli`、`tools/skill-tools`（`skill-tools`パッケージ）等の`tools/`配下に加え、`skills/plugins/cc-knowledge/skills/writing-skill-web`（同梱スクリプトが本格的な依存を持つスキル）も含む。「独自の`pyproject.toml`を持ち、単発スクリプト以上の実体を持つディレクトリ」であれば`tools/`外でもメンバー候補になる。
+現在のメンバーは`tools/llm/my-agents`、`tools/web-research/tav-cli`、`tools/skill-tools`（`skill-tools`パッケージ）等の`tools/`配下に加え、`skills/plugins/cc-knowledge/skills/writing-skill-web`（同梱スクリプトが本格的な依存を持つスキル）も含む。「独自の`pyproject.toml`を持ち、単発スクリプト以上の実体を持つディレクトリ」であれば`tools/`外でもメンバー候補になる。
+
+## メンバーにしないパッケージ
+
+同じサブモジュールの別のパッケージから参照され、サブモジュールだけの clone でも解決する必要があるものは、メンバーにせず`exclude`に入れ、参照側の`[tool.uv.sources]`で`path`（editable）を指定する。今は`workflow/claude-docker`（`issue-to-pr`から）と`agent-compat/hooks/agent-hook-kit`（`agent-tooling`から）。
+
+- `workspace = true`で参照すると、ワークスペースのルートが無いサブモジュールだけの clone で解決できない。
+- メンバーのまま`path`で参照すると、アンブレラで`Workspace members must be declared as workspace sources`になる。
+- `exclude`に入れたフォルダで`uv run`を直接使うと、そこに`uv.lock`と`.venv`ができる。`uv run --no-project --with-editable <path>`で動かす（例: `agent-hook-kit`の`justfile`）。
+- `just workspace-test`はメンバーを回す。`exclude`のパッケージは`run_workspace_tests.py`の`STANDALONE_DIRS`に足したものだけが走る（今は`agent-hook-kit`）。
+- 参照側の依存は`uv.lock`に入るので、`exclude`のパッケージの依存を変えたら`uv.lock`も変わる。`agent-hook-kit`は、整形の結果を揃えるために`ruff`の版を固定しており、上げるときはその`pyproject.toml`を直して生成物を作り直す。
 
 ## pytestの`--import-mode=importlib`
 

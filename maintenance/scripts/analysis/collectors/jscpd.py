@@ -8,7 +8,7 @@ Windows command-line limit.
 Tests, templates and plan samples are left out: they repeat on purpose. Each
 clone becomes two findings, one per side, so both files carry the evidence.
 Clones between two distribution units (``unit_of``: a skill, a package with its
-own manifest, a Kilo plugin file) are reported as ``intentional-copy``: each
+own manifest) are reported as ``intentional-copy``: each
 unit is installed on its own, so shared helpers are copied into each one.
 """
 
@@ -43,11 +43,6 @@ _SKILL_RE = re.compile(
     r"^((?:skills/plugins/[^/]+|[^/]+/_plugin/[^/]+|[^/]+/\.claude|\.claude)/skills/[^/]+)/"
 )
 
-# Installed as one file each, with no bundler to inline a shared module.
-SINGLE_FILE_PATTERNS: tuple[str, ...] = (
-    "agent-compat/hooks/agent-tooling/agent_tooling/adapters/kilo/*.ts",
-)
-
 MANIFESTS = ("pyproject.toml", "package.json")
 
 
@@ -72,8 +67,6 @@ def package_of(path: str, root: Path) -> str | None:
 
 def unit_of(path: str, root: Path) -> str | None:
     """What ``path`` is installed with; ``None`` when it is not distributed by itself."""
-    if any(fnmatchcase(path, pattern) for pattern in SINGLE_FILE_PATTERNS):
-        return path
     return skill_of(path) or package_of(path, root)
 
 

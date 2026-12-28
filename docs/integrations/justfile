@@ -10,13 +10,12 @@ repo_url := "https://github.com/fdshg693/AI-tools.git"
 default:
     @just --list
 
-# Install aim CLI (tools/llm/aim) as an editable global tool via uv, from a local clone. See tools/llm/aim/README.md for API key setup.
+# Build the aim CLI (tools/llm/aim) and install it as a global command via pnpm, from a local clone. Re-run after pulling changes. No -git recipe: it needs the build. See tools/llm/aim/README.md for API key setup.
+[working-directory: '../../tools/llm/aim']
 aim-local:
-    uv tool install --reinstall --editable ../../tools/llm/aim
-
-# Install aim CLI directly from GitHub, no local clone required. Not editable: re-run this to pick up updates.
-aim-git:
-    uv tool install "git+{{repo_url}}#subdirectory=llm/aim"
+    pnpm install
+    pnpm build
+    pnpm add -g .
 
 # Install the tav-cli wrappers as the `tav` CLI, editable, via uv, from a local clone. See docs/integrations/cli-tools.md.
 tavily-local:
@@ -76,9 +75,9 @@ agent-mailbox-local:
 agent-mailbox-git:
     uv tool install "git+{{repo_url}}#subdirectory=agent-mailbox"
 
-# Install the agentflow CLI (workflow/agentflow, claude core only) as an editable global tool via uv, from a local clone. No -git recipe: it only works editable. See docs/integrations/cli-tools.md for other cores.
-agentflow-local:
-    uv tool install --editable "../../workflow/agentflow[claude]"
+# Install the agentflow-workflows CLI (workflow/agentflow-workflows, claude core only) as an editable global tool via uv, from a local clone. No -git recipe: it only works editable. See docs/integrations/cli-tools.md for other cores.
+agentflow-workflows-local:
+    uv tool install --editable "../../workflow/agentflow-workflows[claude]"
 
 # Install the cline-personal-info plugin (agent-compat/formats/cline/personal-info) globally for Cline SDK/CLI.
 # On Windows it shells out to Git Bash to dodge a PowerShell/cmd "uv_spawn 'npm'" ENOENT bug — see docs/integrations/cline.md.

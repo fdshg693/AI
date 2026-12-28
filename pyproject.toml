@@ -24,8 +24,8 @@ fastmcp-slim = "2026-12-23T00:00:00Z"
 
 [tool.uv.workspace]
 members = [
-    "tools/llm/aim",
     "workflow/agentflow",
+    "workflow/agentflow-workflows",
     "workflow/automation",
     "tools/interactive-cli-wrapper",
     "workflow/issue-to-pr",
@@ -50,13 +50,13 @@ members = [
     "tools/coding-agent/agents-rules",
     "agent-compat/hooks/agent-tooling",
     "agent-compat/logs/agent-logs",
+    "agent-compat/sessions/agent-live",
     "mcps/dynamic_prompt",
     "mcps/memo",
-    "maintenance/auto-refactor",
 ]
-# claude-docker is not a member: issue-to-pr reaches it through a path dependency,
-# which also resolves when the workflow repository is cloned on its own.
-exclude = ["workflow/claude-docker"]
+# Not members: other packages reach these through a path dependency, which also resolves when
+# their submodule is cloned on its own (maintenance/docs/uv-workspace.md).
+exclude = ["workflow/claude-docker", "agent-compat/hooks/agent-hook-kit"]
 
 [dependency-groups]
 dev = [
@@ -82,9 +82,10 @@ addopts = "--import-mode=importlib"
 [tool.ruff]
 target-version = "py313"
 line-length = 100
-# Installed by skill-tools from templates/core/plans. Reformatting them would count as a local
-# change and conflict with the next `skill-tools templates update`.
-extend-exclude = ["plans/lint_plans.py"]
+# Installed by skill-tools from templates/core/plans and templates/core/terraform-checks (.kit).
+# Reformatting them would count as a local change: the next `skill-tools templates update` would
+# conflict, and the checks in .kit compare their own files with the installed version.
+extend-exclude = [".kit", "plans/lint_plans.py"]
 # The pre-commit hook passes file names, and ruff ignores excludes for those without this.
 force-exclude = true
 

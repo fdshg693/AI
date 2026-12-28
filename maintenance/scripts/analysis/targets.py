@@ -4,7 +4,7 @@ Targets come from the git index of the umbrella and every checked-out submodule
 (:func:`repo_git.tracked_files`), never from walking the file system, so
 junctions (``.links.yaml``), ``node_modules`` and gitignored generated copies
 are left out by construction. Tracked generated files and intentional copies
-are removed with :data:`EXCLUDE_PATTERNS`.
+are removed with :data:`EXCLUDE_PATTERNS` and :data:`PLAN_SCRIPT_GLOBS`.
 
 The index is what counts: an untracked new file is not analysed, and a file
 deleted in the working tree but still in the index is skipped.
@@ -28,13 +28,15 @@ EXCLUDE_PATTERNS: tuple[str, ...] = (
     "agent-compat/hooks/agent-tooling/agent_tooling/hooks/generated/*",
     # Workflow scripts: top-level `return`, which TS/JS parsers reject.
     ".claude/workflows/*",
-    # Throwaway experiment scripts attached to plans.
-    "plans/*/rough/*",
     # Installed copies of templates/core/*/references (the starter repositories).
     "templates/starter/*",
     # vulture whitelists: bare names that only exist to be counted as used.
     "maintenance/scripts/analysis/whitelist/*",
 )
+
+# Throwaway experiment scripts attached to plans, in the umbrella and in a submodule. Full
+# matches (`*` stops at `/`), so that templates/core/plans is not taken for a plan folder.
+PLAN_SCRIPT_GLOBS: tuple[str, ...] = ("plans/*/rough/**", "*/plans/*/rough/**")
 
 
 @dataclass
@@ -58,7 +60,9 @@ class Targets:
 
 
 def is_excluded(path: str, patterns: tuple[str, ...] = EXCLUDE_PATTERNS) -> bool:
-    return any(fnmatchcase(path, pattern) for pattern in patterns)
+    return any(fnmatchcase(path, pattern) for pattern in patterns) or any(
+        PurePosixPath(path).full_match(glob) for glob in PLAN_SCRIPT_GLOBS
+    )
 
 
 def classify(

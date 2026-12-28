@@ -1,13 +1,13 @@
 ---
 type: Plan
-status: ready
+status: implementing-in-progress
 steps: # 上から実行順
-  links-clean-and-start: todo
-  tools: todo
-  skills: todo
-  workflow: todo
-  umbrella-merge: todo
-  submodule-pull-requests: todo
+  links-clean-and-start: done
+  tools: done
+  skills: done
+  workflow: done
+  umbrella-merge: done
+  submodule-pull-requests: in-progress
   umbrella-pull-request: todo
   recut: todo
   wrap-up: todo
@@ -85,6 +85,9 @@ steps: # 上から実行順
 ## 報告事項
 
 - [ ] この端末の `aim-cli` と `agentflow` は editable で入れてあり、取り込むと壊れる。`aim` は Node 版になり、`agentflow` のコマンドは `agentflow-workflows` に移った。入れ直しが要る
+- [ ] Windows では、`main` の時点でテストが落ちる: `skill-tools` 6 件、`agentflow` 26 件、`agentflow-workflows` 30 件と収集エラー 8 件（CRLF・パスの区切り・`fcntl` など）。`origin/main` だけのクローンと失敗の一覧が一致し、マージで増えたものは無い
+- [ ] `maintenance/scripts` のテストは Windows で 12 分かかる（全件通過。CI の目安は 60 秒）
+- [ ] `tools` では `llm/aim2/` が未追跡として出てコミットを止めるので、この端末の `info/exclude` に足した
 - [ ] `tools/llm/aim2/` の `.env`・`models.json` は ignore 済みの残骸として残る。`tools/llm/aim/models.json` は Node 版で要る `provider` を持たない
 
 ## 完了記録

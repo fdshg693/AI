@@ -2,7 +2,7 @@
 # https://docs.pr-agent.ai/usage-guide/automations_and_usage/#github-action
 # 複数のAIプロバイダが利用可能だが、現在は OpenAI を採用
 # 以下のツールをコメントに書くことで、利用可能
-# ツール一覧: https://docs.pr-agent.ai/tools/
+# ツール一覧: https://docs.pr-agent.ai/commands/
 # - `/describe`：PRの内容を要約してPR概要を作成
 # - `/review`：PRのコードをレビューして、改善点や問題点を指摘
 name: PR Agent
@@ -20,6 +20,7 @@ jobs:
       pull-requests: write
       contents: write
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     steps:
       - name: PR Agent action step
         id: pragent

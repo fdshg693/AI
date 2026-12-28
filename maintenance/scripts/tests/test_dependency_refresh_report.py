@@ -157,7 +157,7 @@ def test_build_keeps_the_rest_when_sources_fail(
         "policy: {upgrade_before_eol_months: 6, cooldown_days: 7, terraform_max_series_behind: 2}\n"
     )
     (tmp_path / "mise.toml").write_text('[tools]\nnode = "22.1"\nterraform = "1.16.1"\n')
-    files = ["mise.toml", "uv.lock", "pnpm-lock.yaml", "templates/uv.lock"]
+    files = ["mise.toml", "uv.lock", "pnpm-lock.yaml", "templates/uv.lock", "tools/plans/a/uv.lock"]
     monkeypatch.setattr(drr.repo_git, "tracked_files", lambda root: files)
     monkeypatch.setattr(drr.repo_git, "missing_submodules", lambda root: set())
 

@@ -88,8 +88,8 @@ Playwright が起動した headed 実 Chrome での実測値：
 ```
 
 `navigator.webdriver` は **false**。一般的な IdP の webdriver 判定は素通りする見込み。
-ただし Google は headless 指紋・自動化フラグ・IP/タイミングなど複数シグナルで判定しており、自動化起動のブラウザからのサインインを `This browser or app may not be secure` で弾く事例が現在も報告されている
-（https://getautonoma.com/blog/how-to-test-google-oauth-login 、https://stackoverflow.com/questions/76603386/ 、https://support.google.com/chrome/thread/224353947 ）。
+ただし Google はヘッドレスブラウザや自動化機能を持つブラウザからのサインインを認めておらず、自動化起動のブラウザからのサインインを `This browser or app may not be secure` で弾く事例が現在も報告されている
+（https://developers.googleblog.com/en/guidance-to-developers-affected-by-our-effort-to-block-less-secure-browsers-and-applications/ 、https://stackoverflow.com/questions/76603386/ 、https://support.google.com/chrome/thread/224353947 ）。
 **Google アカウントでのログインは A が弾かれうる前提で、B（`attach --cdp=chrome`）をフォールバックとして SKILL.md に書く。**
 `--disable-blink-features=AutomationControlled` 等の検知回避には踏み込まない（方針: 人が本物のブラウザで正規にログインする）。
 
