@@ -140,6 +140,8 @@ skills-site と同じ除外設定を skill-tools も尊重する。`exclude.sour
 - メモだけの変更では `meta.version` を上げない。上げると、そのスキルを入れた全リポジトリに更新が届く。
 - **`tools/skill-tools/.gitignore` の `repo-notes/` の行を消さない。書き方も変えない。** `repo-notes/` を知らない 0.43.x 以前の skill-tools も source のこの行を読むので、これがあればメモを 1 つも配らない。消すと、全リポジトリのメモをすべての導入先に配る。`/repo-notes/` と書くと、古い版は安全でないパターンとして止まる。新しい版は、この行だけをメモに効かせない。
 - このリポジトリは公開なので、push したメモは、フォルダ名のリポジトリ名も含めて公開される。
+- 自分の分だけに絞るのは skill-tools だけ。Claude Code のプラグインとして入れると、スキルのフォルダがそのままコピーされ、全リポジトリのメモ（と `CHANGELOG.md`）が入る。`repo-notes/` の下の `SKILL.md` は、スキルとして登録されない（2026-12-28 に Claude Code 2.1.354 で、相対パスと `git-subdir` の両方の source を確認）。公開済みの内容なので、外す仕組みは作らない。
+- 公開サイト（skills-site）には、メモを載せないと決めた。変更するまでは、全リポジトリのメモが一覧と ZIP に入り、`repo-notes/` の下の `SKILL.md` も独立したスキルとして公開される。変更は [site のプラン](../../site/plans/hide-repo-notes.md)で行う。`CHANGELOG.md` は載せたままにする。
 
 ### 10. スキルの `CHANGELOG.md` — 変更履歴
 

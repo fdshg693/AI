@@ -5,7 +5,7 @@ steps: # 上から実行順
   changelog-rules: done # スキルの CHANGELOG.md を書く基準と、配らないことを文書にする
   changelog-check: done # 形式を pre-commit で検査する
   notes-inventory: done # メモの棚卸しを、定期的に行う手順へ組み込む
-  notes-exposure: todo # skills-site とプラグインで、メモがどこまで出るかを確かめて決める
+  notes-exposure: done # skills-site とプラグインで、メモがどこまで出るかを確かめて決める
   wrap-up: todo
 ---
 
@@ -59,6 +59,7 @@ skill-tools は、スキルのフォルダの次の 2 つを特別に扱うよ�
 - `maintenance/scripts/AGENTS.md`・`maintenance/scripts/skill/AGENTS.md` — スクリプトの一覧
 - `maintenance/scripts/skill/query/rank_skill_risk.py`・`maintenance/scripts/tests/test_rank_skill_risk.py`
 - `maintenance/plugin/skills/skill-dogfooding/SKILL.md`・`maintenance/docs/skill-risk-maintenance.md`
+- `site/plans/hide-repo-notes.md`（新規） — skills-site の変更のプラン（`notes-exposure`）
 
 ## 決定事項・注意点／落とし穴
 
@@ -80,8 +81,8 @@ skill-tools は、スキルのフォルダの次の 2 つを特別に扱うよ�
 - CI（`.github/workflows/umbrella-check.yml`）は `precommit check` を呼ばず、検査とテストを 1 つずつ並べている。新しい検査とテストもそこに足す。
 - 棚卸しは、周回の「1. 選ぶ」の後に置く。判定が `ok` でも行い、メモだけの変更では `meta.version` を上げない。
 - `rank_skill_risk.py` は、スキルのフォルダの変更をすべて「最後の変更」に数える。メモを足しただけで順位が下がらないように、`repo-notes/` の変更を除く。
-- `notes-exposure` で確かめること: プラグインとして入れると、フォルダがそのままコピーされ、全リポジトリのメモが入るはず（未確認）。隔離した設定で、確認用のメモを置いた手元のプラグインを入れて見る。入るなら、`skill-tools-contract.md` にそう書く。外す仕組みは作らない（公開済みの内容で、秘密ではないため）。
-- skills-site の変更は `site/` のコミットになる。このプランでは決めるところまでとし、変えると決めたら `site/plans/` に小さいプランを書く（`publication-core.mjs` の一覧・ZIP と、`SKILL.md` の探索の両方から `repo-notes/` を外す。`CHANGELOG.md` を ZIP に残すかも一緒に決める）。
+- `notes-exposure` の結果（2026-12-28）: プラグインとして入れると、全リポジトリのメモが入る（隔離した設定で、相対パスと `git-subdir` の両方を確認）。契約の 9 節に書いた。外す仕組みは作らない（公開済みの内容で、秘密ではないため）。
+- skills-site も、今は全リポジトリのメモを一覧と ZIP に入れ、`repo-notes/` の下の `SKILL.md` を独立したスキルとして公開する。メモは載せず、`CHANGELOG.md` は残すと決め、変更は `site/plans/hide-repo-notes.md` に書いた。
 - メモを実際に使い始めるのは、`skills/plans/repo-notes-trial.md` の後。`notes-inventory` と `notes-exposure` は、その前に終えておくのが望ましいが、待ち合わせはしない。
 
 ## ルール更新ポイント
@@ -96,5 +97,8 @@ skill-tools は、スキルのフォルダの次の 2 つを特別に扱うよ�
 - `skill-dogfooding` の `SKILL.md` を変えるときは `meta.version` を上げる。
 
 ## 報告事項
+
+- [ ] skills-site からメモを外す変更は、`site/plans/hide-repo-notes.md` に移した。`skills/plans/repo-notes-trial.md` でメモを push する前に終えるのが望ましい（`notes-exposure`）
+- [ ] プラグインとしての導入を確かめたのは Claude Code だけ。Codex・Copilot などのマーケットプレイスでの見え方は確かめていない（`notes-exposure`）
 
 ## 完了記録
