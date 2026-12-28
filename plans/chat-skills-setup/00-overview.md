@@ -5,7 +5,7 @@ steps: # 上から実行順
   01-confirm-scope: done
   02-create-submodule: done
   03-move-skills: done
-  99-wrap-up: todo
+  99-wrap-up: paused
 ---
 
 # ブラウザの AI チャット用スキルのサブモジュールを作る - 概要
