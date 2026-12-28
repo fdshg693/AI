@@ -5,8 +5,9 @@
 # Keep tools sorted by key in code point order (checked by maintenance/scripts/check/check_yaml_keys.py).
 #
 # SSOT for first-class CLI tools under tools/ (and agent-compat/<hooks|logs|sessions>/, plus
-# the workflow/ CLIs that are installed and used from other repositories; workflows
-# customized in place, e.g. workflow/automation, stay unregistered): tools that a SKILL.md may declare (meta.requires_repo_tools / meta.requires_install) and/or that
+# the workflow/ CLIs that are used from other repositories; those come with settings that can live
+# outside the clone and a usage skill. Workflows that lack any of the three run in place and are not
+# listed here, see maintenance/docs/repo-layout.md): tools that a SKILL.md may declare (meta.requires_repo_tools / meta.requires_install) and/or that
 # participate in tool-to-tool edges (requires_tools).
 #
 # Register a tool if at least one skill references it, or if another
@@ -165,6 +166,10 @@ tools:
     path: tools/pyinspect
     install: "uv tool install --editable tools/pyinspect"
     description: tools/pyinspect/pyproject.toml#project.description
+  site-review:
+    path: workflow/site-review
+    install: "uv tool install --editable workflow/site-review"
+    description: workflow/site-review/pyproject.toml#project.description
   skill-tools:
     path: tools/skill-tools
     install: "uv tool install --editable tools/skill-tools"

@@ -630,11 +630,14 @@ items:
     level: optional
     scope: device
     when:
-      note: "`site-review` を使う"
+      any:
+        - command: site-review
     checks:
       - command: { name: playwright-cli }
     fix: "`pnpm add -g @playwright/cli` で入れる"
-    doc: workflow/site-review/README.md
+    doc: workflow/site-review/README.md#別のリポジトリで使う
+    covers:
+      tools: [site-review]
 
   - id: workflow-site-review-config
     title: site-review の評価の設定
@@ -644,10 +647,12 @@ items:
     when:
       note: "`site-review run`（課金あり）を使う。`map` だけなら要らない"
     checks:
-      - file: workflow/site-review/config.toml
-    fix: 見本から `config.toml` を作る。`ANTHROPIC_API_KEY` が無ければ claude CLI のログインを使う
+      - any_of:
+          - file: ~/.config/site-review/config.toml
+          - file: workflow/site-review/config.toml
+    fix: "`site-review init` で作る。`ANTHROPIC_API_KEY` が無ければ claude CLI のログインを使う"
     by_user: true
-    doc: workflow/site-review/README.md
+    doc: workflow/site-review/README.md#設定の場所
     covers:
       local_configs: [workflow/site-review/config.toml]
 

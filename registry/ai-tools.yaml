@@ -45,7 +45,7 @@ tools:
         - path: agent-compat/_plugin
           description: "agent-compat/ の CLI に付属する Claude Code プラグイン（`agent-compat-tools`。`agent-logs`・`agent-live` などの使い方スキル）"
         - path: workflow/_plugin
-          description: "workflow/ の登録済み CLI に付属する Claude Code プラグイン（`workflow-tools`。`agentflow-workflows` の使い方スキル）"
+          description: "workflow/ の登録済み CLI に付属する Claude Code プラグイン（`workflow-tools`。`agentflow-workflows`・`site-review` の使い方スキル）"
         - path: chat-skills/_plugin
           description: "チャットアプリ（ChatGPT・Gemini・Claude）についての知識スキルの Claude Code プラグイン（`chat-apps-knowledge`）。チャットの中で動くスキル `chat-skills/skills/` は含まない"
         - path: .claude-plugin

@@ -79,6 +79,10 @@ agent-mailbox-git:
 agentflow-workflows-local:
     uv tool install --editable "../../workflow/agentflow-workflows[claude]"
 
+# Install the site-review CLI (workflow/site-review) as an editable global tool via uv, from a local clone. No -git recipe: it needs the sibling agentflow package and files outside the wheel. See workflow/site-review/README.md.
+site-review-local:
+    uv tool install --editable ../../workflow/site-review
+
 # Install the cline-personal-info plugin (agent-compat/formats/cline/personal-info) globally for Cline SDK/CLI.
 # On Windows it shells out to Git Bash to dodge a PowerShell/cmd "uv_spawn 'npm'" ENOENT bug — see docs/integrations/cline.md.
 [windows]

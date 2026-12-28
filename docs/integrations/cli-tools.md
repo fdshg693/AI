@@ -1,7 +1,7 @@
 ---
 type: Setup Guide
 title: このリポジトリのCLIツールのインストール方法
-description: Explains how to install this repository's own CLI tools (aim, tav-cli, skill-tools, textgraph, agents-rules, azspeech, imagegen, agentflow-workflows, agent-mailbox) via docs/integrations/justfile's *-local (editable, for a cloned checkout) and *-git (uv tool install from a git URL, no clone needed) recipe pairs (aim and agentflow-workflows are local-only; aim is built and installed with pnpm), plus how release:true packages are pinned with a git tag. Use when a skill or script fails because a prerequisite CLI isn't installed, or when deciding whether to install editable-local vs git-remote vs a pinned tag.
+description: Explains how to install this repository's own CLI tools (aim, tav-cli, skill-tools, textgraph, agents-rules, azspeech, imagegen, agentflow-workflows, agent-mailbox, site-review) via docs/integrations/justfile's *-local (editable, for a cloned checkout) and *-git (uv tool install from a git URL, no clone needed) recipe pairs (aim, agentflow-workflows and site-review are local-only; aim is built and installed with pnpm), plus how release:true packages are pinned with a git tag. Use when a skill or script fails because a prerequisite CLI isn't installed, or when deciding whether to install editable-local vs git-remote vs a pinned tag.
 tags: [tools]
 generated: { by: reference_agent/claude-sonnet-5, at: 2026-08-09T15:58:38Z }
 status: stable
@@ -13,7 +13,7 @@ status: stable
 
 `skill-tools` の本体は [tools/skill-tools/](../../tools/skill-tools/) にある。ここには導入レシピだけを書き、コマンドの詳細はそちらの README に任せる。
 
-インストールコマンドは `docs\integrations\justfile` を参照。次の2通りのインストール方法を用意している（`aim` と `agentflow-workflows` は local だけ）。
+インストールコマンドは `docs\integrations\justfile` を参照。次の2通りのインストール方法を用意している（`aim`・`agentflow-workflows`・`site-review` は local だけ）。
 
 - **local**（`*-local` レシピ）: リポジトリを clone 済みの開発者向け。エディタブルインストール（`uv tool install --editable`、`pip install -e` の代替）なので、ソースを編集すれば即座に反映される。`aim` だけは Node 製で、ビルドして pnpm で入れる。
 - **git**（`*-git` レシピ）: リポジトリを clone せずに手軽に入れたい場合向け。`uv tool install "git+<repo_url>#subdirectory=..."` でGitHub上のソースを直接インストールする。エディタブルではないため、更新を取り込むには同じコマンドを再実行する。`docs\integrations\justfile` 内の `repo_url` を実際のリポジトリURLに置き換えてから使うこと。
@@ -111,7 +111,16 @@ Claude・Codex・Cursor・Copilot・Cline・Antigravity を別セッションで
 - 実行前に、サーバー（[infra/agent-mailbox](../../infra/agent-mailbox/README.md)）に端末を登録し、自分の端末で `agent-mailbox init` を実行する。
 - CLI が古いと表示されたら、[更新](../../tools/agent-mailbox/README.md#更新)の手順で上げる。
 
-## 10. Cline プラグイン
+## 10. site-review
+
+サイトを巡回して画面つきの地図を作り（課金なし）、移動の分かりやすさとデザインを AI で評価する（課金あり）CLI。
+
+- 詳細は [workflow/site-review/README.md](../../workflow/site-review/README.md#別のリポジトリで使う) を参照。
+- インストール: リポジトリルートから `just -f docs/integrations/justfile site-review-local`（clone済み）。`skill-tools tools install site-review` でも同じものが入る。
+- `playwright-cli` が別に要る（`pnpm add -g @playwright/cli`）。評価（`run`）を使うなら、入れたあとに `site-review init` で設定を作る。
+- `-git` レシピは無い。同じ workspace の `agentflow` に依存し、AI への指示と設定の見本も clone の中のものを読むため。
+
+## 11. Cline プラグイン
 
 `cline-personal-info` は Cline 向けプラグインの導入で、CLI の `uv tool install` とは別手順。詳細と Windows での既知の不具合は [cline](cline.md) を参照。リポジトリルートから `just -f docs/integrations/justfile cline-personal-info`。
 

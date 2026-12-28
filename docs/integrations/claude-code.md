@@ -98,10 +98,10 @@ Codex・Cursor・Antigravity・Cline・Kilo・Copilot の使い方を説明す�
 ## 補足: `my-tools`・`workflow-tools` プラグインの前提ツール
 
 `my-tools` プラグイン（`tools/_plugin/my-tools`）内の skill は 自作 CLI のインストール済を前提にしていることが多い。
-`workflow-tools` プラグイン（`workflow/_plugin/workflow-tools`）の `agentflow-cli` も、`agentflow-workflows` のインストールと設定が済んでいることを前提にする。
+`workflow-tools` プラグイン（`workflow/_plugin/workflow-tools`）の `agentflow-cli` と `site-review-cli` も、それぞれ `agentflow-workflows` と `site-review` のインストールが済んでいることを前提にする。
 事前に [cli-tools](cli-tools.md) の手順でインストールしておくこと。
 
 ## 関連
 
-- [cli-tools](cli-tools.md) — `my-tools` プラグインが前提とする `aim`/`tav`、`workflow-tools` が前提とする `agentflow-workflows` など CLI 自体のインストール手順
+- [cli-tools](cli-tools.md) — `my-tools` プラグインが前提とする `aim`/`tav`、`workflow-tools` が前提とする `agentflow-workflows`/`site-review` など CLI 自体のインストール手順
 - [codex](codex.md) / [cline](cline.md) — 他のAIツールへの同種の導入手順

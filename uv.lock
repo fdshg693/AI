@@ -3213,7 +3213,7 @@ wheels = [
 
 [[package]]
 name = "site-review"
-version = "0.1.0"
+version = "0.1.2"
 source = { editable = "workflow/site-review" }
 dependencies = [
     { name = "agentflow", extra = ["claude"] },
