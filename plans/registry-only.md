@@ -1,9 +1,9 @@
 ---
 type: Plan
-status: ready
+status: implementing-in-progress
 steps:
-  tests: todo
-  remove-copies: todo
+  tests: done
+  remove-copies: in-progress
   wrap-up: todo
 ---
 
@@ -41,6 +41,7 @@ steps:
 - 変更: `lefthook.yml` — glob の 3 行
 - 変更: `.agents/protect-generated.json` — 最初のルール
 - 変更: `registry/repo-hooks.yaml`・`registry/repo-templates.yaml` — コピーに触れたコメント
+- 変更: `.github/workflows/umbrella-check.yml` — 冒頭のコメント
 - 変更: `README.md`・`README_EN.md`・`AGENTS.md` — コピーの説明
 - 変更: `maintenance/docs/` の `skill-tools-contract.md`（3 か所）・`repo-ssot-pattern.md`・`repo-layout.md`・`lefthook-automation.md`
 
@@ -54,7 +55,7 @@ steps:
 | 文書中のパスの無い `ai-tools.yaml` などは変えない   | ファイルの呼び名で、読み込み先ではない。全部直すと、意味の変わらない差分が 100 ファイル規模になる |
 | 既存の `todo_runner` を使う                         | 直す場所と内容を書き切れる変更なので、新しいワークフローは不要                                    |
 
-- **`main` に入れる前の条件**: 使っている全端末の `skill-tools` が 0.5.3 以降であること（`skill-tools --version`）。それより古い版は、GitHub の `main` を source にするとスキルの一覧も出せなくなる。この端末は 0.48.2 で問題ない。ほかの端末はユーザーに確かめる。
+- **`main` に入れる前の条件**: 使っている全端末の `skill-tools` が 0.5.3 以降であること（`skill-tools --version`）。それより古い版は、GitHub の `main` を source にするとスキルの一覧も出せなくなる。この端末は問題ない。ほかの端末は確かめなくてよいとユーザーが決めた（2026-12-29）。
 - `test_precommit_boundary.py` の 3 件は、サブモジュールが遅れているときにアンブレラの生成が止まることを守るテストなので、消さない。今は `registry/repo-hooks.yaml` の変更で `registry-compat` だけを動かしている。削除後に同じ変更で動くタスクは無くなるので、止まる 2 件は `registry/ai-tools.yaml` の変更で起こす。止まらない 1 件は、この小さいテスト環境ではマーケットプレイスの生成が動かないので、`preflight` だけを実行して成功を見る。
 - `test_registered_cli_versions.py` は変更前から `automation`・`claude-docker`・`issue-to-pr` の 3 件が失敗する（2026-12-29 に確認）。これ以外の失敗が無いことを合格とする。
 - `tools` のプラン `registry-only` は 2026-12-29 に終わった（`skill-tools` 0.49.0・`agents-rules` 0.2.0）。着手の条件は満たしている。
@@ -82,6 +83,10 @@ steps:
   - `just --justfile maintenance/scripts/justfile generate` を実行しても、ルートに 3 ファイルが戻らない
   - `skill-tools skills list`・`hooks list`・`tools list` が、この作業ツリーを source にして動く
 - `tools` のポインタは、着手時に `tools` のプランの完了分へ進めておく。
+
+## 計画との差分
+
+- `umbrella-check.yml` のコメントにもコピーの説明があったので、触るファイルに足した。
 
 ## 報告事項
 

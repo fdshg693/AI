@@ -367,10 +367,11 @@ def test_path_limited_commit_stops_when_a_bump_is_needed(root: Path) -> None:
 
 
 def stage_registry_change(root: Path) -> None:
-    # Selects only registry-compat (an umbrella_only task) in this trimmed umbrella.
-    registry = root / "registry/repo-hooks.yaml"
-    registry.write_text(registry.read_text() + "\n# touched\n")
-    git(root, "add", "registry/repo-hooks.yaml")
+    # Selects the umbrella_only generators (marketplaces, README section, ...).
+    registry = root / "registry/ai-tools.yaml"
+    text = registry.read_text(encoding="utf-8")
+    registry.write_text(text + "\n# touched\n", encoding="utf-8")
+    git(root, "add", "registry/ai-tools.yaml")
 
 
 def test_umbrella_generators_stop_on_an_uncommitted_submodule(root: Path) -> None:
@@ -399,16 +400,22 @@ def test_umbrella_generators_stop_on_an_unstaged_pointer(root: Path) -> None:
     assert "tools: HEAD is not the gitlink staged" in result.stdout + result.stderr
 
 
-def test_umbrella_generators_run_when_submodules_are_fresh(root: Path) -> None:
-    # Staging a gitlink would also start the marketplace generators, which this
-    # trimmed umbrella cannot feed; clean submodules at their gitlinks are enough.
+def test_umbrella_generators_may_run_when_submodules_are_fresh(root: Path) -> None:
+    # Only the preflight: this trimmed umbrella cannot feed the marketplace generators
+    # themselves. The same change is refused in the two tests above.
     stage_registry_change(root)
 
-    result = commit(root)
+    result = subprocess.run(
+        [PY, "-m", "precommit", "preflight", "--origin", str(root)],
+        cwd=root / "maintenance/scripts",
+        env=ENV,
+        capture_output=True,
+        text=True,
+        encoding="utf-8",
+        errors="replace",
+    )
 
     assert result.returncode == 0, result.stdout + result.stderr
-    assert "registry-compat: ok" in result.stdout + result.stderr
-    assert (root / "repo-hooks.yaml").is_file()
 
 
 # --- uv.lock is relocked and staged by the umbrella commit ----------------
