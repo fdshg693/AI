@@ -687,7 +687,7 @@
     {
       "path": "workflow/_plugin/workflow-tools/skills/agentflow-cli",
       "name": "agentflow-cli",
-      "description": "任意のリポジトリで `agentflow-workflows` CLI（旧名 `agentflow`）を使い、コーディングエージェント（Claude・Codex・Cursor・Copilot・Cline・Antigravity）を別セッションで動かす方法を説明する。「agentflow で TODO を反復実行して」「この目標を別セッションのエージェントに最後まで進めさせたい」「タスクごとにモデルやエージェントを切り替えて自動で進めたい」と頼まれたとき、どのワークフロー（minimal_agent・todo_runner・todo_detail_runner）を選ぶか迷うとき、agentflow の実行が途中で止まった理由や過去の実行記録を調べるときに使う。agentflow 自体の改善・ドッグフーディング・ワークフローやコアの追加は対象外。"
+      "description": "任意のリポジトリで `agentflow-workflows` CLI（旧名 `agentflow`）を使い、コーディングエージェント（Claude・Codex・Cursor・Copilot・Cline・Antigravity）を別セッションで動かす方法を説明する。「agentflow で TODO を反復実行して」「この目標を別セッションのエージェントに最後まで進めさせたい」「タスクごとにモデルやエージェントを切り替えて自動で進めたい」と頼まれたとき、「プランを作って完了まで進めて」「このプランを最後まで実装して」と agentflow で頼まれたとき、どのワークフロー（minimal_agent・todo_runner・todo_detail_runner・plan_runner）を選ぶか迷うとき、agentflow の実行が途中で止まった理由や過去の実行記録を調べるときに使う。agentflow 自体の改善・ドッグフーディング・ワークフローやコアの追加は対象外。"
     },
     {
       "path": "workflow/_plugin/workflow-tools/skills/automation-cli",
