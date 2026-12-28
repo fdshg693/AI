@@ -339,7 +339,7 @@ wheels = [
 
 [[package]]
 name = "automation"
-version = "0.1.9"
+version = "0.1.10"
 source = { editable = "workflow/automation" }
 dependencies = [
     { name = "pydantic" },
