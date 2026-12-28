@@ -683,7 +683,7 @@ wheels = [
 
 [[package]]
 name = "claude-docker"
-version = "0.1.0"
+version = "0.1.2"
 source = { editable = "workflow/claude-docker" }
 dependencies = [
     { name = "pydantic" },
@@ -1632,7 +1632,7 @@ wheels = [
 
 [[package]]
 name = "issue-to-pr"
-version = "0.1.0"
+version = "0.1.2"
 source = { editable = "workflow/issue-to-pr" }
 dependencies = [
     { name = "claude-docker" },

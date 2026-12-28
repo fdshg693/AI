@@ -509,20 +509,24 @@ items:
   # --- optional, clones that run one of the workflows or MCP servers ---
   - id: workflow-claude-docker
     title: claude-docker の設定
-    why: 起動時にエラーになる
+    why: "`claude-docker` の単体実行が、起動時にエラーになる"
     level: optional
     scope: checkout
     when:
-      note: "`claude-docker` を使う"
+      note: "`claude-docker --source …`（単体実行）を使う。`issue-to-pr` から使うだけなら要らない"
     checks:
-      - file: workflow/claude-docker/config.toml
+      - any_of:
+          - file: ~/.config/claude-docker/config.toml
+          - file: workflow/claude-docker/config.toml
       - any_of:
           - env: ANTHROPIC_API_KEY
+          - config_key: { file: ~/.config/claude-docker/.env, keys: [ANTHROPIC_API_KEY] }
           - config_key: { file: workflow/claude-docker/.env, keys: [ANTHROPIC_API_KEY] }
-    fix: 見本から `config.toml` と `.env` を作り、`ANTHROPIC_API_KEY` を入れる
+    fix: "`claude-docker init` で設定を作り、`~/.config/claude-docker/.env` に `ANTHROPIC_API_KEY` を入れる。イメージは `claude-docker build` で作る"
     by_user: true
     doc: workflow/claude-docker/README.md#セットアップ
     covers:
+      tools: [claude-docker]
       local_configs: [workflow/claude-docker/config.toml, workflow/claude-docker/.env]
 
   - id: workflow-issue-to-pr
@@ -531,17 +535,26 @@ items:
     level: optional
     scope: checkout
     when:
-      note: "`issue-to-pr` を使う"
+      any:
+        - command: issue-to-pr
     checks:
-      - file: workflow/issue-to-pr/config.toml
+      - command: { name: claude-docker }
+      - command: { name: docker }
+      - command: { name: gh }
+      - any_of:
+          - file: ~/.config/issue-to-pr/config.toml
+          - file: workflow/issue-to-pr/config.toml
       - any_of:
           - env: ANTHROPIC_API_KEY
+          - config_key: { file: ~/.config/issue-to-pr/.env, keys: [ANTHROPIC_API_KEY] }
           - config_key: { file: workflow/issue-to-pr/.env, keys: [ANTHROPIC_API_KEY] }
+          - config_key: { file: ~/.config/claude-docker/.env, keys: [ANTHROPIC_API_KEY] }
           - config_key: { file: workflow/claude-docker/.env, keys: [ANTHROPIC_API_KEY] }
-    fix: 見本から `config.toml` と `.env` を作り、`ANTHROPIC_API_KEY` を入れる
+    fix: "`claude-docker build` でイメージを作り、`issue-to-pr init` で設定を作り、`~/.config/issue-to-pr/.env` に `ANTHROPIC_API_KEY` を入れる"
     by_user: true
-    doc: workflow/issue-to-pr/README.md#セットアップ
+    doc: workflow/issue-to-pr/README.md#別のリポジトリで使う
     covers:
+      tools: [issue-to-pr]
       local_configs: [workflow/issue-to-pr/config.toml, workflow/issue-to-pr/.env]
 
   - id: workflow-agentflow-workflows
@@ -604,8 +617,10 @@ items:
     when:
       note: "`automation issue` を使う"
     checks:
-      - file: workflow/automation/config/github-issue.yaml
-    fix: 見本から `github-issue.yaml` を作る
+      - any_of:
+          - file: ~/.config/automation/github-issue.yaml
+          - file: workflow/automation/config/github-issue.yaml
+    fix: "`automation init --issue` で `github-issue.yaml` を作る"
     by_user: true
     doc: workflow/automation/README.md#issue-トリガー
     covers:
