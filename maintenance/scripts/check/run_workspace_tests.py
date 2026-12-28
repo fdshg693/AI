@@ -40,7 +40,7 @@ from check.ci_budget import LIMIT_EXCEPTIONS, SEPARATE_JOB_MEMBERS, limit_for
 REPO_ROOT = Path(__file__).resolve().parents[3]
 # Packages in the workspace's `exclude`. A plain `uv run` there would create a lock file and a
 # .venv of its own, so their tests run with the dependencies their pyproject.toml lists.
-STANDALONE_DIRS = ("agent-compat/hooks/agent-hook-kit",)
+STANDALONE_DIRS = ("agent-compat/hooks/agent-hook-kit", "workflow/claude-docker")
 EXTRA_DIRS = ("maintenance/scripts", *STANDALONE_DIRS)
 NO_TESTS_COLLECTED = 5
 POLICY_DOC = "maintenance/docs/ci-policy.md"
