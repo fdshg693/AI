@@ -4,7 +4,7 @@ status: implementing-in-progress
 steps: # 上から実行順
   changelog-rules: done # スキルの CHANGELOG.md を書く基準と、配らないことを文書にする
   changelog-check: done # 形式を pre-commit で検査する
-  notes-inventory: todo # メモの棚卸しを、定期的に行う手順へ組み込む
+  notes-inventory: done # メモの棚卸しを、定期的に行う手順へ組み込む
   notes-exposure: todo # skills-site とプラグインで、メモがどこまで出るかを確かめて決める
   wrap-up: todo
 ---
