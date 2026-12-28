@@ -100,12 +100,12 @@ models:
     note: Codex uses one model for simple and daily. ChatGPT subscription.
   - name: composer-2.5
     roles: [simple, daily]
-    exception: Cursor's own model, billed separately by the Cursor plan and absent from OpenRouter, so the role floors do not apply. Cursor's Gemini models are not used because of reported failures.
+    exception: Cursor's own model, drawn from the first-party pool of the legacy Cursor plan and absent from OpenRouter, so the role floors do not apply. Cursor's Gemini models are not used because of reported failures.
     surfaces:
       - { core: cursor, id: composer-2.5, how: listed by `agent --list-models` on 2026-12-17; not yet run }
   - name: grok-4.7-medium
     roles: [daily]
-    exception: Used only through Cursor's separately billed in-house tier; role floors do not apply (same as composer-2.5).
+    exception: Used only through the first-party pool of the legacy Cursor plan; role floors do not apply (same as composer-2.5).
     surfaces:
       - { core: cursor, id: grok-4.7-medium, how: listed by `agent --list-models` on 2026-12-17; not yet run }
 

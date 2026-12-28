@@ -43,6 +43,11 @@ type: Plan Step
 - `registry/models.yaml` は [clinepass-end.md](../clinepass-end.md) も変える。同じ日に行うなら、先に終えた方をコミットしてから始める。
 - X のサブスクリプションに切り替えたときは、Cursor のモデルの選び方をやり直す（他社モデルが枠の外の従量になる）。`model-selection.md` の例外の節に 1 行書いておく。
 
+## 計画との差分
+
+- `agent-compat` の `hooks/REFERENCES.md` も直した。`cursor.com/docs/hooks.md` を案内していた（`skills/` のプランで見つけた）。
+- `maintenance/docs/ai-tools-config.md` は、ツール名の列挙だけなので変えなかった。
+
 ## ルール更新ポイント
 
 - `maintenance/docs/hook-distribution.md`: `grok` は Claude Code 用のフックを読むが、成果物の判定で何もせずに終わること。保護のフックも効かないこと。`grok-hook-guard` で実機の確認ができていなければ、「`grok` 2.0.25 の文書に基づく。実機では未確認」と添える
@@ -50,8 +55,8 @@ type: Plan Step
 
 ## 作業単位
 
-- [ ] サブモジュールの 2 ファイル
-- [ ] `registry/` と `maintenance/docs/`、`README_EN.md`、サブモジュールのポインタ
+- [x] サブモジュールの 2 ファイル
+- [x] `registry/` と `maintenance/docs/`、`README_EN.md`、サブモジュールのポインタ
 
 ## 進め方
 

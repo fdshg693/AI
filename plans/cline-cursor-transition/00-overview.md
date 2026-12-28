@@ -5,7 +5,7 @@ steps: # 上から実行順
   01-cursor-rules-readme: done
   02-research-grok-cli: in-progress
   03-decide-and-split: done
-  04-registry-and-docs: todo
+  04-registry-and-docs: done
   99-wrap-up: todo
 ---
 
@@ -33,10 +33,10 @@ steps: # 上から実行順
 
 Step 3 で「対策だけ」と決めたので、書くのは次の 2 つだけ。互いに待たず、どちらから始めてもよい。Step 4 は両方が終わった後に行う。
 
-| リポジトリ      | プラン                                        | 内容                                                   |
-| --------------- | --------------------------------------------- | ------------------------------------------------------ |
-| `skills/`       | `plans/cursor-docs-grok-build.md`（作成済み） | `cursor-*` スキルを今の公式文書に合わせる              |
-| `agent-compat/` | `plans/grok-hook-guard.md`（完了・削除済み）  | Claude Code 用のフックを `grok` で動かさない判定を足す |
+| リポジトリ      | プラン                                                    | 内容                                                   |
+| --------------- | --------------------------------------------------------- | ------------------------------------------------------ |
+| `skills/`       | `plans/cursor-docs-grok-build.md`（完了。削除の了承待ち） | `cursor-*` スキルを今の公式文書に合わせる              |
+| `agent-compat/` | `plans/grok-hook-guard.md`（完了・削除済み）              | Claude Code 用のフックを `grok` で動かさない判定を足す |
 
 `grok-*` の知識スキル、`skill-tools` のフックの登録、`grok` 用のフックとログ、`agentflow` の `grok` コアは作らない。
 

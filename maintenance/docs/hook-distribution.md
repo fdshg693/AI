@@ -30,6 +30,8 @@ skill-tools hooks list / install / installed / update / remove
 
 対象エージェントは Claude Code / Codex / Cursor / Antigravity / GitHub Copilot / Kilo（Copilot は `agent_sessions`・`notify`・`protect_generated` だけ。リポジトリのフックは `.github/hooks/` に置くと cloud agent も読むので gitignore して手元専用にする）。Cline は stdin JSON の command hook 契約が無いため対象外。
 
+**端末版の `grok`（Grok Build）も対象外で、このリポジトリのフックは 1 つも働かない。** `grok` は `.claude/settings.json` と `~/.claude/settings.json` の Claude Code 用のフックを読んで起動するが、配布物の先頭の判定（`GROK_HOOK_EVENT` があれば終わる）で何もせずに終わる。入力の形が違い、正しく判断できないため。**保護のフック（`protect_generated`）も効かない**ので、`grok` で開いたときは生成物の手編集を止められない。`grok` 2.0.25 の文書に基づき、実機では未確認。判定の無い古い配布物を入れたままの端末では、フックがそのまま動くので、`just hooks-update && just sub-agent-hooks-update`（グローバルは `hooks update --global`）で入れ直す。Agents Window と旧 CLI（`agent`）は、上の Cursor として対象に入る。
+
 ## 主要な決定
 
 | 決定                                                                                                                                                                                                                                                                                                                                                                                                                                                        | 理由                                                                                                                                                                                                                                                                                                                                                                              |

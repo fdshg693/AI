@@ -252,7 +252,7 @@ dev = [
 
 [[package]]
 name = "agents-rules"
-version = "0.1.4"
+version = "0.1.5"
 source = { editable = "tools/coding-agent/agents-rules" }
 dependencies = [
     { name = "pyyaml" },

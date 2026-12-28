@@ -42,7 +42,9 @@ Claude の complex は、最安の `claude-sonnet-5-6` ではなく `claude-opus
 
 - `gemini-3.8-flash` — v5.1 では未計測（v5.0.2 では simple の下限未満）。Google API を直接使う場所（aim の見本、apify-docs の要約スクリプト）での最安として残す。agy では使わない（個人プランの `agy models` の一覧に無い）
 - `gpt-6.2-sol` — complex の下限未満。Codex・Cursor の complex の基本。`gpt-6.3-astra` は単価が 4 倍なので、まれに使う高額枠として別に持つ
-- `composer-2.5`・`grok-4.7-medium` — Cursor の自社モデルで、別料金枠かつ OpenRouter に無いので下限を当てはめない。Cursor の Gemini 系は不具合報告があるので採らない
+- `composer-2.5`・`grok-4.7-medium` — 旧 Cursor プランの自社モデルの枠で使い、OpenRouter に無いので下限を当てはめない。Cursor の Gemini 系は不具合報告があるので採らない
+
+Cursor のモデルの選び方は、旧 Cursor プラン（自社モデルと他社モデルの、月ごとの 2 つの枠）を続ける前提で決めている。X のサブスクリプションに切り替えると、他社モデル（`gpt-6.2-sol-high`・`claude-opus-5-6-high`）は枠に入らず API 価格の前払いになるので、Cursor の選び方をやり直す。切り替えは元に戻せない。
 
 ## SSOT の書き方
 
