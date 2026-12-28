@@ -12,8 +12,9 @@ import repo_git
 from links.fs import is_link_like
 
 PLANS = "plans"
-# The one copy of the linter; submodules hold only their plans.
+# The one copy of the scripts; submodules hold only their plans.
 LINTER = f"{PLANS}/lint_plans.py"
+LOCKER = f"{PLANS}/plan_lock.py"
 
 
 def plan_roots(root: Path) -> list[str]:

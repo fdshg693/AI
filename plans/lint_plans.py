@@ -2,6 +2,7 @@
 """Lint plan folders: frontmatter, step states, dependencies, and required sections.
 
 Usage:
+    uv run plans/lint_plans.py                # the folder this script is in
     uv run plans/lint_plans.py plans
     python plans/lint_plans.py plans [--strict]
     uv run plans/lint_plans.py plans --only plans/foo/01-api.md plans/bar.md
@@ -820,11 +821,25 @@ class Linter:
         return len(self.plans)
 
 
+def default_plans_dir():
+    """The folder of this script, relative to the working directory when it is inside it."""
+    folder = Path(__file__).absolute().parent
+    try:
+        return folder.relative_to(Path.cwd())
+    except ValueError:
+        return folder
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(
         description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter
     )
-    parser.add_argument("plans_dir", type=Path, help="プランを置くルート（例: plans）")
+    parser.add_argument(
+        "plans_dir",
+        nargs="?",
+        type=Path,
+        help="プランを置くルート（例: plans）。省略時はこのスクリプトのあるフォルダ",
+    )
     parser.add_argument("--strict", action="store_true", help="警告でも失敗扱いにする")
     parser.add_argument(
         "--examples", action="store_true", help="テンプレートのサンプル（references/）を検査する"
@@ -837,6 +852,10 @@ def main(argv=None):
         help="指定したファイルが属するプランの問題だけを出す（消えたファイルも渡せる）",
     )
     args = parser.parse_args(argv)
+    if args.plans_dir is None:
+        if args.examples:
+            parser.error("--examples にはサンプルのフォルダを指定する（例: plans/references）")
+        args.plans_dir = default_plans_dir()
     if not args.plans_dir.is_dir():
         print(f"error: not a directory: {args.plans_dir}", file=sys.stderr)
         return 1

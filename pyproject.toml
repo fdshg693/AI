@@ -85,7 +85,7 @@ line-length = 100
 # Installed by skill-tools from templates/core/plans and templates/core/terraform-checks (.kit).
 # Reformatting them would count as a local change: the next `skill-tools templates update` would
 # conflict, and the checks in .kit compare their own files with the installed version.
-extend-exclude = [".kit", "plans/lint_plans.py"]
+extend-exclude = [".kit", "plans/lint_plans.py", "plans/plan_lock.py"]
 # The pre-commit hook passes file names, and ruff ignores excludes for those without this.
 force-exclude = true
 

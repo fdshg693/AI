@@ -97,6 +97,30 @@ def test_bulk_commit_rule() -> None:
     assert not rsr.is_bulk_commit("docs(skills): sync", rsr.BULK_FILE_LIMIT)
 
 
+def test_is_repo_note() -> None:
+    assert rsr.is_repo_note("skills/plugins/p/skills/a/repo-notes/owner/repo/README.md")
+    assert not rsr.is_repo_note("skills/plugins/p/skills/a/SKILL.md")
+    assert not rsr.is_repo_note("tools/skill-tools/docs/repo-notes.md")
+    assert not rsr.is_repo_note("skills/plugins/p/skills/repo-notes/SKILL.md")
+
+
+def test_repo_notes_do_not_count_as_skill_changes() -> None:
+    def make(sha: str, day: int, *files: str) -> rsr.Commit:
+        when = rsr.datetime.fromisoformat(f"2026-11-{day}T12:00:00+09:00")
+        return rsr.Commit(sha=sha, when=when, subject="docs(skills): x", files=list(files))
+
+    skill = "plugins/p/skills/a"
+    note = f"{skill}/repo-notes/owner/repo/README.md"
+    history = rsr.History()
+    rsr.add_commits(
+        history,
+        "skills",
+        [make("body", 12, f"{skill}/SKILL.md", note), make("note", 15, note)],
+    )
+    # A commit touching the body too still counts; a notes-only commit does not.
+    assert [c.sha for c in history.commits_for(f"skills/{skill}")] == ["body"]
+
+
 def test_score_formula() -> None:
     factors = rsr.score_skill(
         volatility="high",

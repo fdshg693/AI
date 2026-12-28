@@ -4,7 +4,7 @@
 schemaVersion: 1
 templates:
 - name: plans
-  version: 2.2.0
+  version: 2.5.0
   installTo: plans
   source:
     type: local
@@ -12,11 +12,13 @@ templates:
   managed:
     CLAUDE.md: sha256:7ae6422790dc04e03c9882cfa77063b540f6b1adc35731e74de0bc2af3c93509
     guides/claude-code-execution.md: sha256:a19835c0d0ce60e7882916dfb2239e8940134229cc0402ceda10a08149f632b8
-    guides/plan-execution.md: sha256:4e32f37e32c8c9d7ff5598f43f57a82855d25614a99b1d6222f3d5306f370092
-    guides/plan-writing.md: sha256:36dc8e0e120c58572103181d360be8dc2656b8d231c08194b28faa46e6375bc9
+    guides/plan-execution.md: sha256:aa9cd953e85997b38e7800dbfc6d1cdcb2bd5b12316257cf3711dab8cc084ff6
+    guides/plan-lock.md: sha256:b85bc6d445417c6b129f7497b109e52d3e6262af2d4cb04d153912a041973be2
+    guides/plan-writing.md: sha256:4c514422035b5ec5ddef6a13682a6c69bc54ebc2cb033310d8b8717ae1cfbc26
     guides/progress.md: sha256:eb45bd0bea88a744ea1ed9e67e72b8c7f57492fad1e6dcb49863c9eff44f5ccf
     guides/rough-plan.md: sha256:119cb96613dbb002c076188bd449a6dee7f6e0a53acb40c241a8bb70f2451ccc
-    lint_plans.py: sha256:e5011e9b759259fb6298bdadfa68380642377feb094097bac73367b2d07ac7f6
+    lint_plans.py: sha256:6a7de725791e5b131e178c329c7f60eb1b751849f1a293ac58a7c17cec8d9f51
+    plan_lock.py: sha256:9068a7b6e71392e00f9e3075d1a7b7f7a3a52b550a25d375e3b713e71684db56
     references/postal-code-autofill/00-overview.md: sha256:1677947ac141658a86c3fa4a86d1d39fd0590f5184da825266e994d1b2e022d0
     references/postal-code-autofill/01-research-zipcloud-api.md: sha256:74ebb95ecb7c8a7ed11fc4a75c68aa7c309bc7da68318873958c53637f9c19e6
     references/postal-code-autofill/02-api-client-and-form.md: sha256:1143eb8e208655c0a794996fac7e1200d043030a4aeb63c03b2c2c3d6d121dba
@@ -26,7 +28,7 @@ templates:
     references/postal-code-autofill/rough/01-initial-idea.md: sha256:8676948ea50b00a1b4a25bbf56a19fe630ddf8912befb7e6fdeeebd03f7676cb
     references/tag-popularity-sort.md: sha256:8d8e1e33fc329eb6bcd395a1b14c0dc6679730e3cbdbaa3ec7ebb7a716deab37
   sectioned:
-    AGENTS.md: sha256:35b99bbab335800aff46bab9cdbd400a2b4019c5dff49e5c9ea335238b642d52
+    AGENTS.md: sha256:5bc425f627d417845cadadcc321722c4cfc5be7cf005e88a20feacc6608e62f4
   seed: {}
   local: []
   conflicts: []

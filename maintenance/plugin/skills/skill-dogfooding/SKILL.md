@@ -8,7 +8,7 @@ name: skill-dogfooding
 description: Runs one skill-improvement cycle in this repository — picks the riskiest skill from the skill-risk ranking, dogfoods it in an isolated `claude -p --plugin-dir` session with realistic requests, records the result in maintenance/skill-risk/dogfood.yaml (and skill-tools feedback add), then fixes the skill. Use when explicitly asked to dogfood a skill or decide which skill to fix next.
 disable-model-invocation: true
 argument-hint: "[canonical ID (.../SKILL.md) or skill name — omit to pick from the ranking]"
-allowed-tools: Bash(just --justfile maintenance/scripts/justfile skill-risk *), Bash(uv run python ${CLAUDE_SKILL_DIR}/scripts/*.py *), PowerShell(just --justfile maintenance/scripts/justfile skill-risk *), PowerShell(uv run python ${CLAUDE_SKILL_DIR}/scripts/*.py *)
+allowed-tools: Bash(just --justfile maintenance/scripts/justfile skill-risk *), Bash(uv run python ${CLAUDE_SKILL_DIR}/scripts/*.py *), Bash(skill-tools notes *), PowerShell(just --justfile maintenance/scripts/justfile skill-risk *), PowerShell(uv run python ${CLAUDE_SKILL_DIR}/scripts/*.py *), PowerShell(skill-tools notes *)
 meta:
   tag: []
   requires_repo_tools: maintenance/scripts/skill/query/rank_skill_risk.py, maintenance/skill-risk/dogfood.yaml, skill-tools
@@ -19,7 +19,7 @@ meta:
   requires_skills: writing-skill, changing-skills-and-tools, committing, skill-tools-cli
   status: experimental
   description: 危うさランキングで選んだスキルを隔離 claude -p でドッグフーディングし、台帳に記録して直す周回手順
-  version: 0.1.11
+  version: 0.1.12
 ---
 
 ## 危うさランキング（上位 5 件）
@@ -41,6 +41,23 @@ meta:
 - 出力が期待と違う・もっと見たいときは `just --justfile maintenance/scripts/justfile skill-risk --top 20`（`--json` で内訳）。
 
 1 周 = 1 スキル。複数件を一度に直すと、どの改善が効いたか分からなくなる。
+
+### メモがあれば棚卸しする
+
+選んだスキルに、リポジトリごとのメモ（`repo-notes/<repo_id>/`）があるかを、アンブレラのルートで見る。
+
+```text
+skill-tools notes list <スキル名> --source local --repo .
+```
+
+`(no repo notes)` なら手順 2 へ進む。カタログ未登録のスキル（`maintenance/plugin/` など）は `notes` で引けず、メモも配られないので飛ばす。
+
+メモがあれば、`skill-tools notes show <スキル名> --from <repo_id> --source local --repo .` で 1 件ずつ読み、[repo-notes.md の「棚卸し」](../../../../tools/skill-tools/docs/repo-notes.md#棚卸し元のスキルを管理する側)の表で、本文へ移す・確かめ直す・消す・残す のどれかに決める。
+
+- 手順 4 の判定が `ok` でも行う。メモの状態は判定に入れない。
+- 消す・書き換えると決めたものは、ユーザーに一覧を見せて了承を得てから変える。ほかのリポジトリの事情（無くなったか、まだ使っているか）は、ここからは確かめられないことがある。確かめられなければ残す。
+- メモだけの変更では `meta.version` を上げない。スキルの改善とは別のコミットにする（手順は [committing](../committing/SKILL.md)）。
+- 本文へ移すときは本文の変更になるので、判定が `ok` でも「5. 改善」の 1・2・4 に従い、メモを消すのも同じコミットに入れる。
 
 ## 2. シナリオを作る
 
