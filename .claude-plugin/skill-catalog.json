@@ -173,42 +173,42 @@
     {
       "path": "skills/plugins/ai-tools-knowledge/skills/cursor-cli-docs",
       "name": "cursor-cli-docs",
-      "description": "Use when answering questions about the Cursor CLI (`agent` command, formerly `cursor-agent`) — options, subcommands, sandbox/approval flags, MCP config, worktrees, etc. Grounds answers in the CLI's own `--help` output instead of training-data memory, which may be stale."
+      "description": "Use when answering questions about the legacy Cursor CLI (`agent` command, also `cursor-agent`; not the newer `grok`) — options, subcommands, sandbox/approval flags, MCP config, worktrees, etc. Grounds answers in the CLI's own `--help` output instead of training-data memory, which may be stale."
     },
     {
       "path": "skills/plugins/ai-tools-knowledge/skills/cursor-cli-use",
       "name": "cursor-cli-use",
-      "description": "Use when delegating a coding or analysis task to the Cursor CLI (`agent`, formerly `cursor-agent`) as a one-shot, non-interactive worker — for example offloading bulk/mechanical work to a cheaper Cursor model, or restricting a task to read-only exploration. Not for interactive/REPL agent sessions, and not for looking up CLI flags or docs (use cursor-cli-docs / cursor-docs for that)."
+      "description": "Use when delegating a coding or analysis task to the legacy Cursor CLI (`agent`, also `cursor-agent`; not the newer `grok`) as a one-shot, non-interactive worker — for example offloading bulk/mechanical work to a cheaper Cursor model, or restricting a task to read-only exploration. Not for interactive/REPL agent sessions, and not for looking up CLI flags or docs (use cursor-cli-docs / cursor-docs for that)."
     },
     {
       "path": "skills/plugins/ai-tools-knowledge/skills/cursor-docs",
       "name": "cursor-docs",
-      "description": "Use when answering questions about Cursor (the AI code editor) — features, settings, Agent mode, Plan mode, rules, skills, subagents, hooks, MCP, cloud agents, models & pricing, integrations, etc. Grounds answers in the latest official docs (cursor.com/docs) instead of training-data memory, which may be stale."
+      "description": "Use when answering questions about Cursor, now called Grok Build — the desktop Agents Window (`.cursor/`) and what its official docs say about features, settings, Agent mode, Plan mode, rules, skills, subagents, hooks, MCP, cloud agents, SDK, models & pricing, integrations, etc. Grounds answers in the latest official docs (docs.grok.com/build, formerly cursor.com/docs) instead of training-data memory, which may be stale. Not for the flags of the legacy CLI (`agent` / `cursor-agent`; use cursor-cli-docs)."
     },
     {
       "path": "skills/plugins/ai-tools-knowledge/skills/cursor-logs",
       "name": "cursor-logs",
-      "description": "Cursor（IDE と CLI の cursor-agent/agent）のローカルに残るチャット・エージェント会話ログ （projects/*/agent-transcripts の JSONL、CLI の chats/store.db、IDE の state.vscdb）の 所在・保存系統・レコード構造・プロジェクトとの対応・安全な読み方・秘密情報の扱いを説明する。 「Cursor の過去の会話を探したい」「Cursor のログを集計・解析したい」「Cursor の会話履歴が どこに保存されるか知りたい」「transcript に時刻やモデルが無い理由を知りたい」ときに使う。 ルールやエージェント機能など Cursor の機能全般は対象外（cursor-docs を使う）。"
+      "description": "Cursor（現 Grok Build の Agents Window・IDE と、旧 CLI の cursor-agent/agent）のローカルに残るチャット・エージェント会話ログ （projects/*/agent-transcripts の JSONL、CLI の chats/store.db、IDE の state.vscdb）の 所在・保存系統・レコード構造・プロジェクトとの対応・安全な読み方・秘密情報の扱いを説明する。 「Cursor の過去の会話を探したい」「Cursor のログを集計・解析したい」「Cursor の会話履歴が どこに保存されるか知りたい」「transcript に時刻やモデルが無い理由を知りたい」ときに使う。 ルールやエージェント機能など Cursor の機能全般は対象外（cursor-docs を使う）。"
     },
     {
       "path": "skills/plugins/ai-tools-knowledge/skills/cursor-memory",
       "name": "cursor-memory",
-      "description": "Guides placement and authoring of Cursor persistent Agent guidance — project rules (.cursor/rules/*.mdc), AGENTS.md, CLAUDE.md, User Rules, and Team Rules. Use when deciding what belongs in each mechanism, writing or editing rule files, configuring alwaysApply/globs/description, setting up nested AGENTS.md, migrating from .cursorrules, or troubleshooting why a rule is not applied. Not for Agent Skills (use cursor-skill-use) or general Cursor features (use cursor-docs)."
+      "description": "Guides placement and authoring of persistent Agent guidance for Cursor, now the Agents Window of Grok Build — project rules (.cursor/rules/*.mdc), AGENTS.md, CLAUDE.md, User Rules, and Team Rules. Use when deciding what belongs in each mechanism, writing or editing rule files, configuring alwaysApply/globs/description, setting up nested AGENTS.md, migrating from .cursorrules, or troubleshooting why a rule is not applied. Not for Agent Skills (use cursor-skill-use) or general Cursor features (use cursor-docs)."
     },
     {
       "path": "skills/plugins/ai-tools-knowledge/skills/cursor-plugin-use",
       "name": "cursor-plugin-use",
-      "description": "Use when installing, creating, managing, or distributing Cursor plugins (the AI code editor) — plugin structure, the `.cursor-plugin/plugin.json` manifest, bundled components (rules, skills, agents, commands, MCP servers, hooks), local testing from `~/.cursor/plugins/local`, publishing to the Cursor Marketplace, team and Enterprise marketplaces, plugin installation modes, and managing installed plugins from Customize. Not for Agent Skills authoring details (use cursor-skill-use) or general Cursor features (use cursor-docs)."
+      "description": "Use when installing, creating, managing, or distributing plugins for Cursor, now the Agents Window of Grok Build — plugin structure, the `.cursor-plugin/plugin.json` manifest, the Agent Plugins open standard (root `plugin.json`), bundled components (rules, skills, agents, commands, MCP servers, hooks), local testing from `~/.cursor/plugins/local`, publishing to the Cursor Marketplace, team and Enterprise marketplaces, plugin installation modes, and managing installed plugins from Customize. Not for Agent Skills authoring details (use cursor-skill-use) or general Cursor features (use cursor-docs)."
     },
     {
       "path": "skills/plugins/ai-tools-knowledge/skills/cursor-sdk-use",
       "name": "cursor-sdk-use",
-      "description": "Use when building, reviewing, or troubleshooting Python applications that call Cursor agents through the Cursor SDK (`cursor-sdk`) — including local or cloud agents, sync or async clients, streaming, multi-turn sessions, MCP, custom tools, subagents, hooks, sandboxing, persistence, artifacts, and retries. Use the official Cursor Python SDK documentation through the cursor-docs workflow because the SDK API, models, and runtime behavior can change."
+      "description": "Use when building, reviewing, or troubleshooting Python applications that call Cursor (now Grok Build) agents through the Grok Build SDK, still published as `cursor-sdk` — including local or cloud agents, sync or async clients, streaming, multi-turn sessions, MCP, custom tools, subagents, hooks, sandboxing, persistence, artifacts, and retries. Use the official Python SDK documentation through the cursor-docs workflow because the SDK API, models, and runtime behavior can change."
     },
     {
       "path": "skills/plugins/ai-tools-knowledge/skills/cursor-skill-use",
       "name": "cursor-skill-use",
-      "description": "Use when using, creating, or managing Agent Skills in Cursor (the AI code editor) — invoking skills, placing and writing SKILL.md, frontmatter fields (name/description/paths/disable-model-invocation/metadata), skill discovery locations, scoping skills to files, built-in skills, installing from GitHub, migrating rules or slash commands to skills, and bundling skills into plugins. Not for Cursor CLI flags (use cursor-cli-docs) or general Cursor features (use cursor-docs)."
+      "description": "Use when using, creating, or managing Agent Skills in Cursor, now the Agents Window of Grok Build — invoking skills, placing and writing SKILL.md, frontmatter fields (name/description/paths/disable-model-invocation/metadata), skill discovery locations, scoping skills to files, built-in skills, installing via plugins, migrating rules or slash commands to skills, and bundling skills into plugins. Not for Cursor CLI flags (use cursor-cli-docs) or general Cursor features (use cursor-docs)."
     },
     {
       "path": "skills/plugins/ai-tools-knowledge/skills/github-copilot-docs",

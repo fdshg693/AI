@@ -181,7 +181,7 @@ tools:
     readme:
       config_dirs:
         - path: .cursor
-          description: "Cursor が読む設定フォルダ。`.cursor/rules/` はネストした AGENTS.md と重複するため意図的に空（理由は `.cursor/README.md` 参照）。プラグインは `skills/plugins/ai-tools-knowledge`（`.cursor-plugin/plugin.json` を同梱）"
+          description: "Grok Build（旧 Cursor）の Agents Window と旧 CLI（`agent`）が読む設定フォルダ。`.cursor/rules/` はネストした AGENTS.md と重複するため意図的に空（理由は `.cursor/README.md` 参照）。プラグインは `skills/plugins/ai-tools-knowledge`（`.cursor-plugin/plugin.json` を同梱）"
     plugins: []
     rules_from_agents_md:
       output_dir: .cursor/rules
