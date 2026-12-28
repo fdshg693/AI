@@ -57,6 +57,7 @@ steps:
 - **`main` に入れる前の条件**: 使っている全端末の `skill-tools` が 0.5.3 以降であること（`skill-tools --version`）。それより古い版は、GitHub の `main` を source にするとスキルの一覧も出せなくなる。この端末は 0.48.2 で問題ない。ほかの端末はユーザーに確かめる。
 - `test_precommit_boundary.py` の 3 件は、サブモジュールが遅れているときにアンブレラの生成が止まることを守るテストなので、消さない。今は `registry/repo-hooks.yaml` の変更で `registry-compat` だけを動かしている。削除後に同じ変更で動くタスクは無くなるので、止まる 2 件は `registry/ai-tools.yaml` の変更で起こす。止まらない 1 件は、この小さいテスト環境ではマーケットプレイスの生成が動かないので、`preflight` だけを実行して成功を見る。
 - `test_registered_cli_versions.py` は変更前から `automation`・`claude-docker`・`issue-to-pr` の 3 件が失敗する（2026-12-29 に確認）。これ以外の失敗が無いことを合格とする。
+- `tools` のプラン `registry-only` は 2026-12-29 に終わった（`skill-tools` 0.49.0・`agents-rules` 0.2.0）。着手の条件は満たしている。
 - 消す前に、ルートの 3 ファイルと `registry/` の差が先頭の生成ヘッダーだけであることを確かめる。
 
 ## ルール更新ポイント
