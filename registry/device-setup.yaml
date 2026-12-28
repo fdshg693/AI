@@ -627,21 +627,22 @@ items:
       local_configs: [workflow/automation/config/github-issue.yaml]
 
   - id: workflow-playwright-app
-    title: playwright-app の API キー
+    title: playwright-app の設定
     why: AI を使う機能がエラーになる
     level: optional
     scope: checkout
     when:
       note: "`playwright-app` を使う"
     checks:
+      - file: workflow/playwright-app/config.toml
       - any_of:
           - env: OPENAI_API_KEY
           - config_key: { file: workflow/playwright-app/.env, keys: [OPENAI_API_KEY] }
-    fix: 見本から `.env` を作り、`OPENAI_API_KEY` を入れる
+    fix: "`workflow/playwright-app/` で `just env` を実行して `config.toml` と `.env` を作り、`OPENAI_API_KEY` を入れる"
     by_user: true
     doc: workflow/playwright-app/README.md
     covers:
-      local_configs: [workflow/playwright-app/.env]
+      local_configs: [workflow/playwright-app/config.toml, workflow/playwright-app/.env]
 
   - id: workflow-site-review
     title: site-review が使う playwright-cli
