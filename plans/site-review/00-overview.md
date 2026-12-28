@@ -7,8 +7,8 @@ steps: # 上から実行順
   02-first-review: done
   03-dogfood-first: done
   04-accumulate: done
-  06-dogfood-long: in-progress
-  99-wrap-up: todo
+  06-dogfood-long: done
+  99-wrap-up: paused # 報告し、行き先と削除の返事を待っている
 ---
 
 # サイト評価ツール（workflow/site-review）
