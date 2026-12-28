@@ -32,4 +32,7 @@ templates/starter/*/STARTER.md
 templates/**/docs/vault-schema.md
 templates/**/vault/scopes/*/dashboard.md
 templates/core/practice-review/references/index.md
+# usecases の記録と見本。列幅をそろえると、1 つのセルを直しただけで表全体が差分になる（templates/core/usecases/guides/recording.md）
+templates/core/usecases/references/
+templates/usecases/
 tools/skill-tools/docs/cli-reference.md
