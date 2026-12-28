@@ -65,7 +65,7 @@ status: stable
 | `my-agents-key`<br>`my-agents` の API キー | `my-agents` を入れた | `my-agents` がエラーになる | 環境変数 `OPENAI_API_KEY` を設定する（**本人が行う**） | [手順](../../tools/llm/my-agents/AGENTS.md) |
 | `notify-helper`<br>macOS の通知ヘルパー | macOS で、フック `notify` を入れた | 通知は出るが、応答しても消えずに残る | エージェントごとに `just --justfile agent-compat/hooks/agent-tooling/justfile notify-helper-mac <agent>` を実行し、通知を許可する（**本人が行う**） | [手順](../../maintenance/docs/hook-distribution.md) |
 | `gh-aw`<br>gh-aw（GitHub CLI の拡張） | すべて | `.github/workflows/*.md` を変えたコミットで、`.lock.yml` を作り直せずに止まる。版が違うと、生成物の差分が広がる | `just --justfile .github/workflows/justfile install` | [手順](../../maintenance/docs/gh-actions-lifecycle.md#gh-aw-の版) |
-| `workflow-site-review`<br>site-review が使う playwright-cli | `site-review` を使う | 起動時にエラーになる | `pnpm add -g @playwright/cli` で入れる | [手順](../../workflow/site-review/README.md) |
+| `workflow-site-review`<br>site-review が使う playwright-cli | `site-review` を入れた | 起動時にエラーになる | `pnpm add -g @playwright/cli` で入れる | [手順](../../workflow/site-review/README.md#別のリポジトリで使う) |
 
 ### 任意（このリポジトリの clone ごと）
 
@@ -87,7 +87,7 @@ status: stable
 | `workflow-automation-timer`<br>automation の定期実行 | `automation timer` を使う | 登録するジョブが無く、定期実行されない | 見本から `timer.yaml` を作り、`automation timer sync` で登録する（**本人が行う**） | [手順](../../workflow/automation/README.md) |
 | `workflow-automation-issue`<br>automation の ISSUE トリガー | `automation issue` を使う | 起動時にエラーになる | 見本から `github-issue.yaml` を作る（**本人が行う**） | [手順](../../workflow/automation/README.md#issue-トリガー) |
 | `workflow-playwright-app`<br>playwright-app の API キー | `playwright-app` を使う | AI を使う機能がエラーになる | 見本から `.env` を作り、`OPENAI_API_KEY` を入れる（**本人が行う**） | [手順](../../workflow/playwright-app/README.md) |
-| `workflow-site-review-config`<br>site-review の評価の設定 | `site-review run`（課金あり）を使う。`map` だけなら要らない | `site-review run` が起動時にエラーになる | 見本から `config.toml` を作る。`ANTHROPIC_API_KEY` が無ければ claude CLI のログインを使う（**本人が行う**） | [手順](../../workflow/site-review/README.md) |
+| `workflow-site-review-config`<br>site-review の評価の設定 | `site-review run`（課金あり）を使う。`map` だけなら要らない | `site-review run` が起動時にエラーになる | `site-review init` で作る。`ANTHROPIC_API_KEY` が無ければ claude CLI のログインを使う（**本人が行う**） | [手順](../../workflow/site-review/README.md#設定の場所) |
 | `mcps-memo`<br>memo の設定 | MCP サーバー `memo` を手元で動かす | 意味検索が使えない | 見本から `.env` を作り、`OPENAI_API_KEY` を入れる（**本人が行う**） | [手順](../../mcps/memo/README.md) |
 | `mcps-dynamic-prompt`<br>dynamic_prompt の設定（HTTP で動かすとき） | MCP サーバー `dynamic_prompt` を手元で HTTP で動かす | HTTP での起動と認証の設定が入らない。stdio なら無くても動く | 見本から `.env` を作る（**本人が行う**） | [手順](../../mcps/dynamic_prompt/README.md) |
 | `mcps-dynamic-prompt-admin`<br>dynamic_prompt の管理画面の設定 | `dynamic_prompt` の管理画面を手元で動かす | 管理画面にログインできない | 見本から `.env` を作る（**本人が行う**） | [手順](../../mcps/dynamic_prompt/admin-web/README.md) |

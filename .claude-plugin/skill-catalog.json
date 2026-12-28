@@ -688,6 +688,11 @@
       "path": "workflow/_plugin/workflow-tools/skills/agentflow-cli",
       "name": "agentflow-cli",
       "description": "任意のリポジトリで `agentflow-workflows` CLI（旧名 `agentflow`）を使い、コーディングエージェント（Claude・Codex・Cursor・Copilot・Cline・Antigravity）を別セッションで動かす方法を説明する。「agentflow で TODO を反復実行して」「この目標を別セッションのエージェントに最後まで進めさせたい」「タスクごとにモデルやエージェントを切り替えて自動で進めたい」と頼まれたとき、どのワークフロー（minimal_agent・todo_runner・todo_detail_runner）を選ぶか迷うとき、agentflow の実行が途中で止まった理由や過去の実行記録を調べるときに使う。agentflow 自体の改善・ドッグフーディング・ワークフローやコアの追加は対象外。"
+    },
+    {
+      "path": "workflow/_plugin/workflow-tools/skills/site-review-cli",
+      "name": "site-review-cli",
+      "description": "Web サイトを巡回して画面つきの地図（HTML）を作り、移動の分かりやすさとデザインを AI で評価する `site-review` CLI の使い方を説明する。「このサイトの画面を一覧にして」「サイトの地図を作って」「リンク切れや迷いやすい所を探して」「サイトのデザインを評価して」「指摘を直したので、直ったか確かめて」と頼まれたとき、課金される操作とされない操作を区別したいとき、site-review の終了コードやレポートの読み方に迷うときに使う。決まった操作が動くかのテスト（E2E テスト）と、site-review 自体の改善は対象外。"
     }
   ]
 }
