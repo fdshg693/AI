@@ -189,7 +189,7 @@ provides-extras = ["claude", "codex", "cursor", "copilot"]
 
 [[package]]
 name = "agentflow-workflows"
-version = "0.3.53"
+version = "0.3.54"
 source = { editable = "workflow/agentflow-workflows" }
 dependencies = [
     { name = "agentflow" },
