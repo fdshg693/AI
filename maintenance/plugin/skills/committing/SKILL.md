@@ -6,7 +6,7 @@
 # 同梱: scripts/commit.py — git commit をフック付きで実行し、lefthook生ログの代わりに
 # 成功/失敗ジョブと直し方だけを返す。生の git commit は使わない。
 name: committing
-description: Makes a git commit in this repository under lefthook pre-commit/commit-msg via a bundled wrapper that returns only passed/failed jobs and remediations (not lefthook's full execution log), including the two-step commit for files inside a submodule (skills/, tools/, agent-compat/, site/, workflow/, infra/, templates/, mcps/) followed by the umbrella pointer update. Use when the user asks to commit, when lefthook or commitlint rejects a commit, when deciding what to stage versus leave to hooks, or when a commit includes a SKILL.md or tools/ CLI that lefthook cannot fully sync.
+description: Makes a git commit in this repository under lefthook pre-commit/commit-msg via a bundled wrapper that returns only passed/failed jobs and remediations (not lefthook's full execution log), including the two-step commit for files inside a submodule (skills/, tools/, agent-compat/, site/, workflow/, infra/, templates/, mcps/, experiments/, chat-skills/) followed by the umbrella pointer update. Use when the user asks to commit, when lefthook or commitlint rejects a commit, when deciding what to stage versus leave to hooks, or when a commit includes a SKILL.md or tools/ CLI that lefthook cannot fully sync.
 meta:
   tag: []
   requires_repo_tools: lefthook.yml
@@ -17,7 +17,7 @@ meta:
   requires_skills: changing-skills-and-tools
   status: experimental
   description: このリポジトリ固有のgit commit手順（lefthook前提、要約ラッパー同梱、スキル/ツール変更時の下流確認）
-  version: 1.1.23
+  version: 1.1.27
 ---
 
 # このリポジトリでのコミット
@@ -39,7 +39,7 @@ meta:
    - 「DO NOT EDIT MANUALLY」の生成物を手で直しただけの差分（次のコミットでlefthookが上書きする）
 3. **任意でステージ済みのコンテキスト候補を確認する** — `uv run --project agent-compat/hooks/agent-tooling agent-context-check --staged` を実行し、表示された対象の`AGENTS.md` / Claude Ruleを読み直す。これは更新要求や失敗条件ではなく、実装がルールから逸脱していないかを判断するための入口である。Git indexの状態やルールの内容を確認できない場合は、候補の有無だけで変更を決めない。
 4. **スキルまたは `tools/` CLI を含むなら下流を確認する** — lefthook の再生成・整形・辺の整合では、下流スキルの使い方や下流ツールの契約は直らない。`skill-tool-impact` は lefthook に繋いでいない（[skill-tool-relations](../../../docs/skill-tool-relations.md)）。
-   - ステージ済みから対象を取る。`**/SKILL.md` はそのパス。登録済みツール（`tools/`・`agent-compat/`・`workflow/agentflow`）は `repo-tools.yaml` のキーまたは登録済みパス。スクリプトに git 差分から推定するモードは無い
+   - ステージ済みから対象を取る。`**/SKILL.md` はそのパス。登録済みツール（`tools/`・`agent-compat/`・`workflow/agentflow-workflows`）は `repo-tools.yaml` のキーまたは登録済みパス。スクリプトに git 差分から推定するモードは無い
    - 対象ごとに [changing-skills-and-tools](../changing-skills-and-tools/SKILL.md) の手順に従う。チェックリストはここに複製しない
    - 直すべき下流があれば直して同じコミットへ `git add` する。ヒットが無ければ次へ
    - スキルでも登録済みツールでもないコミットでは飛ばす
@@ -52,16 +52,24 @@ meta:
 
    Claude Codeなら`python ${CLAUDE_SKILL_DIR}/scripts/commit.py -m "..."`でもよい。本文が要るときだけ`-m`を2回使う（2つ目が「なぜ」）。件名は1行、[Conventional Commits](https://www.conventionalcommits.org/)（`@commitlint/config-conventional`）。このリポジトリの追加ルールは`commitlint.config.js`のみ: `subject-case`は`start-case` / `pascal-case` / `upper-case`を禁止する（sentence-caseや日本語、固有名詞の先頭大文字は可）。
 
-7. **ラッパーの報告を読む** — `RESULT` / `HOOKS` / （失敗時）`EXCERPT` と `FAILED` の `fix` だけを根拠にする。lefthook生ログは読まない（`--full-output`は調査時だけ）。
+7. **ラッパーの報告を読む** — `RESULT` / `HOOKS` / （失敗時）`EXCERPT` と `FAILED` の `fix` だけを根拠にする。成功時に`WARNINGS`があれば、確かめられなかったリンク・URLなので、自分が足したものが正しいかを見る（コミットのやり直しは要らない）。lefthook生ログは読まない（`--full-output`は調査時だけ）。
 8. **成功後は`STATUS`を見る** — lefthookの`stage_fixed: true`による再生成・整形が残留している場合は、そのファイルだけをステージし、ラッパーで追加コミットする。生成物だけなら`chore(repo): sync generated files after hooks`、整形だけなら`chore(repo): commit hook formatting`を使う。フックがさらに変更した場合も、残留変更がなくなるまで同じ手順を繰り返す。
 9. **pushしない** — ユーザーが明示したときだけ。`main`/`master`への`--force`はしない。
 
 ## サブモジュールの中を変えたとき
 
-`skills/`・`tools/`・`agent-compat/`・`site/`・`workflow/`・`infra/`・`templates/`・`mcps/`・`experiments/` はサブモジュール（[repo-layout](../../../docs/repo-layout.md#サブモジュール)）。中のファイルはアンブレラからはコミットできない。次の 2 段階に分ける。
+`skills/`・`tools/`・`agent-compat/`・`site/`・`workflow/`・`infra/`・`templates/`・`mcps/`・`experiments/`・`chat-skills/` はサブモジュール（[repo-layout](../../../docs/repo-layout.md#サブモジュール)）。中のファイルはアンブレラからはコミットできない。次の 2 段階に分ける。
 
 1. **サブモジュールでコミットする** — そのフォルダへ移り、上の手順 1〜8 をそのリポジトリで行う。detached HEAD なら先に `just branch-switch`（`umbrella.workBranch` の名前。アンブレラと同じ名前のブランチ）。ラッパーは `python ../maintenance/plugin/skills/committing/scripts/commit.py -m "..."`。フックは `maintenance/lefthook/submodule.yml` から来る（未導入なら `just sub-hooks-install`）。
-2. **アンブレラでポインタを更新する** — アンブレラのルートで `git status` を見る。サブモジュールのパス（`M skills` 等）をステージしてラッパーでコミットする。手順 1 のフックはアンブレラに書かず、marketplace・`skill-catalog.json` 等はこのコミットのフックが作る。`uv.lock`も、古くなっていればフックが`uv lock`してステージするので、手でステージしない。サブモジュールに未コミットの変更が残っていると止まるので、先にサブモジュールでコミットするか退避する。件名は `chore(repo): update <submodule> pointer` か、変更の意味が分かる件名にする。
+2. **アンブレラでポインタを更新する** — アンブレラのルートで `git status` を見る。サブモジュールのパス（`M skills` 等）をステージしてラッパーでコミットする。手順 1 のフックはアンブレラに書かず、marketplace・`skill-catalog.json` 等はこのコミットのフックが作る。`uv.lock`も、古くなっていればフックが`uv lock`してステージするので、手でステージしない。サブモジュールに自分の未コミットの変更が残っていると止まるので、先にサブモジュールでコミットするか退避する。件名は `chore(repo): update <submodule> pointer` か、変更の意味が分かる件名にする。
+
+プランに従う作業では、手順 2 をサブモジュールのコミットごとには行わない。ステップの完了時・中断時と push の前にまとめる（[plans/AGENTS.md](../../../../plans/AGENTS.md#導入先固有の運用)）。
+
+手順 2 が、自分の触っていないサブモジュールで止まったとき:
+
+- コミット済みで、ポインタが遅れているだけなら、そのポインタも一緒にステージして進めてよい。
+- 未コミットの変更なら、自分のものでない限りコミットも退避もしない。終わるのを待つか、ユーザーに相談する。
+- サブモジュールの `plans/` だけの差では止まらない。
 
 アンブレラ側のファイル（`registry/`・`maintenance/` 等）も同じ変更に含まれるなら、手順 2 のコミットに一緒に入れる。push する場合は、ユーザーの指示があってから、サブモジュールを先に push する。
 
@@ -106,6 +114,7 @@ chore(tools): sync generated files for the grepapp addition
 - secretlint
 - ステージした`plans/`のプランの`lint_plans.py`検査
 - ステージした変更で新しく切れたローカルリンクの検査（`text-links-check`。`textgraph check --staged`）
+- secretlintの後に、ステージした文書で新しく増えたURLの切れの検査（`check new URLs`。ネットワークを使う。確かめられないURLは警告だけ）
 - `commit-msg`のcommitlint
 
 再生成・整形結果は通常は同じコミットに入るが、成功後に残留した場合は生成物・整形結果として追加コミットする。失敗しても作業ツリーへの書き込みが残ることがあるので、再試行前に必ず`STATUS`（または`git status`）を見る。
@@ -127,6 +136,7 @@ chore(tools): sync generated files for the grepapp addition
 | commitlintが件名を拒否                                                                                                                                                                               | 上の「件名」に合わせて書き直す。`Start Case` / `PascalCase` / 全大文字件名は不可                                                                                                                |
 | secretlintがヒット                                                                                                                                                                                   | 秘密をファイルから除き、履歴に載せない。フックを飛ばして通さない                                                                                                                                |
 | `text-links-check`がリンク切れを報告                                                                                                                                                                 | `EXCERPT`の`文書:行`を直してステージする。`untracked`はリンク先の`git add`し忘れ、`stale-pointer`はサブモジュールの`git add`し忘れ。移動で切れたものは`textgraph fix --changed --apply`で直せる |
+| `check new URLs`がURLの切れを報告                                                                                                                                                                    | `EXCERPT`の`文書:行`のURLを、開いて確かめた後継に直すか消してステージする。わざと架空にしたURLは、バッククォートで囲むか`.textgraph.toml`の`ignore_urls`に足す                                  |
 | 生成物やフォーマットで差分が増えただけ                                                                                                                                                               | lefthookが直している。`STATUS`で確認し、意図しないファイルだけ戻す                                                                                                                              |
 | `has unstaged changes` / `CATALOG.md must be regenerated` / `path-limited commit` / `HEAD is not the gitlink staged` / `has uncommitted or untracked changes` / `not checked out` / `uv lock failed` | フックは変更を残さずに止めている。[lefthook-automation の「止まったときの対処」](../../../docs/lefthook-automation.md#止まったときの対処)                                                       |
 | `コミットに入るサブモジュールが汚れている`（ラッパー）／`Failed to save unstaged changes`（lefthook）                                                                                                | 挙がったサブモジュールの変更・未追跡ファイルをその中でコミットするか退避する。`HEAD`が違うなら`git add <サブモジュール>`でステージし直す。自分の変更でなければ捨てず、ユーザーに確認する        |

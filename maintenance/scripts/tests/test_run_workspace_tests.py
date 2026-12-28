@@ -3,6 +3,7 @@ from __future__ import annotations
 import datetime as dt
 import subprocess
 import sys
+import tomllib
 from pathlib import Path
 
 import pytest
@@ -86,6 +87,23 @@ def test_workers_are_passed_only_to_members_with_xdist(tmp_path, pyproject, work
     command = rwt.pytest_command(tmp_path, workers)
     assert (command[-4:] == ["-n", "4", "--dist", "worksteal"]) is parallel
     assert ("-n" in command) is parallel
+
+
+def test_packages_outside_the_workspace_bring_their_own_dependencies(tmp_path):
+    (tmp_path / "pyproject.toml").write_text(
+        '[project]\nname = "x"\n[project.optional-dependencies]\nbuild = ["b"]\n'
+        '[dependency-groups]\ndev = ["pytest>=9"]\n',
+        encoding="utf-8",
+    )
+    command = rwt.pytest_command(tmp_path, None, standalone=True)
+    assert command[:3] == ["uv", "run", "--no-project"]
+    assert f"{tmp_path}[build]" in command
+    assert command[command.index("--with") + 1] == "pytest>=9"
+
+
+def test_standalone_packages_are_the_excluded_ones():
+    data = tomllib.loads((rwt.REPO_ROOT / "pyproject.toml").read_text(encoding="utf-8"))
+    assert set(rwt.STANDALONE_DIRS) <= set(data["tool"]["uv"]["workspace"]["exclude"])
 
 
 def test_paths_and_skip_cannot_be_combined():

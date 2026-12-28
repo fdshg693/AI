@@ -58,7 +58,7 @@ fields:
     description: "事前にインストールが要る外部ツール"
     format: "インストール手段のカンマ区切り"
     default: "none"
-    example: "uv tool install --editable tools/llm/aim"
+    example: "cd tools/llm/aim && pnpm add -g ."
 
   dependencies:
     description: "スキル内スクリプトが使うライブラリ依存と、このリポジトリ外の外部コマンド（gh, git, uv, python 等）"

@@ -386,7 +386,7 @@ importers:
         specifier: ^89.0.0
         version: 89.0.0(graphql@17.1.0)
 
-  tools/llm/aim2:
+  tools/llm/aim:
     dependencies:
       '@ai-sdk/anthropic':
         specifier: ^4.0.108

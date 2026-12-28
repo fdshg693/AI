@@ -49,7 +49,7 @@ jobs:
 
       - name: Test local config check
         working-directory: maintenance/scripts
-        run: uv run pytest -q tests/test_check_local_configs.py tests/test_check_needs.py tests/test_check_device_setup.py tests/test_generate_device_setup_doc.py tests/test_check_model_refs.py tests/test_model_refresh_report.py tests/test_repo_git.py tests/test_check_yaml_keys.py tests/test_check_plans.py tests/test_check_text_links.py tests/test_check_versions.py tests/test_update_locks.py tests/test_dependency_refresh_report.py
+        run: uv run pytest -q tests/test_check_local_configs.py tests/test_check_needs.py tests/test_check_device_setup.py tests/test_generate_device_setup_doc.py tests/test_check_model_refs.py tests/test_model_refresh_report.py tests/test_repo_git.py tests/test_check_yaml_keys.py tests/test_check_plans.py tests/test_plans_list.py tests/test_check_text_links.py tests/test_check_text_urls.py tests/test_check_versions.py tests/test_update_locks.py tests/test_dependency_refresh_report.py
 
       - name: Local config files are untracked and only examples are committed
         working-directory: maintenance/scripts
@@ -75,8 +75,9 @@ jobs:
         working-directory: maintenance/scripts
         run: uv run python -m check.check_versions
 
-      - name: Plans follow the plans template
-        run: uv run --no-project --python 3.13 python plans/lint_plans.py plans
+      - name: Plans of every repository follow the plans template
+        working-directory: maintenance/scripts
+        run: uv run python -m check.check_plans --all
 
       - name: No broken local links in the documents of any repository
         working-directory: maintenance/scripts
@@ -127,7 +128,8 @@ jobs:
         working-directory: maintenance/scripts
         run: uv run python -m check.run_workspace_tests --skip-separate-jobs
 
-  # Too slow to share the job above. 4 workers: the CPUs of a standard runner.
+  # workflow/agentflow-workflows: its auto_refactor tests are too slow to share the job above.
+  # The job name is a required check on GitHub. 4 workers: the CPUs of a standard runner.
   auto-refactor-tests:
     runs-on: ubuntu-latest
     timeout-minutes: 15
@@ -140,12 +142,45 @@ jobs:
       - name: Set up uv
         uses: astral-sh/setup-uv@v7
 
+      # auto_refactor formats changed Markdown with `pnpm exec prettier`.
+      - name: Set up pnpm
+        uses: pnpm/action-setup@v6
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: '26'
+
       - name: Install the workspace
         run: uv sync --all-packages --locked
 
-      - name: Test maintenance/auto-refactor
+      - name: Test workflow/agentflow-workflows
         working-directory: maintenance/scripts
-        run: uv run python -m check.run_workspace_tests --workers 4 maintenance/auto-refactor
+        run: uv run python -m check.run_workspace_tests --workers 4 workflow/agentflow-workflows
+
+  # Installs each repository kit (templates/core/kit-*) into an empty repository, and the checks
+  # they share into existing ones, and breaks their rules one by one. Downloads Terraform providers, so it is not in the jobs above.
+  repo-kits:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Check out repository with submodules
+        uses: actions/checkout@v6
+        with:
+          submodules: recursive
+
+      # The versions the kit itself hands out.
+      - name: Install the tools of the kits
+        uses: jdx/mise-action@v5
+        with:
+          working_directory: templates/core/kit-terraform-aws/references
+
+      - name: Install skill-tools
+        run: uv tool install --python 3.13 ./tools/skill-tools
+
+      - name: Install the kits and break their rules
+        working-directory: templates
+        run: uv run --no-project --python 3.13 core/check_kits.py
 
   # Not in the uv workspace, and the tools repository has no pnpm workspace of its own.
   npminspect:
@@ -180,3 +215,37 @@ jobs:
         run: |
           pnpm --filter npminspect run build
           node tools/npminspect/dist/cli.js --version
+
+  # Same reason as npminspect. The tests need no API key, .env or models.json.
+  aim:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check out repository with submodules
+        uses: actions/checkout@v6
+        with:
+          submodules: recursive
+
+      - name: Set up pnpm
+        uses: pnpm/action-setup@v6
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: '26'
+          cache: pnpm
+          cache-dependency-path: pnpm-lock.yaml
+
+      - name: Install aim
+        run: pnpm install --frozen-lockfile --filter aim
+
+      - name: Check types
+        run: pnpm --filter aim run typecheck
+
+      - name: Test
+        run: pnpm --filter aim run test
+
+      - name: Build and start the CLI
+        run: |
+          pnpm --filter aim run build
+          node tools/llm/aim/dist/cli.js --version

@@ -28,6 +28,11 @@
 version: 1
 
 entries:
+  maintenance/plugin/skills/skill-dogfooding/SKILL.md:
+    date: 2026-12-26
+    verdict: fixed
+    note: スラッシュ起動を NOT INVOKED と誤報、内側の claude が拒否リストと費用上限の外で動く、--add-dir の例が端末固有のパス、の 3 件を修正
+    fix: umbrella@752bd60
   maintenance/plugin/skills/upstream-docs-sync/SKILL.md:
     date: 2026-12-07
     verdict: fixed

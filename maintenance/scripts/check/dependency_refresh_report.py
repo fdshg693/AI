@@ -283,7 +283,10 @@ def lock_files(paths: Iterable[str]) -> list[str]:
         path
         for path in paths
         if PurePosixPath(path).name in ("uv.lock", "pnpm-lock.yaml")
-        and not path.startswith(("plans/", "templates/"))
+        and not any(
+            PurePosixPath(path).full_match(glob)
+            for glob in ("plans/**", "*/plans/**", "templates/**")
+        )
     )
 
 

@@ -74,7 +74,7 @@ SKILL_MD = ("**/SKILL.md",)
 # Submodule gitlinks as staged in the umbrella by a pointer update. The files
 # inside were already handled by the submodule's own pre-commit; the umbrella
 # only refreshes the aggregate outputs it owns (marketplaces, skill-catalog.json).
-GITLINKS = ("skills", "tools", "agent-compat", "workflow")
+GITLINKS = ("skills", "tools", "agent-compat", "workflow", "chat-skills")
 
 FIX_TASKS = (
     # SKILL.md meta defaults first: the catalog generators below read the frontmatter.
@@ -278,12 +278,12 @@ CHECK_TASKS = (
         call="list",
     ),
     Task(
-        # Lints only the plans the staged files belong to (plans/lint_plans.py --only).
+        # Lints only the plans the staged files belong to (plans/lint_plans.py --only), in
+        # the umbrella and in a submodule. templates/core/plans is not a plan folder.
         "plans-check",
         "check.check_plans",
-        ("plans/**",),
+        ("plans/**", "*/plans/**"),
         call="list",
-        umbrella_only=True,
     ),
     Task(
         # Links that the staged change breaks. Runs on every commit: deleting or moving

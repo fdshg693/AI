@@ -49,14 +49,14 @@ status: stable
 | `skill-tools-config`<br>skill-tools のグローバル設定 | すべて | 手元の clone ではなく既定の GitHub からスキルとフックを入れてしまう | `skill-tools config init` | [手順](../../tools/skill-tools/docs/configuration.md) |
 | `hook-runtime`<br>フックを動かす Python（3.11 以上） | フックを 1 つでも入れた | 起動に失敗するか、一部のフックが何もしないまま終わる | 3.11 以上の Python を、PATH で先に見つかる場所に入れる | [手順](../../maintenance/docs/hook-distribution.md) |
 | `codex-hook-trust`<br>Codex に入れたフックの信頼 | Codex にフックを 1 つでも入れた | 信頼していないフックを Codex が実行しない | Codex の `/hooks` で、入れたフックを信頼する（**本人が行う**） | [手順](../../maintenance/docs/hook-distribution.md) |
-| `hook-aim-key`<br>aim を呼ぶフックの前提（`aim` と OpenRouter のキー） | フック `summarize_read` を入れた、または フック `summarize_webfetch` を入れた、または フック `translate_prompt` を入れた | 要約や翻訳をしないまま素通りする | `aim` を入れ、`OPENROUTER_API_KEY` を設定する（**本人が行う**） | [手順](../../tools/llm/aim/README.md) |
+| `hook-aim-key`<br>aim を呼ぶフックの前提（`aim` と OpenRouter のキー） | フック `summarize_read` を入れた、または フック `summarize_webfetch` を入れた、または フック `translate_prompt` を入れた、または フック `recommend_skills` を入れた | 要約・翻訳・スキルの提示をしないまま素通りする | `aim` を入れ、`OPENROUTER_API_KEY` を設定する（**本人が行う**） | [手順](../../tools/llm/aim/README.md) |
 
 ### 任意
 
 | 項目 | 要る端末 | 無いとどうなるか | 直し方 | 手順 |
 | --- | --- | --- | --- | --- |
 | `web-lookup-keys`<br>web-lookup の API キー | スキル `web-lookup` を入れた | Tavily と Context7 の系統が `unavailable` になる。他の系統は動く | `TAVILY_API_KEY`・`CONTEXT7_API_KEY` を、環境変数か入れたスキルの `.env` に設定する（**本人が行う**） | [手順](../../skills/plugins/web-lookup/skills/web-lookup/README.md) |
-| `openrouter-key`<br>OpenRouter の API キー | `aim` を入れた、または `aim2` を入れた、または `pwq` を入れた、または `pwdo` を入れた | `aim`・`aim2`・`pwdo` と `pwq` の LLM 機能、`skill-tools index` がエラーになるか、その機能だけ使えない | 環境変数 `OPENROUTER_API_KEY` を設定する（**本人が行う**） | [手順](../../tools/llm/aim/README.md) |
+| `openrouter-key`<br>OpenRouter の API キー | `aim` を入れた、または `pwq` を入れた、または `pwdo` を入れた | `aim`・`pwdo` と `pwq` の LLM 機能がエラーになるか、その機能だけ使えない。`skill-tools index` は意味検索を使わず、語彙検索だけになる | 環境変数 `OPENROUTER_API_KEY` を設定する（**本人が行う**） | [手順](../../tools/llm/aim/README.md) |
 | `tav-key`<br>`tav` の API キー | `tav` を入れた | `tav` がエラーになる | `~/.config/tav/config.toml` の `api_key` か、環境変数 `TAVILY_API_KEY` を設定する（**本人が行う**） | [手順](../../tools/web-research/tav-cli/README.md) |
 | `gdevdocs-key`<br>`gdevdocs` の API キー | `gdevdocs` を入れた | `gdevdocs` がエラーになる | `~/.config/gdevdocs/config.toml` の `api_key` か、環境変数 `GDEVDOCS_API_KEY` を設定する（**本人が行う**） | [手順](../../tools/web-research/gdevdocs/README.md#設定) |
 | `azspeech-key`<br>`azspeech` のキーとリージョン | `azspeech` を入れた | `azspeech` がエラーになる | `~/.config/azspeech/config.toml` に `key` と `region` を書く（**本人が行う**） | [手順](../../tools/azspeech/README.md#セットアップキーとリージョン) |
@@ -71,19 +71,18 @@ status: stable
 | 項目 | 要る端末 | 無いとどうなるか | 直し方 | 手順 |
 | --- | --- | --- | --- | --- |
 | `checkout-git-hooks`<br>Git hooks | 開発に使う clone | 生成物の更新と検査がコミット時に走らず、CI で初めて落ちる | `lefthook install && just sub-hooks-install` | [手順](../../README.md) |
-| `checkout-links`<br>Junction・シンボリックリンク | 開発に使う clone | サブモジュールから `plans/` や `registry/` を辿れない | `just links-sync` | [手順](../../maintenance/docs/repo-layout.md) |
+| `checkout-links`<br>Junction・シンボリックリンク | 開発に使う clone | サブモジュールから、共通のスキルや `_umbrella/`（プランのルール・`registry/` など）を辿れない | `just links-sync` | [手順](../../maintenance/docs/repo-layout.md) |
 | `checkout-work-branch`<br>端末の作業ブランチ名 | 開発に使う clone | `just branch-switch` などで毎回ブランチ名を書くことになる | `just branch-work <名前>` | [手順](../../maintenance/docs/branch-and-pr-workflow.md#作業ブランチ名を設定する) |
 | `checkout-agent-hooks`<br>このリポジトリで使うエージェントフックの選択 | 開発に使う clone | フックが入らず、ネストした `AGENTS.md` などが AI に渡らない | 見本の `.claude/skill-tools.hooks.example.yaml` をコピーし、`just hooks-install` | [手順](../../maintenance/docs/hook-distribution.md) |
 | `checkout-project-skills`<br>このリポジトリの作業で使うスキル | 開発に使う clone | コミット手順などのスキルを、名前で呼び出せない | `cp skill-tools.example.yaml skill-tools.yaml && skill-tools skills sync` | [手順](../../README.md) |
 | `checkout-codegraph`<br>CodeGraph の索引と MCP 設定 | 開発に使う clone | `AGENTS.md` が求める `codegraph_explore` を AI が使えない | CLI を入れて `codegraph init` を実行し、`.mcp.json.example` を `.mcp.json` にコピーする | [手順](../../skills/plugins/topics/skills/codegraph-docs/SKILL.md) |
 | `checkout-models-aim`<br>`aim` のモデル一覧 | `aim` を入れた | 起動時にエラーになる | `tools/llm/aim/models.json.example` を `models.json` にコピーする | [手順](../../tools/llm/aim/README.md) |
-| `checkout-models-aim2`<br>`aim2` のモデル一覧 | `aim2` を入れた | 起動時にエラーになる | `tools/llm/aim2/models.json.example` を `models.json` にコピーする | [手順](../../tools/llm/aim2/README.md) |
 | `checkout-models-pwq`<br>`pwq` のモデル一覧 | `pwq` を入れた | 見本のモデル一覧で動き、この端末で選んだモデルにならない | `tools/browser/pwq/models.json.example` を `models.json` にコピーする | [手順](../../tools/browser/pwq/README.md) |
 | `checkout-models-pwdo`<br>`pwdo` のモデル一覧 | `pwdo` を入れた | 見本のモデル一覧で動き、この端末で選んだモデルにならない | `tools/browser/pwdo/models.json.example` を `models.json` にコピーする | [手順](../../tools/browser/pwdo/README.md) |
 | `workflow-claude-docker`<br>claude-docker の設定 | `claude-docker` を使う | 起動時にエラーになる | 見本から `config.toml` と `.env` を作り、`ANTHROPIC_API_KEY` を入れる（**本人が行う**） | [手順](../../workflow/claude-docker/README.md#セットアップ) |
 | `workflow-issue-to-pr`<br>issue-to-pr の設定 | `issue-to-pr` を使う | 起動時にエラーになる | 見本から `config.toml` と `.env` を作り、`ANTHROPIC_API_KEY` を入れる（**本人が行う**） | [手順](../../workflow/issue-to-pr/README.md#セットアップ) |
-| `workflow-agentflow`<br>agentflow の設定 | `agentflow` を入れた | 起動時にエラーになる | 見本から `config.toml` を作る。API キーを使うコアだけ `.env` も作る（**本人が行う**） | [手順](../../workflow/agentflow/AGENTS.md) |
-| `maintenance-auto-refactor`<br>自動リファクタの設定 | このリポジトリで自動リファクタを回すときだけ | `auto-refactor run` が起動時にエラーになる | 見本から `config.toml` を作る。`ANTHROPIC_API_KEY` が無ければ claude CLI のログインを使う（**本人が行う**） | [手順](../../maintenance/auto-refactor/README.md) |
+| `workflow-agentflow-workflows`<br>agentflow-workflows の設定 | `agentflow-workflows` を入れた | 起動時にエラーになる | 見本から `config.toml` を作る。API キーを使うコアだけ `.env` も作る（**本人が行う**） | [手順](../../workflow/agentflow-workflows/AGENTS.md) |
+| `workflow-auto-refactor`<br>自動リファクタの設定 | このリポジトリで自動リファクタを回すときだけ | `just auto-refactor run` が起動時にエラーになる | 見本から `config.toml` を作る。`ANTHROPIC_API_KEY` が無ければ claude CLI のログインを使う（**本人が行う**） | [手順](../../workflow/agentflow-workflows/src/agentflow_workflows/auto_refactor/README.md) |
 | `workflow-automation-timer`<br>automation の定期実行 | `automation timer` を使う | 登録するジョブが無く、定期実行されない | 見本から `timer.yaml` を作り、`automation timer sync` で登録する（**本人が行う**） | [手順](../../workflow/automation/README.md) |
 | `workflow-automation-issue`<br>automation の ISSUE トリガー | `automation issue` を使う | 起動時にエラーになる | 見本から `github-issue.yaml` を作る（**本人が行う**） | [手順](../../workflow/automation/README.md#issue-トリガー) |
 | `workflow-playwright-app`<br>playwright-app の API キー | `playwright-app` を使う | AI を使う機能がエラーになる | 見本から `.env` を作り、`OPENAI_API_KEY` を入れる（**本人が行う**） | [手順](../../workflow/playwright-app/README.md) |

@@ -25,7 +25,7 @@ status: stable
 | 設定の不足         | `skill-tools doctor`（この端末に足りない API キー・設定ファイル・前提 CLI。何も変更しない）                                                                                                                                          |
 | インストール数     | `skill-tools projects report`（スキル・フックごとの今の導入数・管理外のコピー・累計回数。この PC だけ。呼び出し回数ではない）                                                                                                        |
 | 使った場所の台帳   | `skill-tools projects list` / `scan` / `prune` / `forget`（skill-tools を使ったプロジェクトの一覧。この PC だけ）                                                                                                                    |
-| フィードバック     | `skill-tools feedback add <対象>` で記録、`skill-tools feedback list` / `feedback resolve`（対象の版と修正済みかの確認・記録）                                                                                                       |
+| フィードバック     | `skill-tools feedback add <対象>` で記録、`skill-tools feedback list` / `feedback resolve`（対象の版と修正済みかの確認・記録）。届いた分も読むのは `feedback list --cloud`（0.35.0 以降。AWS の権限が要る）                          |
 
 取得元（source）はローカルclone（`source.type: local`）か GitHub（`source.type: github`、既定は `fdshg693/ai@main`）で、どちらでも同じ規約でリポジトリを読む。CLIの使い方・設定・終了コードの詳細は [tools/skill-tools/README.md](../../tools/skill-tools/README.md)（入口）と [tools/skill-tools/docs/](../../tools/skill-tools/docs/)（詳細。新しいコマンド・設定の説明もここに書く）と、コンパニオンスキル `tools/_plugin/my-tools/skills/skill-tools-cli` が正本である。このドキュメントは「**skill-tools が読めるように、リポジトリ側が何をどう置いているか**」だけを扱う。
 
@@ -68,7 +68,7 @@ SSOT yaml は `registry/` に置く。skill-tools は `registry/<name>` を先�
 
 検索用インデックスの埋め込み入力は `name` と `description` だけで、本文はローカルのlexical検索（BM25）にのみ使う。つまり **`description` の書き方がそのまま意味検索の当たりやすさになる**。書き方は `skills/plugins/cc-knowledge/skills/writing-skill/bestpractices.md`、`meta:` フィールドは [skill-meta-fields](./skill-meta-fields.md) に従う。
 
-フック・ツール・テンプレートも同じインデックスに入り、それぞれの `description` が意味検索の入力になる（ツールとテンプレートは、フォルダ直下の `README.md` も語彙検索に使う。README は埋め込み API に送らない）。`hook.yaml` の `description` と、`repo-tools.yaml` の locator が指す概要、`template.toml` の `description` は、一行で何ができるかが分かるように書く。スキルと違い、フック・ツール・テンプレートのカタログが読めないときは、`index build` は警告してその種類だけを飛ばす。
+フック・ツール・テンプレートも同じインデックスに入り、それぞれの名前と `description` が意味検索と語彙検索の入力になる（`OPENROUTER_API_KEY` が無い環境では語彙検索だけなので、探す人が使う語をそのまま入れる。ツールとテンプレートは、フォルダ直下の `README.md` も語彙検索に使う。README は埋め込み API に送らない）。`hook.yaml` の `description` と、`repo-tools.yaml` の locator が指す概要、`template.toml` の `description` は、一行で何ができるかが分かるように書く。スキルと違い、フック・ツール・テンプレートのカタログが読めないときは、`index build` は警告してその種類だけを飛ばす。
 
 ### 3. `site/skills-site/site-overrides.yaml` — 公開除外
 
@@ -80,7 +80,7 @@ skills-site と同じ除外設定を skill-tools も尊重する。`exclude.sour
 
 - `path` は実在するツールフォルダであること。
 - `install` はリポジトリルートで実行されるコマンド文字列（`uv tool install --editable tools/...` 等）。リポジトリ相対パスを使うため、`tools install` は local source でのみ動く。
-- `description` は概要の取得元 locator（例: `tools/llm/aim/pyproject.toml#project.description`）。検索の入力にもなる。壊れていると `tools list` がエラーで止まり、`index build` はツールを全件飛ばす。
+- `description` は概要の取得元 locator（例: `tools/llm/aim/package.json#description`）。検索の入力にもなる。壊れていると `tools list` がエラーで止まり、`index build` はツールを全件飛ばす。
 
 登録ルールと整合チェックは [repo-tools-config](./repo-tools-config.md)、概要・版数のSSOTは [tool-conventions](./tool-conventions.md) を参照。
 
@@ -91,6 +91,8 @@ skills-site と同じ除外設定を skill-tools も尊重する。`exclude.sour
 - `repo-hooks.yaml` の `catalog` はこのファイル相対、カタログ内のパスはカタログのディレクトリ相対。カタログが参照するファイルはすべてコミット済みの生成物であること（GitHub source はツリー上のファイルしか取れない）。
 - `repo-hooks.yaml` が無い source は「フック0件」でエラーにしない。形式違反・参照切れは終了コード `2`。
 - `hook.yaml` の `distributable: false` は外部配布しない（`hooks list --all` でだけ見える）。`requires_tools` は `repo-tools.yaml` のキー。
+- `schemaVersion` は 2。版 2 で、フックのエージェントごとに `onError`（`pass` / `deny`）が必須になった。`skill-tools` は 0.36.0 から版 1 と 2 を読み、それより前の版は版 2 で `hooks` のコマンドが終了コード `2` になる。GitHub source は `main` を読むので、版を上げた変更を push する前に、使う端末の skill-tools を上げておく。
+- `onError: pass` のフックは、ファイルが無くてもツールを止めないコマンドで登録する。版 1 では `deny` かどうか分からないので、コマンドを変えない。形は [docs/hooks.md](../../tools/skill-tools/docs/hooks.md#ファイルが無いとき)。同じ形を `agent-hook-kit snippet` も作るので、両方のテストの期待値を一緒に直す。
 - カタログの形（`schemaVersion`）を変えたら、`tools/skill-tools/skill_tools/hooks/catalog.py` とテストも同時に直す。
 
 フックの記録は manifest schema v2 の `hooks` 配列に入る（スキルは `entries`）。v1 manifest はそのまま読めて次の書き込みで v2 になる。v2 manifest を知らない古い skill-tools は「unsupported」として変更を拒否するので、利用者側で skill-tools を更新してもらう。
@@ -127,6 +129,16 @@ skills-site と同じ除外設定を skill-tools も尊重する。`exclude.sour
 
 スキルに同梱物を足すときは、「git管理されているか」「このポリシーで落ちないか」を確認する。`uv run --project` で同梱CLIを動かすスキルが `uv.lock` をコミットしているのはこのためである。
 
+### 9. スキルの `repo-notes/` — リポジトリごとのメモ
+
+スキルのフォルダの `repo-notes/<repo_id>/<名前>.md` は、そのスキルを使うリポジトリごとのメモとして扱う（0.44.0 から。試験的）。導入先には自分の `repo_id` の分と、設定 `repo_notes.include` で選んだ分だけが入る（[configuration.md](../../tools/skill-tools/docs/configuration.md#repo_notes)）。
+
+- 置くのは `<repo_id>`（小文字の `owner/repo` など）のフォルダの直下の Markdown だけ。サブフォルダを作らない。ほかの置き方・ほかの種類のファイルは配らない。
+- `repo-notes/` の下の `SKILL.md` は、スキルとして登録しない。
+- メモだけの変更では `meta.version` を上げない。上げると、そのスキルを入れた全リポジトリに更新が届く。
+- **`tools/skill-tools/.gitignore` の `repo-notes/` の行を消さない。書き方も変えない。** `repo-notes/` を知らない 0.43.x 以前の skill-tools も source のこの行を読むので、これがあればメモを 1 つも配らない。消すと、全リポジトリのメモをすべての導入先に配る。`/repo-notes/` と書くと、古い版は安全でないパターンとして止まる。新しい版は、この行だけをメモに効かせない。
+- このリポジトリは公開なので、push したメモは、フォルダ名のリポジトリ名も含めて公開される。
+
 ## 変更時のチェック
 
 | 変更内容                                 | 確認すること                                                                                             |
@@ -135,6 +147,7 @@ skills-site と同じ除外設定を skill-tools も尊重する。`exclude.sour
 | スキルの追加/移動/リネーム               | frontmatter の `name`/`description`                                                                      |
 | スキルを外部に見せたくない               | `site/skills-site/site-overrides.yaml`                                                                   |
 | `tools/` にCLIを追加                     | `repo-tools.yaml` の `path`/`install`/`description`、`tools list`                                        |
+| スキルに `repo-notes/` を足す            | `tools/skill-tools/.gitignore` に `repo-notes/` の行が残っていること、公開してよい内容か                 |
 | スキルに同梱ファイル（lockfile等）を足す | `tools/skill-tools/.gitignore` と `.skill-tools` の `include:`                                           |
 | フックの追加/変更                        | `hook.yaml` と `build/entries.py` の `ENTRIES`、`generate` 後の `catalog.json`、`skill-tools hooks list` |
 | テンプレートの追加/変更                  | `template.toml` と `CHANGELOG.md`（`templates/core/VERSIONING.md`）、`skill-tools templates list`        |

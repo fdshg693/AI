@@ -35,6 +35,8 @@ rules:
     level: high
   - prefix: skills/plugins/browser/
     level: high
+  - prefix: chat-skills/_plugin/chat-apps-knowledge/
+    level: high
   # medium: own tools and repository layout
   - prefix: tools/_plugin/my-tools/
     level: medium
@@ -56,8 +58,6 @@ rules:
   - prefix: skills/plugins/subagents/
     level: low
   - prefix: skills/plugins/no-code/
-    level: low
-  - prefix: skills/plugins/special/
     level: low
 
 overrides:

@@ -73,6 +73,26 @@ def workspace_dependency_names(data: dict[str, Any]) -> set[str]:
     return workspace_names & dep_names
 
 
+def is_library_only(data: dict[str, Any]) -> bool:
+    """True if the package installs no command, so it cannot be a repo-tools.yaml entry."""
+    project = data.get("project")
+    return isinstance(project, dict) and not (project.get("scripts") or project.get("gui-scripts"))
+
+
+def workspace_members_by_project_name(repo_root: Path) -> dict[str, dict[str, Any]]:
+    """Map normalized [project].name -> pyproject data for every uv workspace member."""
+    root = load_pyproject(repo_root / "pyproject.toml") or {}
+    patterns = root.get("tool", {}).get("uv", {}).get("workspace", {}).get("members", [])
+    members: dict[str, dict[str, Any]] = {}
+    for pattern in patterns:
+        for folder in sorted(repo_root.glob(pattern)):
+            data = load_pyproject(folder / "pyproject.toml")
+            name = project_name(data) if data is not None else None
+            if data is not None and name is not None:
+                members[normalize_package_name(name)] = data
+    return members
+
+
 def tool_keys_by_project_name(
     tools: dict[str, dict[str, Any]],
     repo_root: Path,

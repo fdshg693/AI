@@ -4,7 +4,7 @@ A personal research/experiment repository about AI coding tool configurations an
 
 ## Getting the repository
 
-`skills/`, `tools/`, `agent-compat/`, `site/`, `workflow/`, `infra/`, `templates/`, and `mcps/` are submodules ([AI-skills](https://github.com/fdshg693/AI-skills), [AI-tools](https://github.com/fdshg693/AI-tools), [AI-agent-compat](https://github.com/fdshg693/AI-agent-compat), [AI-site](https://github.com/fdshg693/AI-site), [AI-workflow](https://github.com/fdshg693/AI-workflow), [AI-infra](https://github.com/fdshg693/AI-infra), [AI-templates](https://github.com/fdshg693/AI-templates), [AI-mcps](https://github.com/fdshg693/AI-mcps)). Clone with the submodules.
+`skills/`, `tools/`, `agent-compat/`, `site/`, `workflow/`, `infra/`, `templates/`, `mcps/`, `experiments/`, and `chat-skills/` are submodules ([AI-skills](https://github.com/fdshg693/AI-skills), [AI-tools](https://github.com/fdshg693/AI-tools), [AI-agent-compat](https://github.com/fdshg693/AI-agent-compat), [AI-site](https://github.com/fdshg693/AI-site), [AI-workflow](https://github.com/fdshg693/AI-workflow), [AI-infra](https://github.com/fdshg693/AI-infra), [AI-templates](https://github.com/fdshg693/AI-templates), [AI-mcps](https://github.com/fdshg693/AI-mcps), [AI-experiments](https://github.com/fdshg693/AI-experiments), [AI-chat-skills](https://github.com/fdshg693/AI-chat-skills)). Clone with the submodules.
 
 ```sh
 git clone --recurse-submodules https://github.com/fdshg693/AI.git
@@ -22,7 +22,7 @@ just hooks-install && just sub-agent-hooks-install
 - `just branch-work <name> && just branch-switch --create` — Record this machine's working branch name (e.g. `windows`) in git config and put every repository on it ([branch-and-pr-workflow](maintenance/docs/branch-and-pr-workflow.md))
 - `just agent-compat-sync` — Create the skill copies for Cline, Kilo Code, and Antigravity
 - `cp .claude/skill-tools.hooks.example.yaml ...` / `just hooks-install` / `just sub-agent-hooks-install` — Install the agent hooks in the umbrella and in each submodule. Pick the hooks in the gitignored local config (`hooks.install`); git only has the sample. A submodule is included only after you copy its sample the same way under its `.claude/` ([hook-distribution](maintenance/docs/hook-distribution.md))
-- Local config files are committed only as examples. Copy `.codex/config.example.toml` → `.codex/config.toml`, `.mcp.json.example` → `.mcp.json`, and `tools/llm/aim2/models.json.example` → `tools/llm/aim2/models.json` as needed (also when a pull removed the real file)
+- Local config files are committed only as examples. Copy `.mcp.json.example` → `.mcp.json` and `tools/llm/aim/models.json.example` → `tools/llm/aim/models.json` as needed (also when a pull removed the real file). Create `.codex/config.toml` yourself if you need it
 
 After a pull, run `just sub-init`. For the two-step flow (commit inside the submodule, then update the pointer in the umbrella), see [repo-layout](maintenance/docs/repo-layout.md#サブモジュール).
 
@@ -37,14 +37,15 @@ Individual lists of plugins/skills are covered in each folder's own README or ca
 ### Config/Plugin Roots per AI Tool
 
 Mapping between each AI coding tool's config folder and the folder holding the actual plugins.  
-Skill bodies live in one place only, as Claude Code plugins (`skills/plugins/`, `tools/_plugin/`, `agent-compat/_plugin/`, `workflow/_plugin/`). Other tools' folders only hold marketplace definitions or gitignored copies made by `just agent-compat-sync`.
+Skill bodies live in one place only, as Claude Code plugins (`skills/plugins/`, `tools/_plugin/`, `agent-compat/_plugin/`, `workflow/_plugin/`, `chat-skills/_plugin/`). Other tools' folders only hold marketplace definitions or gitignored copies made by `just agent-compat-sync`.
 
 - **Claude Code**
   - [.claude/](.claude/) — Settings for developing this repository itself with Claude Code (rules, workflows, etc. hooks/ is where skill-tools self-installs)
   - [skills/plugins/](skills/plugins/) — Actual Claude Code plugins
   - [tools/_plugin/](tools/_plugin/) — Claude Code plugin bundled with the CLIs in tools/ (`my-tools`: usage skills that assume the CLIs)
-  - [agent-compat/_plugin/](agent-compat/_plugin/) — Claude Code plugin bundled with the CLIs in agent-compat/ (`agent-compat-tools`: usage skills for `agent-logs`, etc.)
-  - [workflow/_plugin/](workflow/_plugin/) — Claude Code plugin bundled with the registered CLIs in workflow/ (`workflow-tools`: usage skill for `agentflow`)
+  - [agent-compat/_plugin/](agent-compat/_plugin/) — Claude Code plugin bundled with the CLIs in agent-compat/ (`agent-compat-tools`: usage skills for `agent-logs`, `agent-live`, etc.)
+  - [workflow/_plugin/](workflow/_plugin/) — Claude Code plugin bundled with the registered CLIs in workflow/ (`workflow-tools`: usage skill for `agentflow-workflows`)
+  - [chat-skills/_plugin/](chat-skills/_plugin/) — Claude Code plugin of knowledge skills about the chat apps ChatGPT, Gemini, and Claude (`chat-apps-knowledge`). The skills that run inside the chats, `chat-skills/skills/`, are not part of it
   - [.claude-plugin/](.claude-plugin/) — Marketplace definition (`marketplace.json`) and skill catalog (`skill-catalog.json`) that bundle the plugins above
 
 - **Cline**
@@ -61,7 +62,7 @@ Skill bodies live in one place only, as Claude Code plugins (`skills/plugins/`, 
   - [.github/](.github/) — Copilot settings (`copilot/settings.json`), instructions, marketplace definition (`plugin/marketplace.json`, pointing at the root `plugin.json` of `skills/plugins/ai-tools-knowledge`), and CI GitHub Actions workflows
 
 - **Cursor**
-  - [.cursor/](.cursor/) — Config folder read by Cursor. `.cursor/rules/` is intentionally empty because it would duplicate the nested AGENTS.md files (see `.cursor/rules/README.md` for why). The plugin is `skills/plugins/ai-tools-knowledge` (ships `.cursor-plugin/plugin.json`)
+  - [.cursor/](.cursor/) — Config folder read by the Agents Window of Grok Build (formerly Cursor) and the legacy CLI (`agent`). `.cursor/rules/` is intentionally empty because it would duplicate the nested AGENTS.md files (see `.cursor/README.md` for why). The plugin is `skills/plugins/ai-tools-knowledge` (ships `.cursor-plugin/plugin.json`)
 
 - **Antigravity**
   - [_agents/](_agents/) — Antigravity workspace plugins (`_agents/plugins/`). `antigravity-meta` is a gitignored copy of `skills/plugins/ai-tools-knowledge` made by `just agent-compat-sync`. Used separately from `.agents/` (see `_agents/README.md`)
@@ -71,7 +72,7 @@ Skill bodies live in one place only, as Claude Code plugins (`skills/plugins/`, 
 
 ### Submodules
 
-The following eight are separate repositories; the umbrella only holds their commit pointers. When you change files inside one, commit inside the submodule first, then update the pointer in the umbrella ([repo-layout "Submodules"](maintenance/docs/repo-layout.md#サブモジュール)). You can work by opening just the submodule folder, but generation, checks, and workspaces live in the umbrella, so clone and use it from the umbrella.
+The following ten are separate repositories; the umbrella only holds their commit pointers. When you change files inside one, commit inside the submodule first, then update the pointer in the umbrella ([repo-layout "Submodules"](maintenance/docs/repo-layout.md#サブモジュール)). You can work by opening just the submodule folder, but generation, checks, and workspaces live in the umbrella, so clone and use it from the umbrella.
 
 - [skills/](skills/) ([AI-skills](https://github.com/fdshg693/AI-skills)) — Claude Code plugins that do not depend on tools (`skills/plugins/<name>`). Knowledge skills about other AI tools are also kept here as Claude Code skills, in [skills/plugins/ai-tools-knowledge/](skills/plugins/ai-tools-knowledge/)
 - [tools/](tools/) ([AI-tools](https://github.com/fdshg693/AI-tools)) — CLIs (one directory per tool) and the plugin of usage skills that assume them, [tools/\_plugin/my-tools/](tools/_plugin/my-tools/). The role index is [tools/README.md](tools/README.md)
@@ -79,10 +80,12 @@ The following eight are separate repositories; the umbrella only holds their com
 - [site/](site/) ([AI-site](https://github.com/fdshg693/AI-site)) — Public sites
   - [site/skills-site/](site/skills-site/) — Astro static site that collects registered skills across tools (Azure Static Web Apps). It publishes only skill bodies, metadata, and distribution ZIPs. Steps are in [site/skills-site/AGENTS.md](site/skills-site/AGENTS.md)
   - [site/tools-site/](site/tools-site/) — VitePress site of install and usage notes for [repo-tools.yaml](registry/repo-tools.yaml) entries with `release: true` (GitHub Pages). [site/tools-site/README.md](site/tools-site/README.md)
-- [workflow/](workflow/) ([AI-workflow](https://github.com/fdshg693/AI-workflow)) — Customizable workflows that go beyond plain CLI use: CLI wrappers for AI coding tools (`agentflow`, etc.), [workflow/claude-docker/](workflow/claude-docker/), which runs Claude on a Git snapshot in a disposable Docker container, and trigger-driven runs in [workflow/automation/](workflow/automation/) and issue-to-PR handling in [workflow/issue-to-pr/](workflow/issue-to-pr/). Only installable CLIs used from other repositories (`agentflow`) are listed in `repo-tools.yaml`. [workflow/README.md](workflow/README.md)
+- [workflow/](workflow/) ([AI-workflow](https://github.com/fdshg693/AI-workflow)) — Customizable workflows that go beyond plain CLI use: CLI wrappers for AI coding tools (`agentflow-workflows`, etc.), [workflow/claude-docker/](workflow/claude-docker/), which runs Claude on a Git snapshot in a disposable Docker container, and trigger-driven runs in [workflow/automation/](workflow/automation/) and issue-to-PR handling in [workflow/issue-to-pr/](workflow/issue-to-pr/). Only installable CLIs used from other repositories (`agentflow`) are listed in `repo-tools.yaml`. [workflow/README.md](workflow/README.md)
 - [infra/](infra/) ([AI-infra](https://github.com/fdshg693/AI-infra)) — Infrastructure definitions and ops scripts that are not tools: the OpenTelemetry log stack for AI coding tools in [infra/ai-logs/](infra/ai-logs/README.md). The public site's Bicep lives separately in [site/skills-site/infra/](site/skills-site/infra/). [infra/README.md](infra/README.md)
 - [templates/](templates/) ([AI-templates](https://github.com/fdshg693/AI-templates)) — Repository-operation templates for working with AI agents: the templates to copy in [templates/core/](templates/core/) (plan workflow, ADRs, knowledge vault, etc., each with its lint) and fictional repositories showing them applied in [templates/starter/](templates/starter/). Not listed in the marketplace or `ai-tools.yaml`. [templates/README.md](templates/README.md)
 - [mcps/](mcps/) ([AI-mcps](https://github.com/fdshg693/AI-mcps)) — MCP servers built with [FastMCP](https://gofastmcp.com): [mcps/dynamic_prompt/](mcps/dynamic_prompt/) for foreign-language learning (with its Cloud Run deployment definitions) and [mcps/memo/](mcps/memo/) for note management. Each server is a member of the umbrella's uv workspace. Not listed in the marketplace or `ai-tools.yaml`. [mcps/README.md](mcps/README.md)
+- [experiments/](experiments/) ([AI-experiments](https://github.com/fdshg693/AI-experiments)) — Cases that keep using the templates, skills, and tools for real purposes, and their results. [experiments/README.md](experiments/README.md)
+- [chat-skills/](chat-skills/) ([AI-chat-skills](https://github.com/fdshg693/AI-chat-skills)) — Skills for browser AI chats (Claude, Gemini, and ChatGPT only) and records of what each chat's execution environment allows. Chat skills are not listed in the Claude Code marketplace or `ai-tools.yaml`. [chat-skills/README.md](chat-skills/README.md)
 
 ### Repository operations (umbrella itself)
 
@@ -92,7 +95,7 @@ The following eight are separate repositories; the umbrella only holds their com
   - [maintenance/docs/](maintenance/docs/index.md) — Maintenance conventions and design decisions (OKF concept docs). Layout and boundary conventions are in [repo-layout](maintenance/docs/repo-layout.md)
 - [registry/](registry/) — SSOT yaml files (`ai-tools.yaml`, `repo-tools.yaml`, `meta_field.yaml`, `skill-tags.yaml`, `repo-hooks.yaml`, `repo-templates.yaml`, `local-configs.yaml`, `models.yaml`, `device-setup.yaml`, `versions.yaml`)
 - [docs/](docs/index.md) — Knowledge bundle for users ([OKF](skills/plugins/coding/skills/okf-spec/)), including setup guides for other environments in [docs/integrations/](docs/integrations/)
-- [plans/](plans/) — Implementation plans
+- [plans/](plans/) — Implementation plans centered on the umbrella, and the plan rules shared by every repository. Plans of a submodule live in that submodule's `plans/` (`just plans` lists them all)
 - [.vscode/](.vscode/) — Example VSCode settings for AI coding tools
 
 ### Temporary / Other
@@ -105,11 +108,11 @@ The following eight are separate repositories; the umbrella only holds their com
 
 ## Other
 
-- `.gitmodules` — Declares the eight submodules above. Managed with `just sub-init` / `sub-sync` / `sub-status`. `just branch-*` creates, switches, pushes and deletes one working branch across the umbrella and every submodule (see repo-layout).
+- `.gitmodules` — Declares the ten submodules above. Managed with `just sub-init` / `sub-sync` / `sub-status`. `just branch-*` creates, switches, pushes and deletes one working branch across the umbrella and every submodule (see repo-layout).
 - `.links.yaml` / `.umbrella-root` — Junction declarations (placed at each repository root and created with `just links-sync`; the Junctions themselves are not committed) and the marker for the umbrella root. See [repo-layout](maintenance/docs/repo-layout.md) for details.
 - `lefthook.yml` — Git hooks configuration that runs on commit, etc. (various regeneration/formatting/secretlint on `pre-commit`, commitlint on `commit-msg`). The submodule side is `maintenance/lefthook/submodule.yml`.
 - `mise.toml` — Tool version management via [mise](https://mise.jdx.dev/) (pins node / pnpm / terraform / uv for this repository).
-- `pyproject.toml` — Root definition of the uv workspace (manages Python packages such as `tools/llm/aim` together).
+- `pyproject.toml` — Root definition of the uv workspace (manages Python packages such as `tools/web-research/tav-cli` together).
 - `pnpm-workspace.yaml` / `package.json` / `pnpm-lock.yaml` — Root definition of the pnpm workspace (`site/skills-site`, `workflow/agentflow/src/agentflow/cores/cline/bridge`) and its lockfile.
 - `.prettierrc.json` / `.prettierignore` — Formatting settings.
 - `commitlint.config.js` — Lint settings for commit messages ([Conventional Commits](https://www.conventionalcommits.org/), `@commitlint/config-conventional`).

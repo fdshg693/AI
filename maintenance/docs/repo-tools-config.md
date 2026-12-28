@@ -11,7 +11,7 @@ status: stable
 
 ## SSOT: `repo-tools.yaml`
 
-[`registry/repo-tools.yaml`](../../registry/repo-tools.yaml)が、「`SKILL.md`の`meta.requires_repo_tools`/`meta.requires_install`が参照してよい自作CLIツール」と、ツール同士の依存（`requires_tools`）の単一の情報源（SSOT）。対象は`tools/`配下のCLI、`agent-compat/<hooks|logs>/`のCLI、`workflow/`のうち他のリポジトリから使うインストール型のCLI（登録の基準は[repo-layout](./repo-layout.md#置き場所の判定基準)）。各エントリは`path`（ツールのディレクトリ。リポジトリルート相対）、`install`（インストールコマンド）、`description`（ツール概要の取得元を示す`<repo相対path>[#<dotted key>]` locator。例`tools/llm/aim/pyproject.toml#project.description`）を持つ。概要本文はここに書かず、locatorが指す先（各ツールのマニフェスト、無ければREADME）をSSOTとする（[tool-conventions](./tool-conventions.md)）。他の登録ツールに依存するときは`requires_tools`（キーは同ファイルのツール名、値は`library` / `subprocess` / `family`）を書く。辺の意味は[skill-tool-relations](./skill-tool-relations.md)。
+[`registry/repo-tools.yaml`](../../registry/repo-tools.yaml)が、「`SKILL.md`の`meta.requires_repo_tools`/`meta.requires_install`が参照してよい自作CLIツール」と、ツール同士の依存（`requires_tools`）の単一の情報源（SSOT）。対象は`tools/`配下のCLI、`agent-compat/<hooks|logs|sessions>/`のCLI、`workflow/`のうち他のリポジトリから使うインストール型のCLI（登録の基準は[repo-layout](./repo-layout.md#置き場所の判定基準)）。各エントリは`path`（ツールのディレクトリ。リポジトリルート相対）、`install`（インストールコマンド）、`description`（ツール概要の取得元を示す`<repo相対path>[#<dotted key>]` locator。例`tools/llm/aim/package.json#description`）を持つ。概要本文はここに書かず、locatorが指す先（各ツールのマニフェスト、無ければREADME）をSSOTとする（[tool-conventions](./tool-conventions.md)）。他の登録ツールに依存するときは`requires_tools`（キーは同ファイルのツール名、値は`library` / `subprocess` / `family`）を書く。辺の意味は[skill-tool-relations](./skill-tool-relations.md)。
 
 版数はここには置かない。Pythonは各ツールの`pyproject.toml`、Nodeは`package.json`がSSOTであり、公開CLIの`--version`もその値を返す。詳細は[tool-conventions](./tool-conventions.md)。
 
@@ -19,14 +19,14 @@ status: stable
 
 ## 消費側1: コミット時チェック
 
-`maintenance/scripts/skill/check/check_skill_repo_tools.py`が、全`SKILL.md`の`requires_repo_tools`/`requires_install`に含まれる`tools/...`・`agent-compat/<hooks|logs>/...`・`workflow/<name>`のパスを`repo-tools.yaml`の`path`一覧と突き合わせ、未登録のパスがあれば失敗する。同じlefthookジョブで`check_repo_tool_relations.py`が`requires_tools`の参照先・`kind`・自己参照と、`library`辺と`pyproject.toml`のworkspace依存の一致を見る。読み込みは共有ローダ`maintenance/scripts/skill/util/repo_tools_registry.py`の`load_repo_tools()`経由で行い、スクリプト側にパスをハードコードしない。
+`maintenance/scripts/skill/check/check_skill_repo_tools.py`が、全`SKILL.md`の`requires_repo_tools`/`requires_install`に含まれる`tools/...`・`agent-compat/<hooks|logs|sessions>/...`・`workflow/<name>`のパスを`repo-tools.yaml`の`path`一覧と突き合わせ、未登録のパスがあれば失敗する。同じlefthookジョブで`check_repo_tool_relations.py`が`requires_tools`の参照先・`kind`・自己参照と、`library`辺と`pyproject.toml`のworkspace依存の一致を見る。読み込みは共有ローダ`maintenance/scripts/skill/util/repo_tools_registry.py`の`load_repo_tools()`経由で行い、スクリプト側にパスをハードコードしない。
 
 以下は対象外（`check_skill_repo_tools.py`冒頭のコメント参照）:
 
 - `maintenance/plugin/**` — このディレクトリの`SKILL.md`は`requires_repo_tools`を「CLI依存」ではなく「このメタスキルが説明するファイル」の意味で流用しているため（[tool-companion-skills](./tool-companion-skills.md)参照）
 - `maintenance/scripts/**` — リポジトリ保守用の内部スクリプトで、スキル利用者がインストールする対象ではないため
 
-`repo-tools.yaml`冒頭のコメントにある通り、**スキルからも他ツールからも参照されていないツールは登録不要**（例: 執筆時点の`tools/coding-agent/ai-usage`）。スキル未参照でも、他ツールから依存される／他ツールに依存する first-class ツールは載せる。
+`repo-tools.yaml`冒頭のコメントにある通り、**スキルからも他ツールからも参照されていないツールは登録不要**（例: 執筆時点の`tools/coding-agent/ai-usage`）。スキル未参照でも、他ツールから依存される／他ツールに依存する first-class ツールは載せる。コマンドを持たないライブラリは除く（[skill-tool-relations](./skill-tool-relations.md#登録対象)）。
 
 ## 消費側2: skills-siteの公開表示
 
@@ -48,7 +48,7 @@ status: stable
 
 版上げが要るのにマニフェストにステージしていない変更がある場合（作業ツリーだけの手動version変更を含む）と、パス指定コミット（`git commit -- <path>`。フックの index が一時 index になる）の場合は、何も書かずにコミットを止める。未ステージの変更を丸ごと`git add`してコミットへ混ぜないためである。部分ステージ（`git add -p`）は、lefthookがフック中に未ステージ分を隠すので止まらない。`git add`が失敗したときは、書き換えたマニフェストを元のバイト列に戻す。
 
-再ステージは`lefthook.yml`の`stage_fixed`に任せず、スクリプト自身が更新したマニフェストを`git add`で明示的にステージする。`stage_fixed`はジョブ自身の`glob`にマッチし、かつ元々ステージ済みだったファイルしか再ステージしない（例: `tools/llm/aim/README.md`だけをステージしたコミットでは、`tools/llm/aim/pyproject.toml`はそのどちらにも該当せず、`stage_fixed`では拾われない——実機検証済み）。消費側3と同じくworkflow内蔵スニペット方式を踏襲し、`skill/util/repo_tools_registry.py`は使わない（`maintenance/scripts/skill/AGENTS.md`参照）。
+再ステージは`lefthook.yml`の`stage_fixed`に任せず、スクリプト自身が更新したマニフェストを`git add`で明示的にステージする。`stage_fixed`はジョブ自身の`glob`にマッチし、かつ元々ステージ済みだったファイルしか再ステージしない（例: `tools/web-research/tav-cli/README.md`だけをステージしたコミットでは、`tools/web-research/tav-cli/pyproject.toml`はそのどちらにも該当せず、`stage_fixed`では拾われない——実機検証済み）。消費側3と同じくworkflow内蔵スニペット方式を踏襲し、`skill/util/repo_tools_registry.py`は使わない（`maintenance/scripts/skill/AGENTS.md`参照）。
 
 これにより、登録済み first-class CLI はコミットのたびに（そのフォルダに変更があれば）patchバージョンが維持される。一方で、mainへのpush時に新しいタグ+Releaseを発行するのは、引き続き消費側3の`release: true`集合だけである。
 

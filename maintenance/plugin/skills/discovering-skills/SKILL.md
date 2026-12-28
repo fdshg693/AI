@@ -6,19 +6,19 @@ description: Searches this repository's full skill catalog via the skill-search 
 meta:
   tag: []
   requires_repo_tools: tools/skill-tools, maintenance/plugin/agents/skill-search.md
-  requires_env: OPENROUTER_API_KEY
+  requires_env: none
   dependencies: none
   requires_install: uv tool install --editable tools/skill-tools
   requires_hooks: none
   requires_skills: none
   status: experimental
   description: no description
-  version: 1.0.16
+  version: 1.0.18
 ---
 
 # リポジトリ内スキルの発見・TODOへの組み込み
 
-このリポジトリには`skills/plugins/`（他ツールの知識は`skills/plugins/ai-tools-knowledge/`）・`tools/_plugin/`・`agent-compat/_plugin/`・`workflow/_plugin/`・`maintenance/plugin/`などに90件超のスキルが分散している。今のセッションでAIに自動提案されるSkillツール一覧は、そのセッションで実際にロードされているマーケットプレイス/プラグインディレクトリ次第で変わり、関連スキルが存在するのに一覧に出てこないことがある。このスキルは、その隙間を`skill-tools index search`（ローカル本文語彙と意味検索のハイブリッド検索）で埋め、見つけたスキルをTODOの中の適切な位置に明示的に組み込む。
+このリポジトリには`skills/plugins/`（他ツールの知識は`skills/plugins/ai-tools-knowledge/`）・`tools/_plugin/`・`agent-compat/_plugin/`・`workflow/_plugin/`・`chat-skills/_plugin/`・`maintenance/plugin/`などに90件超のスキルが分散している。今のセッションでAIに自動提案されるSkillツール一覧は、そのセッションで実際にロードされているマーケットプレイス/プラグインディレクトリ次第で変わり、関連スキルが存在するのに一覧に出てこないことがある。このスキルは、その隙間を`skill-tools index search`（語彙検索と意味検索のハイブリッド検索。`OPENROUTER_API_KEY`が無ければ語彙検索だけ）で埋め、見つけたスキルをTODOの中の適切な位置に明示的に組み込む。
 
 ## 手順
 

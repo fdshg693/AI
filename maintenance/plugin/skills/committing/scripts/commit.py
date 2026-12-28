@@ -20,6 +20,7 @@ from pathlib import Path
 _EXCERPT_MAX_LINES = 20
 _EXCERPT_MAX_CHARS = 1600
 _STATUS_MAX_LINES = 40
+_WARNINGS_MAX_LINES = 10
 # lefthook sometimes prints the next job's stderr before that job's header.
 _LEAKED_BEFORE_HEADER = 5
 
@@ -33,6 +34,10 @@ _COMMITTED_RE = re.compile(
     re.MULTILINE,
 )
 
+# What check_text_links.py / check_text_urls.py print when they could not check something.
+# They do not stop the commit, so nothing else would tell the caller.
+_WARNING_RE = re.compile(r"^warning: (?:links were|URLs were|URL) not .+$", re.MULTILINE)
+
 _SUCCESS_MARKS = ("✓", "✔", "✔️", "√")
 _FAIL_MARKS = ("✗", "✘", "🥊", "×")
 
@@ -40,6 +45,13 @@ _FORBIDDEN_GIT_FLAGS = ("--no-verify", "--no-gpg-sign", "-n")
 
 # First matching needle in "failed job name + excerpt" wins.
 _REMEDIATIONS: tuple[tuple[tuple[str, ...], str], ...] = (
+    (
+        # Not the job name: the excerpt of any earlier failure lists it as skipped.
+        ("dead URL(s). Fix",),
+        "EXCERPT の「文書:行: URL -> 理由」を直してステージする。わざと書いた架空の URL は、"
+        "バッククォートで囲むか .textgraph.toml の ignore_urls に足す。"
+        " 詳細: maintenance/docs/lefthook-automation.md の「止まったときの対処」",
+    ),
     (
         ("text-links-check: failed",),
         "EXCERPT の「文書:行: リンク -> 理由」を直してステージする。untracked はリンク先の"
@@ -245,6 +257,11 @@ def parse_commit_success(raw: str) -> tuple[str, str] | None:
     return match.group("hash"), match.group("subject")
 
 
+def parse_warnings(raw: str) -> list[str]:
+    found = _WARNING_RE.findall(strip_ansi(raw).replace("\r\n", "\n"))
+    return list(dict.fromkeys(line.rstrip() for line in found))
+
+
 def format_report(
     *,
     exit_code: int,
@@ -305,6 +322,14 @@ def format_report(
             lines.append(f"    fix: {match_remediation('', hooks.excerpt)}")
         lines.append(f"    next: {_NEXT_STEP}")
     else:
+        warnings = parse_warnings(raw)
+        if warnings:
+            lines.append("")
+            lines.append("WARNINGS: (コミットは成功。確かめられなかったもの)")
+            lines.extend(f"  {line}" for line in warnings[:_WARNINGS_MAX_LINES])
+            extra = len(warnings) - _WARNINGS_MAX_LINES
+            if extra > 0:
+                lines.append(f"  ... ({extra} more)")
         lines.append("")
         lines.append(
             "NOTE: lefthook 後に生成物・整形結果が残留した場合は、そのファイルだけをステージして"
@@ -523,8 +548,9 @@ def commit(git_args: list[str], cwd: Path | None = None) -> tuple[int, str, str]
 
     env = os.environ.copy()
     # lefthook 2.1.12+ respects this. 2.1.9 still prints execution logs;
-    # the report formatter hides them either way.
-    env.setdefault("LEFTHOOK_OUTPUT", "summary,failure")
+    # the report formatter hides them either way. The execution output is needed for the
+    # warnings of jobs that succeed (parse_warnings).
+    env.setdefault("LEFTHOOK_OUTPUT", "summary,failure,execution,execution_out")
 
     proc = subprocess.run(
         ["git", "commit", *git_args],
@@ -674,6 +700,16 @@ summary: (done in 1.00 seconds)
         "check.scan_staged_secrets\n[precommit] text-links-check: FAILED (1) in 1.00s",
     )
     assert "git add し忘れ" in fix
+    fix = match_remediation(
+        "check new URLs",
+        "docs/a.md:1: https://a.dev/prettier/precommit-fix -> HTTP 404\n"
+        "error: this commit adds 1 dead URL(s). Fix the documents above",
+    )
+    assert "ignore_urls" in fix
+    fix = match_remediation(
+        "maintenance/scripts precommit preflight", "│  check new URLs (skip) broken pipe"
+    )
+    assert "ignore_urls" not in fix and "preflight" not in fix, fix
 
     report = format_report(
         exit_code=1,
@@ -687,6 +723,20 @@ summary: (done in 1.00 seconds)
     assert "OK    ok-job" in report
     assert "EXCERPT:" in report
     assert "STATUS:" in report
+
+    unverified = "warning: URL not verified: a.md:1: https://a.dev/{} -> HTTP 429\n"
+    warned = "warning: LF will be replaced by CRLF\n" + "".join(
+        unverified.format(n) for n in range(_WARNINGS_MAX_LINES + 2)
+    )
+    report = format_report(
+        exit_code=0,
+        raw=warned,
+        hooks=parse_lefthook_output(warned),
+        status="",
+        hook_installed=True,
+    )
+    assert "https://a.dev/0 -> HTTP 429" in report and "(2 more)" in report, report
+    assert "CRLF" not in report
     print("self-test: ok")
     return 0
 

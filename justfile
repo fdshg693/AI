@@ -150,10 +150,15 @@ analyze *args:
 text-links *args:
     just --justfile maintenance/scripts/justfile text-links {{args}}
 
+# Dead http(s) URLs in the documents of every repository (uses the network, takes minutes).
+# Takes the arguments of `textgraph urls`, e.g. --changed or a path.
+text-urls *args:
+    just --justfile maintenance/scripts/justfile text-urls {{args}}
+
 # Automated refactoring in a disposable clone, judged by a gate and an independent review.
-# `run` and `resume` call a paid model; see maintenance/auto-refactor/README.md.
+# `run` and `resume` call a paid model; see workflow/agentflow-workflows/src/agentflow_workflows/auto_refactor/README.md.
 auto-refactor *args:
-    uv run --frozen --package auto-refactor auto-refactor {{args}}
+    uv run --frozen --package agentflow-workflows --extra auto-refactor agentflow-workflows auto_refactor {{args}}
 
 # Model IDs vs registry/models.yaml (retired = error, unknown / overdue = warning).
 # See maintenance/docs/model-selection.md.
@@ -194,7 +199,7 @@ links-check *args:
 links-clean *args:
     just --justfile maintenance/scripts/justfile links-clean {{args}}
 
-# --- submodules (skills / tools / agent-compat / site / workflow / infra / templates / mcps / experiments). See maintenance/docs/repo-layout.md ---
+# --- submodules (skills / tools / agent-compat / site / workflow / infra / templates / mcps / experiments / chat-skills). See maintenance/docs/repo-layout.md ---
 
 # Clone/checkout every submodule at the commit the umbrella records (run after clone and pull)
 sub-init:
@@ -222,6 +227,10 @@ sub-agent-hooks-install *flags:
 
 sub-agent-hooks-update *flags:
     git submodule foreach 'if [ -f .claude/skill-tools.hooks.yaml ]; then uv run --project "$toplevel/tools/skill-tools" skill-tools hooks update --config .claude/skill-tools.hooks.yaml {{flags}}; else echo skip: no .claude/skill-tools.hooks.yaml; fi'
+
+# Unfinished plans of every repository: status, current step and paused steps
+plans *args:
+    just --justfile maintenance/scripts/justfile plans {{args}}
 
 # --- branches: the same branch name across the umbrella and every submodule ---
 # Umbrella branches never create/switch/delete submodule branches; these do it in one step.

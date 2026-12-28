@@ -1,15 +1,18 @@
 ---
 type: Plan
-status: planning-research
+status: implementing-in-progress
 steps:
-  verify-setup-actions: todo
-  update-actions: todo
+  update-skill-site: done
+  update-tools-site: done
+  update-codex-triage: done
+  verify-setup-actions: paused
+  verify-deploy: paused
   wrap-up: todo
 ---
 
 # 残りの Node.js 20 の Action を上げる 実装プラン
 
-> `setup-uv`・`setup-node` を上げたプランの残りを引き継いだ。着手する前に各 Action のリリースノートを読み、上げ先を決め、[プランレビュー](guides/plan-writing.md#プランレビューサブエージェントに1回依頼する必須)を受けて `ready` にする。
+> `setup-uv`・`setup-node` を上げたプランの残りを引き継いだ。
 
 ## やること
 
@@ -48,9 +51,24 @@ steps:
 | `deploy-pages@v4`          | `tools-site.yml`         | v5                                     | `v5.0.1` |
 | `github-script@v7`         | `codex-issue-triage.yml` | v8 から                                | `v9.0.0` |
 
+### 上げ先と互換性
+
+リリースノートと、版の間のソースの差分で確かめた。使っている入力の名前と意味は変わらない。
+
+| Action                  | 上げ先 | 互換性の無い変更                                                                     | 影響                                                                        |
+| ----------------------- | ------ | ------------------------------------------------------------------------------------ | --------------------------------------------------------------------------- |
+| `upload-artifact`       | `v6`   | なし（`src/` の変更は無く、実行環境と依存だけ）                                      | なし                                                                        |
+| `download-artifact`     | `v7`   | v5: ID で 1 つだけ取るときの展開先                                                   | なし（名前で取っている）                                                    |
+| `configure-pages`       | `v6`   | なし                                                                                 | なし                                                                        |
+| `upload-pages-artifact` | `v5`   | v4: ドットで始まるファイルを含めない                                                 | なし（`main` の run 51832656053 の tar の 67 件に、該当するファイルは無い） |
+| `deploy-pages`          | `v5`   | なし（v5.0.1 で、状態を確かめる間隔が固定 5 秒から最大 30 秒まで延びるようになった） | ほぼなし（完了に気づくのが少し遅れうる）                                    |
+| `github-script`         | `v8`   | なし（v9 は `require('@actions/github')` が使えなくなる）                            | なし                                                                        |
+
+- どれも Actions Runner 2.327.1 以上が要るが、GitHub のランナーだけを使っているので問題ない。
+- 上げる前の `skill-site.yml`（`main` の run 51832656169）は、`skills-site-dist` が 291 ファイル、`skills-site-api` が 15 ファイル。上げたあとの API の件数をこれと比べる。サイトの件数はスキルの増減で変わる。
+
 ## 読むべきファイル・推奨Grep
 
-- 上の 6 つの Action の、今の版から上げ先までのリリースノート — 互換性の無い変更（まだ読んでいない）
 - `.github/workflows/` の `skill-site.yml`・`tools-site.yml`・`codex-issue-triage.yml` — 使っている `with` の入力
 - `maintenance/docs/dependency-policy.md` — 版を上げるときの方針
 
@@ -60,31 +78,46 @@ steps:
 
 ## 決定事項・注意点
 
-- **決めること**: 各 Action の上げ先。`dependency-policy.md` の「メジャー更新は、理由があるときだけ」に従い、警告が消える最小の版を基本にする。
+- 上げ先は、`dependency-policy.md` の「メジャー更新は、理由があるときだけ」に従い、警告が消える最小のメジャー版にする。最新（`upload-artifact` v7、`download-artifact` v8、`github-script` v9）の新機能は使わない。
 - GitHub Actions はタグ指定のままにし、`actions.lock` は使わない。
 - `upload-artifact` と `download-artifact` は組で使う。片方だけを上げない。
-- `skill-site.yml` の API の artifact は、`path` に除外（`!`）を使い、`node_modules` と `local.settings.json` を外している。上げたあとも外れていることを確かめる。
-- PR で試せるのは `skill-site.yml` の `upload-artifact` だけ。`download-artifact` と、`tools-site.yml` の 3 つは `main` でしか動かず、マージすると本番のデプロイで初めて試される。落ちたらすぐ戻せるように、サイトごとにコミットを分ける。
-- `codex-issue-triage.yml` は PR では動かない。確かめ方を、着手前に決める。
+- `skill-site.yml` の API の artifact は、`path` に除外（`!`）を使い、`node_modules` と `local.settings.json` を外している。上げたあとも外れていることを、PR の run の件数と artifact の中身で確かめる。
+- PR で試せるのは `skill-site.yml` の `upload-artifact` だけ。`download-artifact` と、`tools-site.yml` の 3 つは `main` でしか動かず、マージすると本番のデプロイで初めて試される。落ちたらすぐ戻せるように、サイトごとにコミットを分ける。作業ブランチには無関係な変更も多いので、戻すときはマージ全体ではなく、該当の 1 コミットだけを revert する。
+- `codex-issue-triage.yml` は PR では動かない。`OPENAI_API_KEY` がリポジトリに登録されておらず、今は `@codex` と書いても `github-script` のジョブまで進まない。スクリプトが使うのは `github.rest` と `context` だけで、v8 の変更は実行環境だけなので、`actionlint` と差分の確認で済ませる。
+
+- 同じ作業ツリーに別の作業の未コミット変更があるので、コミットには対象のファイルだけを入れる。
+- `.github/workflows/references/codex-action.md` に残る `github-script@v7` は、上流の README の写しなので直さない。
+- `skill-tools-live.yml` も `setup-uv@v7` を使うが、まだ `main` に無い新しいワークフローなので、このプランでは確かめない。
 
 ## ルール更新ポイント
 
-- なし。
+- なし（最小の版を選ぶ判断は、`dependency-policy.md` の今の方針から導ける）。
 
-## 作業単位
+## ステップの内容
 
-- [ ] まだ動いていないワークフローの結果を確かめる
-- [ ] `skill-site.yml` の `upload-artifact`・`download-artifact` を上げる
-- [ ] `tools-site.yml` の Pages の 3 つを上げる
-- [ ] `codex-issue-triage.yml` の `github-script` を上げる
+- `update-skill-site`: `upload-artifact`・`download-artifact` を上げる（1 コミット）
+- `update-tools-site`: Pages の 3 つを上げる（1 コミット）
+- `update-codex-triage`: `github-script` を上げる（1 コミット）
+- `verify-setup-actions`: 2027-01-01 の定期実行 3 本の結果を確かめたら終わり。`tool-release.yml` の `setup-node` は期日が無いので待たず、報告事項で扱う
+- `verify-deploy`: PR の CI と API の artifact の中身、マージ後の 2 つのデプロイ、両サイトの表示と検索 API の応答、`skill-site.yml`・`tools-site.yml` の警告が消えたことを確かめる（push とマージはユーザーの指示を待つ）。`codex-issue-triage.yml` は動かないので対象外
 
 確かめ方: `mise x actionlint -- actionlint`、`just versions-check`、PR の CI、マージ後のデプロイと警告。
 
 ## 進め方
 
 - **実行主体**: メインエージェント。
-- 確認（1 つめ）を待たずに、Action の更新を先に行ってよい。
+- 更新の 3 つを先に行う。確認の 2 つは外部を待つので、順番は入れ替わってよい。
+
+## 中断メモ
+
+- **済んだこと**: 3 つのワークフローの更新（`26b5ff7`・`27203c0`・`e214ba5`）。`actionlint` と `just versions-check` は通った
+- **残り**: PR とデプロイの確認、定期実行の確認
+- **次にやること**: push して PR を作り、`skill-site.yml` の `skills-site-api` が 15 ファイルのままかを見る
+- **再開条件**: push はユーザーの指示、定期実行の確認は 2027-01-01 以降
 
 ## 報告事項
+
+- [ ] `tool-release.yml` の `setup-node` v7 はまだ動いていない。次に Node のパッケージの版を出す時に確かめる
+- [ ] `OPENAI_API_KEY` が登録されておらず、`codex-issue-triage.yml` は動かない
 
 ## 完了記録

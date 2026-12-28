@@ -20,6 +20,9 @@ plans/CLAUDE.md
 plans/guides/
 plans/references/
 
+# skill-tools が配った検査（templates/core/terraform-checks が正本）。整形で変わると、配布元との照合で落ちる
+**/.kit/
+
 # Preserve working copies of skills used in experiments.
 experiments/**/SKILL.md
 

@@ -13,7 +13,7 @@ from dataclasses import dataclass
 # The ``workspace-tests`` job skips these, so each one needs a job in
 # ``.github/workflows/umbrella-check.yml`` that runs it by path
 # (``tests/test_run_workspace_tests.py`` checks this).
-SEPARATE_JOB_MEMBERS = ("maintenance/auto-refactor",)
+SEPARATE_JOB_MEMBERS = ("workflow/agentflow-workflows",)
 
 # The jobs of ``umbrella-check.yml`` that run ``check.run_workspace_tests``. The monthly
 # report reads the time of each member from their logs.
@@ -43,11 +43,11 @@ class LimitException:
 
 # Members allowed to take longer. Past ``review_by`` the run warns.
 LIMIT_EXCEPTIONS = {
-    "maintenance/auto-refactor": LimitException(
+    "workflow/agentflow-workflows": LimitException(
         seconds=260,
         reason=(
-            "Its tests run whole campaigns in cloned repositories, and no single test stands "
-            "out. It already runs in a job of its own with 4 workers. CI took 139 to 221 seconds "
+            "Its auto_refactor tests run whole campaigns in cloned repositories, and no single "
+            "test stands out. It already runs in a job of its own with 4 workers. CI took 139 to 221 seconds "
             "in 4 runs. Above 260 the job, with its setup, no longer fits in 5 minutes."
         ),
         review_by=dt.date(2027, 6, 30),

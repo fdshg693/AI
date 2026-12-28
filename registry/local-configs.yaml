@@ -29,6 +29,9 @@ local_configs:
   - path: .vscode/settings.json
     example: .vscode/settings.example.jsonc
     reason: Per-machine VS Code workspace settings.
+  - path: chat-skills/.claude/skill-tools.hooks.yaml
+    example: chat-skills/.claude/skill-tools.hooks.example.yaml
+    reason: Local selection of umbrella agent hooks for the chat-skills checkout.
   - path: experiments/.claude/skill-tools.hooks.yaml
     example: experiments/.claude/skill-tools.hooks.example.yaml
     reason: Local selection of umbrella agent hooks for the experiments checkout.
@@ -50,9 +53,6 @@ local_configs:
   - path: infra/skill-tools-telemetry/terraform/terraform.tfvars
     example: infra/skill-tools-telemetry/terraform/terraform.tfvars.example
     reason: Budget notification email and the client ingest key for the skill-tools telemetry AWS stack.
-  - path: maintenance/auto-refactor/config.toml
-    example: maintenance/auto-refactor/config.example.toml
-    reason: Models, per-role limits and campaign limits for the automated refactoring loop.
   - path: mcps/dynamic_prompt/.env
     example: mcps/dynamic_prompt/.env.example
     reason: dynamic_prompt runtime settings (DB backend, GCS/Firestore, OAuth) for local runs.
@@ -83,15 +83,15 @@ local_configs:
   - path: tools/llm/aim/models.json
     example: tools/llm/aim/models.json.example
     reason: Per-machine model list for aim.
-  - path: tools/llm/aim2/models.json
-    example: tools/llm/aim2/models.json.example
-    reason: Per-machine model list for aim2.
-  - path: workflow/agentflow/.env
-    example: workflow/agentflow/.env.example
+  - path: workflow/agentflow-workflows/.env
+    example: workflow/agentflow-workflows/.env.example
     reason: Optional API credentials for the configured workflow cores.
-  - path: workflow/agentflow/config.toml
-    example: workflow/agentflow/config.example.toml
+  - path: workflow/agentflow-workflows/config.toml
+    example: workflow/agentflow-workflows/config.example.toml
     reason: Local multi-agent workflow model catalog and execution limits.
+  - path: workflow/agentflow-workflows/src/agentflow_workflows/auto_refactor/config.toml
+    example: workflow/agentflow-workflows/src/agentflow_workflows/auto_refactor/config.example.toml
+    reason: Models, per-role limits and campaign limits for the automated refactoring loop.
   - path: workflow/automation/config/github-issue.yaml
     example: workflow/automation/config/github-issue.example.yaml
     reason: Local GitHub ISSUE trigger settings (repository, allowed logins, label routes, state DB and logs).

@@ -19,7 +19,7 @@ status: stable
 
 - 各ツール（`claude-code` / `cline` / `kilo` / `codex` / `copilot` / `cursor` / `antigravity`）ごとに `plugins`（スキルルートとして登録するプラグイン一覧）、`marketplace`（出力先・メタデータ・`sources`）、`workspace_copies`、`skill_catalog`、`readme`（README生成用の説明文）等を持つ
 - `readme` の各項目は `path`・`description` と、省略可能な `link`（bool、省略時 `true`）を持つ。`link: false` の項目は README でリンクにせずコード表記で出す。生成しないと存在しないフォルダ（`.clinerules`・`.agents/rules`）に使い、リンク切れを防ぐ。リンクにするかを生成器がディスクを見て決めないのは、端末ごとに生成結果が変わるため。bool 以外の値は生成器がエラーで止める
-- `plugins` の `path` は**スキルの実体**を指す。同じスキルルートは 1 つのツールにしか登録できない（skill-tools が重複を拒否する）。他ツールの知識スキルは Claude Code プラグイン `skills/plugins/ai-tools-knowledge` として `claude-code` に登録し、他ツールの `plugins` は空にする
+- `plugins` の `path` は**スキルの実体**を指す。同じスキルルートは 1 つのツールにしか登録できない（skill-tools が重複を拒否する）。他ツールの知識スキルは Claude Code プラグイン `skills/plugins/ai-tools-knowledge` として `claude-code` に登録し、他ツールの `plugins` は空にする。チャットアプリ（ChatGPT・Gemini・Claude）の知識スキルは `chat-skills/_plugin/chat-apps-knowledge` として同じく `claude-code` に登録する。チャットの中で動くスキル `chat-skills/skills/` は登録しない
 - `marketplace.sources`（Codex・Copilot）: そのツールのマーケットプレイスに載せるプラグインディレクトリ。各ディレクトリはそのツールのマニフェスト（Codex は `.codex-plugin/plugin.json`、Copilot はルートの `plugin.json`）をプラグインと一緒に持ち、手で保守する。生成器はそれを読んでマーケットプレイスだけを作る。Cursor の `.cursor-plugin/plugin.json` も同じディレクトリに置く（マーケットプレイスは生成しない）
 - `workspace_copies`（Cline・Kilo・Antigravity）: ワークスペース直下からしかスキルを読まないツール向けのコピー。`from` のスキルのうちフォルダ名が `include` に合うものを `output_dir` へコピーし、`plugin_json` があれば `output_dir` の親に書く。出力は gitignore 済みで、目印の `.agent-compat-copy` を置く（`find_skill_md_files` はこれがあるディレクトリを走査しない）。clone 直後と知識スキルの編集後に `just agent-compat-sync`（pre-commit も実行する）
 - プラグイン一覧は `rglob` 等での自動検出ではなく、`ai-tools.yaml` に**明示的に列挙**する方針（同名プラグインの重複登録などのdriftを防ぐため、人が編集するファイル側にリストを置いてdiffに残す）
@@ -65,6 +65,8 @@ just --justfile maintenance/scripts/justfile skill-versions            # meta.ve
 **手で毎回叩く必要は基本ない** — `lefthook.yml` の `pre-commit` に、関連ファイルのglobをトリガーとして各レシピが登録済み（例: `**/.claude-plugin/plugin.json` か `ai-tools.yaml` の変更で `marketplace` レシピが自動実行され、`stage_fixed: true` で再生成結果がそのままコミットに含まれる）。コミット時に生成物がstaleにならない設計なので、通常はコミットに任せればよい。手動実行が要るのは、コミット前に生成結果を確認したい場合や、コミットを跨がず単発で確認したい場合。
 
 ## 新しいClaude Codeプラグインを追加する手順
+
+`skills/plugins/` に足す場合の手順。`tools/`・`agent-compat/`・`workflow/`・`chat-skills/` の `_plugin/` に足す場合は、パスを読み替え、3 の `skills-plugin-index` は `skills/` 側の変更があるときだけ行う。
 
 1. `skills/plugins/<name>/.claude-plugin/plugin.json`（`name`/`version`/`description`）と、必要なら `skills/plugins/<name>/skills/<skill>/SKILL.md` を作成
 2. `ai-tools.yaml` の `tools.claude-code.plugins` に `- path: skills/plugins/<name>` / `kind: plugin` / `skills_layout: subdir` を追記（**アルファベット順**を維持。慣習であり、記載順が生成物の表示順になるため`yaml-keys-check`の対象外）

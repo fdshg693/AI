@@ -39,7 +39,7 @@ just analyze --report-only --top 50   # collector を回さず、レポートだ
 
 - 対象は全リポジトリの `git ls-files --recurse-submodules` から拡張子で選ぶ。ファイルシステムを走査しないので、Junction・`node_modules`・gitignore 済みの生成コピー（`.cline/skills/` など）は最初から入らない。
 - **index に無いファイルは解析されない。** 新しく作ったファイルを見たいときは `git add` してから流す。checkout されていないサブモジュールは「解析しなかったもの」に出る。
-- 追跡されている生成物・意図的な複製は [targets.py](../scripts/analysis/targets.py) の `EXCLUDE_PATTERNS` で外す（agent-tooling の `hooks/generated/`、`.claude/workflows/`、`plans/*/rough/`、`templates/starter/`）。足すのは「手で直さないファイル」だけにする。複雑だから・指摘が多いから外す、はしない。
+- 追跡されている生成物・意図的な複製は [targets.py](../scripts/analysis/targets.py) の `EXCLUDE_PATTERNS` と `PLAN_SCRIPT_GLOBS` で外す（agent-tooling の `hooks/generated/`、`.claude/workflows/`、アンブレラと各サブモジュールの `plans/*/rough/`、`templates/starter/`）。足すのは「手で直さないファイル」だけにする。複雑だから・指摘が多いから外す、はしない。
 - knip はパッケージ（`package.json`）単位で動く。パッケージに属さない TS/JS（スキルのスクリプトなど）は knip の対象外で、lizard・jscpd だけが見る。knip の設定はパッケージに置かず [ts-config/](../scripts/analysis/ts-config/) から渡す。
 
 ## 誤検知の扱い
@@ -49,7 +49,7 @@ just analyze --report-only --top 50   # collector を回さず、レポートだ
 - knip の unused-export の多くは「同じファイルの中だけで使っている」もので、定義は消さずに `export` だけを外す。定義ごと消すのは、ファイルの中でも使っていないときだけ。
 - ruff の F401 が `if TYPE_CHECKING:` の中の再 export（`__getattr__` で公開する名前）に出たら、消さずに `from x import Y as Y` と書いて再 export だと示す。
 - vulture と knip の指摘は「消してよい」ではなく「要確認」。動的な呼び出し・エントリポイント・テストからの使用を確かめてから消す。
-- `intentional-copy` は単体で配布できるようにするための複製で、直す対象ではない。配布の単位は、スキル 1 つ、自分の `pyproject.toml`／`package.json` を持つパッケージ 1 つ（ルートのものは数えない）、Kilo のプラグインの `.ts` 1 ファイル。単位が違うファイル同士と、スキルとその外のファイルの重複をこれに分ける（判定は [collectors/jscpd.py](../scripts/analysis/collectors/jscpd.py) の `is_intentional_copy`）。パッケージをまたぐ重複を共通パッケージにまとめるかは、依存を足して単体インストールを変える判断なので、件数ではなく必要になったときにユーザーと決める。レポートの末尾に置き、ホットスポットの根拠にも数えない。
+- `intentional-copy` は単体で配布できるようにするための複製で、直す対象ではない。配布の単位は、スキル 1 つ、自分の `pyproject.toml`／`package.json` を持つパッケージ 1 つ（ルートのものは数えない）。単位が違うファイル同士と、スキルとその外のファイルの重複をこれに分ける（判定は [collectors/jscpd.py](../scripts/analysis/collectors/jscpd.py) の `is_intentional_copy`）。パッケージをまたぐ重複を共通パッケージにまとめるかは、依存を足して単体インストールを変える判断なので、件数ではなく必要になったときにユーザーと決める。レポートの末尾に置き、ホットスポットの根拠にも数えない。
 - 次の指摘は、調べたうえで残している。レポートに出続けるが直さない。
   - ruff の B023（`tools/skill-tools/skill_tools/workflows/__init__.py` の `add_skill`）: 誤検知。定義した反復の中でしか呼ばない再帰関数。
   - ruff の SIM115（`workflow/automation` の `NamedTemporaryFile(delete=False)`）: `with` に変えると、書き込みに失敗したとき一時ファイルを消す `finally` との順序が変わる。
@@ -79,9 +79,9 @@ just analyze --report-only --top 50   # collector を回さず、レポートだ
 | `templates/core/practice-review/lint_practice_review.py`                           | 2026-12-20 |  627 | 検査と、`practice.py` も使う状態・索引の規則を持つが、両者がずれないよう同じファイルに置く設計。フォルダごとコピーして使い、`guides/formats.md` もこのファイルの定数と同期する                           |
 | `agent-compat/hooks/agent-tooling/agent_tooling/notify/windows.py`                 | 2026-12-20 |  569 | 役割は Windows の通知 1 つで、OS ごとに 1 ファイルの構成。フックの成果物に 1 つの名前空間でインライン化される。複雑な関数は無く、Win32 の宣言と窓の組み立てで長い                                        |
 | `skills/plugins/cicd/skills/diagnosing-actions/actions_report.py`                  | 2026-12-20 | 1197 | 役割は失敗した Actions の報告 1 つで、取得 → 整形 → 出力の段階が順に並ぶ。複雑だった `classify_rollup` は小さくした。残る `split_markdown`（20）と `render_job_markdown`（18）はしきい値を少し超えるだけ |
-| `agent-compat/hooks/agent-tooling/agent_tooling/hooks/build/inliner.py`            | 2026-12-21 |  530 | 役割は 1 モジュールのインライン化 1 つ。`build.py` から分けた後の大きさで、import の解決・衝突の検査・組み立てが同じ構文木の判定を使う。個々の関数は場合分けが平らに並ぶだけ                             |
+| `agent-compat/hooks/agent-hook-kit/agent_hook_kit/build/inliner.py`                | 2026-12-26 |  537 | 役割は 1 モジュールのインライン化 1 つ。import の解決・衝突の検査・組み立てが同じ構文木の判定を使う。個々の関数は場合分けが平らに並ぶだけ                                                                |
 | `maintenance/plugin/skills/upstream-docs-sync/scripts/refresh_and_diff.py`         | 2026-12-21 |  713 | スキルに同梱し、`python <path>` で直接起動する 1 ファイルのスクリプト。`run_target` は段階ごとの関数に分けた。取得 → 比較 → 基準の更新 → 束と索引 → 表示が順に並ぶだけ                                   |
-| `workflow/agentflow/src/agentflow/runs.py`                                         | 2026-12-21 |  650 | 役割は実行記録の表示 1 つ。コアごとに違う記録の読み方は `core_views.py` に分けた。一覧・実行・反復の表示の関数が順に並び、どれも複雑度はしきい値以下                                                     |
+| `workflow/agentflow-workflows/src/agentflow_workflows/runs.py`                     | 2026-12-21 |  650 | 役割は実行記録の表示 1 つ。コアごとに違う記録の読み方は `core_views.py` に分けた。一覧・実行・反復の表示の関数が順に並び、どれも複雑度はしきい値以下                                                     |
 | `workflow/agentflow/src/agentflow/cores/agy/core.py`                               | 2026-12-21 |  629 | コア 1 つを `core.py` 1 ファイルに置く、ほかのコアと同じ構成。`_process_event`・`to_result` はイベント・段階ごとの関数に分けた（分けた分だけ 558 行から増えた）。残る `run` もしきい値以下               |
 
 ## スコアとレポート
@@ -120,7 +120,7 @@ just analyze --report-only --top 50   # collector を回さず、レポートだ
 
 導入時点で ruff の C901 だけで 241 件、全体で千件を超える指摘がある。lefthook や CI のゲートにするとコミットが止まるだけで、どこから直すかの判断には役立たない。まずレポートで順位を見て直し、ゲート化（件数を増やさない ratchet など）は件数が落ち着いてから別に決める。
 
-[自動リファクタ](./auto-refactor.md)は、同じ collector を変更の前後で流し、狙った指摘が消えて新しい指摘が増えていないかを採否に使う。これは自分の変更だけを比べるもので、リポジトリ全体のコミットは止めない。しきい値（認知的複雑度 15・500 行・ruff の上限）を変えるときは、`maintenance/auto-refactor/gate.toml` も同じ値にする（テストが確かめる）。
+[自動リファクタ](./auto-refactor.md)は、同じ collector を変更の前後で流し、狙った指摘が消えて新しい指摘が増えていないかを採否に使う。これは自分の変更だけを比べるもので、リポジトリ全体のコミットは止めない。しきい値（認知的複雑度 15・500 行・ruff の上限）を変えるときは、`workflow/agentflow-workflows/src/agentflow_workflows/auto_refactor/gate.toml` も同じ値にする（テストが確かめる）。
 
 ## codegraph との棲み分け
 

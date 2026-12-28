@@ -43,8 +43,8 @@ def split_meta_csv(value: object) -> tuple[str, ...]:
 def path_appears_in(text: str, registered_path: str) -> bool:
     """True if ``registered_path`` is a path-bounded substring of ``text``.
 
-    ``tools/llm/aim`` matches ``uv tool install --editable tools/llm/aim`` and
-    ``tools/llm/aim/README.md``, but not ``tools/llm/aim2/...``.
+    ``tools/llm/aim`` matches ``cd tools/llm/aim && pnpm add -g .`` and
+    ``tools/llm/aim/README.md``, but not ``tools/llm/aim-extra/...``.
     """
     if not registered_path:
         return False

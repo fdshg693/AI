@@ -40,9 +40,11 @@ Claude の complex は、最安の `claude-sonnet-5-6` ではなく `claude-opus
 
 下限を満たさないモデルを採るとき、または OpenRouter の物差しで測れないモデルを採るときは、そのモデルに `exception` を理由付きで書く（検査がこれを見て誤検知しない）。現在の例外は次のとおり。
 
-- `gemini-3.8-flash` — v5.1 では未計測（v5.0.2 では simple の下限未満）。Google API を直接使う場所（aim2 の見本、apify-docs の要約スクリプト）での最安として残す。agy では使わない（個人プランの `agy models` の一覧に無い）
+- `gemini-3.8-flash` — v5.1 では未計測（v5.0.2 では simple の下限未満）。Google API を直接使う場所（aim の見本、apify-docs の要約スクリプト）での最安として残す。agy では使わない（個人プランの `agy models` の一覧に無い）
 - `gpt-6.2-sol` — complex の下限未満。Codex・Cursor の complex の基本。`gpt-6.3-astra` は単価が 4 倍なので、まれに使う高額枠として別に持つ
-- `composer-2.5`・`grok-4.7-medium` — Cursor の自社モデルで、別料金枠かつ OpenRouter に無いので下限を当てはめない。Cursor の Gemini 系は不具合報告があるので採らない
+- `composer-2.5`・`grok-4.7-medium` — 旧 Cursor プランの自社モデルの枠で使い、OpenRouter に無いので下限を当てはめない。Cursor の Gemini 系は不具合報告があるので採らない
+
+Cursor のモデルの選び方は、旧 Cursor プラン（自社モデルと他社モデルの、月ごとの 2 つの枠）を続ける前提で決めている。X のサブスクリプションに切り替えると、他社モデル（`gpt-6.2-sol-high`・`claude-opus-5-6-high`）は枠に入らず API 価格の前払いになるので、Cursor の選び方をやり直す。切り替えは元に戻せない。
 
 ## SSOT の書き方
 
@@ -57,7 +59,7 @@ Claude の complex は、最安の `claude-sonnet-5-6` ではなく `claude-opus
 
 `evaluated` の単価・intelligence は「なぜ選んだか」を diff に残すための評価時点の写しで、見直しのたびに上書きする。正確な現在値は openrouter-site か `openrouter-models compare` を見る。
 
-`surfaces` の `core` は agentflow のコア名（`claude`・`codex`・`copilot`・`cursor`・`cline`・`agy`）に加え、ベンダーの API に直接渡す場所の `anthropic-api`・`openai-api`（my-agents・pr-agent・playwright-app など）・`google-api`、OpenRouter 経由のツール（aim / aim2 / pwq / pwdo）の `openrouter` を使う。
+`surfaces` の `core` は agentflow のコア名（`claude`・`codex`・`copilot`・`cursor`・`cline`・`agy`）に加え、ベンダーの API に直接渡す場所の `anthropic-api`・`openai-api`（my-agents・pr-agent・playwright-app など）・`google-api`、OpenRouter 経由のツール（aim / pwq / pwdo）の `openrouter` を使う。
 
 ### 役割の外のモデル
 
@@ -93,7 +95,7 @@ Claude の complex は、最安の `claude-sonnet-5-6` ではなく `claude-opus
 
 走査しないもの（スクリプトに固定）: 上流ドキュメントのミラー（`**/output/**`）・ロックファイル・`node_modules`・GitHub Agentic Workflows のコンパイル結果（`*.lock.yml`。元の `.md` を見る）・この SSOT 自身。
 
-それ以外で残してよい ID は `allow` に書く。テストのダミー ID、日付付きの検証記録、実装中のプラン（`plans/**`）が対象で、`reason` は必須。`ids` を付けるとその ID だけを、付けないとそのパスの ID をすべて外す。
+それ以外で残してよい ID は `allow` に書く。テストのダミー ID、日付付きの検証記録、実装中のプラン（アンブレラの `plans/**` と各サブモジュールの `*/plans/**`）が対象で、`reason` は必須。`ids` を付けるとその ID だけを、付けないとそのパスの ID をすべて外す。
 
 ```yaml
 allow:
@@ -150,7 +152,7 @@ Pareto 外の採用モデル（`claude-haiku-5-5` など）の現在の単価は
 
 ClinePass・Copilot・Cursor・agy の ID と Claude Code のエイリアスの解決先は、ログインやキーが要るので Actions では確かめない。`verified_at` が期限切れになったもの（レポートの「Overdue surface verification」）は手元で次のように確かめ、`verified_at` と `how` を更新する。
 
-- Claude Code のエイリアス: claude コアで `haiku` などを指す agentflow のモデルエイリアス（`config.toml` の `[models.*]`）で `agentflow minimal_agent --model <エイリアス>` を 1 回動かし、`result.json` の `model` に出る解決後の ID を見る
+- Claude Code のエイリアス: claude コアで `haiku` などを指す agentflow のモデルエイリアス（`config.toml` の `[models.*]`）で `agentflow-workflows minimal_agent --model <エイリアス>` を 1 回動かし、`result.json` の `model` に出る解決後の ID を見る
 - Codex: `codex debug models`
 - Cursor: `agent --list-models`
 - agy: `agy models`。一覧に出るのは effort 付きの ID（`<モデル>-medium` など）だけなので、effort を付けない ID は、agy を指す agentflow のエイリアスで `minimal_agent` を 1 回動かして確かめる
