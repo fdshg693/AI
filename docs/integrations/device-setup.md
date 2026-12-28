@@ -65,7 +65,7 @@ status: stable
 | `my-agents-key`<br>`my-agents` の API キー | `my-agents` を入れた | `my-agents` がエラーになる | 環境変数 `OPENAI_API_KEY` を設定する（**本人が行う**） | [手順](../../tools/llm/my-agents/AGENTS.md) |
 | `notify-helper`<br>macOS の通知ヘルパー | macOS で、フック `notify` を入れた | 通知は出るが、応答しても消えずに残る | エージェントごとに `just --justfile agent-compat/hooks/agent-tooling/justfile notify-helper-mac <agent>` を実行し、通知を許可する（**本人が行う**） | [手順](../../maintenance/docs/hook-distribution.md) |
 | `gh-aw`<br>gh-aw（GitHub CLI の拡張） | すべて | `.github/workflows/*.md` を変えたコミットで、`.lock.yml` を作り直せずに止まる。版が違うと、生成物の差分が広がる | `just --justfile .github/workflows/justfile install` | [手順](../../maintenance/docs/gh-actions-lifecycle.md#gh-aw-の版) |
-| `workflow-site-review`<br>site-review が使う playwright-cli | `site-review` を使う | 起動時にエラーになる | `pnpm add -g @playwright/cli` で入れる | [手順](../../workflow/site-review/README.md) |
+| `workflow-site-review`<br>site-review が使う playwright-cli | `site-review` を入れた | 起動時にエラーになる | `pnpm add -g @playwright/cli` で入れる | [手順](../../workflow/site-review/README.md#別のリポジトリで使う) |
 
 ### 任意（このリポジトリの clone ごと）
 
@@ -80,14 +80,14 @@ status: stable
 | `checkout-models-aim`<br>`aim` のモデル一覧 | `aim` を入れた | 起動時にエラーになる | `tools/llm/aim/models.json.example` を `models.json` にコピーする | [手順](../../tools/llm/aim/README.md) |
 | `checkout-models-pwq`<br>`pwq` のモデル一覧 | `pwq` を入れた | 見本のモデル一覧で動き、この端末で選んだモデルにならない | `tools/browser/pwq/models.json.example` を `models.json` にコピーする | [手順](../../tools/browser/pwq/README.md) |
 | `checkout-models-pwdo`<br>`pwdo` のモデル一覧 | `pwdo` を入れた | 見本のモデル一覧で動き、この端末で選んだモデルにならない | `tools/browser/pwdo/models.json.example` を `models.json` にコピーする | [手順](../../tools/browser/pwdo/README.md) |
-| `workflow-claude-docker`<br>claude-docker の設定 | `claude-docker` を使う | 起動時にエラーになる | 見本から `config.toml` と `.env` を作り、`ANTHROPIC_API_KEY` を入れる（**本人が行う**） | [手順](../../workflow/claude-docker/README.md#セットアップ) |
-| `workflow-issue-to-pr`<br>issue-to-pr の設定 | `issue-to-pr` を使う | 起動時にエラーになる | 見本から `config.toml` と `.env` を作り、`ANTHROPIC_API_KEY` を入れる（**本人が行う**） | [手順](../../workflow/issue-to-pr/README.md#セットアップ) |
+| `workflow-claude-docker`<br>claude-docker の設定 | `claude-docker --source …`（単体実行）を使う。`issue-to-pr` から使うだけなら要らない | `claude-docker` の単体実行が、起動時にエラーになる | `claude-docker init` で設定を作り、`~/.config/claude-docker/.env` に `ANTHROPIC_API_KEY` を入れる。イメージは `claude-docker build` で作る（**本人が行う**） | [手順](../../workflow/claude-docker/README.md#セットアップ) |
+| `workflow-issue-to-pr`<br>issue-to-pr の設定 | `issue-to-pr` を入れた | 起動時にエラーになる | `claude-docker build` でイメージを作り、`issue-to-pr init` で設定を作り、`~/.config/issue-to-pr/.env` に `ANTHROPIC_API_KEY` を入れる（**本人が行う**） | [手順](../../workflow/issue-to-pr/README.md#別のリポジトリで使う) |
 | `workflow-agentflow-workflows`<br>agentflow-workflows の設定 | `agentflow-workflows` を入れた | 起動時にエラーになる | 見本から `config.toml` を作る。API キーを使うコアだけ `.env` も作る（**本人が行う**） | [手順](../../workflow/agentflow-workflows/AGENTS.md) |
 | `workflow-auto-refactor`<br>自動リファクタの設定 | このリポジトリで自動リファクタを回すときだけ | `just auto-refactor run` が起動時にエラーになる | 見本から `config.toml` を作る。`ANTHROPIC_API_KEY` が無ければ claude CLI のログインを使う（**本人が行う**） | [手順](../../workflow/agentflow-workflows/src/agentflow_workflows/auto_refactor/README.md) |
-| `workflow-automation-timer`<br>automation の定期実行 | `automation timer` を使う | 登録するジョブが無く、定期実行されない | 見本から `timer.yaml` を作り、`automation timer sync` で登録する（**本人が行う**） | [手順](../../workflow/automation/README.md) |
-| `workflow-automation-issue`<br>automation の ISSUE トリガー | `automation issue` を使う | 起動時にエラーになる | 見本から `github-issue.yaml` を作る（**本人が行う**） | [手順](../../workflow/automation/README.md#issue-トリガー) |
-| `workflow-playwright-app`<br>playwright-app の API キー | `playwright-app` を使う | AI を使う機能がエラーになる | 見本から `.env` を作り、`OPENAI_API_KEY` を入れる（**本人が行う**） | [手順](../../workflow/playwright-app/README.md) |
-| `workflow-site-review-config`<br>site-review の評価の設定 | `site-review run`（課金あり）を使う。`map` だけなら要らない | `site-review run` が起動時にエラーになる | 見本から `config.toml` を作る。`ANTHROPIC_API_KEY` が無ければ claude CLI のログインを使う（**本人が行う**） | [手順](../../workflow/site-review/README.md) |
+| `workflow-automation-timer`<br>automation の定期実行 | `automation` を入れた | 登録するジョブが無く、定期実行されない | `automation init` で `timer.yaml` を作り、ジョブを書いて `automation timer sync` で登録する。同期に使う YAML は端末に 1 つだけにする（**本人が行う**） | [手順](../../workflow/automation/README.md#別のリポジトリで使う) |
+| `workflow-automation-issue`<br>automation の ISSUE トリガー | `automation issue` を使う | 起動時にエラーになる | `automation init --issue` で `github-issue.yaml` を作る（**本人が行う**） | [手順](../../workflow/automation/README.md#issue-トリガー) |
+| `workflow-playwright-app`<br>playwright-app の設定 | `playwright-app` を使う | AI を使う機能がエラーになる | `workflow/playwright-app/` で `just env` を実行して `config.toml` と `.env` を作り、`OPENAI_API_KEY` を入れる（**本人が行う**） | [手順](../../workflow/playwright-app/README.md) |
+| `workflow-site-review-config`<br>site-review の評価の設定 | `site-review run`（課金あり）を使う。`map` だけなら要らない | `site-review run` が起動時にエラーになる | `site-review init` で作る。`ANTHROPIC_API_KEY` が無ければ claude CLI のログインを使う（**本人が行う**） | [手順](../../workflow/site-review/README.md#設定の場所) |
 | `mcps-memo`<br>memo の設定 | MCP サーバー `memo` を手元で動かす | 意味検索が使えない | 見本から `.env` を作り、`OPENAI_API_KEY` を入れる（**本人が行う**） | [手順](../../mcps/memo/README.md) |
 | `mcps-dynamic-prompt`<br>dynamic_prompt の設定（HTTP で動かすとき） | MCP サーバー `dynamic_prompt` を手元で HTTP で動かす | HTTP での起動と認証の設定が入らない。stdio なら無くても動く | 見本から `.env` を作る（**本人が行う**） | [手順](../../mcps/dynamic_prompt/README.md) |
 | `mcps-dynamic-prompt-admin`<br>dynamic_prompt の管理画面の設定 | `dynamic_prompt` の管理画面を手元で動かす | 管理画面にログインできない | 見本から `.env` を作る（**本人が行う**） | [手順](../../mcps/dynamic_prompt/admin-web/README.md) |

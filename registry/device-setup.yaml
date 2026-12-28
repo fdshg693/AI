@@ -509,20 +509,24 @@ items:
   # --- optional, clones that run one of the workflows or MCP servers ---
   - id: workflow-claude-docker
     title: claude-docker の設定
-    why: 起動時にエラーになる
+    why: "`claude-docker` の単体実行が、起動時にエラーになる"
     level: optional
     scope: checkout
     when:
-      note: "`claude-docker` を使う"
+      note: "`claude-docker --source …`（単体実行）を使う。`issue-to-pr` から使うだけなら要らない"
     checks:
-      - file: workflow/claude-docker/config.toml
+      - any_of:
+          - file: ~/.config/claude-docker/config.toml
+          - file: workflow/claude-docker/config.toml
       - any_of:
           - env: ANTHROPIC_API_KEY
+          - config_key: { file: ~/.config/claude-docker/.env, keys: [ANTHROPIC_API_KEY] }
           - config_key: { file: workflow/claude-docker/.env, keys: [ANTHROPIC_API_KEY] }
-    fix: 見本から `config.toml` と `.env` を作り、`ANTHROPIC_API_KEY` を入れる
+    fix: "`claude-docker init` で設定を作り、`~/.config/claude-docker/.env` に `ANTHROPIC_API_KEY` を入れる。イメージは `claude-docker build` で作る"
     by_user: true
     doc: workflow/claude-docker/README.md#セットアップ
     covers:
+      tools: [claude-docker]
       local_configs: [workflow/claude-docker/config.toml, workflow/claude-docker/.env]
 
   - id: workflow-issue-to-pr
@@ -531,17 +535,26 @@ items:
     level: optional
     scope: checkout
     when:
-      note: "`issue-to-pr` を使う"
+      any:
+        - command: issue-to-pr
     checks:
-      - file: workflow/issue-to-pr/config.toml
+      - command: { name: claude-docker }
+      - command: { name: docker }
+      - command: { name: gh }
+      - any_of:
+          - file: ~/.config/issue-to-pr/config.toml
+          - file: workflow/issue-to-pr/config.toml
       - any_of:
           - env: ANTHROPIC_API_KEY
+          - config_key: { file: ~/.config/issue-to-pr/.env, keys: [ANTHROPIC_API_KEY] }
           - config_key: { file: workflow/issue-to-pr/.env, keys: [ANTHROPIC_API_KEY] }
+          - config_key: { file: ~/.config/claude-docker/.env, keys: [ANTHROPIC_API_KEY] }
           - config_key: { file: workflow/claude-docker/.env, keys: [ANTHROPIC_API_KEY] }
-    fix: 見本から `config.toml` と `.env` を作り、`ANTHROPIC_API_KEY` を入れる
+    fix: "`claude-docker build` でイメージを作り、`issue-to-pr init` で設定を作り、`~/.config/issue-to-pr/.env` に `ANTHROPIC_API_KEY` を入れる"
     by_user: true
-    doc: workflow/issue-to-pr/README.md#セットアップ
+    doc: workflow/issue-to-pr/README.md#別のリポジトリで使う
     covers:
+      tools: [issue-to-pr]
       local_configs: [workflow/issue-to-pr/config.toml, workflow/issue-to-pr/.env]
 
   - id: workflow-agentflow-workflows
@@ -583,13 +596,17 @@ items:
     level: optional
     scope: checkout
     when:
-      note: "`automation timer` を使う"
+      any:
+        - command: automation
     checks:
-      - file: workflow/automation/config/timer.yaml
-    fix: 見本から `timer.yaml` を作り、`automation timer sync` で登録する
+      - any_of:
+          - file: ~/.config/automation/timer.yaml
+          - file: workflow/automation/config/timer.yaml
+    fix: "`automation init` で `timer.yaml` を作り、ジョブを書いて `automation timer sync` で登録する。同期に使う YAML は端末に 1 つだけにする"
     by_user: true
-    doc: workflow/automation/README.md
+    doc: workflow/automation/README.md#別のリポジトリで使う
     covers:
+      tools: [automation]
       local_configs: [workflow/automation/config/timer.yaml]
 
   - id: workflow-automation-issue
@@ -600,29 +617,32 @@ items:
     when:
       note: "`automation issue` を使う"
     checks:
-      - file: workflow/automation/config/github-issue.yaml
-    fix: 見本から `github-issue.yaml` を作る
+      - any_of:
+          - file: ~/.config/automation/github-issue.yaml
+          - file: workflow/automation/config/github-issue.yaml
+    fix: "`automation init --issue` で `github-issue.yaml` を作る"
     by_user: true
     doc: workflow/automation/README.md#issue-トリガー
     covers:
       local_configs: [workflow/automation/config/github-issue.yaml]
 
   - id: workflow-playwright-app
-    title: playwright-app の API キー
+    title: playwright-app の設定
     why: AI を使う機能がエラーになる
     level: optional
     scope: checkout
     when:
       note: "`playwright-app` を使う"
     checks:
+      - file: workflow/playwright-app/config.toml
       - any_of:
           - env: OPENAI_API_KEY
           - config_key: { file: workflow/playwright-app/.env, keys: [OPENAI_API_KEY] }
-    fix: 見本から `.env` を作り、`OPENAI_API_KEY` を入れる
+    fix: "`workflow/playwright-app/` で `just env` を実行して `config.toml` と `.env` を作り、`OPENAI_API_KEY` を入れる"
     by_user: true
     doc: workflow/playwright-app/README.md
     covers:
-      local_configs: [workflow/playwright-app/.env]
+      local_configs: [workflow/playwright-app/config.toml, workflow/playwright-app/.env]
 
   - id: workflow-site-review
     title: site-review が使う playwright-cli
@@ -630,11 +650,14 @@ items:
     level: optional
     scope: device
     when:
-      note: "`site-review` を使う"
+      any:
+        - command: site-review
     checks:
       - command: { name: playwright-cli }
     fix: "`pnpm add -g @playwright/cli` で入れる"
-    doc: workflow/site-review/README.md
+    doc: workflow/site-review/README.md#別のリポジトリで使う
+    covers:
+      tools: [site-review]
 
   - id: workflow-site-review-config
     title: site-review の評価の設定
@@ -644,10 +667,12 @@ items:
     when:
       note: "`site-review run`（課金あり）を使う。`map` だけなら要らない"
     checks:
-      - file: workflow/site-review/config.toml
-    fix: 見本から `config.toml` を作る。`ANTHROPIC_API_KEY` が無ければ claude CLI のログインを使う
+      - any_of:
+          - file: ~/.config/site-review/config.toml
+          - file: workflow/site-review/config.toml
+    fix: "`site-review init` で作る。`ANTHROPIC_API_KEY` が無ければ claude CLI のログインを使う"
     by_user: true
-    doc: workflow/site-review/README.md
+    doc: workflow/site-review/README.md#設定の場所
     covers:
       local_configs: [workflow/site-review/config.toml]
 

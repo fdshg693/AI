@@ -687,7 +687,22 @@
     {
       "path": "workflow/_plugin/workflow-tools/skills/agentflow-cli",
       "name": "agentflow-cli",
-      "description": "任意のリポジトリで `agentflow-workflows` CLI（旧名 `agentflow`）を使い、コーディングエージェント（Claude・Codex・Cursor・Copilot・Cline・Antigravity）を別セッションで動かす方法を説明する。「agentflow で TODO を反復実行して」「この目標を別セッションのエージェントに最後まで進めさせたい」「タスクごとにモデルやエージェントを切り替えて自動で進めたい」と頼まれたとき、どのワークフロー（minimal_agent・todo_runner・todo_detail_runner）を選ぶか迷うとき、agentflow の実行が途中で止まった理由や過去の実行記録を調べるときに使う。agentflow 自体の改善・ドッグフーディング・ワークフローやコアの追加は対象外。"
+      "description": "任意のリポジトリで `agentflow-workflows` CLI（旧名 `agentflow`）を使い、コーディングエージェント（Claude・Codex・Cursor・Copilot・Cline・Antigravity）を別セッションで動かす方法を説明する。「agentflow で TODO を反復実行して」「この目標を別セッションのエージェントに最後まで進めさせたい」「タスクごとにモデルやエージェントを切り替えて自動で進めたい」と頼まれたとき、「プランを作って完了まで進めて」「このプランを最後まで実装して」と agentflow で頼まれたとき、どのワークフロー（minimal_agent・todo_runner・todo_detail_runner・plan_runner）を選ぶか迷うとき、agentflow の実行が途中で止まった理由や過去の実行記録を調べるときに使う。agentflow 自体の改善・ドッグフーディング・ワークフローやコアの追加は対象外。"
+    },
+    {
+      "path": "workflow/_plugin/workflow-tools/skills/automation-cli",
+      "name": "automation-cli",
+      "description": "コマンドを決まった時刻や間隔で自動実行する `automation` CLI の使い方を説明する。Windows タスクスケジューラ・macOS LaunchAgent・Linux（WSL）の systemd タイマーに、1 つの YAML から登録する。「毎朝このスクリプトを動かして」「30 分ごとに実行したい」「定期ジョブが動いていないので調べて」「ジョブが失敗したら知らせてほしい」「定期実行を止めて」と頼まれたとき、`timer sync` で既存の登録が消えないかを確かめたいときに使う。GitHub の ISSUE をきっかけにコマンドを起動できるかの案内も含む。Claude Code の会話内の繰り返しやクラウドの定期実行、cron の直接の編集、automation 自体の改善は対象外。"
+    },
+    {
+      "path": "workflow/_plugin/workflow-tools/skills/issue-to-pr-cli",
+      "name": "issue-to-pr-cli",
+      "description": "GitHub の ISSUE 1 件を Docker の中の Claude に実装させ、PR にする `issue-to-pr` CLI の使い方を説明する。手動の 1 件、ラベルを付けた ISSUE を `automation issue poll` で 1 回だけ処理すること、定期実行に載せることを順に扱う。「この ISSUE を自動で PR にして」「ラベルを付けたら PR が作られるようにしたい」「ISSUE を見張って自動で対応させたい」「自動対応が失敗したので調べて」「試行済みの ISSUE をやり直したい」と頼まれたとき、`issue-to-pr`・`claude-docker`・`automation` の設定のどこが足りないかを確かめたいときに使う。今の会話の中で ISSUE を直接実装すること、ISSUE と関係ない定期実行（automation-cli を使う）、これらの CLI 自体の改善は対象外。"
+    },
+    {
+      "path": "workflow/_plugin/workflow-tools/skills/site-review-cli",
+      "name": "site-review-cli",
+      "description": "Web サイトを巡回して画面つきの地図（HTML）を作り、移動の分かりやすさとデザインを AI で評価する `site-review` CLI の使い方を説明する。「このサイトの画面を一覧にして」「サイトの地図を作って」「リンク切れや迷いやすい所を探して」「サイトのデザインを評価して」「指摘を直したので、直ったか確かめて」と頼まれたとき、課金される操作とされない操作を区別したいとき、site-review の終了コードやレポートの読み方に迷うときに使う。決まった操作が動くかのテスト（E2E テスト）と、site-review 自体の改善は対象外。"
     }
   ]
 }

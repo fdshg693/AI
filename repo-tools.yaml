@@ -5,8 +5,9 @@
 # Keep tools sorted by key in code point order (checked by maintenance/scripts/check/check_yaml_keys.py).
 #
 # SSOT for first-class CLI tools under tools/ (and agent-compat/<hooks|logs|sessions>/, plus
-# the workflow/ CLIs that are installed and used from other repositories; workflows
-# customized in place, e.g. workflow/automation, stay unregistered): tools that a SKILL.md may declare (meta.requires_repo_tools / meta.requires_install) and/or that
+# the workflow/ CLIs that are used from other repositories; those come with settings that can live
+# outside the clone and a usage skill. Workflows that lack any of the three run in place and are not
+# listed here, see maintenance/docs/repo-layout.md): tools that a SKILL.md may declare (meta.requires_repo_tools / meta.requires_install) and/or that
 # participate in tool-to-tool edges (requires_tools).
 #
 # Register a tool if at least one skill references it, or if another
@@ -92,6 +93,10 @@ tools:
     path: tools/llm/aim
     install: "cd tools/llm/aim && pnpm add -g ."
     description: tools/llm/aim/package.json#description
+  automation:
+    path: workflow/automation
+    install: "uv tool install --editable workflow/automation"
+    description: workflow/automation/pyproject.toml#project.description
   awsdocs:
     path: tools/web-research/awsdocs
     install: "uv tool install --editable tools/web-research/awsdocs"
@@ -102,6 +107,12 @@ tools:
     install: "uv tool install --editable tools/azspeech"
     description: tools/azspeech/pyproject.toml#project.description
     release: true
+  # Also a library of issue-to-pr, but it is outside the uv workspace, so that edge cannot be
+  # declared in requires_tools (check_repo_tool_relations.py). The skill lists both instead.
+  claude-docker:
+    path: workflow/claude-docker
+    install: "uv tool install --editable workflow/claude-docker"
+    description: workflow/claude-docker/pyproject.toml#project.description
   ctx7:
     path: tools/web-research/ctx7
     install: "uv tool install --editable tools/web-research/ctx7"
@@ -126,6 +137,10 @@ tools:
     install: "uv tool install --editable tools/llm/imagegen"
     description: tools/llm/imagegen/pyproject.toml#project.description
     release: true
+  issue-to-pr:
+    path: workflow/issue-to-pr
+    install: "uv tool install --editable workflow/issue-to-pr"
+    description: workflow/issue-to-pr/pyproject.toml#project.description
   linear-cli:
     path: tools/linear-cli
     install: "cd tools/linear-cli && pnpm add -g ."
@@ -165,6 +180,10 @@ tools:
     path: tools/pyinspect
     install: "uv tool install --editable tools/pyinspect"
     description: tools/pyinspect/pyproject.toml#project.description
+  site-review:
+    path: workflow/site-review
+    install: "uv tool install --editable workflow/site-review"
+    description: workflow/site-review/pyproject.toml#project.description
   skill-tools:
     path: tools/skill-tools
     install: "uv tool install --editable tools/skill-tools"

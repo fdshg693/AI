@@ -79,6 +79,22 @@ agent-mailbox-git:
 agentflow-workflows-local:
     uv tool install --editable "../../workflow/agentflow-workflows[claude]"
 
+# Install the site-review CLI (workflow/site-review) as an editable global tool via uv, from a local clone. No -git recipe: it needs the sibling agentflow package and files outside the wheel. See workflow/site-review/README.md.
+site-review-local:
+    uv tool install --editable ../../workflow/site-review
+
+# Install the automation CLI (workflow/automation) as an editable global tool via uv, from a local clone. No -git recipe: `automation init` copies the example kept in the clone. See workflow/automation/README.md.
+automation-local:
+    uv tool install --editable ../../workflow/automation
+
+# Install the claude-docker CLI (workflow/claude-docker) as an editable global tool via uv, from a local clone. No -git recipe: `claude-docker build` needs the Dockerfile kept in the clone. See workflow/claude-docker/README.md.
+claude-docker-local:
+    uv tool install --editable ../../workflow/claude-docker
+
+# Install the issue-to-pr CLI (workflow/issue-to-pr) as an editable global tool via uv, from a local clone. Also run claude-docker-local: this does not expose the claude-docker command. No -git recipe. See workflow/issue-to-pr/README.md.
+issue-to-pr-local:
+    uv tool install --editable ../../workflow/issue-to-pr
+
 # Install the cline-personal-info plugin (agent-compat/formats/cline/personal-info) globally for Cline SDK/CLI.
 # On Windows it shells out to Git Bash to dodge a PowerShell/cmd "uv_spawn 'npm'" ENOENT bug — see docs/integrations/cline.md.
 [windows]

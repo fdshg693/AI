@@ -46,7 +46,7 @@ status: stable
 - `workspace = true`で参照すると、ワークスペースのルートが無いサブモジュールだけの clone で解決できない。
 - メンバーのまま`path`で参照すると、アンブレラで`Workspace members must be declared as workspace sources`になる。
 - `exclude`に入れたフォルダで`uv run`を直接使うと、そこに`uv.lock`と`.venv`ができる。`uv run --no-project --with-editable <path>`で動かす（例: `agent-hook-kit`の`justfile`）。
-- `just workspace-test`はメンバーを回す。`exclude`のパッケージは`run_workspace_tests.py`の`STANDALONE_DIRS`に足したものだけが走る（今は`agent-hook-kit`）。
+- `just workspace-test`はメンバーを回す。`exclude`のパッケージは`run_workspace_tests.py`の`STANDALONE_DIRS`に足したものだけが走る（今は`agent-hook-kit`と`claude-docker`）。テストに要る`pytest`は、そのパッケージの`dev`グループに書く。
 - 参照側の依存は`uv.lock`に入るので、`exclude`のパッケージの依存を変えたら`uv.lock`も変わる。`agent-hook-kit`は、整形の結果を揃えるために`ruff`の版を固定しており、上げるときはその`pyproject.toml`を直して生成物を作り直す。
 
 ## pytestの`--import-mode=importlib`

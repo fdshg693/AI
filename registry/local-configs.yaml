@@ -112,7 +112,10 @@ local_configs:
     reason: Local issue-to-pr model catalog and execution settings.
   - path: workflow/playwright-app/.env
     example: workflow/playwright-app/.env.example
-    reason: OPENAI_API_KEY (and optional AI_MODEL) for playwright-app.
+    reason: OPENAI_API_KEY for playwright-app.
+  - path: workflow/playwright-app/config.toml
+    example: workflow/playwright-app/config.example.toml
+    reason: Local model and provider catalog for playwright-app.
   - path: workflow/site-review/config.toml
     example: workflow/site-review/config.example.toml
     reason: Models, per-role limits and per-run limits for the site evaluation.

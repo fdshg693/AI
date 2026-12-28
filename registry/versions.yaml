@@ -164,9 +164,6 @@ monthly_hold:
         ]
       reason: The bridge's tests do not run in CI; pwdo has none.
   pypi:
-    - names: [fastapi]
-      used_by: [workflow/playwright-app]
-      reason: No tests.
     - names: [langchain, langchain-openai]
       used_by: [tools/llm/my-agents]
       reason: No tests.
