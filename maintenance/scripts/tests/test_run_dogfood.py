@@ -93,6 +93,16 @@ def deny_rules(monkeypatch: pytest.MonkeyPatch, capsys, tmp_path: Path, *extra: 
     return cmd[cmd.index("--disallowedTools") + 1].split(",")
 
 
+def test_external_writes_denied_in_both_shells(monkeypatch, capsys, tmp_path) -> None:
+    rules = deny_rules(monkeypatch, capsys, tmp_path)
+    bash = {r.removeprefix("Bash") for r in rules if r.startswith("Bash(")}
+    powershell = {r.removeprefix("PowerShell") for r in rules if r.startswith("PowerShell(")}
+    assert {"(git push:*)", "(gh api:*)", "(rm -rf:*)"} <= bash
+    # The recursive form of Remove-Item exists only in PowerShell.
+    assert powershell - bash == {"(Remove-Item *-r*)"}
+    assert bash <= powershell
+
+
 def test_nested_claude_denied_by_default(monkeypatch, capsys, tmp_path) -> None:
     rules = deny_rules(monkeypatch, capsys, tmp_path)
     assert {"Bash(claude:*)", "PowerShell(claude:*)"} <= set(rules)

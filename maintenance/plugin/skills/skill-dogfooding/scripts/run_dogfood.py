@@ -21,12 +21,13 @@ Safety model (see maintenance/docs/skill-risk-maintenance.md):
 - the allow list is read-only by default (READ_ONLY_ALLOW); a scenario adds the
   exact Bash patterns it needs with ``--allow``.
 - ``--disallowedTools`` (EXTERNAL_WRITE_DENY) blocks external writes even when a
-  broad ``--allow`` pattern would match them. Deny wins over allow.
+  broad ``--allow`` pattern would match them, in the Bash and PowerShell tools.
+  Deny wins over allow.
 - nested ``claude`` runs are denied by default (NESTED_CLAUDE_DENY): neither the
   deny list nor ``--max-budget-usd`` reaches the inner session.
   ``--allow-nested-claude`` narrows this to runs that skip permission checks
   (NESTED_CLAUDE_BYPASS_DENY). A ``claude`` started inside another shell or
-  script (``bash -c``) is not matched by either.
+  script (``bash -c``, ``pwsh -Command``) is not matched by either.
 - the session runs in a scratch working directory and is not persisted.
 
 Stdlib only. Usage: ``python run_dogfood.py --help``.
@@ -64,7 +65,7 @@ READ_ONLY_ALLOW = [
     "Bash(rg:*)",
 ]
 
-EXTERNAL_WRITE_DENY = [
+_BASH_WRITE_DENY = [
     "Bash(git push:*)",
     "Bash(git commit:*)",
     "Bash(git reset:*)",
@@ -95,6 +96,15 @@ EXTERNAL_WRITE_DENY = [
     "Bash(pnpm publish:*)",
     "Bash(uv publish:*)",
     "Bash(rm -rf:*)",
+]
+
+# A Bash(...) rule does not cover the PowerShell tool, so every rule is repeated for it.
+# Remove-Item has no -rf: its recursive form is any -r... prefix of -Recurse, in any
+# position. Claude Code matches aliases (rm, ri, del, rd) against the cmdlet name.
+EXTERNAL_WRITE_DENY = [
+    *_BASH_WRITE_DENY,
+    *(rule.replace("Bash(", "PowerShell(", 1) for rule in _BASH_WRITE_DENY),
+    "PowerShell(Remove-Item *-r*)",
 ]
 
 NESTED_CLAUDE_DENY = ["Bash(claude:*)", "PowerShell(claude:*)"]

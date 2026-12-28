@@ -19,7 +19,7 @@ meta:
   requires_skills: writing-skill, changing-skills-and-tools, committing, skill-tools-cli
   status: experimental
   description: 危うさランキングで選んだスキルを隔離 claude -p でドッグフーディングし、台帳に記録して直す周回手順
-  version: 0.1.10
+  version: 0.1.11
 ---
 
 ## 危うさランキング（上位 5 件）
@@ -64,7 +64,7 @@ uv run python ${CLAUDE_SKILL_DIR}/scripts/run_dogfood.py \
 
 - `--plugin-dir` は `SKILL.md` から上にたどって `.claude-plugin/plugin.json` がある最初のディレクトリ（例 `skills/plugins/topics`、`tools/_plugin/my-tools`、`workflow/_plugin/workflow-tools`、`maintenance/plugin`）。
 - スクリプトは設定・フック・他プラグイン・MCP を切り離し（`--setting-sources ""`・`--strict-mcp-config`）、`--permission-mode dontAsk` で許可リスト外のツールを確認なしに拒否する。既定の許可は読み取り系（`Read`・`Grep`・`Skill`・`WebFetch`・`git log` など）だけで、push・PR・Issue・`gh api`・クラウド CLI は常に拒否する。中身は `--dry-run` で確認できる。
-- **対象スキルが実行するコマンドは `--allow` で渡す**。動的コンテキスト（`` !`...` `` の行）と本文の手順にあるコマンドのうち、外部に書き込まないものを渡す（例: `--allow "Bash(uv run:*)"`）。渡し忘れると、スキル自体は起動しても動的コンテキストが「tool errors」に出て中身が空になる。それはスキルの不具合ではないので、許可を足して走らせ直す。`--allow "Bash"` や `--allow "Bash(bash:*)"` のような広い許可は渡さない（`bash -c '...'` に包んだコマンドは拒否リストに掛からない）。
+- **対象スキルが実行するコマンドは `--allow` で渡す**。動的コンテキスト（`` !`...` `` の行）と本文の手順にあるコマンドのうち、外部に書き込まないものを渡す（例: `--allow "Bash(uv run:*)"`）。渡し忘れると、スキル自体は起動しても動的コンテキストが「tool errors」に出て中身が空になる。それはスキルの不具合ではないので、許可を足して走らせ直す。`--allow "Bash"`・`--allow "PowerShell"` や `--allow "Bash(bash:*)"` のような広い許可は渡さない（`bash -c '...'` や `pwsh -Command '...'` に包んだコマンドは拒否リストに掛からない）。
 - **対象スキルが内側で実行する `claude` は既定で拒否する**。外側の拒否リストも費用の上限も、内側の `claude` には効かないため。`claude` への委譲が中心の手順であるスキル（`claude-cli-use` など）を最後まで試すシナリオだけ、`--allow-nested-claude` を付ける。
   - 依頼文に、内側の `claude` へ `--max-budget-usd <少額>`・`--tools Read,Grep,Glob`・`--permission-mode plan`・`--strict-mcp-config` を付けるよう必ず書く。`--tools` は組み込みツールしか絞らないので、MCP は `--strict-mcp-config` で切り離す。
   - このオプションは拒否を緩めるだけで、`claude` を許可しない。スキルの `allowed-tools` に無ければ `--allow "Bash(claude:*)"` も渡す。権限確認を外す指定（`dangerously-skip-permissions`・`bypassPermissions`）を含む `claude` は、付けても拒否する。
