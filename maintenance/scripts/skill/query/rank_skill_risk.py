@@ -13,7 +13,8 @@ Factors per skill (all shown in the output, so the order can be explained):
   ``git log`` per repository; bulk commits are skipped, see ``is_bulk_commit``).
   A skill with no substantive commit since the import is "baseline" and its age
   counts from ``BASELINE_DATE``. A skill whose repository cannot be read is
-  "unknown" and gets ``UNKNOWN_POINTS``.
+  "unknown" and gets ``UNKNOWN_POINTS``. Changes to a skill's ``repo-notes/`` do
+  not count (nor for churn and changed dependencies), see ``is_repo_note``.
 - churn: substantive commits in the last ``CHURN_WINDOW_DAYS`` days.
 - last dogfooding: ``maintenance/skill-risk/dogfood.yaml`` (missing = never).
 - volatility: ``maintenance/skill-risk/volatility.yaml`` (overrides, then the
@@ -72,6 +73,8 @@ BASELINE_DATE = date(2026, 11, 10)
 # more files than BULK_FILE_LIMIT (moves, imports, repo-wide path rewrites).
 BULK_SUBJECT_PREFIXES = ("refactor(repo)", "chore(repo): import")
 BULK_FILE_LIMIT = 100
+# Per-repository notes inside a skill folder (tools/skill-tools/docs/repo-notes.md).
+REPO_NOTES_DIR = "repo-notes"
 
 # --- score -------------------------------------------------------------------
 
@@ -207,6 +210,19 @@ def is_bulk_commit(subject: str, file_count: int) -> bool:
     return subject.startswith(BULK_SUBJECT_PREFIXES) or file_count > BULK_FILE_LIMIT
 
 
+def is_repo_note(rel: str) -> bool:
+    """True for files in a skill's ``repo-notes/`` folder.
+
+    Notes about one repository say nothing about the skill itself being fresh.
+    ``skills/repo-notes/`` is a skill of that name, not a notes folder.
+    """
+    dirs = PurePosixPath(rel).parts[:-1]
+    return any(
+        name == REPO_NOTES_DIR and parent != "skills"
+        for parent, name in zip(dirs, dirs[1:], strict=False)
+    )
+
+
 def _git_log(repo: Path) -> str | None:
     result = subprocess.run(
         [
@@ -251,6 +267,8 @@ def add_commits(history: History, prefix: str, commits: list[Commit]) -> None:
         history.commits[key] = commit
         for inner in commit.files:
             rel = f"{prefix}/{inner}" if prefix else inner
+            if is_repo_note(rel):
+                continue
             path = PurePosixPath(rel)
             history.by_path.setdefault(rel, set()).add(key)
             for parent in path.parents:

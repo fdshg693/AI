@@ -15,7 +15,8 @@ in-process instead, in a fixed dependency order:
     lock      — relock and stage the umbrella's uv.lock after a pointer update or a
                 root pyproject.toml change (its own piped job after the fix stage;
                 does nothing with --all, where CI runs `uv lock --check` instead)
-    check     — read-only checks (SKILL.md version bump, needs_* names, repo-tools consistency,
+    check     — read-only checks (SKILL.md version bump, a skill's CHANGELOG.md, needs_* names,
+                repo-tools consistency,
                 local config files tracked/ignored, retired model IDs in staged
                 files, device-setup.yaml coverage, duplicate YAML keys and
                 registry list order, skill-tools CLI reference version,
@@ -187,6 +188,13 @@ CHECK_TASKS = (
         "skill.check.check_skill_version_bump",
         SKILL_MD,
         call="argv",
+    ),
+    Task(
+        # The releases that `skill-tools skills update` reads. Either file can break them.
+        "skill-changelog-check",
+        "skill.check.check_skill_changelog",
+        ("**/CHANGELOG.md", *SKILL_MD),
+        call="list",
     ),
     Task(
         "skill-repo-tools-check",
