@@ -1,8 +1,8 @@
 ---
 type: Plan
-status: ready
+status: implementing-in-progress
 steps: # 上から実行順
-  changelog-rules: todo # スキルの CHANGELOG.md を書く基準と、配らないことを文書にする
+  changelog-rules: done # スキルの CHANGELOG.md を書く基準と、配らないことを文書にする
   changelog-check: todo # 形式を pre-commit で検査する
   notes-inventory: todo # メモの棚卸しを、定期的に行う手順へ組み込む
   notes-exposure: todo # skills-site とプラグインで、メモがどこまで出るかを確かめて決める
@@ -29,7 +29,7 @@ skill-tools は、スキルのフォルダの次の 2 つを特別に扱うよ�
 
 **書く基準と形式を確かめるため（優先度: 高）**
 
-- 読む: `maintenance/docs/skill-tools-contract.md` — 節の書き方。「9. スキルの `repo-notes/`」の節がある（無ければ、下の注意を見る）
+- 読む: `maintenance/docs/skill-tools-contract.md` — 節の書き方。「9. スキルの `repo-notes/`」の節がある
 - 読む: `tools/skill-tools/skill_tools/install/changes.py`・`templates/changelog.py`・`templates/catalog.py` の `parse_version` — 読む側が受け付ける形
 - 読む: `tools/_plugin/my-tools/skills/skill-tools-cli/CHANGELOG.md` — 今ある唯一の実例
 - 読む: `templates/core/VERSIONING.md` の「CHANGELOG の書き方」 — そろえる相手
@@ -70,7 +70,6 @@ skill-tools は、スキルのフォルダの次の 2 つを特別に扱うよ�
 | 棚卸しは新しい定期実行を作らず、`skill-dogfooding` の周回に入れる                                                                     | 周回は 1 回に 1 スキルを選んで読む。そのスキルにメモがあるときだけ、一緒に見ればよい。メモが増えて足りなくなったら見直す                                             |
 | skills-site にはメモを載せない方向で決める                                                                                            | ZIP を取った人にほかのリポジトリの事情は要らない。配る側の決まり（自分の分だけ）ともそろう                                                                           |
 
-- **`maintenance/docs/skill-tools-contract.md` の `repo-notes/` の節は、2026-12-28 の時点で未コミット**（`workflow/` のほかの作業者の変更で、アンブレラの検査が止まったため）。着手前に `git status` と `git log -- maintenance/docs/skill-tools-contract.md` を見る。残っていれば、先にそれだけをコミットする。書き直さない。
 - 契約の `repo-notes/` の節に、読むコマンド（`skill-tools notes`、0.46.0 から）と、基準の正本 `tools/skill-tools/docs/repo-notes.md` へのリンクを足す。
 - 検査は、`CHANGELOG.md` だけを変えたコミットと、`SKILL.md` の版だけを変えたコミットの両方で動かす。サブモジュールの中のコミットでも動く形にする（`skill-version-bump-check` と同じ）。
 - `### 導入先の作業` の見出しは、テンプレートの CHANGELOG と同じ名前にそろえる。スキルの更新では節がすべて表示されるので、機械が探しているわけではない。

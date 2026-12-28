@@ -1,7 +1,7 @@
 ---
 type: Design Decision
 title: skill-toolsが前提とするリポジトリ規約
-description: "Explains that tools/skill-tools is the CLI that makes this whole repository searchable and loadable as a skill/tool catalog (skills list, skills install/skills installed/skills update/skills remove, index build/search, list-docs/integrations-tools), and which repo files and item conventions it reads as its input contract — ai-tools.yaml plugin roots and skills_layout, SKILL.md frontmatter name/description/meta.status, site/skills-site/site-overrides.yaml exclusions, repo-tools.yaml install commands and description locators, repo-hooks.yaml and the agent-tooling hook catalog.json, repo-templates.yaml and each template.toml, device-setup.yaml, and the bundle copy policy in tools/skill-tools/.gitignore and .skill-tools. Use when adding/moving a plugin, skill, tools/ CLI, hook, or template and wanting it to show up in skill-tools, when skill-tools skills list/search/skills install fails with a catalog error, or when changing any of those files' shape."
+description: "Explains that tools/skill-tools is the CLI that makes this whole repository searchable and loadable as a skill/tool catalog (skills list, skills install/skills installed/skills update/skills remove, index build/search, list-docs/integrations-tools), and which repo files and item conventions it reads as its input contract — ai-tools.yaml plugin roots and skills_layout, SKILL.md frontmatter name/description/meta.status, site/skills-site/site-overrides.yaml exclusions, repo-tools.yaml install commands and description locators, repo-hooks.yaml and the agent-tooling hook catalog.json, repo-templates.yaml and each template.toml, device-setup.yaml, the bundle copy policy in tools/skill-tools/.gitignore and .skill-tools, and each skill's repo-notes/ folder and CHANGELOG.md (what to write there and why it is not installed). Use when adding/moving a plugin, skill, tools/ CLI, hook, or template and wanting it to show up in skill-tools, when deciding whether a skill change belongs in its CHANGELOG.md, when skill-tools skills list/search/skills install fails with a catalog error, or when changing any of those files' shape."
 tags: [tools, skills, repo-wide]
 generated: { by: reference_agent/claude-opus-5-5, at: 2026-09-27T00:00:00Z }
 status: stable
@@ -123,7 +123,7 @@ skills-site と同じ除外設定を skill-tools も尊重する。`exclude.sour
 
 `skills install` はスキルフォルダを丸ごとコピーするため、何を同梱するかをリポジトリ側で決めている。
 
-1. 組み込み既定除外（`.venv/`・`node_modules/`・`__pycache__/`・`.env` など）
+1. 組み込み既定除外（`.venv/`・`node_modules/`・`__pycache__/`・`.env`・スキル直下の `CHANGELOG.md` など。全件は [bundle-policy.md](../../tools/skill-tools/docs/bundle-policy.md)）
 2. `tools/skill-tools/.gitignore` による除外
 3. `tools/skill-tools/.skill-tools` の `include:` による復帰（出荷時は `uv.lock` のみ）
 
@@ -133,11 +133,32 @@ skills-site と同じ除外設定を skill-tools も尊重する。`exclude.sour
 
 スキルのフォルダの `repo-notes/<repo_id>/<名前>.md` は、そのスキルを使うリポジトリごとのメモとして扱う（0.44.0 から。試験的）。導入先には自分の `repo_id` の分と、設定 `repo_notes.include` で選んだ分だけが入る（[configuration.md](../../tools/skill-tools/docs/configuration.md#repo_notes)）。
 
+- 使ってよい条件・書き方・棚卸しの基準の正本は [repo-notes.md](../../tools/skill-tools/docs/repo-notes.md)。
+- 読むのは `skill-tools notes list` / `notes show`（0.46.0 から）。source を直接読むので、導入していないスキルやほかのリポジトリの分も読める。
 - 置くのは `<repo_id>`（小文字の `owner/repo` など）のフォルダの直下の Markdown だけ。サブフォルダを作らない。ほかの置き方・ほかの種類のファイルは配らない。
 - `repo-notes/` の下の `SKILL.md` は、スキルとして登録しない。
 - メモだけの変更では `meta.version` を上げない。上げると、そのスキルを入れた全リポジトリに更新が届く。
 - **`tools/skill-tools/.gitignore` の `repo-notes/` の行を消さない。書き方も変えない。** `repo-notes/` を知らない 0.43.x 以前の skill-tools も source のこの行を読むので、これがあればメモを 1 つも配らない。消すと、全リポジトリのメモをすべての導入先に配る。`/repo-notes/` と書くと、古い版は安全でないパターンとして止まる。新しい版は、この行だけをメモに効かせない。
 - このリポジトリは公開なので、push したメモは、フォルダ名のリポジトリ名も含めて公開される。
+
+### 10. スキルの `CHANGELOG.md` — 変更履歴
+
+`SKILL.md` と同じフォルダの `CHANGELOG.md` は、導入先に配らない（0.39.0 から）。`skills update` が source から読み、導入済みの版より後、新しい版までの内容を表示する。`references/` などの下にある `CHANGELOG.md` は、ふつうの同梱ファイルとして配る。
+
+**置くかどうか**
+
+- 任意。使う側の対応や判断が変わる変更があるスキルにだけ置く。無いスキルでも、`skills update` は変わったファイルを、`skills diff` は本文の差分を出す。
+- 載せるのは、使う側の対応や判断が変わる変更だけ（手順・前提・必要な版の変更、できることの追加や削除など）。誤字や言い回しの修正は載せない。載っていない版があるのは正常。
+
+**書き方**
+
+形は [テンプレートの CHANGELOG](../../templates/core/VERSIONING.md#changelog-の書き方) とそろえる。実例は [skill-tools-cli の CHANGELOG.md](../../tools/_plugin/my-tools/skills/skill-tools-cli/CHANGELOG.md)。
+
+- 見出しは `## X.Y.Z - YYYY-MM-DD`。新しい版を上に書き、同じ版を 2 回書かない。形が違う見出しの版は、`skills update` が黙って飛ばす。
+- `CHANGELOG.md` のあるスキルの `meta.version` は `X.Y.Z` だけにする（`-beta` などを付けない）。ほかの形だと版を比べられず、内容が表示されない。
+- 載せる変更をしたら、同じコミットで `meta.version` を上げ、その版の見出しを足す。`meta.version` より新しい版の見出しは書かない。その版に上がるまで表示されない。
+- 使う側のリポジトリで作業が要るときは、`### 導入先の作業` に手順を書く。
+- `CHANGELOG.md` だけの変更では `meta.version` を上げない。配らないファイルなので、導入先に更新は起きない。
 
 ## 変更時のチェック
 
@@ -148,6 +169,7 @@ skills-site と同じ除外設定を skill-tools も尊重する。`exclude.sour
 | スキルを外部に見せたくない               | `site/skills-site/site-overrides.yaml`                                                                   |
 | `tools/` にCLIを追加                     | `repo-tools.yaml` の `path`/`install`/`description`、`tools list`                                        |
 | スキルに `repo-notes/` を足す            | `tools/skill-tools/.gitignore` に `repo-notes/` の行が残っていること、公開してよい内容か                 |
+| 使う側の対応や判断が変わるスキルの変更   | そのスキルの `CHANGELOG.md` に、上げた `meta.version` の見出しと内容を足したか（10 節）                  |
 | スキルに同梱ファイル（lockfile等）を足す | `tools/skill-tools/.gitignore` と `.skill-tools` の `include:`                                           |
 | フックの追加/変更                        | `hook.yaml` と `build/entries.py` の `ENTRIES`、`generate` 後の `catalog.json`、`skill-tools hooks list` |
 | テンプレートの追加/変更                  | `template.toml` と `CHANGELOG.md`（`templates/core/VERSIONING.md`）、`skill-tools templates list`        |
