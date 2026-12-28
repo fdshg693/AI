@@ -7,8 +7,8 @@ steps: # 上から実行順
   skills: done
   workflow: done
   umbrella-merge: done
-  submodule-pull-requests: in-progress
-  umbrella-pull-request: todo
+  submodule-pull-requests: done
+  umbrella-pull-request: in-progress
   recut: todo
   wrap-up: todo
 ---
