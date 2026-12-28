@@ -8,9 +8,9 @@ steps: # 上から実行順
   workflow: done
   umbrella-merge: done
   submodule-pull-requests: done
-  umbrella-pull-request: in-progress
-  recut: todo
-  wrap-up: todo
+  umbrella-pull-request: done
+  recut: done
+  wrap-up: paused
 ---
 
 # main を取り込み、PR でマージし、windows を切り直す
@@ -84,10 +84,14 @@ steps: # 上から実行順
 
 ## 報告事項
 
-- [ ] この端末の `aim-cli` と `agentflow` は editable で入れてあり、取り込むと壊れる。`aim` は Node 版になり、`agentflow` のコマンドは `agentflow-workflows` に移った。入れ直しが要る
-- [ ] Windows では、`main` の時点でテストが落ちる: `skill-tools` 6 件、`agentflow` 26 件、`agentflow-workflows` 30 件と収集エラー 8 件（CRLF・パスの区切り・`fcntl` など）。`origin/main` だけのクローンと失敗の一覧が一致し、マージで増えたものは無い
-- [ ] `maintenance/scripts` のテストは Windows で 12 分かかる（全件通過。CI の目安は 60 秒）
-- [ ] `tools` では `llm/aim2/` が未追跡として出てコミットを止めるので、この端末の `info/exclude` に足した
-- [ ] `tools/llm/aim2/` の `.env`・`models.json` は ignore 済みの残骸として残る。`tools/llm/aim/models.json` は Node 版で要る `provider` を持たない
+- [x] この端末の `aim-cli` と `agentflow` は editable で入れてあり、取り込むと壊れる。`aim` は Node 版になり、`agentflow` のコマンドは `agentflow-workflows` に移った。入れ直しが要る → 報告のみ
+- [x] Windows では、`main` の時点でテストが落ちる: `skill-tools` 6 件、`agentflow` 26 件、`agentflow-workflows` 30 件と収集エラー 8 件（CRLF・パスの区切り・`fcntl` など）。`origin/main` だけのクローンと失敗の一覧が一致し、マージで増えたものは無い → 報告のみ
+- [x] `maintenance/scripts` のテストは Windows で 12 分かかる（全件通過。CI の目安は 60 秒） → 報告のみ
+- [x] `tools` では `llm/aim2/` が未追跡として出てコミットを止めるので、この端末の `info/exclude` に足した → 報告のみ
+- [x] `tools/llm/aim2/` の `.env`・`models.json` は ignore 済みの残骸として残る。`tools/llm/aim/models.json` は Node 版で要る `provider` を持たない → 報告のみ
 
 ## 完了記録
+
+- **完了した範囲**: 全リポジトリへの `main` の取り込み、PR のマージ（AI-tools#29、AI-skills#25、AI-workflow#22、AI#43）、`main` からの `windows` の切り直し
+- **検証結果**: AI#43 の CI は全件通過（全メンバーのテストを含む）。Windows の手元では、`main` だけのクローンと同じテストだけが失敗した
+- **計画との差分**: `claude-cli-use` も両側が同じ版へ上げていたので、版を上げ直した。`main` で消えた `skills/plugins/special` に残った `.pyc` を消した
