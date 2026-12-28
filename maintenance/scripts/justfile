@@ -148,6 +148,7 @@ device-setup-check *args:
     uv run python -m check.check_device_setup {{ args }}
 
 # List the unfinished plans of every repository (plans/ of the umbrella and submodules).
+# --locks also asks each remote who is working on them.
 plans *args:
     uv run --frozen python -m plans {{ args }}
 

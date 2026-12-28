@@ -228,7 +228,7 @@ sub-agent-hooks-install *flags:
 sub-agent-hooks-update *flags:
     git submodule foreach 'if [ -f .claude/skill-tools.hooks.yaml ]; then uv run --project "$toplevel/tools/skill-tools" skill-tools hooks update --config .claude/skill-tools.hooks.yaml {{flags}}; else echo skip: no .claude/skill-tools.hooks.yaml; fi'
 
-# Unfinished plans of every repository: status, current step and paused steps
+# Unfinished plans of every repository: status, current step and paused steps (--locks: owners too)
 plans *args:
     just --justfile maintenance/scripts/justfile plans {{args}}
 
