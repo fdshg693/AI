@@ -1632,7 +1632,7 @@ wheels = [
 
 [[package]]
 name = "issue-to-pr"
-version = "0.1.5"
+version = "0.1.6"
 source = { editable = "workflow/issue-to-pr" }
 dependencies = [
     { name = "claude-docker" },
