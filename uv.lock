@@ -107,7 +107,7 @@ dev = [{ name = "pytest", specifier = ">=9.1.1" }]
 
 [[package]]
 name = "agent-logs"
-version = "0.1.26"
+version = "0.1.27"
 source = { editable = "agent-compat/logs/agent-logs" }
 
 [package.optional-dependencies]
