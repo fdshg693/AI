@@ -68,14 +68,10 @@ device-setup-doc:
 skills-plugin-index:
     uv run python -m plugin_meta.generate.generate_skills_plugin_index
 
-# Regenerate the root compatibility copies of registry/*.yaml read by older skill-tools
-registry-compat:
-    uv run python -m plugin_meta.generate.generate_registry_compat
-
 # Regenerate all generated marketplace and skill catalog files.
 # AGENTS.md -> Cline/Copilot/Antigravity rules are not generated here; run the
 # tools/coding-agent/agents-rules CLI (`uv run agents-rules`) explicitly when needed.
-generate: marketplace codex-marketplace copilot-marketplace workspace-copies skill-catalog skills-catalog-md readme-tools-section device-setup-doc skills-plugin-index registry-compat
+generate: marketplace codex-marketplace copilot-marketplace workspace-copies skill-catalog skills-catalog-md readme-tools-section device-setup-doc skills-plugin-index
 
 # --- skill/set, skill/check, skill/query: SKILL.md frontmatter and relation graph ---
 

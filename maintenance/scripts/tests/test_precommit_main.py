@@ -15,7 +15,7 @@ def test_umbrella_only_tasks_are_skipped_for_a_submodule_origin() -> None:
     paths = [PurePosixPath("registry/ai-tools.yaml"), PurePosixPath("tools/x/main.py")]
     umbrella = {t.name for t in precommit.select(precommit.FIX_TASKS, paths, ".")}
     sub = {t.name for t in precommit.select(precommit.FIX_TASKS, paths, "tools")}
-    assert {"marketplace", "readme-tools-section", "registry-compat"} <= umbrella
+    assert {"marketplace", "readme-tools-section"} <= umbrella
     assert not any(t.umbrella_only for t in precommit.FIX_TASKS if t.name in sub)
     assert "tool-version-bump" in sub
     every = precommit.select(precommit.FIX_TASKS, None, "tools")

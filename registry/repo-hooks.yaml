@@ -7,8 +7,7 @@
 # file it references are committed build outputs under generated/, so a
 # GitHub source can list hooks by reading this file and the catalog only.
 #
-# `catalog` is relative to the repository root (this file lives in registry/;
-# a root-level compatibility copy is generated for older skill-tools). Paths
-# inside the catalog are relative to the catalog's own directory.
+# `catalog` is relative to the repository root (this file lives in registry/).
+# Paths inside the catalog are relative to the catalog's own directory.
 version: 1
 catalog: agent-compat/hooks/agent-tooling/agent_tooling/hooks/generated/catalog.json
