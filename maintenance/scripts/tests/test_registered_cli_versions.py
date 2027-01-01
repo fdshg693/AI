@@ -14,7 +14,7 @@ import yaml
 
 
 REPO_ROOT = Path(__file__).resolve().parents[3]
-REPO_TOOLS_PATH = REPO_ROOT / "repo-tools.yaml"
+REPO_TOOLS_PATH = REPO_ROOT / "registry" / "repo-tools.yaml"
 
 
 @dataclass(frozen=True)

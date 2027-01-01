@@ -1,8 +1,8 @@
 name: Umbrella check
 
 # The umbrella owns the aggregate outputs built from its submodules
-# (marketplaces, skill-catalog.json, CATALOG.md, README tools section, registry
-# compatibility copies) and the uv workspace whose members live in submodules.
+# (marketplaces, skill-catalog.json, CATALOG.md, README tools section) and the
+# uv workspace whose members live in submodules.
 # A submodule commit cannot update them, so a pointer update that forgot to
 # regenerate (or a submodule that was not initialized when uv.lock was written)
 # is caught here. See maintenance/docs/repo-layout.md.
